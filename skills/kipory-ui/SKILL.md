@@ -14,12 +14,12 @@ A project can carry its own web UI in its document. The top-level `ui` section h
 
 ## On, off, and the default pages
 
-| The document says | What happens                                                                                   |
-| ----------------- | ---------------------------------------------------------------------------------------------- |
-| no `ui` key       | nothing changes: a project that has a UI keeps it, one that has none keeps answering as before |
-| `ui: {}`          | the UI is on, with pages the platform derives from the endpoints                               |
-| `ui:` with pages  | the UI is on, with exactly the written pages; nothing is derived                               |
-| `ui: off`         | the UI is off: paths outside `/v1` answer as for a project that never had one                  |
+| The document says | What happens                                                                                                                                                |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| no `ui` key       | nothing changes: a project that has a UI keeps it, one that has none keeps answering as before                                                              |
+| `ui: {}`          | the UI is on, with pages the platform derives from the endpoints                                                                                            |
+| `ui:` with pages  | the UI is on, with exactly the written pages; nothing is derived                                                                                            |
+| `ui: off`         | the UI is off, and its written pages, menu and theme are deleted: export first to keep them. Paths outside `/v1` answer as for a project that never had one |
 
 A section is stated whole, like a flow's steps: what it leaves out is dropped. A new project starts with `ui: {}`. As soon as `pages` holds one page, visitors see only the written pages, and an endpoint no page uses is not shown.
 
@@ -129,7 +129,7 @@ There are **no expressions and no `matches`** in pages: paths, templates with fi
 - **A public page reads only endpoints with `auth: none`**, its pickers' lists too (`references/sign-in-and-sharing.md`).
 - **`home` names a page whose path has no `{…}`**: nothing fills its parameters there.
 - **Components nest at most four deep**, the page body being the first level. `path`, `query`, `state`, `row` and `result` are not names for a data key, a state key or an `as`.
-- **A streaming or subscribe endpoint is never a page's data** or a form's endpoint.
+- **A streaming, subscribe or key-only (`auth: key`) endpoint is never used by a page**: not its data, a picker's list, a button's call or a form's endpoint. A visitor has no key; an endpoint people use is `auth: required`, or `none`.
 
 ## What will bite you
 

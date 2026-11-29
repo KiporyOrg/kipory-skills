@@ -20,7 +20,7 @@ How a request to `<baseUrl>/v1/<your-path>` is served. This is what your product
 
 Three, resolved in this order from one hook:
 
-1. `Authorization: Bearer <api-key>` — a machine key. Its grant must **reach** the project, else 403 `FORBIDDEN` (`Token is not valid for this API`). A key never has a user: its runs are project-owned, it gets no `userInfo`, and it is refused by any flow that reads or writes person-owned records.
+1. `Authorization: Bearer <api-key>` — a machine key. Its grant must **reach** the project, else 403 `FORBIDDEN` (`Token is not valid for this API`). A key never has a user: its runs are project-owned, it gets no `userInfo`, and it is refused (403 `END_USER_REQUIRED`) by a flow that needs the signed-in user: one that states `caller: user`, or calls one that does, or has a step that creates a record for that user, sends them a push, names them with `userInfo` in a read, or reads a `scope: caller` query of people's records. ⚠️ A read that names nobody is not refused: it answers the key everyone's records.
 2. `Authorization: Bearer <session-token>` — the opaque token a native app receives on sign-in, or an app on the project's own proven domain receives from `POST /v1/auth/handoff/exchange` (that one works on this project's host only); presented verbatim.
 3. The session cookie — a browser user.
 

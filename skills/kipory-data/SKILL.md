@@ -8,7 +8,7 @@ license: MIT
 
 A project's records are normally written by **flows**: a record comes into being when a step such as `record.create` runs — inside a dynamic endpoint your product's users call, a schedule, or a processing flow. That is still the path that scales, and the one your product should use.
 
-The design API also writes records directly, at one prefix, `/v1/records`: `POST /v1/records` creates one by hand (or upserts it by natural key), `POST /v1/records/bulk` writes up to 500 in one change set, and `GET /v1/records/{id}`, `PATCH`, `DELETE`, `POST …/reprocess` and `PUT …/vocabularies/{vocabularyKey}` read, correct, end, re-run and re-file an existing one. Alongside those it gives you the **read side** (list, search, one hop of links, the processing stream), the **file handshake**, curated links, and the ingest report. The fact most people get wrong: a key-driven run writes the **project's shared pool** — a table whose `owner` is `user` refuses a key with a 403, because a key carries no user.
+The design API also writes records directly, at one prefix, `/v1/records`: `POST /v1/records` creates one by hand (or upserts it by natural key), `POST /v1/records/bulk` writes up to 500 in one change set, and `GET /v1/records/{id}`, `PATCH`, `DELETE`, `POST …/reprocess` and `PUT …/vocabularies/{vocabularyKey}` read, correct, end, re-run and re-file an existing one. Alongside those it gives you the **read side** (list, search, one hop of links, the processing stream), the **file handshake**, curated links, and the ingest report. Often missed: a key-driven run writes the **project's shared pool** — a `record.create` on a table whose `owner` is `user` is a 403 unless it names a `userId`. ⚠️ A read that names nobody reads everyone's.
 
 Every route here answers on the **api host** with your key. A list, create, query or bulk names the project by its **node id** as `project` (`?project=` on a GET, `project` in a body); a route addressed by a record's or a file's id needs no project at all — the row carries it.
 
@@ -93,7 +93,7 @@ GET /v1/projects/{nodeId}/ingest/summary?window=7d   what the ingest workers fet
 Each of these is a trap with its explanation and remedy in [references/pitfalls.md](references/pitfalls.md). Read the entry before you build on the thing it names:
 
 - Working around a problem in silence.
-- A per-user table refuses a key's run.
+- A key reads everyone's records.
 - A pool record's identity is its content.
 - A natural-key collision inside a flow discards the whole run.
 - A record is `ready` or `pending` depending on its table, and who queues it depends on who wrote it.

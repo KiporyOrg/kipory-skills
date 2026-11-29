@@ -28,7 +28,7 @@ Kipory reuses several ordinary words with a specific meaning, and a few of them 
 
 **Each.** A block step that runs its steps once per element of a list, up to its own `maxItems` and the system ceiling. Its value is the list of each run's `out`, read as `<key>[].<name>`.
 
-**Owner scope.** Whether a table's records belong to one end user each (per-user) or to the project's shared pool. A key's runs are project-owned and cannot write per-user records.
+**Owner scope.** Whether a table's records belong to one end user each (per-user) or to the project's shared pool. A key's runs are project-owned: they create a per-user record only for a person a step names in `userId`, and a read of a per-user table that names nobody answers everyone's records.
 
 **Vocabulary vs. term.** A **vocabulary** is a classification kind — a namespace of terms. A **term** is one value in it. Terms are created through the vocabulary (`POST /v1/vocabularies/{id}/terms`, one or many) and renamed, archived, merged or deleted at `/v1/terms/{id}`.
 

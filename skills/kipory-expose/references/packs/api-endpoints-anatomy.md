@@ -54,12 +54,15 @@ stack only — a production deployment never reads it.
 Every read also carries a computed, read-only `access`: whether a VIEWER-level caller may make the
 call, whether the method or the bound flow decided that, and which functions in the flow write. It
 is derived on each read from the same rule the write gate applies — never stored, never writable.
-It also says which credential the endpoint takes: `requiresUser` is true when the bound flow —
-sub-flows included — needs a person (it reads `userInfo`, or acts for the caller on a step that
-cannot act for nobody), and `requiresUserBy` names the functions. A read or change of a
+It also says which credential the endpoint takes. `public` is `auth: "none"`. `keyOnly` is
+`auth: "key"`: no person may call it, so `viewers` is about a key's role alone. `requiresUser` is true when the bound flow —
+sub-flows included — needs a person (it states `caller: user`, or has a step that creates a record
+they own, sends them a push, names them with `userInfo` in a read, or reads a `scope: caller` query
+of people's records), and `requiresUserBy` names the functions. A read or change of a
 person-owned table that names no person does not count: a run with no person reaches every
 person's records. A key acts as the project and has no user, so its call to an endpoint that
-requires one is refused `403` before the flow runs. A step counts wherever it sits in the flow, in an `if` branch a key's
+requires one is refused `403` before the flow runs. With `keyOnly` and `requiresUser` both true,
+nobody can call the endpoint: change its `auth` or its flow. A step counts wherever it sits in the flow, in an `if` branch a key's
 call would not take too; a disabled step (`enabled: false`) does not. A
 subscription to a `user`-scoped channel is `requiresUser: true` as well: a key has no such channel.
 
@@ -275,12 +278,25 @@ step that changes data: a function that writes, an event emitted beyond the run 
 triggers), or a vocabulary resolution. An `async: true` endpoint cannot be saved on GET. So a
 POST search whose flow only reads is open to viewers without declaring anything.
 
+Every endpoint needs a key or a session unless it says otherwise. `auth`
+is `required` (the default, and what every endpoint saved without it is), `key` or `none`.
+
+### A key-only endpoint: `auth: "key"`
+
+An endpoint saved `auth: "key"` takes an **API key only**: use it for what your server or an
+operator calls. A signed-in person is refused `403 API_KEY_REQUIRED` before the flow runs, whatever
+their role, and the project's web UI leaves the endpoint out. Its call must not need a signed-in
+user (`access.requiresUser`), and a subscription must have the project's scope, or the save is
+refused `KEY_ENDPOINT_NEEDS_USER`. A document that makes its flow need one later is refused too. A
+save of the flow's steps alone is not: read `access` after it. A read that names nobody is never
+refused, and answers the key everyone's records. Another endpoint or a tool on the same flow keeps
+its own `auth`. A queued run it starts belongs to the project, so a signed-in member who has its id
+can read the result.
+
 ### A public endpoint: `auth: "none"`
 
-Every endpoint needs a key or a session unless it says otherwise. `auth`
-is `required` (the default, and what every endpoint saved without it is) or `none`. An endpoint
-saved `auth: "none"` is **public**: anyone can call it, with nothing in `Authorization` and no
-cookie. Use it for what a signed-out visitor needs — a list a landing page shows, a sign-up form, a
+An endpoint saved `auth: "none"` is **public**: anyone can call it, with nothing in `Authorization`
+and no cookie. Use it for what a signed-out visitor needs — a list a landing page shows, a sign-up form, a
 public search box — instead of running a server of your own that holds a key and relays the call.
 
 What that changes:
@@ -325,7 +341,7 @@ or `record.aggregate` of a person-owned table takes its `userId` from the reques
 way anyone can read everyone's records. Read a fixed person, return only what is public, or keep
 such an endpoint behind a credential.
 
-Going back to `auth: required` takes effect on the next request. Going public can take up to 30
+Going back to `auth: required`, or to `key`, takes effect on the next request. Going public can take up to 30
 seconds to be served.
 
 **A public endpoint can be a webhook receiver or a link someone clicks.** Bind the signature header
@@ -651,16 +667,18 @@ NOT_FOUND` whether it does not exist or the caller may not read it. A cursor fro
    endpoint you read carries `resolutionRank`, its place in exactly that order — compare it between
    endpoints of the **same method** to see which one serves a path both match, rather than
    re-deriving the order.
-4. **Write gate.** A write requires write permission. A GET is a read; a DELETE or an `async: true`
+4. **Key-only check.** An endpoint saved `auth: "key"` refuses a signed-in person `403
+API_KEY_REQUIRED`, whatever their role. Nothing runs.
+5. **Write gate.** A write requires write permission. A GET is a read; a DELETE or an `async: true`
    endpoint is a write; anything else is a write when its bound flow — sub-flows included — reaches a
    step that changes data (the contract section above lists which), or a function the platform cannot
    resolve. It is checked _after_ matching, so a
    bogus path still 404s rather than revealing itself as a 403.
-5. **Compile the contract** — from the flow as it is now, once per change to the project, not per
+6. **Compile the contract** — from the flow as it is now, once per change to the project, not per
    request. The same fragments back the published schema, so the wire and the docs cannot disagree.
-6. **Validate and assemble.** Undeclared or wrong-typed fields are refused.
-7. **Run the flow.**
-8. **Project the output.** The outputs the flow's `return` gave are taken, **undeclared extras are
+7. **Validate and assemble.** Undeclared or wrong-typed fields are refused.
+8. **Run the flow.**
+9. **Project the output.** The outputs the flow's `return` gave are taken, **undeclared extras are
    dropped rather than leaked**, and the result is validated before it is sent.
 
 ## The errors, and what each really means
@@ -670,9 +688,10 @@ NOT_FOUND` whether it does not exist or the caller may not read it. A cursor fro
 | Status  | Trigger                                                                                                                                                                                                                                                                                                                                                                                         |
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **401** | No, malformed, unknown, revoked or expired token                                                                                                                                                                                                                                                                                                                                                |
-| **403** | The grant does not reach this project; or a **VIEWER** principal making a call that counts as a write (step 4) — and VIEWER is what a key is minted at when no role is stated                                                                                                                                                                                                                   |
+| **403** | The grant does not reach this project; or a **VIEWER** principal making a call that counts as a write (step 5) — and VIEWER is what a key is minted at when no role is stated                                                                                                                                                                                                                   |
 | **403** | `WORKLOAD_SUSPENDED`: the project, or an organisation above it, is suspended or archived, so every call that runs a flow is refused before its first step. A `suspended` hold is lifted only by the deployment's operator. An `archived` organisation is reactivated by one of its admins, signed in: `PATCH /v1/nodes/{nodeId}/status` with `{ "status": "active" }`, which refuses an API key |
-| **403** | A step reads or writes a table owned by its users, and the call was made with a key: a key acts as the project and has no signed-in user. The flow is not at fault and no retry with the key succeeds                                                                                                                                                                                           |
+| **403** | `API_KEY_REQUIRED`: the endpoint takes an API key only (`auth: "key"`), and a signed-in person called it. No role changes that: call it with a key, from a server                                                                                                                                                                                                                               |
+| **403** | `END_USER_REQUIRED`: the flow needs the signed-in user (`access.requiresUser`), and the call was made with a key: a key acts as the project and has no user. The flow is not at fault and no retry with the key succeeds                                                                                                                                                                        |
 | **404** | Unknown host; no match; **wrong method on a matched path**; over-long path                                                                                                                                                                                                                                                                                                                      |
 | **422** | Bad, undeclared or wrong-typed body or query field — including an **undeclared query key**; or a `fail` step that names no other `status` (with your code and message), or a step refusing what the caller sent — a `value.transform` `$assert` (with your message), a `cursor` no previous page answered                                                                                       |
 | **429** | `RATE_LIMITED` with `details.scope: "project"`: a step is over the project's own rate limit for its function (`details.limitKey` `functions.<bucket>.calls-per-window`, such as 300 meaning searches a minute). The step waited its turn first; nothing the run staged was written, and `Retry-After` says when the limit frees                                                                 |

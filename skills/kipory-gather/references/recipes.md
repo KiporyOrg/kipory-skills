@@ -154,8 +154,8 @@ cut and an `each`; each value looks its item up, then creates or updates it:
     nothing for.
   - A `key` use beside the `filter` use (`"uses": ["key", "filter"]`) is a backstop that
     refuses a second record under one link; it is never the update.
-  - Store the items in a project-wide table. A scheduled poll has no end user, so a per-user
-    table refuses there; and inside an `each` a per-user record gets a new id on every run.
+  - Store the items in a project-wide table. A scheduled poll has no end user, so a
+    `record.create` on a per-user table that names no one is refused there; and inside an `each` a per-user record gets a new id on every run.
   - Match on the link, not on the feed's `<guid>`, which is not always stable between fetches.
 
   `kipory-build`'s `references/endpoint-answers.md` (§8, natural-key collisions) has the

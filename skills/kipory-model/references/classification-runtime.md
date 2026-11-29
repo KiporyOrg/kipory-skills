@@ -67,12 +67,10 @@ groups a user's terms per vocabulary and counts them.
   levels**, outermost first — category, then a category's types, then a type's subtypes.
 - `maxEntriesPerVocabulary` caps at 200 by default. Entries sort by count first, so when a group
   runs past the cap the highest-count terms survive.
-- **Every count is scoped to one user**, from `userId` (default `userInfo.userId`, the run's
-  signed-in end user). An empty user id fails the step rather than counting across users — so a
-  run driven by an API key, which carries no end user, fails it unless you point `userId` at a
-  value that holds one. `userInfo` is optional, so a schedule's run has none. The failure is deliberate: the alternative is one user's browse tree quietly
-  showing another's data.
-- **It counts only records that user owns.** Records of a project-scoped table are in nobody's
+- **A count is for one user**: the one `userId` names, else the run's signed-in user. ⚠️ With no
+  `userId`, a run with no user (a key's call, a schedule) counts everyone's records. A `userId`
+  whose value is empty fails the step.
+- **When it counts for one user, it counts only records that user owns.** Records of a project-scoped table are in nobody's
   count, so on a shared catalog it answers empty even with a real user. Count those per term with
   `GET /v1/terms?project={nodeId}&expand=usage`, or inside a flow with `record.count` and a
   `vocabularyFilter` per term.

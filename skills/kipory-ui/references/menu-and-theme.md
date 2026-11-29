@@ -8,15 +8,15 @@ Each example is a whole `ui` section for the worked model (`SKILL.md`), with its
 
 Every page is drawn inside one shell: the project's name, the menu, and an account corner with the signed-in person's name, picture and sign-out. The account corner is not configurable. On a narrow screen the menu collapses and every layout stacks.
 
-| Setting  | Means                                                                               |
-| -------- | ----------------------------------------------------------------------------------- |
-| `name`   | the name in the shell and on the sign-in page; default: the project's name          |
-| `home`   | the page served at `/`, one whose path has no `{…}`; default: the first menu page   |
-| `layout` | where the menu sits: `side` (the default) or `top`                                  |
-| `data`   | endpoint reads made once per visit, by key; only a menu item's `show` reads them    |
-| `menu`   | the menu; default: every page whose path needs no id, in the order they are written |
-| `theme`  | the look, below                                                                     |
-| `pages`  | the pages by key; absent or empty, the platform derives them (`default-ui.md`)      |
+| Setting  | Means                                                                                                                   |
+| -------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `name`   | the name in the shell and on the sign-in page; default: the project's name                                              |
+| `home`   | the page served at `/`, one whose path has no `{…}`; default: the first such page in the menu, else the first such page |
+| `layout` | where the menu sits: `side` (the default) or `top`                                                                      |
+| `data`   | endpoint reads made once per visit, by key; only a menu item's `show` reads them                                        |
+| `menu`   | the menu; default: every page whose path needs no id, in the order they are written                                     |
+| `theme`  | the look, below                                                                                                         |
+| `pages`  | the pages by key; absent or empty, the platform derives them (`default-ui.md`)                                          |
 
 With no `pages` written, `home` and `menu` name the derived pages.
 

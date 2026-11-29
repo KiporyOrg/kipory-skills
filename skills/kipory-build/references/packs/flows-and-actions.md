@@ -28,8 +28,8 @@ list, and every error it finds arrives with a ready fix you can post as it is.
   dry run. → _Preview a whole flow_
 - **A flow for signed-in people says so: `caller: user`.** A run with no signed-in user is then
   refused before any step, however it started (403 to a key's call of its endpoint), and its
-  steps read `userInfo.userId` with no guard. A schedule, a trigger or a public endpoint on such
-  a flow is refused at plan.
+  steps read `userInfo.userId` with no guard. A schedule, a trigger, a public endpoint or
+  tool, or a key-only endpoint (`auth: key`) on such a flow is refused at plan.
 - **A schedule has no user.** `userInfo` is absent on a scheduled run. In a flow that does not
   state `caller: user`, a required read of it that you write is a save error until you guard it
   with `if` and `has`. A per-user table read that names no person reads every person's records.

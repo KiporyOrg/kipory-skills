@@ -842,9 +842,12 @@ const printMoved = (moved) => {
     const fields = Array.isArray(m.fields) ? m.fields : [];
     for (const f of fields)
       out(`  ${f.path}: ${side(f, "from")} → ${side(f, "to")}`);
-    // Empty when the change log kept too much to list it, or the row was only renamed.
+    // Empty when the change was too large to log or only a rename, or a value
+    // was put back together with a field inside it.
     if (fields.length === 0)
-      out("  (its fields cannot be listed: too large to log, or only renamed)");
+      out(
+        "  (its fields cannot be listed: too large to log, only renamed, or changed and put back in parts)",
+      );
   }
 };
 

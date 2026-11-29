@@ -148,8 +148,9 @@ narrowing: `fieldFilters` (each entry's `value` a path, a `{literal}` or an
 - **A filter value that may be missing is refused at save** (`STEP_INPUT_MAY_BE_ABSENT`, with the
   `if has` fix); one missing at run fails the step (`FILTER_VALUE_ABSENT`). It never counts
   without that filter. An empty list counts `0`.
-- **A per-user table is counted for one user** — `userId`, default `userInfo.userId` — and the
-  step fails on a run with none (a schedule has no `userInfo`). A project-scoped table ignores it.
+- **A per-user table is counted for one user**: the one `userId` names, else the run's. ⚠️ With no
+  `userId`, a run with no user (a key's call, a schedule) counts everyone's records; a `userId` read
+  from `userInfo` fails there. A project-scoped table ignores it.
 
 ## Stating and retracting links
 
@@ -247,8 +248,8 @@ unmerge.
 ## The scoping that catches people
 
 **These functions run as the run's user, not as your key.** `record.delete` reaches that user's own
-records and the project's pool — only the pool when no one is signed in. A record belonging to another user matches
-nothing. A step that appears to do nothing is usually operating on records it cannot see,
+records and the project's pool. A record belonging to another user matches nothing. ⚠️ A run that
+acts for nobody and names no one reaches everyone's records. A step that appears to do nothing is usually operating on records it cannot see,
 and it reports that as an ordinary empty result rather than a permission error.
 
 **A `userId` names someone else only in a run that acts for nobody** — a schedule, a trigger, a

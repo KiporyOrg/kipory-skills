@@ -368,11 +368,13 @@ only the parameters you stated, and each apply binds it again against the flow's
 `ENDPOINT_ACCEPTS_NEW_INPUT`, naming the endpoint, who may call it and where the value is read.
 A plan says each value it worked out as an `info` finding, `DOCUMENT_FORM_READ`. An endpoint whose
 `inputs` were written is exported whole and keeps them when the document leaves them out
-(anatomy of a dynamic endpoint (capability pack `api-endpoints-anatomy` — `GET /v1/capability-packs/api-endpoints-anatomy`)).
+(anatomy of a dynamic endpoint (capability pack `api-endpoints-anatomy` — `GET /v1/capability-packs/api-endpoints-anatomy`)). A `subscribe` endpoint
+runs no flow and takes no `inputs`: write none, and the export states none.
 
 An endpoint states who may call it beside its method and path. `auth: none` makes the endpoint
 public — callable with no key and no session — and `publicRpm` sets its requests per minute; see
-api-endpoints-anatomy (capability pack `api-endpoints-anatomy` — `GET /v1/capability-packs/api-endpoints-anatomy`). A public endpoint is unlimited by default: the
+api-endpoints-anatomy (capability pack `api-endpoints-anatomy` — `GET /v1/capability-packs/api-endpoints-anatomy`). `auth: key` takes an API key only and refuses
+every signed-in person. A public endpoint is unlimited by default: the
 project's cap on what its public endpoints may spend is `project.credits.publicEndpointsLimit`
 (`{ credits, per: day }`, or `off` for none), and like every `credits` setting it is kept when the
 document leaves it out.
@@ -483,7 +485,11 @@ changes — and every key it would create — that another person, key or sessio
 `basedOn` is listed with who, when, their note and label, and what they changed. Any here makes
 `ok` false: read the project again, make your change on what it says now, plan again. Elements
 the document does not touch never stop it, so two authors working on different flows never refuse
-each other. Nor does an element changed and changed back: a pause switched on and off again, or a
+each other. An element is the unit: `project.identity` is one, so a document that states `signUp`
+is listed when someone changed `findPeople`, while one that states only the project's name is not.
+`project.credits` and `ui` are one each, too. A document that removes an embedding is also checked
+against `project.ai.defaultEmbedding`: it is listed when someone changed which one is the default.
+Nor does an element changed and changed back: a pause switched on and off again, or a
 schedule's cron moved and restored, leaves it as you read it, and it is not listed. A read older than the history the project keeps is `409 PLAN_STALE` `read-too-old`.
 
 Your own writes after a read are not moves only when they carry your session's label: an apply
@@ -564,7 +570,8 @@ stored, never exported.
 
 The `ui` section is the project's own web UI: pages, a menu and a theme, served on the project's
 host outside `/v1`. It is stated whole; `ui: {}` derives the pages from the endpoints, and `ui: off`
-turns it off. A plan checks every name a page uses against the endpoints as the document leaves
+turns it off and deletes what the section held, with no finding that says so: the plan's `ui` row
+shows it in `fields`. Export first to keep the pages. A plan checks every name a page uses against the endpoints as the document leaves
 them (`UI_*` findings, each marked `introduced` or not). A document that breaks a written page
 elsewhere — renames an input it passes, removes a field it shows — answers a `contractChanges`
 row of kind `page` and is refused until an admin names the page in `acceptBreaks.pages`; a plan
@@ -599,8 +606,9 @@ A flow's row may state `caller: user`: the flow runs only for a signed-in user. 
 is refused before any step, however it was started, so its steps read `userInfo.userId` with no
 guard step. A plan refuses what starts such a flow with nobody signed in: an enabled schedule or
 trigger, a project table's processing, a vocabulary's resolver or an eval suite with no run-as
-member (`FLOW_CALLER_NEVER_SIGNED_IN`), and a public endpoint (`PUBLIC_ENDPOINT_NEEDS_USER`). A
-flow you restate without `caller` no longer states it; an export writes it only where it is set.
+member (`FLOW_CALLER_NEVER_SIGNED_IN`), a public endpoint (`PUBLIC_ENDPOINT_NEEDS_USER`), and an
+endpoint that takes an API key only (`auth: key`, `KEY_ENDPOINT_NEEDS_USER`). A flow you restate
+without `caller` no longer states it; an export writes it only where it is set.
 
 A flow's row may carry `renameInputs` and `renameOutputs` (`{"<old name>": "<new name>"}`) beside
 its `inputs` and `outputs` as they read after the rename. The apply moves every place that names

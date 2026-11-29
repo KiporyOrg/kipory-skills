@@ -41,6 +41,10 @@ reviews-live:
 
 The page's reads run when it opens, again when a state value a `with:` reads changes, and again after every successful `call` or form submit; a re-read keeps every page of rows "Show more" has loaded. A list answer `{ items, nextCursor }`, read by an endpoint that has a `cursor` or `after` input, is paged in a `table` or `list` whose `rows` is `<key>.items`.
 
+A read is **not made while a required input passed from `state` is empty** (`null`, `""` or not set), and is made once the state holds a value: a search whose endpoint requires its text waits for it. Until then a `table`, `list` or `timeline` of it says "Type or choose something to see results." in place of its `empty` text, and any other component that reads it as data is not drawn. A required input missing from `path` or `query` does not wait: its refusal is shown.
+
+**A read with no answer is not empty.** While a read loads, waits or was refused, whatever has a `show` that names it is hidden: a component, a column, a tab, a header button, a menu or one of its entries. `{{^books.items}}…{{/books.items}}` shows nothing either. So nothing says "none" of what was not read, and a `show` that also asks about something else (`or`) waits too. Never put a search box under a `show` that names the read it feeds: it would never appear. To show words before the first search, ask about the state: `show: { not: { filled: state.q } }`. A refusal is shown where the data is drawn, or at the top of the page when the data is shown only when there is some.
+
 **Page state** is declared with its starting value and read as `state.<key>`. A state key that is not declared is refused wherever it is read or set. A search or filter cleared by the visitor writes `null` into its key.
 
 **`each`** repeats a body over a list. It takes no `show`, and its `as` names the item inside:

@@ -6,7 +6,7 @@ The idea, as the human put it: _"A link library. I paste a URL, it saves the pag
 
 **1 — Project.** Exists. Its id (the `id` the create answered) recorded.
 
-**2 — Records.** One thing exists: a saved link. Its fields are a URL, the page text once fetched, a summary, a title. It is searchable by meaning, so it needs an embedding to search with. Owner: the project's shared pool (`owner: project`) — the human said "my links" but is the only user and will call it with a key; a per-user table would refuse every write from a flow a key runs.
+**2 — Records.** One thing exists: a saved link. Its fields are a URL, the page text once fetched, a summary, a title. It is searchable by meaning, so it needs an embedding to search with. Owner: the project's shared pool (`owner: project`) — the human said "my links" but is the only user and will call it with a key; a per-user table would refuse every `record.create` that names no person from a flow a key runs.
 
 **3 — Processing.** One flow, `summarise-link`: scrape the URL, generate a summary, write both back to the record. The catalog has `url.scrape`, `text.generate`, `record.update`; nothing needs writing. The summary step names no `modelId`, so it takes the model bound to the `summarization` task, so `GET /v1/nodes/{nodeId}/task-models` was read: the task is `callable` here, and the binding row below records what to do where it is not.
 

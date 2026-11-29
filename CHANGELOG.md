@@ -2,6 +2,49 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261129.123618 — 2026-11-29
+
+Synced from the Kipory monorepo at `46575500d`.
+
+- changed: `skills/kipory-build/references/action-inputs.md`
+- changed: `skills/kipory-build/references/api/flows.md`
+- changed: `skills/kipory-build/references/api/project-document.md`
+- changed: `skills/kipory-build/references/endpoint-answers.md`
+- changed: `skills/kipory-build/references/packs/flows-and-actions.md`
+- changed: `skills/kipory-build/references/packs/project-document.md`
+- changed: `skills/kipory-build/references/query-endpoints.md`
+- changed: `skills/kipory-build/references/row-by-row.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/glossary.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/templates.md`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/session-start.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+- changed: `skills/kipory-data/SKILL.md`
+- changed: `skills/kipory-data/references/in-flow-record-functions.md`
+- changed: `skills/kipory-data/references/pitfalls.md`
+- changed: `skills/kipory-expose/SKILL.md`
+- changed: `skills/kipory-expose/references/api/api-endpoints.md`
+- changed: `skills/kipory-expose/references/consumer.md`
+- changed: `skills/kipory-expose/references/errors.md`
+- changed: `skills/kipory-expose/references/packs/api-endpoints-anatomy.md`
+- changed: `skills/kipory-expose/references/pitfalls.md`
+- changed: `skills/kipory-expose/references/sign-in.md`
+- changed: `skills/kipory-expose/references/tools.md`
+- changed: `skills/kipory-gather/references/recipes.md`
+- changed: `skills/kipory-model/references/classification-runtime.md`
+- changed: `skills/kipory-operate/SKILL.md`
+- changed: `skills/kipory-plan/SKILL.md`
+- changed: `skills/kipory-plan/references/build-sheet-example.md`
+- changed: `skills/kipory-retrieve/SKILL.md`
+- changed: `skills/kipory-ui/SKILL.md`
+- changed: `skills/kipory-ui/references/checks.md`
+- changed: `skills/kipory-ui/references/default-ui.md`
+- changed: `skills/kipory-ui/references/menu-and-theme.md`
+- changed: `skills/kipory-ui/references/pages-and-values.md`
+
 ## 1.20261127.210639 — 2026-11-27
 
 Synced from the Kipory monorepo at `6dbe23023`.
