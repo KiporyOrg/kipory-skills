@@ -571,7 +571,7 @@ stored, never exported.
 The `ui` section is the project's own web UI: pages, a menu and a theme, served on the project's
 host outside `/v1`. It is stated whole; `ui: {}` derives the pages from the endpoints, and `ui: off`
 turns it off and deletes what the section held, with no finding that says so: the plan's `ui` row
-shows it in `fields`. Export first to keep the pages. A plan checks every name a page uses against the endpoints as the document leaves
+shows it in `fields`. Export first to keep the pages. A value a page states as a `literal`, a `default` or a state value is any JSON (text, a number, true/false, null, a list or an object, nested at most 256 deep): the published schema says any value, and the save checks it. A plan checks every name a page uses against the endpoints as the document leaves
 them (`UI_*` findings, each marked `introduced` or not). A document that breaks a written page
 elsewhere — renames an input it passes, removes a field it shows — answers a `contractChanges`
 row of kind `page` and is refused until an admin names the page in `acceptBreaks.pages`; a plan

@@ -100,7 +100,8 @@ Four things to know about the result:
 - Nothing a template creates is a contract change: a new project has no endpoint or table before
   it, so the create judges no break and asks nobody to accept one. No shipped template states
   `acceptBreaks`.
-- A template's `ui` section is applied as written: `ui: {}` gives the new project the pages
+- A template's `ui` takes the same values as a document's: a `literal` or `default` is any JSON, nested
+  at most 256 deep, published as any value. It is applied as written: `ui: {}` gives the new project the pages
   derived from its endpoints, with their header buttons and dialogs: a list page is a card with
   search and a count, a record page has a header, its related lists and a Details column.
 - The answer carries `requires` — the secrets the project will not work without. A template never

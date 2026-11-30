@@ -302,8 +302,12 @@ const bundledDocumented = documentedMatch
 // the promise for "could not compare", and a stack trace is not an answer.
 const TIMEOUT_MS = 30_000;
 const get = async (path, withKey) => {
-  const headers =
-    withKey && apiKey ? { authorization: `Bearer ${apiKey}` } : {};
+  const headers = {
+    ...(withKey && apiKey ? { authorization: `Bearer ${apiKey}` } : {}),
+    ...(/^(?=.{1,32}$)\d+(?:\.\d+){0,3}$/.test(bundleVersion)
+      ? { "kipory-skills-bundle": bundleVersion }
+      : {}),
+  };
   try {
     // A host that accepts the connection and never answers would otherwise
     // hold each request for undici's five-minute header timeout.

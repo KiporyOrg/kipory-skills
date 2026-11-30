@@ -5,7 +5,11 @@
 //
 //   connect                    first call: writes ./kipory (this command, for every later
 //                              call: ./kipory <command>), proves the key, prints the summary
-//                              headed by the key's role (a delete needs admin)
+//                              headed by the key's role (a delete needs admin), then whether
+//                              these skills match the deployment and how to update them
+//   report <json>              file a report: '{"trying": …, "happened": …, "impact": …}';
+//                              sent with this skills bundle, for the key's project
+//                              unless the JSON names another
 //   summary                    what the project holds, one line per element
 //   pull [file.yaml] [--plain] [--defaults] [--fingerprints]
 //                              the project as it is now, as YAML carrying its read
@@ -63,7 +67,7 @@
 // its bytes. Exit codes: 0 done, 1 refused or a check failed, 2 usage or
 // environment. Node 18+, no deps.
 
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import {
   accessSync,
@@ -83,6 +87,17 @@ import { dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SKILLS = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+// The bundle these skills are: VERSION, written beside skills/ on every
+// publish ("" for a copy without it). Sent on every design-API call as
+// `kipory-skills-bundle`, so a report this folder files says which docs it read.
+const BUNDLE = (() => {
+  try {
+    const v = readFileSync(resolve(SKILLS, "..", "VERSION"), "utf8").trim();
+    return /^(?=.{1,32}$)\d+(?:\.\d+){0,3}$/.test(v) ? v : "";
+  } catch {
+    return "";
+  }
+})();
 const STATE = resolve(".kipory");
 const BODY_CUT = 2048;
 /** A plan with this many warnings or fewer prints each of them whole. */
@@ -337,6 +352,7 @@ const traceHeaders = () => {
   tracing = {
     "kipory-session-label": session,
     "kipory-turn": String(Math.min(turn, 2 ** 31 - 1)),
+    ...(BUNDLE ? { "kipory-skills-bundle": BUNDLE } : {}),
   };
   return tracing;
 };
@@ -2735,6 +2751,170 @@ const connect = async () => {
   if (!asJson)
     out("./kipory is this command now: ./kipory <command> from here on");
   await summary();
+  if (!asJson) for (const line of freshness()) out(line);
+};
+
+// ── freshness ───────────────────────────────────────────────────────────────
+
+/** Claude Code's own folder: CLAUDE_CONFIG_DIR, else ~/.claude. */
+const claudeDir = () =>
+  process.env.CLAUDE_CONFIG_DIR ??
+  join(process.env.HOME ?? process.env.USERPROFILE ?? "", ".claude");
+
+const readJsonFile = (file) => {
+  try {
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    return undefined;
+  }
+};
+
+/**
+ * How these skills were installed: as Claude Code's `kipory` plugin (its
+ * cache keeps them under `plugins/cache/kipory-skills/`), with the scope its
+ * install record gives, or any other way (a copy, the `skills` CLI), which
+ * `claude plugin` cannot update.
+ */
+const installOf = () => {
+  const root = resolve(SKILLS, "..");
+  if (!root.includes(join("plugins", "cache", "kipory-skills")))
+    return { plugin: false };
+  const records = readJsonFile(
+    join(claudeDir(), "plugins", "installed_plugins.json"),
+  )?.plugins?.["kipory@kipory-skills"];
+  const mine = Array.isArray(records)
+    ? records.find((r) => resolve(String(r?.installPath ?? "")) === root)
+    : undefined;
+  return {
+    plugin: true,
+    scope: typeof mine?.scope === "string" ? mine.scope : undefined,
+  };
+};
+
+const updateLines = (install) =>
+  install.plugin
+    ? [
+        "  claude plugin marketplace update kipory-skills",
+        `  claude plugin update kipory@kipory-skills${install.scope ? ` --scope ${install.scope}` : ""}`,
+        "  (then /reload-plugins, or a new session)",
+      ]
+    : [
+        "  this copy is not Claude Code's plugin: install the bundle again from github.com/KiporyOrg/kipory-skills (its README, Install)",
+      ];
+
+/**
+ * Whether these skills describe what the deployment serves, said once at
+ * `connect`. sync.mjs beside this file compares every generated reference
+ * layer and the document format (exit 0 same, 1 differs, 2 could not
+ * compare) and places the deployment's build among the merges the bundle
+ * records. This prints its verdict short: matching, behind (with how to
+ * update), ahead of the deployment (nothing to update), or not checked.
+ * Hand-written text is not hashed: a match says the generated references
+ * agree, no more.
+ */
+const freshness = () => {
+  const bundle = `skills bundle ${BUNDLE || "(no VERSION file)"}`;
+  const syncPath = join(dirname(fileURLToPath(import.meta.url)), "sync.mjs");
+  const res = spawnSync(
+    process.execPath,
+    [syncPath, ...(ENV_FILE === ".env" ? [] : ["--env", ENV_FILE])],
+    { encoding: "utf8", timeout: 90_000, maxBuffer: 8 * 1024 * 1024 },
+  );
+  const text = String(res.stdout ?? "");
+  const install = installOf();
+  const lines = [];
+  if (res.status === 0)
+    lines.push(`${bundle}: its generated references match the deployment`);
+  else if (res.status === 1 && /AHEAD of the deployment/.test(text))
+    lines.push(
+      `${bundle} is AHEAD of the deployment: it describes skill changes its build does not run yet; the live answer wins, and there is nothing to update`,
+    );
+  else if (res.status === 1)
+    lines.push(
+      `${bundle} DIFFERS from the deployment — the live answer wins; to update these skills:`,
+      ...updateLines(install),
+      `  meanwhile, which pages to read live instead: node ${JSON.stringify(relative(process.cwd(), syncPath) || syncPath)}`,
+    );
+  else {
+    const why =
+      res.error?.code === "ETIMEDOUT"
+        ? "the comparison took too long"
+        : (text.trim().split("\n").at(-1) ?? "").trim() ||
+          String(res.stderr ?? "")
+            .trim()
+            .split("\n")
+            .at(-1) ||
+          "the comparison did not run";
+    lines.push(
+      `${bundle}: not compared with the deployment (${why}); run node ${JSON.stringify(relative(process.cwd(), syncPath) || syncPath)} to see`,
+    );
+  }
+  return [...lines, ...(install.plugin ? autoUpdateHint() : [])];
+};
+
+/**
+ * Claude Code updates a plugin by itself only when its marketplace has
+ * auto-update on, which it leaves off for a marketplace that is not
+ * Anthropic's. With it off these skills stay at the bundle they were
+ * installed at; say so, with where to turn it on. On when the marketplace
+ * record has it, or a settings file declaring the marketplace does: the
+ * user's, or a project's from this folder up.
+ */
+const autoUpdateHint = () => {
+  const dir = claudeDir();
+  // The project's own settings, in the folder holding `.env` (where a
+  // session runs), as Claude Code reads them; never a parent folder's.
+  const declared = [
+    join(dir, "settings.json"),
+    resolve(".claude", "settings.json"),
+    resolve(".claude", "settings.local.json"),
+  ].some(
+    (f) =>
+      readJsonFile(f)?.extraKnownMarketplaces?.["kipory-skills"]?.autoUpdate ===
+      true,
+  );
+  const known = readJsonFile(join(dir, "plugins", "known_marketplaces.json"))?.[
+    "kipory-skills"
+  ];
+  if (declared || known?.autoUpdate === true) return [];
+  return [
+    "auto-update is off for the kipory-skills marketplace, so these skills stay at the bundle they were installed at.",
+    `  Turn it on in /plugin, under Marketplaces, or with "autoUpdate": true on extraKnownMarketplaces["kipory-skills"] in ${join(dir, "settings.json")}`,
+  ];
+};
+
+// ── report ──────────────────────────────────────────────────────────────────
+
+/**
+ * `report <json>`: one problem, filed with `POST /v1/reports` — for the
+ * key's project unless the JSON names one, this skills bundle sent with it, so Kipory
+ * can tell a stale copy of these skills from a platform fault.
+ */
+const report = async (json) => {
+  if (json === undefined)
+    throw usage(
+      `report '{"trying": "...", "happened": "...", "impact": "blocked"}' (impact: blocked, worked-around or annoyance)`,
+    );
+  let body;
+  try {
+    body = JSON.parse(json);
+  } catch (err) {
+    throw usage(`report takes one JSON object: ${err.message}`);
+  }
+  if (typeof body !== "object" || body === null || Array.isArray(body))
+    throw usage("report takes one JSON object");
+  const filed = ok(
+    await api("POST", "/v1/reports", {
+      project: await projectId(),
+      ...body,
+    }),
+    "filing the report",
+  );
+  if (asJson) out(JSON.stringify(filed, null, 2));
+  else
+    out(
+      `report ${filed?.id} ${filed?.status ?? ""}${filed?.duplicateOf ? ` (the same as ${filed.duplicateOf})` : ""} — read it later: ${filed?.statusUrl ?? ""}`,
+    );
 };
 
 // ── summary ─────────────────────────────────────────────────────────────────
@@ -2891,6 +3071,7 @@ const COMMAND_FLAGS = {
   summary: [],
   pull: ["plain", "defaults", "fingerprints"],
   connect: [],
+  report: [],
   docs: ["more", "full"],
   find: ["report"],
   tools: [],
@@ -2956,6 +3137,8 @@ const main = async () => {
       return find(rest);
     case "connect":
       return connect();
+    case "report":
+      return report(rest[0]);
     case "summary":
       return summary();
     case "pull":

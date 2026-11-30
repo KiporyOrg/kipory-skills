@@ -19,10 +19,10 @@ Kipory is a platform for a product's backend. A product on Kipory is a **project
 
 ## The `kipory` command
 
-`scripts/kipory.mjs` does the plumbing: write no HTTP client of your own. From the folder holding `.env`, the first call is `node .claude/skills/kipory-connect/scripts/kipory.mjs connect`; every later one is `./kipory <command>`, which it writes. Edit files with your edit tool or a script, not `sed -i` (macOS). Below that is `kipory <command>`.
+`scripts/kipory.mjs` does the plumbing: write no HTTP client of your own. From the folder holding `.env`, the first call is `node .claude/skills/kipory-connect/scripts/kipory.mjs connect`; every later one is `./kipory <command>`, which it writes. Edit files with your edit tool, not `sed -i` (macOS). Below that is `kipory <command>`.
 
 ```
-kipory connect                          first call: writes ./kipory, proves the key, names the host and role, one line per element
+kipory connect                          first call: writes ./kipory, proves the key, names host, role, a line per element, flags stale skills
 kipory summary                          what the project holds, again
 kipory pull                             the project now → project.kipory.yaml, with its read: edit, ship
 kipory ship app.mjs --check checks.json plan, apply when clean, then run every check: the whole loop in one call
@@ -523,4 +523,4 @@ schedules:
 
 `kipory docs <words or CODE>` first, then the subject's skill: `kipory-build`, `kipory-expose` (endpoints, tools, webhooks, sign-in), `kipory-ui` (web pages), `kipory-model`, `kipory-evolve` (changing live records), `kipory-data`, `kipory-operate` (schedules, triggers, spend), `kipory-diagnose`, `kipory-gather`, `kipory-extract`, `kipory-retrieve`, `kipory-secrets`, `kipory-channels`, `kipory-prove`, `kipory-plan`. Here: `references/refusal-codes.md`, `references/packs/limits.md` (Kipory's limits).
 
-**401** is a missing or dead key (ask for another); **403** names `details.requiredRole`, `END_USER_REQUIRED` (`call <user>`) or `API_KEY_REQUIRED` (use a key); **404** is the path, host, then an id your key cannot see; **402** is out of credits or at a limit. If something is broken, file `POST /v1/reports { project, trying, happened, impact }` (`impact`: `blocked`, `worked-around` or `annoyance`) and carry on.
+**401** is a missing or dead key (ask for another); **403** names `details.requiredRole`, `END_USER_REQUIRED` (`call <user>`) or `API_KEY_REQUIRED` (use a key); **404** is the path, host, then an id your key cannot see; **402** is out of credits or at a limit. If something is broken, file `kipory report '{"trying":"…","happened":"…","impact":"blocked"}'` (or `worked-around`, `annoyance`) and carry on.
