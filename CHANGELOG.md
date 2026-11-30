@@ -2,6 +2,31 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261130.220804 — 2026-11-30
+
+Synced from the Kipory monorepo at `f55713ea9`.
+
+Routes added: `DELETE /v1/_ui/admin/records/{id}`, `GET /v1/_ui/admin`, `GET /v1/_ui/admin/files/{id}/download-url`, `GET /v1/_ui/admin/records`, `GET /v1/_ui/admin/records/{id}`, `GET /v1/_ui/admin/records/{id}/changes`, `GET /v1/_ui/admin/tables`, `PATCH /v1/_ui/admin/records/{id}`, `POST /v1/_ui/admin/records`, `POST /v1/_ui/admin/records/{id}/reprocess`.
+
+- changed: `skills/kipory-build/references/api/flows.md`
+- changed: `skills/kipory-build/references/packs/project-document.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/api/routes-a-key-cannot-call.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/templates.md`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-diagnose/references/api/runs.md`
+- changed: `skills/kipory-expose/SKILL.md`
+- changed: `skills/kipory-expose/references/api/api-endpoints.md`
+- changed: `skills/kipory-expose/references/errors.md`
+- changed: `skills/kipory-expose/references/packs/api-endpoints-anatomy.md`
+- changed: `skills/kipory-expose/references/pitfalls.md`
+- changed: `skills/kipory-model/references/api/tables.md`
+- changed: `skills/kipory-ui/SKILL.md`
+- changed: `skills/kipory-ui/references/checks.md`
+- added: `skills/kipory-ui/references/management-ui.md`
+
 ## 1.20261130.124547 — 2026-11-30
 
 Synced from the Kipory monorepo at `2f1347d1c`.

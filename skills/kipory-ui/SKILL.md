@@ -1,6 +1,6 @@
 ---
 name: kipory-ui
-description: Give a Kipory project its own web UI as configuration — the document's `ui` section, with pages built from a closed catalog of components (tables, lists, facts, forms, buttons, tabs, dialogs), a menu and a four-setting theme, drawn by the platform on the project's own host while the API stays on /v1. Use when the user wants people to open the product in a browser, asks for screens, an admin panel, a dashboard or a public page to share, when a plan is refused with a UI_ code or a page shows as unavailable, when the pages the platform derives from the endpoints need changing, or when deciding who may sign up (open or invite-only) and whether users can find each other. Not for the endpoints themselves (kipory-expose), and not for a native app or a frontend of your own, which call the endpoints like any other client.
+description: Give a Kipory project its own web UI as configuration — the document's `ui` section, with pages built from a closed catalog of components (tables, lists, facts, forms, buttons, tabs, dialogs), a menu and a four-setting theme, drawn by the platform on the project's own host while the API stays on /v1. Use when the user wants people to open the product in a browser, asks for screens, an admin panel or the team's management pages at /admin, a dashboard or a public page to share, when a plan is refused with a UI_ code or a page shows as unavailable, when the pages the platform derives from the endpoints need changing, or when deciding who may sign up (open or invite-only) and whether users can find each other. Not for the endpoints themselves (kipory-expose), and not for a native app or a frontend of your own, which call the endpoints like any other client.
 license: MIT
 ---
 
@@ -24,6 +24,8 @@ A project can carry its own web UI in its document. The top-level `ui` section h
 A section is stated whole, like a flow's steps: what it leaves out is dropped. A new project starts with `ui: {}`. As soon as `pages` holds one page, visitors see only the written pages, and an endpoint no page uses is not shown.
 
 **Where it is served.** One host, the project's (`baseUrl` on `GET /v1/grant`). `/v1/…` stays the API, and `/health`, `/llms.txt` and the addresses AI apps use (`/mcp`, `/.well-known/…`, `/oauth/…`) answer as before. Every other path opened in a browser is the UI. A page's path never starts with `/v1`, `/health`, `/llms`, `/_next`, `/_ui`, `/mcp`, `/.well-known` or `/oauth`.
+
+**`/admin` is the team's.** Beside the users' pages, the host serves a management UI under `/admin` to the members of the organization that owns the project, and to no one else: one `records` page per table (every owner's records, changed by role) and pages for the `auth: team` endpoints, derived unless `ui.admin.pages` is written. A users' page never takes an `/admin` path or names a team endpoint. `ui.admin: off` turns it off; `ui.users: off` serves only `/admin`. A team member sees a "Manage" link in the users' UI (`references/management-ui.md`).
 
 ## The worked model
 
@@ -149,6 +151,7 @@ There are **no expressions and no `matches`** in pages: paths, templates with fi
 | `references/checks.md`              | every `UI_*` code with its fix; breaking a page; `acceptBreaks.pages`; broken pages               |
 | `references/default-ui.md`          | how pages are derived from the endpoints, how to name endpoints for it, `GET /v1/_ui`             |
 | `references/sign-in-and-sharing.md` | serving and sign-in, public pages and link previews, `signUp`, `findPeople`, `pick: people`       |
+| `references/management-ui.md`       | `/admin`: `ui.admin`, `ui.users`, `records`, team endpoints in pages, the Manage link, reading it |
 
 ## Then
 

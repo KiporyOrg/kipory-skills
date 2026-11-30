@@ -279,7 +279,7 @@ triggers), or a vocabulary resolution. An `async: true` endpoint cannot be saved
 POST search whose flow only reads is open to viewers without declaring anything.
 
 Every endpoint needs a key or a session unless it says otherwise. `auth`
-is `required` (the default, and what every endpoint saved without it is), `key` or `none`.
+is `required` (the default, and what every endpoint saved without it is), `key`, `team` or `none`.
 
 ### A key-only endpoint: `auth: "key"`
 
@@ -292,6 +292,20 @@ save of the flow's steps alone is not: read `access` after it. A read that names
 refused, and answers the key everyone's records. Another endpoint or a tool on the same flow keeps
 its own `auth`. A queued run it starts belongs to the project, so a signed-in member who has its id
 can read the result.
+
+### A team-only endpoint: `auth: "team"`
+
+An endpoint saved `auth: "team"` is for the **project's team**: members of the organization that
+owns the project, from any client, and the project's API key. Use it for the actions the people
+who run the product take on other people's records — a review, a refund, a moderation call —
+where `key` would leave them no way in but a server. Any other signed-in person, the product's
+users and platform staff included, is refused `403 TEAM_ONLY` before the flow runs, and nothing is
+charged. A member with view-only access is refused an endpoint that writes, `403 FORBIDDEN`. The
+call acts for the project, as a key's does: the run has no `userInfo`, reaches every person's
+records and is paid as the project (no member wallet, no per-user cap). It reads who called as `teamInfo.userId`, which a key's call does not have, so a flow
+reads it as optional; the runs reads (`GET /v1/runs` and one run's read) name the member as
+`teamUserId`. Its call must not need a signed-in user, or the save is refused
+`TEAM_ENDPOINT_NEEDS_USER`, as a key-only endpoint's is. `access.team` says it.
 
 ### A public endpoint: `auth: "none"`
 
@@ -667,8 +681,9 @@ NOT_FOUND` whether it does not exist or the caller may not read it. A cursor fro
    endpoint you read carries `resolutionRank`, its place in exactly that order — compare it between
    endpoints of the **same method** to see which one serves a path both match, rather than
    re-deriving the order.
-4. **Key-only check.** An endpoint saved `auth: "key"` refuses a signed-in person `403
-API_KEY_REQUIRED`, whatever their role. Nothing runs.
+4. **Key-only and team-only checks.** An endpoint saved `auth: "key"` refuses a signed-in person `403
+API_KEY_REQUIRED`, whatever their role. One saved `auth: "team"` refuses a signed-in person who is not
+   on the project's team `403 TEAM_ONLY`; a team member's call then acts for the project. Nothing runs.
 5. **Write gate.** A write requires write permission. A GET is a read; a DELETE or an `async: true`
    endpoint is a write; anything else is a write when its bound flow — sub-flows included — reaches a
    step that changes data (the contract section above lists which), or a function the platform cannot
@@ -691,6 +706,7 @@ API_KEY_REQUIRED`, whatever their role. Nothing runs.
 | **403** | The grant does not reach this project; or a **VIEWER** principal making a call that counts as a write (step 5) — and VIEWER is what a key is minted at when no role is stated                                                                                                                                                                                                                   |
 | **403** | `WORKLOAD_SUSPENDED`: the project, or an organisation above it, is suspended or archived, so every call that runs a flow is refused before its first step. A `suspended` hold is lifted only by the deployment's operator. An `archived` organisation is reactivated by one of its admins, signed in: `PATCH /v1/nodes/{nodeId}/status` with `{ "status": "active" }`, which refuses an API key |
 | **403** | `API_KEY_REQUIRED`: the endpoint takes an API key only (`auth: "key"`), and a signed-in person called it. No role changes that: call it with a key, from a server                                                                                                                                                                                                                               |
+| **403** | `TEAM_ONLY`: the endpoint is for the project's team only (`auth: "team"`), and a signed-in person who is not a member of the organization that owns the project called it. Call it as a member, or with a key                                                                                                                                                                                   |
 | **403** | `END_USER_REQUIRED`: the flow needs the signed-in user (`access.requiresUser`), and the call was made with a key: a key acts as the project and has no user. The flow is not at fault and no retry with the key succeeds                                                                                                                                                                        |
 | **404** | Unknown host; no match; **wrong method on a matched path**; over-long path                                                                                                                                                                                                                                                                                                                      |
 | **422** | Bad, undeclared or wrong-typed body or query field — including an **undeclared query key**; or a `fail` step that names no other `status` (with your code and message), or a step refusing what the caller sent — a `value.transform` `$assert` (with your message), a `cursor` no previous page answered                                                                                       |

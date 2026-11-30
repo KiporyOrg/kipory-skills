@@ -1,7 +1,9 @@
 {
-  "source": "2f1347d1c32cc5aebec6a2961635dae686caf70a",
+  "source": "f55713ea93342faa0135409c3e14bd0b1ac62ad7",
   "since": "2026-08-20",
   "history": [
+    {"sha":"f55713ea9334","skills":"A project's team runs the product at /admin beside the users' pages: team-only endpoints, every table managed by role, and every hand edit named (450) (#3833)"},
+    {"sha":"aac34d41823d"},
     {"sha":"2f1347d1c32c","skills":"The five BMS staging reports are fixed and the customer skills say when they are stale: web.search reads as a spend with its 300 s limit, the endpoint wait warning reaches the dry run and the plan, the OpenAPI document resolves, and a report names its skills bundle (#3831)"},
     {"sha":"74d7fb7ab8d1","skills":"A paid answer a retry reuses from the cache stays charged: the waiver gives back only what no later attempt delivered (#3830)"},
     {"sha":"46575500d3c2","skills":"A project's default pages never guess which record an id names, an endpoint can take an API key only, and a document from an old read no longer overwrites newer settings (442 follow-ups) (#3829)"},
@@ -999,8 +1001,6 @@
     {"sha":"36ed0ddcdcd0"},
     {"sha":"0bd261970408"},
     {"sha":"f82267978a94"},
-    {"sha":"4da8bf55f77b"},
-    {"sha":"f61829fff1e4"},
-    {"sha":"7dc71f8647a5"}
+    {"sha":"4da8bf55f77b"}
   ]
 }

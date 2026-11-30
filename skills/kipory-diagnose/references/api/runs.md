@@ -118,6 +118,7 @@ Each item of `runs`:
 | `flow` | `object \| null` | yes | The named flow as it stands NOW — a live read, not what the run saw. ⚠️ A flow relabelled since the run reports its NEW label here; `GET /v1/runs/{runId}/flow-snapshots` is the surface that answers what the graph looked like when it ran. ⛔ `null` means the flow is GONE, never that the run named none — `flowId` beside it is what separates the two. |
 | `trigger` | `object \| null` | yes | What caused a run, in the stored vocabulary. |
 | `source` | `object` | yes | What started a run, translated from the stored `trigger`. |
+| `teamUserId` | `string \| null` | yes | Who started it, when a member of the project's team called an `auth: "team"` endpoint: their user id. Such a run acts for the project, not for the person, so it reaches every person's records. `null` on every other run, a key's included. |
 | `mode` | `string \| null` | yes | `full` \| `from_cache`, where the surface distinguishes them. |
 | `declaredSteps` | `integer \| null` | yes | How many switched-on function steps the root flow declared — the `y` of a run's `x / y`. ⛔ A FLOOR, NOT A TOTAL: an `each` runs its steps once PER ITEM and sub-flows are not counted, so `stepsStarted` can exceed it and a reader must degrade to a bare count where it does. `null` when the run ended before its flow was read. |
 | `stepsStarted` | `integer` | yes | The `x`: how many steps this run has been observed to START. Counted from the log, so it is what HAPPENED — never a plan. |

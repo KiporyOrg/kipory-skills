@@ -6,6 +6,19 @@ A key is a machine principal: it carries a grant (one node, one role) and no per
 
 ## Routes that need a signed-in person
 
+The management pages at /admin are drawn for a signed-in member of the project's team; a key reaches the same records through GET /v1/records and its siblings.
+
+- `DELETE /v1/_ui/admin/records/{…}`
+- `GET /v1/_ui/admin`
+- `GET /v1/_ui/admin/files/{…}/download-url`
+- `GET /v1/_ui/admin/records`
+- `GET /v1/_ui/admin/records/{…}`
+- `GET /v1/_ui/admin/records/{…}/changes`
+- `GET /v1/_ui/admin/tables`
+- `PATCH /v1/_ui/admin/records/{…}`
+- `POST /v1/_ui/admin/records`
+- `POST /v1/_ui/admin/records/{…}/reprocess`
+
 Finding other users is something a signed-in person does from the project's own pages; a key acts for the project, not a person.
 
 - `GET /v1/_ui/people`

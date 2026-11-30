@@ -778,7 +778,7 @@ Each item of `renames`:
 
 ### `DELETE /v1/tables/{id}`
 
-Delete one table. Refused (409) while records of it exist. Relations paired only with it go with it, and other tables' `joins` it voids are cleared — both reported. With `?validateOnly=true` it answers whether the delete would be refused, writing nothing, with `derived.dependents`: the records that refuse it and the relations and joins it would take along. The type it took its shape from stays. Several rows at once: `POST /v1/projects/{nodeId}/document` with `delete: true`.
+Delete one table. Refused (409) while records of it exist. Relations paired only with it go with it, and other tables' `joins` it voids are cleared — both reported. With `?validateOnly=true` it answers whether the delete sending the same body would be refused, writing nothing, with `derived.dependents`: the records that refuse it and the relations and joins it would take along. A written management page of the project's `ui` section that lists its records breaks: the delete is refused 409 `CONTRACT_BREAK_NOT_ACCEPTED` until the optional body's `acceptBreaks.pages` names it (an admin may accept). The type it took its shape from stays. Several rows at once: `POST /v1/projects/{nodeId}/document` with `delete: true`.
 
 **Path parameters**
 
@@ -791,6 +791,12 @@ Delete one table. Refused (409) while records of it exist. Relations paired only
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `validateOnly` | `"true" \| "false"` | no | Check this delete and answer what would happen, writing nothing. 200 with a verdict — see the validate response. ⚠️ THAT IS A VERDICT ABOUT THE DELETE, NOT ABOUT EVERY FAILURE: a 4xx still answers 4xx. A refusal the platform makes ABOUT THIS DELETE rides the 200; a request it could not look at — an id that addresses nothing, a role it will not serve — answers the status it always did. Default false. |
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `acceptBreaks` | `object` | no | Accept that this write breaks the callers of the endpoints, tables and tools, and the written pages, named here, by key. Needed for every row of `contractChanges` that is `breaking`; only an admin of the project may send it for one. A name whose contract this write does not break is answered in `acceptBreaksNotNeeded`, and a name the project does not have is refused. A statement about this write only, never stored. |
 
 **Response `200`**
 

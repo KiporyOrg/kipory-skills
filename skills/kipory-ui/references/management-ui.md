@@ -1,0 +1,82 @@
+# The management UI at `/admin`
+
+<!-- field-ok: status — the example's own input -->
+<!-- field-ok: salesReports — an example table key -->
+<!-- key-unreachable-ok: GET /v1/_ui/admin — a team member's browser session reads it; named so a builder knows what /admin is drawn from, never for the builder's key -->
+<!-- key-unreachable-ok: GET /v1/_ui/admin/records/{id}/changes — the records page's change list reads it in a team member's browser; named so a builder knows what each `by` kind means, never for the builder's key -->
+<!-- field-ok: userInfo — the flow provider slot a run reads its signed-in person from, not a wire field -->
+<!-- field-ok: teamInfo — the flow provider slot a team endpoint's run reads its caller from, not a wire field -->
+
+Every project whose UI is on serves two UIs on its host. The users' UI is the section's top-level pages. The **management UI under `/admin` is the team's**: the people who run the product, members of the organization that owns the project. It is drawn for a team member only. A signed-out visitor is sent to sign in and back to the same address. A signed-in person who is not on the team, a user of the product included, is sent to `/`.
+
+## On, off, written or derived
+
+| The section says                  | `/admin`                                                                                                 |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| no `admin`                        | on, derived: one records page per table, plus the team endpoints' pages                                  |
+| `admin: { pages: { … } }`         | exactly the written pages; nothing is derived                                                            |
+| `admin: { home: …, menu: [ … ] }` | derived pages, with the home or menu you name                                                            |
+| `admin: off`                      | not served; `/admin` is a users' address no page may take                                                |
+| `users: off`                      | only `/admin`; `/` answers as a project with no UI. Top-level `pages`, `home`, `menu` and `data` must go |
+| `ui: off`                         | both UIs off                                                                                             |
+
+`name` and `theme` are stated once, at the top, and both UIs use them. **Each UI is decided on its own**: writing management pages leaves the users' pages derived, and writing users' pages leaves `/admin` derived.
+
+## The derived pages
+
+- **Tables.** One page per table at `/admin/tables/<table>`, keyed `table-<table>`, holding a `records` of that table and titled by its key in words (`salesReports` is "Sales reports").
+- **Team endpoints.** The `auth: team` endpoints are grouped and placed by the same rules as the users' pages (`references/default-ui.md`), with a leading `admin` word dropped from each path and `/admin` put in front: `/v1/admin/reports` gives `/admin/reports`, never `/admin/admin/reports`. A key the users' UI also derives becomes `admin-<key>`.
+- **The menu** lists the endpoints' pages first, then a "Tables" group.
+
+A users' UI never derives a page for a team endpoint, and a users' page that would start with `/admin` moves under `/app`.
+
+## Written management pages
+
+Write them as users' pages are written, under `ui.admin.pages`, with the same catalog, value rules and checks, plus `records`:
+
+```yaml
+ui:
+  name: Reading club
+  admin:
+    home: queue
+    menu: [queue]
+    pages:
+      queue:
+        path: /admin/queue
+        title: Queue
+        data:
+          reports:
+            { endpoint: list-reports, with: { status: { literal: open } } }
+        body:
+          - table: { rows: reports.items, columns: [title] }
+          - records: { table: book }
+```
+
+Here `list-reports` is a team endpoint (`auth: team`) at `/v1/admin/reports`. The users' UI of this section is still derived from the other endpoints.
+
+What the plan holds to:
+
+- **A management page's path starts with `/admin`**, and a users' page's never does; either mistake is `UI_PATH_INVALID` naming the page.
+- **A page key is unique across both UIs**, so `acceptBreaks.pages` names one page: a key written in both `pages` and `admin.pages` is `UI_VALUE_INVALID`. A written key always wins over a derived one: a derived users' page whose key you wrote under `admin.pages` takes `<key>-2`, its links and menu items with it, so a new endpoint never breaks a written management page.
+- **A management page may use `team`, `required` and `none` endpoints.** A `team` endpoint's call acts for the project, as a key's does: no `userInfo`, every person's records, paid as the project, with the member named in `teamInfo`. A `required` endpoint's call acts as the member, one more user. A `none` endpoint is public and reads no credential: its run has no user. `auth: key` is refused in both UIs. A users' page naming a team endpoint is `UI_ENDPOINT_TEAM_ONLY`.
+- **`ui.admin`'s `home`, `menu` and every `go` in its pages name management pages only.**
+- **A break is judged as for users' pages**: a plan that renames an input a management page passes is refused naming the page until an admin names it in `acceptBreaks.pages`; the page is then served as `{ path, broken: true }` (`references/checks.md`).
+
+## `records`
+
+One table's records, on a management page only (on a users' page it is `UI_COMPONENT_UNKNOWN`).
+
+| Setting   | Value                                                                                              |
+| --------- | -------------------------------------------------------------------------------------------------- |
+| `table`   | required: a table key of the project (an unknown one is refused)                                   |
+| `columns` | the field names to show, in that order, at least one; default: the columns the record list answers |
+| `search`  | `false` hides the search box; default `true`                                                       |
+| `show`    | a condition, as on every component                                                                 |
+
+It lists every owner's records, paged and searchable. A row opens the record's page one segment under the table's records page: the first page with no `{param}` in its path that lists the table, a page other than `/admin` itself first (`/admin/tables/book/<id>`; a written page at that address wins). A row on any other page listing that table (`/admin` included) opens at that same address, never one segment under its own page. The record's page shows its fields, links and files, any file opened whoever owns it, and its changes, newest first, each with what, when and by whom, never the values a change replaced. `GET /v1/_ui/admin/records/{id}/changes` answers `{ items, paging, nextCursor, prevCursor }`, walked with `after` (older) or `before` (newer), and each change's `by` is one of: `person` (`id`, `name`), `run` (`runId`), `undo` (`runId`, and `person` when one asked), `rewind` (`person` when one asked), `unnamed` (no person and no run: a key's change, or a change to the project's setup that removes a term), or `erased` (a person whose data was removed). The controls follow the member's role on the organization: a viewer reads, an editor creates, changes and asks for "Process again" (drawn only when the table's records are processed by a flow), an admin deletes. A control the role cannot use is not drawn, and the request is refused anyway. A hand change, here or in the operator app, names its person on the record's history: a record's create, change, process again, merge and delete, one record or in bulk, its links and its terms, and an undo or a rewind. Attaching, detaching and deleting a file do not name their person yet.
+
+## Switching, and reading it
+
+A team member sees "Manage" in the users' UI, a link to `/admin`, and "View as a user" in `/admin`, a link to `/`. No one else sees either. With `users: off` there is no `/`: no "View as a user" is drawn, sign-out returns to `/admin`, and a signed-in person off the team sees a page saying the pages are for the project's team.
+
+`GET /v1/_ui/admin` on the project host, signed in as a team member, answers `{ version, role, ui, surface }`: the member's `role`, the management UI in the form the section takes (`ui.derived` says whether it was derived) and the surface with its `tables`. It answers 401 signed out, 403 to anyone off the team (`TEAM_ONLY`), to a key (`END_USER_REQUIRED`) and to a session your app's server was handed for the person (`SESSION_SCOPED_TO_PROJECT`), and 404 when `admin` is `off`. `GET /v1/_ui`, the users' read, never names a management page, a team endpoint or a table, so a check that reads it proves nothing about `/admin`: open the host's `/admin` in a browser as a member of the organization.
