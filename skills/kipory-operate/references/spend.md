@@ -68,9 +68,10 @@ Each step, and the run, carries `uncharged`: how many of its `events` the platfo
 An unattended run — a schedule's occurrence, a trigger's fire, an asynchronous endpoint call, a record's processing — whose attempt ended on one of the platform's own failures (`platform-busy`, `platform-interrupted`, `platform-fault`, or `platform-account` from a throttled platform account) is started again under the same run id, up to three attempts <!-- count: run-attempts --> in all (`references/when-a-run-fails.md`). The later attempt runs the steps again:
 
 - **Compute is charged once per step per run**, however often the step is repeated.
-- **A model or vendor call that is really made again is charged again**, as any call is. One a cache answers costs nothing more.
+- **What an attempt the platform failed was charged is given back** once the run settles — when no attempt can start again: minutes after a run's last attempt ends, and up to about half an hour after a failure the platform could have run again but did not (a synchronous call's, say): `waived { credits, lines }` on `GET /v1/runs/{runId}/spend`, netted out of `credits`. A model or vendor call the next attempt makes again is charged as any call is.
+- **An answer the next attempt reuses is charged once.** When the failed attempt had already paid for a model or vendor answer and the next attempt is served that same answer from the cache, that charge stays: the answer reached your flow. Nothing is charged twice, and an answer no attempt used is given back.
 - **`repeatedByPlatform { credits, lines }` on `GET /v1/runs/{runId}/spend` is that share**: what the attempts after the first charged — calls made again, plus steps the first attempt never reached. It is included in `credits` and `byStep`, not added to them, and reads `{ credits: 0, lines: 0 }` on a run never started again.
-- ⚠️ **The worst case is three attempts <!-- count: run-attempts -->**: a run whose worker is lost on every attempt but the last can pay for the same model or vendor call three times <!-- count: run-attempts -->. A schedule occurrence's `creditCost` includes it. Budget from `/spend`, not from one clean run.
+- ⚠️ **Read a fresh run's cost after it settles.** Until a failed attempt's charges are given back, `credits` and a schedule occurrence's `creditCost` still include them. Budget from `/spend`, not from one clean run.
 
 ## What each kind of run costs, and where to read it
 

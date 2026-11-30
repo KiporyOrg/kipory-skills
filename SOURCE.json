@@ -1,7 +1,8 @@
 {
-  "source": "46575500d3c2c0c152a8175d9693180fdc33f411",
+  "source": "74d7fb7ab8d1be1b2075bf392fc62aee01d05ac0",
   "since": "2026-08-20",
   "history": [
+    {"sha":"74d7fb7ab8d1","skills":"A paid answer a retry reuses from the cache stays charged: the waiver gives back only what no later attempt delivered (#3830)"},
     {"sha":"46575500d3c2","skills":"A project's default pages never guess which record an id names, an endpoint can take an API key only, and a document from an old read no longer overwrites newer settings (442 follow-ups) (#3829)"},
     {"sha":"eefcbdcfacc5"},
     {"sha":"6dbe23023ff2","skills":"The eight open staging reports are fixed: reprocess only the failed records and pay again for a clean one, pdf.parse reads small files, a plain transform is typed, and plans warn when a caller waits less than a step (#3827)"},
@@ -1000,7 +1001,6 @@
     {"sha":"4da8bf55f77b"},
     {"sha":"f61829fff1e4"},
     {"sha":"7dc71f8647a5"},
-    {"sha":"2887f3ddd677"},
-    {"sha":"27f42fef525d"}
+    {"sha":"2887f3ddd677"}
   ]
 }
