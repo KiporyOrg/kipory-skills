@@ -1,7 +1,8 @@
 {
-  "source": "f55713ea93342faa0135409c3e14bd0b1ac62ad7",
+  "source": "30571261f03722700c18fff5c95478321d37f6cd",
   "since": "2026-08-20",
   "history": [
+    {"sha":"30571261f037","skills":"A file removed from a record, a vocabulary delete and a term merge name their person, and the operator app's record page lists who changed it (450 follow-ups) (#3834)"},
     {"sha":"f55713ea9334","skills":"A project's team runs the product at /admin beside the users' pages: team-only endpoints, every table managed by role, and every hand edit named (450) (#3833)"},
     {"sha":"aac34d41823d"},
     {"sha":"2f1347d1c32c","skills":"The five BMS staging reports are fixed and the customer skills say when they are stale: web.search reads as a spend with its 300 s limit, the endpoint wait warning reaches the dry run and the plan, the OpenAPI document resolves, and a report names its skills bundle (#3831)"},
@@ -1000,7 +1001,6 @@
     {"sha":"7f61e962a48a"},
     {"sha":"36ed0ddcdcd0"},
     {"sha":"0bd261970408"},
-    {"sha":"f82267978a94"},
-    {"sha":"4da8bf55f77b"}
+    {"sha":"f82267978a94"}
   ]
 }

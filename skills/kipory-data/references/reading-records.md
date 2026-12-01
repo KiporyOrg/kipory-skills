@@ -21,3 +21,7 @@ A stream field's events are not in the record's `data`. `GET /v1/records/{id}/st
 The `field=` operators are the platform's one comparison vocabulary — the same words `POST /v1/records/query`, `record.query` and link `where` clauses use: text, reference and boolean take `eq`; number takes `eq`, `gt`, `gte`, `lt`, `lte`; date takes `gt`, `gte`, `lt`, `lte` (a range is two conditions). So `field=cuisine:eq:Italian`, `field=price:lte:20`. A word the field's family does not take is a 422 naming the ones it does. The query body adds `in` (a list), which the address cannot carry. Only fields with a `filter` use can be conditions; `contract.undeclaredFields` lists the rest — a `search`-only field such as an extracted `body` appears there, which is normal, not a misconfiguration.
 
 `key=` matches the stored natural key exactly, case and all. Both sides are **trimmed** of surrounding whitespace: the stored key when the record is written, the lookup when it arrives.
+
+## Who changed a record
+
+`GET /v1/records/{id}/changes` lists one record's changes newest first: its values, its links, its terms and a file removed from it. Each says when and `by` whom: a person (`id`, `name`), a run (`runId`), an undo or a rewind (with the person who asked), `unnamed` (a key's change, or one the platform made) or `erased` (a person whose data was removed). It never holds the values a change replaced. Walk older changes with `nextCursor` as `after`.

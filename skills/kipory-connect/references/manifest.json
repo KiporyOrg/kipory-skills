@@ -723,7 +723,7 @@
       "hash": "ef542d0b5137"
     },
     "GET /v1/_ui/admin/records/{id}/changes": {
-      "hash": "21d15da0e7fb"
+      "hash": "c66c421d4930"
     },
     "GET /v1/_ui/admin/tables": {
       "hash": "6aa266a518b4"
@@ -1229,6 +1229,10 @@
     },
     "GET /v1/records/{id}": {
       "hash": "533332444c81",
+      "page": "kipory-data/references/api/records.md"
+    },
+    "GET /v1/records/{id}/changes": {
+      "hash": "8fda99a0e7ca",
       "page": "kipory-data/references/api/records.md"
     },
     "GET /v1/records/{id}/links/{relationKey}": {

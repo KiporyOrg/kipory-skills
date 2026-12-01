@@ -19,6 +19,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `GET` | [`/v1/records/{id}`](#get-v1-records-id) |  |
 | `PATCH` | [`/v1/records/{id}`](#patch-v1-records-id) |  |
 | `DELETE` | [`/v1/records/{id}`](#delete-v1-records-id) |  |
+| `GET` | [`/v1/records/{id}/changes`](#get-v1-records-id-changes) |  |
 | `GET` | [`/v1/records/{id}/links/{relationKey}`](#get-v1-records-id-links-relationkey) |  |
 | `POST` | [`/v1/records/{id}/links/{relationKey}`](#post-v1-records-id-links-relationkey) |  |
 | `DELETE` | [`/v1/records/{id}/links/{relationKey}/{peerRecordId}`](#delete-v1-records-id-links-relationkey-peerrecordid) |  |
@@ -440,6 +441,42 @@ Each item of `refused`:
 | `table` | `string` | yes | The table whose records hold the reference. |
 | `field` | `string` | yes | The field holding it. |
 | `count` | `integer` | yes | How many records it reached. |
+
+### `GET /v1/records/{id}/changes`
+
+Who changed one record, its links, its terms or its files, and when: each change's part (`record`, `link`, `term`, `file`), kind (`create`, `update`, `delete`), time and `by`: `person` (`id`, `name`), `run` (`runId`), `undo` (`runId`, and `person` when one asked), `rewind` (`person` when one asked), `erased` (a person whose data was removed) or `unnamed` (no person and no run: an API key's change, or one the platform made). Newest first, as `{ items, paging, nextCursor, prevCursor }`, walked on `after` (a `nextCursor`, older) or `before` (a `prevCursor`, newer). Never the values a change replaced. For the record itself, `GET /v1/records/{id}`; for one run that made a change, `GET /v1/runs/{runId}`; the same list for a project's team on the project's own host, `GET /v1/_ui/admin/records/{id}/changes`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The record's id. Derived from its content at creation, not minted — and NOT re-derived by an edit, so an edited record keeps the id its original content produced. |
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `after` | `string` | no | The `nextCursor` of the page before: the changes older than it. Refused together with `before`. |
+| `before` | `string` | no | The `prevCursor` of the page after: the changes newer than it. Refused together with `after`. |
+| `limit` | `integer` | no | How many changes a page answers, at most 100; default 20. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `items` | `object[]` | yes | The record's changes, its links', its terms' and its files', newest first. |
+| `paging` | `null` | yes | Always null: a record's changes keep growing, so no page count is given and no `page` jump is offered. Walk with `after`/`before`. |
+| `nextCursor` | `string \| null` | yes | Pass back as `after` for the NEXT page along the list's own ordering. NULL means there is nothing further — a short page on its own does not mean the end. |
+| `prevCursor` | `string \| null` | yes | Pass back as `before` for the page BEFORE this one. NULL means this is the first page. |
+
+Each item of `items`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `part` | `"record" \| "link" \| "term" \| "file"` | yes | Which part of the record changed: `record` its own values, `link` one of its links (to or from another record), `term` one of the terms it is filed under, `file` one of its files (removed from it). |
+| `op` | `"create" \| "update" \| "delete"` | yes | What kind of change: created, changed or deleted — for a link, stated, changed or removed; for a term, added, changed or removed; for a file, removed. |
+| `at` | `string` | yes | When it was made. |
+| `by` | `object` | yes | Who made the change. |
 
 ### `GET /v1/records/{id}/links/{relationKey}`
 

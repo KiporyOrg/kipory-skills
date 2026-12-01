@@ -35,7 +35,7 @@ POST /v1/records/query  { project, table, clauses?, order?, limit?, linked? }   
 POST /v1/tables/{id}/queries/{key}/preview?project=<node>  { asUserId?, params?, after?, before?, limit? }   one page of a table's named query as that member reads it, with its item schema; writes and charges nothing
 ```
 
-**Reading records** — `fields=` projections, `field=` and `term=` filters, the query body's `linked` records, stream events and `key=` matching: `references/reading-records.md`.
+**Reading records** — `fields=` projections, `field=` and `term=` filters, the query body's `linked` records, stream events, `key=` and who changed one: `references/reading-records.md`.
 
 **Walk and state links.**
 
