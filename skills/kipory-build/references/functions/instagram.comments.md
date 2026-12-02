@@ -27,6 +27,7 @@ Each comment has its text, author, time and likes. Replies cost far more and are
 | --- | --- | --- | --- | --- |
 | `maxItems` | integer, more than 0, at most 100 | no | `20` | How many comments to return, up to 100. ⚠️ Each page read is a separate paid request, so a higher bound costs more. |
 | `includeReplies` | boolean | no | `false` | Also return the first replies under each comment; slower. ⚠️ Costs 15 vendor credits per request instead of 1, whether or not any replies come back. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

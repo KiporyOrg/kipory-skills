@@ -23,7 +23,9 @@ Give a handle or profile link. Returns name, bio, verified and private flags, ca
 
 ## Config
 
-_No operator-tunable config._
+| Field | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

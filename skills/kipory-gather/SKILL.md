@@ -19,7 +19,7 @@ mentions.
 
 ## Before the first call
 
-- **Ask first:** `kipory find "<what to fetch>"` names the functions that do it.
+- **Ask first:** `kipory find "<what to fetch>"` names the functions that do it; Kipory's services and switching one off: `references/services.md`.
 - **Confirm the function's vendor and credential** with `GET /v1/functions/{key}`: its credential
   type, the purpose it resolves under, the bucket it shares.
 - **Decide whose key pays** before building the step, not after the invoice — `kipory-secrets`.
@@ -111,11 +111,11 @@ real browser.
 
 ## Choosing between the four ways to read a page
 
-**Choosing between the four ways to read a page** — `url.fetch`, `url.metadata`, `url.scrape` or `url.fetch-as-file`, a page read that must not come back empty, and the SSRF guard: `references/reading-a-page.md`.
+`url.fetch`, `url.metadata`, `url.scrape` or `url.fetch-as-file`, a page read that must not come back empty, and the SSRF guard: `references/reading-a-page.md`.
 
 ## Telling an outside system something: `url.send`
 
-**Telling an outside system something: `url.send`** — a write, not a read: staged once per run, possibly seen twice, on the `outbound-request` budget, signed with `sign`. No flow branches on its answer: the system calls back an endpoint settling a keyed attempt: `references/url-send.md`.
+A write, not a read: staged once per run, possibly seen twice, on the `outbound-request` budget, signed with `sign`. No flow branches on its answer: the system calls back an endpoint settling a keyed attempt: `references/url-send.md`.
 
 ## What will bite you
 

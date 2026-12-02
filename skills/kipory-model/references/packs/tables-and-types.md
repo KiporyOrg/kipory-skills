@@ -1141,8 +1141,9 @@ What the stored records do after such a write:
 - **A record keeps the shape it was stored under until it is processed again.** `expand=shape`
   counts them: the `older` count and the `unstamped` count. `POST /v1/record-reprocesses` with
   `scope: "not-current"` brings them all to the current shape, a few at a time; `validateOnly: true`
-  first answers `records` (how many it would run), an `estimate` of the cost and what it rests on,
-  and `wouldStart` (false, with the `refusal` and its `reprocessId`, the one under way, to read and
+  first answers `records` (how many it would run), an `estimate` of the cost and what it rests on
+  (with `mostPerRecord` and `mostCredits`, the worst case of the flow's own service steps under
+  their credit limits), and `wouldStart` (false, with the `refusal` and its `reprocessId`, the one under way, to read and
   stop, while another runs for the table). `scope: "failed"` takes only the records whose last
   processing failed, to run again once the flow is fixed; `scope: "all"` takes every record but a merged one.
   `POST /v1/records/{id}/reprocess` brings one. Each record is charged like a first processing:
@@ -1894,7 +1895,8 @@ reserved field name: a table cannot declare it.
 A **failed** record's read (`GET /v1/records`, `GET /v1/records/{id}`, `POST /v1/records/query`)
 also carries `failure` beside `status`: how its latest processing run failed, in the shape the run
 reads serve as `closing.failure`: its class, its owner, whether it is retryable, the attempt, the
-step when one failed (otherwise the `cause` that closed it, and the `refusedWrite` when its changes
+step when one failed (its `phase` reads `account-not-connected` when the step's service needs an account
+nobody connected; otherwise the `cause` that closed it, and the `refusedWrite` when its changes
 were refused when they were saved), and a `reason` when the refusal is one a caller may read (such as
 the rule a function named, `RECORD_READ_HAS_MORE`, or `project-mail-cap-reached`, or `recipient-not-an-address` when a mail step was given a recipient
 that is no email address, `more-than-one-recipient` when it was given a list, or `recipient-is-a-test-user` when it was given a test user's address), a `limitKey` when a limit refused it, and a `flowKey` when the table's processing flow has no steps yet (`FLOW_NOT_AUTHORED`). It is null on a record that is not `failed`, and for a failure recorded before

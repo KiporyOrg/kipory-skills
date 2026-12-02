@@ -115,7 +115,17 @@ Each bullet is a trap met while bringing data in from outside: what happens, and
   deployment's: read them from `GET /v1/nodes/{nodeId}/vendor-prices` and compare the vendors
   for the number of posts one poll returns. Name the cheaper one in the step's `vendor.use`,
   and leave `vendor.switch` at `never` if a failure there should not be answered — and billed —
-  by another vendor. A run's
+  by another vendor.
+- **By default a step tries ONE provider; every provider it tries is charged, at its own price — a
+  try that finds nothing only when that provider bills an empty result, and an error never.** A step that sets `vendor.switch` (other than `never`) may
+  move on: when the function's card shows a `range`, Kipory then tries its providers in order
+  until one answers, up to `range.tries`, and each try is a charge of its own. `GET /v1/runs/{runId}/spend` lists a step's charges
+  per vendor, `misses` counting the tries that answered nothing usable. To pay for one try only,
+  leave `vendor.switch` out (or `never`); name a provider in `vendor.use` to choose which. To cap
+  what one step's tries may spend, set `vendor.maxCredits` (whole credits): before each try the
+  step checks that the try would not take it past the limit, and if it would, it stops with
+  `STEP_CREDIT_LIMIT` and makes no request. The plan's `costs` and the dry run of a bulk reprocess
+  (`estimate.mostPerRecord`) show the worst case under the limit before anything runs. A run's
   step detail names the vendor that served it in `servedBy`, or the one it ended on in `failedOn`
   when none returned items or the step failed on that vendor (a refused key), a cached answer
   included (footnote ¹).

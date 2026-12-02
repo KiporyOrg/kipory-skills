@@ -27,6 +27,7 @@ Give a handle or profile link. Each video has its caption, time, cover and engag
 | --- | --- | --- | --- | --- |
 | `maxItems` | integer, more than 0, at most 100 | no | `20` | How many videos to return, up to 100. ⚠️ Each page read is a separate paid request, so a higher bound costs more. |
 | `region` | string | no | — | Two-letter country to read from; try it when posts come back empty. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

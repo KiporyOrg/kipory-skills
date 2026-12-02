@@ -42,7 +42,7 @@ exports/q2-headcount.csv (text/csv)
 Output:
 
 ```
-team,engineers,slack_capacity
+team,engineers,spare_capacity
 ingestion,4,0.5
 search,3,1.0
 storage,2,0.0

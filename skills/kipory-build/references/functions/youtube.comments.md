@@ -27,6 +27,7 @@ Top-level comments, most liked or newest first. Each has its text, author, likes
 | --- | --- | --- | --- | --- |
 | `maxItems` | integer, more than 0, at most 100 | no | `20` | How many comments to return, up to 100. ⚠️ Each page read is a separate paid request, so a higher bound costs more. |
 | `sort` | `top` \| `newest` | no | `"top"` | Most liked first, or newest first. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

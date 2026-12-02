@@ -26,6 +26,7 @@ Accounts come in Instagram's order. The first ten also carry bio, category, flag
 | Field | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `maxItems` | integer, more than 0, at most 100 | no | `20` | How many accounts to return, up to 100. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

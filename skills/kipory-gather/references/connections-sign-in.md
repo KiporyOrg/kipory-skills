@@ -62,11 +62,11 @@ again at once.
 **After it is signed in, Kipory renews it on its own.** What can still happen, by `status`:
 
 - `needs-reconnect` ("Sign in again"): the server refused the saved sign-in. Steps fail
-  `connection-needs-sign-in`, not retried, and the alert "Connected API needs a sign-in", raised
+  `account-needs-reconnect`, not retried, and the alert "Connected API needs a sign-in", raised
   where the connection is held, names it. A person signs in again at `signIn.url` (a client-credentials connection: send
   its client again, as above). A refresh is 409 `needs-sign-in` until then.
 - `needs-more-access` ("More access needed"): a step needed permissions the sign-in did not give;
-  it failed `connection-needs-more-access`, naming them. Signing in again asks for them too.
+  it failed `account-needs-more-access`, naming them. Signing in again asks for them too.
 - `sign-in-unreachable` ("Can't reach sign-in"): the server's sign-in did not answer (down, a 5xx,
   a 429). Nothing is lost: flows run on the current access while it lasts, then fail
   `sign-in-unreachable` and are retried. Three days of it is `needs-reconnect`.

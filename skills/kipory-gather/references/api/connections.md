@@ -21,6 +21,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `PATCH` | [`/v1/nodes/{nodeId}/connections/{slug}/daily-tests`](#patch-v1-nodes-nodeid-connections-slug-daily-tests) |  |
 | `POST` | [`/v1/nodes/{nodeId}/connections/{slug}/refresh`](#post-v1-nodes-nodeid-connections-slug-refresh) |  |
 | `GET` | [`/v1/oauth/callback`](#get-v1-oauth-callback) |  |
+| `GET` | [`/v1/oauth/callback/{family}`](#get-v1-oauth-callback-family) |  |
 | `GET` | [`/v1/oauth/client-metadata.json`](#get-v1-oauth-client-metadata-json) |  |
 
 ### `GET /v1/nodes/{nodeId}/connections`
@@ -387,7 +388,26 @@ Shape 2, with `connection`, `lock`, `changeIds`:
 
 ### `GET /v1/oauth/callback`
 
-Where a connection's sign-in server sends the person back. Kipory checks the sign-in was started by this same signed-in person within ten minutes and came from the server it went to, redeems the code, keeps the sign-in in the organization's vault, then adds the server's functions, and redirects to the connection's page in the app with `?signed-in=1` (`&changed=1` when it now acts as another account, `&cleared=1` when the organization's alert for it closes) or `?error=<code>`: `access-denied`, `expired`, `other-user`, `wrong-server`, `no-refresh`, `token-refused`, `not-admin`, `save-failed`, `import-failed` (`&reason=`), `server-error`. Nothing is kept on an error but `import-failed`'s sign-in. Not called by an agent: a sign-in starts at `POST /v1/nodes/{nodeId}/connections/{slug}/authorizations`.
+Where a connection's sign-in server sends the person back. A person's own account on a connection the project uses with each person's own account continues on the project's host, as a family's does. Otherwise Kipory checks the sign-in was started by this same signed-in person within ten minutes and came from the server it went to, redeems the code, keeps the sign-in in the organization's vault, then adds the server's functions, and redirects to the connection's page in the app with `?signed-in=1` (`&changed=1` when it now acts as another account, `&cleared=1` when the organization's alert for it closes) or `?error=<code>`: `access-denied`, `expired`, `other-user`, `wrong-server`, `no-refresh`, `token-refused`, `not-admin`, `save-failed`, `import-failed` (`&reason=`), `server-error`. Nothing is kept on an error but `import-failed`'s sign-in. Not called by an agent: a sign-in starts at `POST /v1/nodes/{nodeId}/connections/{slug}/authorizations`.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `state` | `string` | no | The pending sign-in, as Kipory sent it to the server. |
+| `code` | `string` | no | The authorization code, on success. |
+| `iss` | `string` | no | The server's issuer (RFC 9207): it must be the one the sign-in went to. |
+| `error` | `string` | no | The server's OAuth error, when it did not sign in. |
+
+### `GET /v1/oauth/callback/{family}`
+
+Where a sign-in family's provider sends the browser back (one address per family, the one to register in your own app). A person's sign-in continues on the project's own host, where their session is checked before anything is redeemed; an admin's sign-in of the project's or organization's account is kept here, then the browser lands on the app with `?signed-in=1` or `?error=<code>`: `expired`, `wrong-server`, `other-user`, `not-admin`, `access-denied`, `token-refused`, `no-refresh`, `identity-failed`, `capture-failed`, `save-failed`, `server-error`, `sign-in-switched-off`. Not called by an agent.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `family` | `string` | yes | The sign-in family's slug, lower-kebab, at most 40: what a service names in `signIn.family`, and the last segment of its callback address `/v1/oauth/callback/<family>`. |
 
 **Query**
 

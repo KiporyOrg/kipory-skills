@@ -450,7 +450,9 @@ Three kinds, exactly one per endpoint:
   recipient that is no email address, `more-than-one-recipient` for one given a list, or `recipient-is-a-test-user` for one given a test user's
   address, and a `limitKey` when a limit
   refused it (schedules (capability pack `schedules` — `GET /v1/capability-packs/schedules`) lists the classes and the reasons). On a failed step `error` names it
-  by its key and its code — _The flow failed at step "search": timeout._ — never the function's own words. A run
+  by its key and its code — _The flow failed at step "search": timeout._ — never the function's own words. A step
+  on a service that signs in, with no account connected for it (or run for no person), fails 502 `FLOW_FAILED`
+  with `details.phase: "account-not-connected"`, the code an app acts on: connect the account. A run
   stopped from outside names, in `failure`, the clock that stopped it (`deadline`: `name` and `limitMs`) and the
   steps that were running (`runningSteps`). A
   synchronous call whose failure is the platform's own answers 503 with `Retry-After`, not 502.

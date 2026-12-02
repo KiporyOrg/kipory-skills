@@ -38,9 +38,13 @@
 //   preview <flow> [--as <user|nobody|me>] [--input <json>] [--apply] [--fan-out-cap <n|uncapped>]
 //                              run a flow in the sandbox, print each write
 //   preview --schedule <key> [--input <json>] [--apply]   a schedule's flow, as it fires
-//   find <words…> [--report]   can Kipory do this? Kipory's functions and your connections'
-//                              that do it, or an honest "cannot" with the nearest, naming
-//                              a service you have not connected (--report files the miss)
+//   find <words…> [--report]   can Kipory do this? the functions that do it, under "Ready
+//                              now" and "Needs setup" (each with what it lacks and where to
+//                              fix it), or an honest "cannot" with the nearest, naming a
+//                              service Kipory does not have (--report files the miss)
+//   services [<slug>]          every service: what it does, the account it runs on, its
+//                              lowest price, its functions and whether this project can use
+//                              it now; with a slug, its functions, each with what it needs
 //   docs <words…>              the best-matching section of these skills
 //
 // <doc> is a .json or .yaml file, or a .mjs/.js file whose standard output is
@@ -2687,12 +2691,14 @@ const printCaps = async (runId, run) => {
 
 /**
  * "Can Kipory do X?" in one call: the capability search route answers the
- * functions that do it in two lanes — Kipory's functions, then the project's
- * connections, each ranked within itself — each with a ready step, or
- * `cannot` with each lane's nearest and a report to file. An ask naming a
- * service the project has not connected is `cannot` naming it
- * (`notConnected`), with no report. Its `text` is the whole answer, both
- * lanes under their headings, written to be read.
+ * functions that do it in two lanes — `ready` (the project can run them now)
+ * then `setup` (each with its first missing need and its fix) — or `cannot`
+ * with each lane's nearest and a report to file. A service named that Kipory
+ * does not have is `unavailable` `not-in-catalog` (reported), with no other
+ * service's functions offered in its place (ruling 26); one the project
+ * switched off is `switched-off`, the project's to switch back on, with no
+ * report. Its `text` is the whole answer, the lanes under their headings,
+ * written to be read: this command prints it as it comes.
  */
 const find = async (query) => {
   const q = query.join(" ").trim();
@@ -2717,8 +2723,8 @@ const find = async (query) => {
     if (answer?.verdict !== "cannot" || !answer?.report) {
       if (!asJson)
         out(
-          (answer?.notConnected?.length ?? 0) > 0
-            ? "(not connected: connect the service instead of reporting)"
+          (answer?.unavailable ?? []).some((u) => u?.why === "switched-off")
+            ? "(switched off: switch it back on instead of reporting)"
             : "(found: nothing to report)",
         );
       return;
@@ -2726,6 +2732,110 @@ const find = async (query) => {
     ok(await api("POST", "/v1/reports", answer.report), "filing the report");
     if (!asJson) out("reported: this miss is filed for the Kipory team");
   }
+};
+
+// ── services ────────────────────────────────────────────────────────────────
+
+const SERVICE_ACCOUNT = {
+  none: "no account",
+  kipory: "Kipory's account",
+  "own-key": "your key",
+  "sign-in": "sign-in",
+  mixed: "mixed",
+};
+
+/** A price as the directory gives it: credits per call, or per 100 items. */
+const fromWords = (from) => {
+  if (!from) return "compute only";
+  const n = Number(Number(from.credits).toFixed(3));
+  return `from ${n} credit${n === 1 ? "" : "s"} per ${from.per === "call" ? "call" : `${from.perCount} items`}`;
+};
+
+/** A line's or a card's state for this project: ready, or the one thing missing. */
+const hereWords = (here) =>
+  !here ? "" : here.state === "ready" ? "ready" : (here.says ?? here.state);
+
+const serviceLineOf = (s) =>
+  [
+    `${s.slug} — ${s.summary}`,
+    ...(s.kind === "connection" ? ["your connection"] : []),
+    SERVICE_ACCOUNT[s.account] ?? s.account,
+    fromWords(s.from),
+    ...(typeof s.functions === "number"
+      ? [`${s.functions} function${s.functions === 1 ? "" : "s"}`]
+      : []),
+    ...(s.here ? [hereWords(s.here)] : []),
+  ].join(" · ");
+
+/** A function's line under its service: key, title, what it does outside, what it lacks. */
+const serviceFunctionLineOf = (f) => {
+  const here = f.needs?.here;
+  const first = here?.missing?.[0];
+  const state =
+    here === undefined
+      ? ""
+      : here.state === "ready"
+        ? "ready"
+        : first
+          ? `needs: ${first.says} ${first.fix?.text ?? ""}`.trimEnd()
+          : here.says;
+  return [
+    `  ${f.key} — ${f.title}`,
+    ...(f.needs?.effect?.says ? [f.needs.effect.says] : []),
+    ...(f.needs?.cost?.says ? [f.needs.cost.says] : []),
+    ...(state ? [state] : []),
+  ].join(" · ");
+};
+
+/** Every page of a keyset list: `nextCursor` back as `after` until there is none. */
+const everyPage = async (path, what, list, missing) => {
+  const items = [];
+  let first;
+  let after;
+  for (let page = 0; page < 100; page++) {
+    const query = new URLSearchParams({ project: await projectId() });
+    if (after) query.set("after", after);
+    const res = await api("GET", `${path}?${query}`);
+    if (res.status === 404 && missing) throw refused(missing);
+    const answer = ok(res, what);
+    first ??= answer;
+    items.push(...(answer?.[list] ?? []));
+    after = answer?.nextCursor;
+    if (!after) break;
+  }
+  return { first, items };
+};
+
+/**
+ * The service directory (`GET /v1/services`), or one service and its
+ * functions with what each needs (`GET /v1/services/{slug}`), every page.
+ */
+const services = async (slug) => {
+  if (slug === undefined) {
+    const { items } = await everyPage(
+      "/v1/services",
+      "reading the services",
+      "services",
+    );
+    if (asJson) return out(JSON.stringify({ services: items }, null, 2));
+    if (items.length === 0) return out("no services yet");
+    for (const s of items) out(serviceLineOf(s));
+    out("");
+    out(
+      "a service's functions, each with what it needs: kipory services <slug>",
+    );
+    return;
+  }
+  const { first, items } = await everyPage(
+    `/v1/services/${encodeURIComponent(slug)}`,
+    `reading the service ${slug}`,
+    "functions",
+    `no service ${slug} here: kipory services lists them, or kipory find "<what>"`,
+  );
+  if (asJson)
+    return out(JSON.stringify({ ...first, functions: items }, null, 2));
+  out(serviceLineOf({ ...first, functions: items.length }));
+  for (const f of items) out(serviceFunctionLineOf(f));
 };
 
 // ── connect ─────────────────────────────────────────────────────────────────
@@ -3074,6 +3184,7 @@ const COMMAND_FLAGS = {
   report: [],
   docs: ["more", "full"],
   find: ["report"],
+  services: [],
   tools: [],
 };
 /** Flags no command reads together: one of each pair is ignored otherwise. */
@@ -3135,6 +3246,8 @@ const main = async () => {
       return preview(rest[0]);
     case "find":
       return find(rest);
+    case "services":
+      return services(rest[0]);
     case "connect":
       return connect();
     case "report":

@@ -1112,7 +1112,15 @@ sets none runs with the function's own behaviour.
   first (null: the platform's order), and `switch`, when the step may move to the next:
   `never` (the default), `when-kipory-account-fails` or `when-vendor-fails`. A vendor that cannot keep
   the step's settings is refused (`VENDOR_DOES_NOT_COVER`); on a function whose vendors the platform does
-  not route between the setting is refused (`STEP_VENDOR_SETTING_UNUSED`).
+  not route between the setting is refused (`STEP_VENDOR_SETTING_UNUSED`). `maxCredits` caps
+  what one run of the step may spend, in whole credits, its own `tries` included (else the
+  platform's limit for the function, or none): before each request (each page, each element) the
+  step checks the most that request can cost would not take it past the limit, and if it would, it
+  stops (`STEP_CREDIT_LIMIT`) with nothing more sent, billing what it already spent. The limit
+  bounds what Kipory admits: a provider that reports more units than its declared maximum is
+  billed its own count, past the limit too. A re-run of
+  the record or the trigger is a new run with a limit of its own. The plan's `costs` show each
+  step's worst case under its limit.
 - **`onTransient`** — `fail` | `retry-later`: what a vendor's passing failure (a timeout, a rate limit,
   a vendor down) does. `retry-later` runs it again later; it acts only on a run a schedule or trigger
   started — an endpoint's caller is waiting, so that run fails at once.

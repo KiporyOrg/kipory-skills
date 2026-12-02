@@ -32,7 +32,7 @@ Public: no credential needed.
 | `kipory` | `13` | yes | The document format version. Required, first. A version this build does not read is refused with `DOCUMENT_VERSION_UNSUPPORTED`. |
 | `basedOn` | `string` | no | The read this document was made from: `<nodeId>@<version>`, the project it was exported from and that project's version then. The export writes it (not in its `plain` form); keep it in the file. A plan with no `basedOn` query reads it here, so a change made after your read is never overwritten silently. Planned on another project it is refused (422 `VALIDATION_FAILED`, `details.reason` `BASED_ON_OTHER_PROJECT`): to apply the file there, plan it with that project's current version as `?basedOn=<version>`. |
 | `project` | `object` | no | The project's own settings. Optional in a partial document. |
-| `requires` | `object` | no | What the project needs from its organization and vault: derived on export, checked on plan, never applied. A missing connection is an error; a missing secret or address, a differing fingerprint or an entry nothing uses is a warning. |
+| `requires` | `object` | no | What the project needs from its organization and vault: derived on export and checked on plan. Only whose account each service and connection uses (`services`, `connections.<slug>.account`) is stored at apply; the rest is never applied. A missing connection is an error; a missing secret or address, a differing fingerprint or an entry nothing uses is a warning. |
 | `types` | `object` | no | Types, each written as its JSON Schema, keyed by key. The reserved key `prune: true` removes every row of this map the document does not name; absence alone never deletes. |
 | `tables` | `object` | no | Tables, keyed by key. The reserved key `prune: true` removes every row of this map the document does not name; absence alone never deletes. |
 | `relations` | `object` | no | Relations, each stating its ends (`from` and `to`, or `between`), keyed by key. The reserved key `prune: true` removes every row of this map the document does not name; absence alone never deletes. |
@@ -145,6 +145,7 @@ Apply a kept plan: `{planId, note}`, the plan from `POST …/document/plan` with
 | `contractChanges` | `object[]` | yes | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`. |
 | `acceptBreaksNotNeeded` | `object` | no | Names in `acceptBreaks` that were not needed: their contract does not break. They do not refuse the write; drop them next time. |
 | `brokenPages` | `string[]` | no | The written pages of the `ui` section that are broken in the state this plan leaves: each still uses an endpoint, input or field the project no longer has, and visitors see it as unavailable until a plan makes it whole. A plan that breaks one is refused until `acceptBreaks.pages` names it. Absent when the project has no written page. |
+| `costs` | `object[]` | no | On a plan: each function the document's steps call that runs on Kipory's account at a price, once, with the steps that call it. Absent when none does. |
 | `permissions` | `object` | no | What the caller's role lets an apply of this document do. |
 | `applied` | `true` | yes | The plan is now the project's configuration. Also true when it changed nothing — nothing was written, and the project already says what the document says. |
 | `appliedVersion` | `string` | yes | The project's structure version after the apply and the writes it owed after its commit (seeding or relabelling a vocabulary's terms, each a version of its own): above `version` when anything moved — by more than one when such writes ran — and equal to it when nothing did. When someone else's write landed among those, it is the apply's own version. |
@@ -240,6 +241,16 @@ Each item of `contractChanges`:
 | `accepted` | `boolean` | yes | `true` when the row breaks and the write's `acceptBreaks` names it. |
 | `consequences` | `object[]` | no | On a table's row: what the change does to the table's stored records, each with a count. The write carries each one out. A count never refuses the write; one consequence can: a `stream-migration` on a table whose stream is already being migrated is refused with 409 `STREAM_MIGRATING`. Absent on an endpoint's row and when nothing stored is affected. |
 
+Each item of `costs`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `function` | `string` | yes | The function's key. |
+| `steps` | `string[]` | yes | Every step that calls it, as `<flow>.<step>`. |
+| `price` | `object \| "unknown"` | yes | Its price on Kipory's account; `unknown` when it is metered and has no price yet. |
+| `mostPerRun` | `number \| null` | yes | The most credits one run of these steps can cost on Kipory's account: each step's most, times its `each` or `repeat` bound; null when any of those is not known. |
+| `says` | `string` | yes | The cost, in one sentence. |
+
 ### `POST /v1/projects/{nodeId}/document/plan`
 
 What applying this document would change — the rows that change, each update field by field — and how the health of the flows it reaches moves; nothing in the project is written. It binds to the read you made the document from: `basedOn` from the query, else the `basedOn` the export wrote into the document as `<nodeId>@<version>` (a plan you mean to apply needs one, or it is a 422 — except on a project still as created, whose export states nothing but its own name, where it binds to the version it was planned on). A document read from another project is refused 422 `VALIDATION_FAILED` with `details.reason` `BASED_ON_OTHER_PROJECT`, naming both projects; to apply it here, plan it with this project's current version as `?basedOn=<version>`. Elements it changes that someone else changed after that read are listed under `moved`, with who, why and what, and make `ok` false. The answer's `planId` is what you apply with `POST /v1/projects/{nodeId}/document`, and `GET …/document/plans/{planId}` reads it back. `keep=false` plans a preview and keeps nothing. A read older than the history the project keeps is 409 `PLAN_STALE`. A row the plan rehearses held by another write for more than a second, or more plans of the project at once than it works out together, is 409 `DESIGN_BUSY` with `Retry-After`: your read is still good, send the same plan again after it. A caller who may not apply (below EDITOR) gets what the document would change and `DOCUMENT_APPLY_FORBIDDEN`, not rehearsed or judged. The plan lists in `contractChanges` every endpoint and table whose callers' contract the document changes, judged once over the state it leaves; a break the document's top-level `acceptBreaks` does not name is a `CONTRACT_BREAK_NOT_ACCEPTED` finding, a break by a caller below ADMIN is a `CONTRACT_BREAK_FORBIDDEN` finding whatever it names, a name the project does not have is a `VALIDATION_FAILED` finding, and `permissions.mayAcceptBreaks` says whether you may accept. To change one row, its own write is simpler (`PATCH /v1/flows/{id}`, `POST /v1/flows/{id}/steps/edit`, …), and each takes `validateOnly` for the same kind of dry run on that one row; pick this when several rows must change together and be judged as one.
@@ -284,6 +295,7 @@ _No fields._
 | `contractChanges` | `object[]` | yes | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`. |
 | `acceptBreaksNotNeeded` | `object` | no | Names in `acceptBreaks` that were not needed: their contract does not break. They do not refuse the write; drop them next time. |
 | `brokenPages` | `string[]` | no | The written pages of the `ui` section that are broken in the state this plan leaves: each still uses an endpoint, input or field the project no longer has, and visitors see it as unavailable until a plan makes it whole. A plan that breaks one is refused until `acceptBreaks.pages` names it. Absent when the project has no written page. |
+| `costs` | `object[]` | no | On a plan: each function the document's steps call that runs on Kipory's account at a price, once, with the steps that call it. Absent when none does. |
 | `permissions` | `object` | no | What the caller's role lets an apply of this document do. |
 
 Each item of `changes`:
@@ -377,6 +389,16 @@ Each item of `contractChanges`:
 | `accepted` | `boolean` | yes | `true` when the row breaks and the write's `acceptBreaks` names it. |
 | `consequences` | `object[]` | no | On a table's row: what the change does to the table's stored records, each with a count. The write carries each one out. A count never refuses the write; one consequence can: a `stream-migration` on a table whose stream is already being migrated is refused with 409 `STREAM_MIGRATING`. Absent on an endpoint's row and when nothing stored is affected. |
 
+Each item of `costs`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `function` | `string` | yes | The function's key. |
+| `steps` | `string[]` | yes | Every step that calls it, as `<flow>.<step>`. |
+| `price` | `object \| "unknown"` | yes | Its price on Kipory's account; `unknown` when it is metered and has no price yet. |
+| `mostPerRun` | `number \| null` | yes | The most credits one run of these steps can cost on Kipory's account: each step's most, times its `each` or `repeat` bound; null when any of those is not known. |
+| `says` | `string` | yes | The cost, in one sentence. |
+
 ### `GET /v1/projects/{nodeId}/document/plans/{planId}`
 
 A plan kept by `POST …/document/plan`, as it answered, with whether it was applied and when it expires — for a reviewer reading what an agent planned. Apply it with `POST /v1/projects/{nodeId}/document` and its `planId`.
@@ -410,6 +432,7 @@ A plan kept by `POST …/document/plan`, as it answered, with whether it was app
 | `contractChanges` | `object[]` | yes | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`. |
 | `acceptBreaksNotNeeded` | `object` | no | Names in `acceptBreaks` that were not needed: their contract does not break. They do not refuse the write; drop them next time. |
 | `brokenPages` | `string[]` | no | The written pages of the `ui` section that are broken in the state this plan leaves: each still uses an endpoint, input or field the project no longer has, and visitors see it as unavailable until a plan makes it whole. A plan that breaks one is refused until `acceptBreaks.pages` names it. Absent when the project has no written page. |
+| `costs` | `object[]` | no | On a plan: each function the document's steps call that runs on Kipory's account at a price, once, with the steps that call it. Absent when none does. |
 | `permissions` | `object` | no | What the caller's role lets an apply of this document do. |
 | `state` | `"open" \| "applied"` | yes | `open` until it is applied; an applied plan cannot be applied again. |
 | `plannedBy` | `string` | yes | Who planned it: `user:<id>`, `key:<id>`. |
@@ -507,6 +530,16 @@ Each item of `contractChanges`:
 | `accepted` | `boolean` | yes | `true` when the row breaks and the write's `acceptBreaks` names it. |
 | `consequences` | `object[]` | no | On a table's row: what the change does to the table's stored records, each with a count. The write carries each one out. A count never refuses the write; one consequence can: a `stream-migration` on a table whose stream is already being migrated is refused with 409 `STREAM_MIGRATING`. Absent on an endpoint's row and when nothing stored is affected. |
 
+Each item of `costs`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `function` | `string` | yes | The function's key. |
+| `steps` | `string[]` | yes | Every step that calls it, as `<flow>.<step>`. |
+| `price` | `object \| "unknown"` | yes | Its price on Kipory's account; `unknown` when it is metered and has no price yet. |
+| `mostPerRun` | `number \| null` | yes | The most credits one run of these steps can cost on Kipory's account: each step's most, times its `each` or `repeat` bound; null when any of those is not known. |
+| `says` | `string` | yes | The cost, in one sentence. |
+
 ### `GET /v1/projects/{nodeId}/document/summary`
 
 What a project holds, in one compact line per type, table, relation, view, flow, endpoint, trigger and schedule — the first read for a session that starts on an existing project, a few KB where the whole document runs to hundreds. For whole rows read `GET …/document` (all of it, or `?section=`); to change the project plan a document with `POST …/document/plan`. The address the project's own endpoints answer at is `baseUrl` on `GET /v1/grant`.
@@ -526,7 +559,7 @@ What a project holds, in one compact line per type, table, relation, view, flow,
 
 ### `GET /v1/projects/{nodeId}/requires`
 
-What the project needs from its organization and vault, read off its flows' steps: every connection and operation they call (`<slug>.<operation>`) and every stored secret they name (`<type>/<purpose>`), each present or missing, with the flows and steps that need it, and how many are missing. A connection's `source` and `url` are answered only to a reader at VIEWER on the organization (as `GET /v1/nodes/{organization}/connections`); otherwise both are null. The same entries the document's `requires` section derives on `GET /v1/projects/{nodeId}/document`; a missing connection is made with `POST /v1/nodes/{organization}/connections`, a missing secret stored with `POST /v1/secrets`.
+What the project needs from its organization and vault, read off its flows' steps: every connection and operation they call (`<slug>.<operation>`) and every stored secret they name (`<type>/<purpose>`), each present or missing, and every one of Kipory's services that signs in which they call, with whose account it is used on (each person's own or the project's, as `requires.services` declares or the service defaults), with the flows and steps that need it, and how many are missing. A connection's `source` and `url` are answered only to a reader at VIEWER on the organization (as `GET /v1/nodes/{organization}/connections`); otherwise both are null. The same entries the document's `requires` section derives on `GET /v1/projects/{nodeId}/document`; a missing connection is made with `POST /v1/nodes/{organization}/connections`, a missing secret stored with `POST /v1/secrets`.
 
 **Path parameters**
 
@@ -543,6 +576,7 @@ What the project needs from its organization and vault, read off its flows' step
 | `missing` | `integer` | yes | How many entries below are missing: a connection, an operation, a secret or a sending address. Zero when the project has everything it needs. |
 | `connections` | `object[]` | yes | The connections the steps call (`<slug>.<operation>`): the organization's, and any function no code or connection serves, read as a missing connection by its first word. |
 | `secrets` | `object[]` | yes | The vault entries the steps name. |
+| `services` | `object[]` | yes | The catalog services the steps call: each function with whether the project can run it now (446) and, for a service that signs in, whose account it is used on (445). |
 | `emailAddresses` | `object[]` | yes | The sending addresses the steps name beyond the project's default one, by sender. |
 
 Each item of `connections`:
@@ -562,6 +596,18 @@ Each item of `secrets`:
 | `entry` | `string` | yes | The vault entry as `<type>/<purpose>`. |
 | `present` | `boolean \| null` | yes | Whether it is stored and switched on for the project or an organization above it; null when that could not be read. |
 | `usedBy` | `object[]` | yes | The steps that name it. |
+
+Each item of `services`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `slug` | `string` | yes | The service's slug. |
+| `functions` | `object[]` | yes | 446: the service's functions the steps call, by key, each with whether the project can run it now. |
+| `family` | `string \| null` | yes | 445: the sign-in family it signs in by (`parcel`); null for a service that does not sign in. |
+| `account` | `"user" \| "project" \| null` | yes | 445: whose account it is used on — each person's own (`user`) or the project's (`project`); null for a service that does not sign in. |
+| `app` | `"own" \| "kipory" \| null` | yes | 445: the sign-in app the project declared for it; null: the family's default, or no sign-in. |
+| `declared` | `boolean` | yes | 445: whether the project declared the mode (`requires.services`); false: the service's default. |
+| `usedBy` | `object[]` | yes | The steps that call its functions. |
 
 Each item of `emailAddresses`:
 

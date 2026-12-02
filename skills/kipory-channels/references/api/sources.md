@@ -12,6 +12,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | --- | --- | --- |
 | `GET` | [`/v1/sources`](#get-v1-sources) |  |
 | `GET` | [`/v1/sources/{id}`](#get-v1-sources-id) |  |
+| `POST` | [`/v1/sources/{id}/signing-secret`](#post-v1-sources-id-signing-secret) |  |
 | `GET` | [`/v1/sources/providers`](#get-v1-sources-providers) |  |
 
 ### `GET /v1/sources`
@@ -23,7 +24,7 @@ List one project's sources (`?project=<nodeId>`, optionally one `provider`): wha
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `project` | `string` | yes | Node id of the project to list sources for. |
-| `provider` | `"telegram" \| "webhook" \| "postgres" \| "apify"` | no | Only sources of this provider. |
+| `provider` | `"telegram" \| "webhook" \| "postgres" \| "apify" \| "service"` | no | Only sources of this provider. |
 | `limit` | `integer` | no | How many sources to return, newest first. Defaults to 100, capped at 200. |
 
 **Response `200`**
@@ -38,7 +39,7 @@ Each item of `sources`:
 | --- | --- | --- | --- |
 | `id` | `string` | yes | Unique id of the source — what `{id}` routes address. |
 | `project` | `string` | yes | Node id of the owning project. |
-| `provider` | `"telegram" \| "webhook" \| "postgres" \| "apify"` | yes | Which kind of source this is. Permanent — a patch cannot change it. |
+| `provider` | `"telegram" \| "webhook" \| "postgres" \| "apify" \| "service"` | yes | Which kind of source this is. Permanent — a patch cannot change it. |
 | `key` | `string` | yes | Your identifier for this source within the project and provider, slugified from what it watches when you do not supply one. Permanent. |
 | `label` | `string \| null` | yes | Display text, editable at any time — or null when nobody has labelled this source. |
 | `config` | `object` | yes | The provider's own configuration. Which shape applies is decided by the source's `provider`. |
@@ -49,6 +50,7 @@ Each item of `sources`:
 | `holders` | `object` | yes | Who keeps this source watched. A source nothing holds is switched off. |
 | `heardBy` | `string[]` | yes | The keys of the enabled triggers that hear this source without holding it: their `watch` is null on its provider's own events, so they hear every source of that provider the project watches. |
 | `lastRunId` | `string \| null` | yes | The run that last created, switched on or switched off this source through `source.watch` / `source.unwatch` — or null when no run has. Look it up with `/v1/runs/{runId}`. |
+| `incoming` | `object \| null` | no | For a `service` or `webhook` source (449): how the calls it hears stand. Absent or null for every other provider. |
 | `createdAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
 | `updatedAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
 
@@ -68,7 +70,7 @@ Read one source, with its health, who holds it (`holders`) and the triggers that
 | --- | --- | --- | --- |
 | `id` | `string` | yes | Unique id of the source — what `{id}` routes address. |
 | `project` | `string` | yes | Node id of the owning project. |
-| `provider` | `"telegram" \| "webhook" \| "postgres" \| "apify"` | yes | Which kind of source this is. Permanent — a patch cannot change it. |
+| `provider` | `"telegram" \| "webhook" \| "postgres" \| "apify" \| "service"` | yes | Which kind of source this is. Permanent — a patch cannot change it. |
 | `key` | `string` | yes | Your identifier for this source within the project and provider, slugified from what it watches when you do not supply one. Permanent. |
 | `label` | `string \| null` | yes | Display text, editable at any time — or null when nobody has labelled this source. |
 | `config` | `object` | yes | The provider's own configuration. Which shape applies is decided by the source's `provider`. |
@@ -79,8 +81,33 @@ Read one source, with its health, who holds it (`holders`) and the triggers that
 | `holders` | `object` | yes | Who keeps this source watched. A source nothing holds is switched off. |
 | `heardBy` | `string[]` | yes | The keys of the enabled triggers that hear this source without holding it: their `watch` is null on its provider's own events, so they hear every source of that provider the project watches. |
 | `lastRunId` | `string \| null` | yes | The run that last created, switched on or switched off this source through `source.watch` / `source.unwatch` — or null when no run has. Look it up with `/v1/runs/{runId}`. |
+| `incoming` | `object \| null` | no | For a `service` or `webhook` source (449): how the calls it hears stand. Absent or null for every other provider. |
 | `createdAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
 | `updatedAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+
+### `POST /v1/sources/{id}/signing-secret`
+
+A webhook source's address and a new signing secret, answered once: the first ask mints both, every later one rotates the secret (the one it replaces keeps verifying for 24 hours) and keeps the address. No read shows the secret again. The source itself comes from a trigger's `watch: [{ name }]` on `webhook/received` (`POST /v1/triggers`); reading it is `GET /v1/sources/{id}`. 422 for a source of another provider. EDITOR.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The source's id, as returned when it was created or listed. |
+
+**Request body**
+
+_No fields._
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `url` | `string` | yes | The address to give the sender: `<api>/hooks/<address>`. A call there signed with `secret` (Standard Webhooks by default, or the source's `verify` rule) records one `webhook/received` event. |
+| `address` | `string` | yes | The address alone: 32 characters of lowercase base32. |
+| `secret` | `string` | yes | The signing secret, `whsec_…`. Shown this once; no read shows it again. Asking again rotates it. |
+| `rotated` | `boolean` | yes | Whether this replaced a secret the source already had. |
+| `previousValidUntil` | `string \| null` | yes | Until when the replaced secret still verifies (24 hours); null when none was replaced. |
 
 ### `GET /v1/sources/providers`
 
@@ -105,7 +132,7 @@ Each item of `providers`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `id` | `"telegram" \| "webhook" \| "postgres" \| "apify"` | yes | The provider — what a source's `provider` is. |
+| `id` | `"telegram" \| "webhook" \| "postgres" \| "apify" \| "service"` | yes | The provider — what a source's `provider` is. |
 | `concern` | `"platform" \| "messaging" \| "data" \| "web" \| "scraping" \| "files"` | yes | The concern the catalogue groups this provider under. |
 | `label` | `string` | yes | The provider's display name. |
 | `whatFires` | `string` | yes | One lower-case line completing “listens to …”: what makes this provider write an event. |

@@ -111,7 +111,7 @@ Each item of `functions`:
 | `description` | `string` | yes | What it does. |
 | `detailedDescription` | `string` | yes | What the one sentence in `description` left out: caveats, cost, failure and ordering. A short paragraph, drawn apart from `description`. |
 | `icon` | `string` | yes | A name for the glyph that stands for this function, authored beside it on its own descriptor. An OPEN vocabulary: a client resolves it through a table with a fallback and must render something for a name it does not know. |
-| `group` | `"ai" \| "values" \| "web" \| "social" \| "files" \| "records" \| "vocabularies" \| "run" \| "send" \| "connections"` | yes | The group it belongs to — one of `groups[]`. |
+| `group` | `"ai" \| "values" \| "web" \| "social" \| "files" \| "records" \| "vocabularies" \| "run" \| "send" \| "services" \| "connections"` | yes | The group it belongs to — one of `groups[]`. |
 | `family` | `string` | yes | The family it belongs to, a key of its group's `families` (`posts-of-an-account`). A family with one member is drawn as that function. |
 | `phase` | `"ingest" \| "inline" \| "control"` | yes | When in a run this function executes. It constrains where a step using it can sit in a flow. |
 | `effectClass` | `"read" \| "idempotent-side-effect" \| "record-mutation"` | yes | What kind of effect running it has — whether it writes anything durable, and what. Whether a re-run repeats the write is `run.retry`. |
@@ -145,12 +145,14 @@ Each item of `functions`:
 | `configDefaults` | `unknown` | no | The function's settings with every default applied: what a step gets for a setting it leaves out of `with`. Shaped by `config` above. |
 | `configDefaultsValid` | `boolean` | no | Whether those defaults satisfy the function's own settings. False means a setting is required and has no default, so a step using this function must state it; it is not an error. |
 | `freeFormInput` | `object \| null` | no | Which settings of a step's `with` read values, beyond `inputs`: at these a bare string is a path the step reads and text is `{literal: "…"}`; at any other setting a string is its own value. Null when the function reads only through `inputs`. |
+| `service` | `object \| null` | yes | The service whose function this is (a service function, group `services`); null for a code or capability function. |
+| `needs` | `object` | yes | What the function needs before a run can succeed, built from its rows on every read. |
 
 Each item of `groups`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `group` | `"ai" \| "values" \| "web" \| "social" \| "files" \| "records" \| "vocabularies" \| "run" \| "send" \| "connections"` | yes | The group this sentence is about. |
+| `group` | `"ai" \| "values" \| "web" \| "social" \| "files" \| "records" \| "vocabularies" \| "run" \| "send" \| "services" \| "connections"` | yes | The group this sentence is about. |
 | `word` | `string` | yes | The word the group is shown by ("Records"); typing it finds the group's functions. |
 | `note` | `string` | yes | What this group is for, in one sentence, at any size. |
 | `families` | `object[]` | yes | The group's families, in display order. `connections` lists the families of the project's connected services, one per OpenAPI tag or MCP server, else one per connection; none without a project. |
@@ -222,7 +224,7 @@ Any authenticated caller; with `project`, VIEWER on it.
 | `description` | `string` | yes | What it does. |
 | `detailedDescription` | `string` | yes | What the one sentence in `description` left out: caveats, cost, failure and ordering. A short paragraph, drawn apart from `description`. |
 | `icon` | `string` | yes | A name for the glyph that stands for this function, authored beside it on its own descriptor. An OPEN vocabulary: a client resolves it through a table with a fallback and must render something for a name it does not know. |
-| `group` | `"ai" \| "values" \| "web" \| "social" \| "files" \| "records" \| "vocabularies" \| "run" \| "send" \| "connections"` | yes | The group it belongs to — one of `groups[]`. |
+| `group` | `"ai" \| "values" \| "web" \| "social" \| "files" \| "records" \| "vocabularies" \| "run" \| "send" \| "services" \| "connections"` | yes | The group it belongs to — one of `groups[]`. |
 | `family` | `string` | yes | The family it belongs to, a key of its group's `families` (`posts-of-an-account`). A family with one member is drawn as that function. |
 | `phase` | `"ingest" \| "inline" \| "control"` | yes | When in a run this function executes. It constrains where a step using it can sit in a flow. |
 | `effectClass` | `"read" \| "idempotent-side-effect" \| "record-mutation"` | yes | What kind of effect running it has — whether it writes anything durable, and what. Whether a re-run repeats the write is `run.retry`. |
@@ -254,6 +256,8 @@ Any authenticated caller; with `project`, VIEWER on it.
 | `run` | `object` | yes | How a step using this function is run: what its time limit bounds, where the default comes from, and any limit the function keeps whatever the step says. Always present. |
 | `example` | `object` | no | The worked example, when this function ships one. |
 | `servedBy` | `object[]` | yes | The vendors serving this function in this environment, in the platform's routing order, not adjusted for the caller; at run time a step naming none asks a vendor the project holds its own key for first, then this order. Empty for a function no vendor serves. A step names one in `vendor.use`, and says when it may move to the next in `vendor.switch`. |
+| `service` | `object \| null` | yes | The service whose function this is (a service function, group `services`); null for a code or capability function. |
+| `needs` | `object` | yes | What the function needs before a run can succeed, built from its rows on every read. |
 
 Each item of `essentials`:
 
@@ -327,8 +331,8 @@ Each item of `servedBy`:
 
 ### `GET /v1/functions/search`
 
-Ask, in your own words, whether Kipory can do something — "get the latest posts from an X account", "count orders per customer" — and get the functions that do it in `lanes`: Kipory's own functions first, then, with `?project=`, the operations of the services that project connected, each lane best first and at most 5, with why each matched, what it takes, what it answers and the smallest step to paste into a flow. When no lane has one close enough, `verdict` is `cannot`: Kipory cannot do this yet, each lane's `nearest` lists its closest functions in case one is enough, and `report` is a body to file with `POST /v1/reports` so Kipory hears it is missing. An ask naming a service the project has not connected is `cannot` too, naming it in `notConnected`, with no report.
-`text` is the whole answer as plain text, both lanes under their headings. Pass `?project=` (VIEWER on it) to search the connections that project may use too.
+Ask, in your own words, whether Kipory can do something — "get the latest posts from an X account", "count orders per customer" — and get the functions that do it in `lanes`, each best first and at most 5, with why each matched, what it takes, what it answers, what it needs (`needs`: its account, cost and effect), its "use this, not that" lines (`instead`) and the smallest step to paste into a flow. With `?project=` (VIEWER on it) the answer comes in two lanes: `ready` — what the project can run now, its connections included — then `setup` — the services' functions that need something first, each saying its first missing need and where to fix it; without, one lane `all`. When no lane has one close enough, `verdict` is `cannot`: Kipory cannot do this yet, each lane's `nearest` lists its closest functions in case one is enough, and `report` is a body to file with `POST /v1/reports` so Kipory hears it is missing.
+An ask naming a service is searched in that service's functions alone: no other service's functions are offered in their place. A service not in Kipory's catalog is named in `unavailable` (`not-in-catalog`, verdict `cannot`, no lane offered, with a report: connect it yourself from its OpenAPI or MCP link); one switched off for the project is named `switched-off` and not searched: verdict `cannot`, no lane offered, the answer saying who can switch it back on and naming similar services you can use, in words. `text` is the whole answer as plain text, each lane under its heading.
 The whole catalog is `GET /v1/functions`; one function's page with a worked example is `GET /v1/functions/{key}`.
 Each ask counts against your own request limit.
 
@@ -337,17 +341,17 @@ Each ask counts against your own request limit.
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `q` | `string` | yes | What you want to do, in your own words — "get the latest posts from an X account", "count orders per customer". At least 3 letters or digits; read lowercased, its first 200 characters. |
-| `project` | `string` | no | Node id of the project you are building. Needs VIEWER on it, and adds the connections this project may use — its own and its organization's — to the search, answered in their own lane. |
+| `project` | `string` | no | Node id of the project you are building. Needs VIEWER on it: the answer is then split into what this project can run now (`ready`) and what needs setting up first (`setup`), with the connections this project may use — its own and its organization's — searched too. |
 
 **Response `200`**
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `query` | `string` | yes | Your ask, as it was read. |
-| `verdict` | `"found" \| "cannot"` | yes | `found` — a lane lists functions that do it; `cannot` — Kipory cannot do this yet (no lane found one, or the ask names a service this project has not connected, `notConnected`), and each lane's `nearest` lists the closest functions in case one is enough. |
-| `lanes` | `object[]` | yes | `kipory` always, then `connections` when the search covered at least one of this project's connections — absent, not empty, for a project with none or an ask without `project`. |
-| `notConnected` | `string[]` | yes | The services your ask names that this project has not connected, by name. Not empty: the verdict is `cannot` — connect the service (`POST /v1/projects/{nodeId}/connections`, or its organization's `POST /v1/nodes/{nodeId}/connections`) or ask without naming it. |
-| `report` | `object \| null` | yes | On `cannot`: a report to file; null when the verdict is `found`, and when the ask names a service this project has not connected (`notConnected`) — that is the project's to connect, not something Kipory lacks. |
+| `verdict` | `"found" \| "cannot"` | yes | `found` — a lane lists functions that do it; `cannot` — Kipory cannot do this yet: no lane found one, and each lane's `nearest` lists the closest functions in case one is enough; or the ask names a service that is not in Kipory's catalog or is switched off for the project (`unavailable`), and no lane is offered in its place. |
+| `lanes` | `object[]` | yes | With `project`: `ready`, then `setup`; a lane with no match and no nearest is left out. Without `project`: `all`. |
+| `unavailable` | `object[]` | yes | The services your ask names that were not searched, by name. A `not-in-catalog` one makes the verdict `cannot`. |
+| `report` | `object \| null` | yes | On `cannot`: a report to file, so Kipory hears it is missing (a service not in the catalog included); null when the verdict is `found`, and when the only services named are switched off — that is the project's to switch back on. |
 | `text` | `string` | yes | The whole answer as plain text, to read as it is. |
 | `version` | `string` | yes | The function catalog's version the answer was made from, as `GET /v1/functions` reports it. |
 
@@ -355,10 +359,20 @@ Each item of `lanes`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `lane` | `"kipory" \| "connections"` | yes | `kipory` — Kipory's own functions and platform answers; `connections` — the operations of the services this project connected. |
+| `lane` | `"ready" \| "setup" \| "all"` | yes | `ready` — what this project can run now: Kipory's own functions and platform answers, the services it can use as it is, and its connections; `setup` — the services' functions that need something first (a key, a sign-in), each saying what; `all` — every function, when you asked without `project`. |
 | `verdict` | `"found" \| "cannot"` | yes | `found` — `matches` lists this lane's functions that do it; `cannot` — none in this lane is close enough, and `nearest` lists its closest. |
 | `matches` | `object[]` | yes | This lane's functions that do it, best first, at most 5. Empty on `cannot`. |
 | `nearest` | `object[]` | yes | On `cannot`: this lane's 3 closest functions. Empty on `found`. |
+
+Each item of `unavailable`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `name` | `string` | yes | The service, as its own name. |
+| `heard` | `string` | yes | The words of your ask that named it, as read (lowercase). The verdict comes from recognising this name, never from how close a function's description is; when it was not meant as that service, ask again without it. |
+| `why` | `"not-in-catalog" \| "switched-off"` | yes | `not-in-catalog` — Kipory has no such service yet: connect it yourself (an OpenAPI or MCP link, `POST /v1/projects/{nodeId}/connections`); `switched-off` — it is switched off for this project. |
+| `by` | `"kipory" \| "project" \| null` | yes | For `switched-off`: who switched it off (`kipory`, the `project`); null for `not-in-catalog`. |
+| `whoCanSwitchOn` | `"project-admin" \| "kipory" \| null` | yes | For `switched-off`: who can switch it back on — a project admin, or only Kipory; null for `not-in-catalog`. |
 
 ### `GET /v1/nodes/{nodeId}/model-prices`
 

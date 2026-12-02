@@ -6,6 +6,7 @@ Read a web page and return its main text and details.
 
 Loads the page in a real browser, so script-built pages work. Results are cached for a day by default.
 
+- **Origin:** `ability`
 - **Group:** web · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
 - **I/O:** `string` → `ScrapedPage`
@@ -29,6 +30,7 @@ Loads the page in a real browser, so script-built pages work. Results are cached
 | `includeTags` | string[] | no | `[]` | CSS selectors to keep, dropping everything else. ⚠️ Narrower than `excludeTags`: leave it empty unless the article's container is known and stable. |
 | `mainContentFallbackMinChars` | integer, at least 0, in characters | no | `0` | Below this many characters, also read the whole page; 0 is off. ⚠️ Non-zero bills a second scrape on each page that trips it, keeping the longer; so does an overlay-only result. |
 | `timeoutMs` | integer, more than 0, in milliseconds | no | `30000` | Milliseconds to wait for the provider; 1,000 to 136,000. ⚠️ This limits the one page read, not the step's own `timeoutMs` run setting. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

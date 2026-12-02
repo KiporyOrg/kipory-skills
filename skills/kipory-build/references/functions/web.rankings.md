@@ -27,6 +27,7 @@ Ranks by where visitors come from, not where a site is published. Cached for a m
 | --- | --- | --- | --- | --- |
 | `category` | string | no | `"all"` | Narrow the ranking to one vertical, like news or finance. ⚠️ Filter here, not on each site's category label, which is unreliable. |
 | `limit` | integer, at least 100 | no | `100` | How many ranked sites to return; 100 is the minimum and default. ⚠️ Fewer than 100 is not available, and cost rises with the number asked. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

@@ -203,6 +203,9 @@ run's invocation. Reach for them in this order:
   - `attempt` — the attempt whose closing record this is; more than 1 when the platform started the
     run again.
   - `stepKey` and `functionKey`, with `phase` and `code` — the key of the step that failed, when one did,
+    (a step on a service that signs in with no account connected at the level it uses, or run for
+    no person, reads `phase: "account-not-connected"`: class `logic`, owner `customer`, not retried —
+    connect the account),
     and `flowId`, the flow that holds that step: a flow the run called when the step is one of its own,
     so a called flow's step is told from the run's own step with the same key.
     A run stopped from outside, refused before it started, or whose changes were refused names no

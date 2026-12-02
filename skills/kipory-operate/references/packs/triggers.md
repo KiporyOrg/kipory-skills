@@ -110,7 +110,8 @@ project watches — whoever holds it, a trigger or a record a flow's `source.wat
 trigger on your own flows' events watches nothing and listens to every event of its type.
 
 Every recorded event says who wrote it: `source` on the log is `run` for a flow's own emission,
-or the provider (`telegram`, `webhook`, `postgres`, `apify`) for a source's.
+or the provider (`telegram`, `webhook`, `postgres`, `apify`, `service`) for a source's — `service`
+for any connected service's event, whichever service it is; the trigger's category names the service.
 
 ## The two reserved inputs
 
@@ -250,7 +251,7 @@ refused.
 not fire, and — for a fire — the invocation with its live `status` and, once it has failed, a
 `failure`: the run's closing record, with its `class` (`logic`, `vendor`, `platform-fault`,
 `platform-account`, …), its `owner` (who has to act), whether it is `retryable`, the `attempt` that
-closed it, the step that failed (its key in `stepKey`, `phase`, and a `code`) when one did — otherwise the
+closed it, the step that failed (its key in `stepKey`, `phase` — `account-not-connected` when the step's service needs an account nobody connected — and a `code`) when one did — otherwise the
 `cause` that closed it (a stop from outside also names the steps that were running, `runningSteps`; no cause names a table out of step with its flow, since a table's processed fields are its flow's outputs as the flow is now) and, for changes refused
 when they were saved, the `refusedWrite` (a save that ran past its time budget reads `timed-out` with its
 `budgetMs`: the platform's fault, and the run is not started again) — and a `reason` when it is one a caller may read (the rule a function named, such as
@@ -272,7 +273,7 @@ Each logged `event` names its project `project`, the node id every `?project=` t
 
 ## Being told when a run fails: a trigger on a platform event
 
-Every project has the event category `platform`, with seventeen types the platform records itself.
+Every project has the event category `platform`, with twenty types the platform records itself.
 You cannot add to it, change it or emit into it; `GET /v1/event-types` lists them, and a project
 document neither creates nor prunes them. **A failure trigger is an ordinary trigger on one of
 them, bound to an ordinary flow** — one that posts to your chat, opens a ticket, writes a record.
@@ -296,6 +297,9 @@ them, bound to an ordinary flow** — one that posts to your chat, opens a ticke
 | `vendor.available`      | That service serves again                                                     | `PlatformVendorServingChange` |
 | `vendor.changed`        | The vendor behind a function this project uses changed                        | `PlatformVendorChanged`       |
 | `notice.published`      | Kipory announced a breaking change that reaches this project                  | `PlatformNoticePublished`     |
+| `data.purged`           | Kipory deleted what it kept from a data provider that served this project     | `PlatformDataPurged`          |
+| `events.gap`            | A connected service's events may have been missed and could not be read back  | `PlatformEventsGap`           |
+| `service.switched`      | The project switched a service off or back on: what it paused or resumed      | `PlatformServiceSwitched`     |
 
 An unattended run is a schedule's occurrence, a trigger's fire, an asynchronous endpoint call, or
 a record's processing. Its **subject** is what it ran for — `{ kind, key }` with `kind` one of

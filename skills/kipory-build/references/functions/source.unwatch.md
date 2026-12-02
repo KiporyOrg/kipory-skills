@@ -17,8 +17,11 @@ Removes one record's watch. The last one switches the source off, never deletes 
 
 | Field | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `provider` | `telegram` | yes | — | What kind of source the channel is. |
-| `channel` | union | yes | — | The channel to let go, e.g. the path `outlet.channel`. ⚠️ Starts within a minute and costs one triggered run per message, until the last holder lets go. |
+| `provider` | `telegram` \| `service` | yes | — | What kind of source the channel is. |
+| `channel` | union | no | — | For a channel: the channel to let go, e.g. the path `outlet.channel`. ⚠️ Starts within a minute and costs one triggered run per message, until the last holder lets go. |
+| `service` | string | no | — | For a service's event: the service, e.g. `echo-notes`. |
+| `event` | string, at most 80 characters | no | — | For a service's event: the event, e.g. `note-created`. |
+| `params` | string | no | — | For a service's event: the value holding its settings, e.g. `follow.notebook`. |
 | `holder` | union | yes | — | The id of the record `source.watch` was given. |
 | `userId` | union | no | — | The person whose record held the watch. ⚠️ Only in a run that acts for nobody, like a schedule or trigger; a person's own run cannot name another. |
 

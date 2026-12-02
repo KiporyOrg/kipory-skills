@@ -28,6 +28,7 @@ Sorted by relevance or views. Each video has title, channel, thumbnail, length, 
 | `maxItems` | integer, more than 0, at most 100 | no | `20` | How many videos to return, up to 100. ⚠️ Each page read is a separate paid request, so a higher bound costs more. |
 | `sort` | `relevance` \| `popular` | no | `"relevance"` | Most relevant first, or most viewed first. |
 | `uploaded` | `today` \| `this_week` \| `this_month` \| `this_year` | no | — | Only videos uploaded within this window; empty searches all time. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

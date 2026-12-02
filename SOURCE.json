@@ -1,7 +1,8 @@
 {
-  "source": "30571261f03722700c18fff5c95478321d37f6cd",
+  "source": "e4dce315f7720250a69b009b90a15a0714769f1d",
   "since": "2026-08-20",
   "history": [
+    {"sha":"e4dce315f772","skills":"Every outside service is configuration: an engine core with no vendor code, service packs, customers' and end users' own accounts, incoming events, data-provider blocks and purges, and a test per action (443–449) (#3835)"},
     {"sha":"30571261f037","skills":"A file removed from a record, a vocabulary delete and a term merge name their person, and the operator app's record page lists who changed it (450 follow-ups) (#3834)"},
     {"sha":"f55713ea9334","skills":"A project's team runs the product at /admin beside the users' pages: team-only endpoints, every table managed by role, and every hand edit named (450) (#3833)"},
     {"sha":"aac34d41823d"},
@@ -1000,7 +1001,6 @@
     {"sha":"e24c2c7e0d2c"},
     {"sha":"7f61e962a48a"},
     {"sha":"36ed0ddcdcd0"},
-    {"sha":"0bd261970408"},
-    {"sha":"f82267978a94"}
+    {"sha":"0bd261970408"}
   ]
 }

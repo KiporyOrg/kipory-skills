@@ -6,6 +6,7 @@ Look up a YouTube video's details, numbers, and thumbnail.
 
 Takes a video link or id. Each part costs one daily quota unit.
 
+- **Origin:** `ability`
 - **Group:** social · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
 - **I/O:** `string` → `YoutubeVideo`
@@ -25,6 +26,7 @@ Takes a video link or id. Each part costs one daily quota unit.
 | Field | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `parts` | string[] of `snippet` \| `contentDetails` \| `statistics` \| `status` \| `topicDetails` \| `liveStreamingDetails`, at least 1 item | no | `["snippet","contentDetails","statistics"]` | Which parts to fetch; snippet, content details and statistics by default. ⚠️ Each part costs one quota unit per call, against a daily pool. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

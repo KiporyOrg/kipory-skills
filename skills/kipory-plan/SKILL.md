@@ -39,6 +39,8 @@ license: MIT
 
 ## What will bite you
 
+- **Calling a service's event `code` without checking its pack.** "React when something happens at a connected service" is buildable as configuration when the service's pack declares that event (`GET /v1/services/{slug}` lists its events, the account levels each is heard with and how fresh a read one is): the sheet's row is a trigger on `<service>/<event>` with its `watch` settings. Only an event no pack declares is a `code` row.
+
 - **Working around a problem in silence.** When something on Kipory stops you — an unexpected error, a doc that said something untrue, a capability you need that is missing — file a report: `kipory-connect`, "When something stops you".
 - **Emitting the sheet and continuing straight into building it.** The sheet exists to be rejected cheaply, and it is only cheap if you stopped and let it be read. The same is true of the plan: applying a document whose plan nobody read spends the one cheap moment the loop has.
 - **No one to stop for.** When you were told to build end to end and no person will answer, the stops become records instead of waits. Put the sheet, and later the plan's `diagnostics` and `consequences`, into your report or log. Write down each question you would have asked, with the answer you chose. Then read the plan yourself against the sheet before you apply it. Stop only for something you cannot undo, such as a document that deletes rows.

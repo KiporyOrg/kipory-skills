@@ -23,6 +23,7 @@ A point it cannot place comes back empty. Answers are cached, so repeats are fre
 | Field | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `language` | string, at least 2 characters | no | `"en"` | Language tag for place names, like `en`, or a priority list. ⚠️ Changing this makes the next run fetch every place again. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

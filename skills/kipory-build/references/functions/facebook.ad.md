@@ -23,7 +23,9 @@ Give it the ad's library link or id. Returns advertiser, copy, media, destinatio
 
 ## Config
 
-_No operator-tunable config._
+| Field | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

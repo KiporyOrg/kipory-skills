@@ -29,6 +29,7 @@ Also covers Instagram. Each ad comes with its advertiser, copy, media links, des
 | `by` | `company` \| `keyword` \| `page` | no | `"company"` | What the input is: company name, keyword, or page's ad library id. ⚠️ A company name matches every advertiser sharing it; a page's ad library id lists only that page's ads. |
 | `activeOnly` | boolean | no | `false` | Return only ads still running; off returns ended ads too. |
 | `country` | string | no | — | Two-letter country code, like US or DE; empty reads all countries. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

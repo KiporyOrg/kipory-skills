@@ -30,6 +30,7 @@ Each place comes with address, coordinates, category, rating, phone, website and
 | `location` | union | no | — | A circle `{lat, lng, radiusMeters}`; empty lets the query say where. ⚠️ Places read outside the circle are left out and still charged: the map searches a wider rectangle than the radius. |
 | `includeClosed` | boolean | no | `true` | Keep places the map marks temporarily or permanently closed. ⚠️ A place left out is still charged, and changing this searches again. |
 | `detail` | `summary` \| `full` | no | `"summary"` | How much of each listing to read; `full` reads more, slower. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ### `location` — one of
 

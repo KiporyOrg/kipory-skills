@@ -29,6 +29,7 @@ Name the advertiser by its website domain. Image and text are left out unless as
 | `details` | boolean | no | `false` | Also return each ad's image, plus text and destination where given. ⚠️ Costs 25 vendor credits per request instead of 1. |
 | `format` | `text` \| `image` \| `video` | no | — | Return only ads of this format; empty returns all. |
 | `country` | string | no | — | Two-letter country code, like US or DE; empty reads all countries. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

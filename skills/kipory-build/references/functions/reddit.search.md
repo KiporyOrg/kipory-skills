@@ -28,6 +28,7 @@ Searches all subreddits, returning matches in the order you choose.
 | `maxItems` | integer, more than 0, at most 100 | no | `20` | How many posts to return, up to 100. ⚠️ Each page read is a separate paid request, so a higher bound costs more. |
 | `sort` | `relevance` \| `new` \| `top` \| `comment_count` | no | `"relevance"` | How to order the matches. |
 | `timeframe` | `all` \| `day` \| `week` \| `month` \| `year` | no | `"all"` | How far back to search. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

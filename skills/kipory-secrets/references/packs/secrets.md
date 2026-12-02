@@ -225,6 +225,16 @@ pushes with it will not arrive until it is replaced) or `no-answer`. A refusal n
 
 In the operator UI a human does all of this on the project's Secrets page, under Push keys.
 
+## A key whose service's address differs per account: `variables`
+
+Some services put each account on its own address — a workspace subdomain, a region. For an
+`api_key` of such a service, the create and the rotate take `variables`: the account's values (its
+`workspace`, its `region`), checked against what the service declares. A required one missing, a
+name the service does not declare, or a value its kind refuses (a host that could name another
+host) is 422, naming each; nothing is stored. They are clear text, kept beside the key, never a
+secret, and the request is built with them (`{{account.<name>}}`). A rotate replaces them with the
+value.
+
 ## Address by node, not by project
 
 Every sibling design resource scopes by project because every one of them belongs to a project. A

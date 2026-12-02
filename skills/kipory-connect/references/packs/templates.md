@@ -104,8 +104,10 @@ Four things to know about the result:
   at most 256 deep, published as any value. It is applied as written: `ui: {}` gives the new project the pages
   derived from its endpoints, with their header buttons and dialogs: a list page is a card with
   search and a count, a record page has a header, its related lists and a Details column.
-- The answer carries `requires` — the secrets the project will not work without. A template never
-  holds a secret value, so storing those is your next call.
+- The answer carries `requires` — the secrets the project will not work without, and the catalog
+  services its steps call with whose account each is used on (`requires.services`, as
+  the project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`) states them). A template never holds a secret
+  value, so storing those is your next call.
 - In the project's history the whole template is ONE entry, a document apply, at the project's
   first version. Nothing records which template it came from: the project is yours from the first
   moment, and the link is deliberately not kept.

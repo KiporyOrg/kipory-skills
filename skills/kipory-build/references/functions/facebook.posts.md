@@ -26,6 +26,7 @@ Newest first, from a handle or page link. Each post has its text, time, link, co
 | Field | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `maxItems` | integer, more than 0, at most 30 | no | `3` | How many posts to return, up to 30, 3 per paid request. ⚠️ Posts arrive three to a paid request, so every three posts cost one more request. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

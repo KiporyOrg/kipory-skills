@@ -60,7 +60,7 @@ Each step, and the run, carries `uncharged`: how many of its `events` the platfo
 
 - `credits: 0, events: 6, uncharged: 6` is work nobody was charged for. The same step in a charged run has a price, so do not budget from it.
 - `credits: 0` with `uncharged: 0` is a real zero.
-- A step that failed on a platform fault — `detail.phase: "platform-fault"` in the timeline, one of the platform's own vendor or model accounts refusing the call (the run's class is then `platform-account`) — is one of these: its compute is waived, so it reads `credits: 0` with its event counted in `uncharged`. Any other failed step is charged its compute as usual.
+- A step that failed on a platform fault — `detail.phase: "platform-fault"` in the timeline, one of the platform's own vendor or model accounts refusing the call (the run's class is then `platform-account`) — is one of these: its compute is waived, so it reads `credits: 0` with its event counted in `uncharged`. The pages a service answered and charged before that fault are not waived: they stay in `credits`, as any charged page does. Any other failed step is charged its compute as usual.
 - `GET /v1/eval-runs/{id}/spend` carries the same field.
 
 ### A run the platform started again

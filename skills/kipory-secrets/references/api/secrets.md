@@ -62,6 +62,7 @@ Store a credential on a node (`node`, `type`, `purpose`, `value`). The value is 
 | `type` | `string` | yes | Which catalog type this is. It decides the required fields. |
 | `purpose` | `string` | yes | Your label for this one, unique within the node and type. Reusing an existing pair REPLACES that record's value in place (its status is left alone) — an upsert, not a refusal. |
 | `value` | `object` | yes | The secret's fields, keyed by the names its catalog type declares. WRITE-ONLY — it is never returned by any read. |
+| `variables` | `object` | no | For an `api_key` of one of Kipory's services whose address differs per account (444 FR-024): the account's variables (its workspace, its region), checked against what the service declares — a required one missing, one it does not declare, or a value its kind refuses is 422. Clear text, never a secret. |
 
 **Response `201`**
 
@@ -91,6 +92,7 @@ Rotate a stored credential: replace its value in full. It never re-enables a swi
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `value` | `object` | yes | The replacement value, in full. It REPLACES what is stored rather than merging into it, and the old value is gone — there is no read-back to recover it from. |
+| `variables` | `object` | no | As on create: the account's variables, replaced with the value (444 FR-024). |
 
 **Response `200`**
 
@@ -132,7 +134,7 @@ To destroy the value instead, `DELETE /v1/secrets/{id}`. On a retired project on
 
 ### `DELETE /v1/secrets/{id}`
 
-Destroy a stored credential's value for good, answering `{id, deleted: true}`. To stop it resolving but keep it, switch it off instead (`PATCH /v1/secrets/{id}`). Requires **ADMIN**; still allowed on a retired project.
+Destroy a stored credential's value for good, answering `{id, deleted: true}`. To stop it resolving but keep it, switch it off instead (`PATCH /v1/secrets/{id}`). An `oauth_grant` is refused (422): a sign-in's grant is ended by disconnecting its account, so its tokens are revoked at the provider. Requires **ADMIN**; still allowed on a retired project.
 
 **Path parameters**
 

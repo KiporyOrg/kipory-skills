@@ -26,6 +26,7 @@ Threads shows a signed-out visitor only the latest twenty to thirty posts, so th
 | Field | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `maxItems` | integer, more than 0, at most 30 | no | `20` | How many posts to return, up to 30. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

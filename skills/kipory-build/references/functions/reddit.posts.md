@@ -28,6 +28,7 @@ Give the subreddit's name or link. Each post has its title, text, author, time, 
 | `maxItems` | integer, more than 0, at most 100 | no | `20` | How many posts to return, up to 100. ⚠️ Each page read is a separate paid request, so a higher bound costs more. |
 | `sort` | `hot` \| `new` \| `top` \| `rising` \| `best` | no | `"hot"` | Which listing of the subreddit to read. |
 | `timeframe` | `all` \| `day` \| `week` \| `month` \| `year` | no | `"all"` | How far back a top listing looks; others ignore it. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

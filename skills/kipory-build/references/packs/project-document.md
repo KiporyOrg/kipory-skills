@@ -155,7 +155,7 @@ project:
   spend cap, test-user settings, the wallet, billing, the payer, secret values, members and keys.
 
 `requires` states what the project needs from outside it. The export derives it; a plan checks it;
-an apply ignores it.
+an apply ignores it — all but whose account each service is used on, which an apply stores.
 
 ```yaml kipory:request=project-document
 kipory: 13
@@ -181,6 +181,30 @@ organization above) is `REQUIRES_EMAIL_ADDRESS_MISSING`, naming the call that ma
 hand-written entry nothing uses — a connection, an operation, a secret, or an address no step's
 sender is bound to — is `REQUIRES_UNUSED`; an export writes only what the steps use. What the platform supplies itself — Telegram,
 functions on a platform key, sign-in keys — is never listed.
+
+`services` lists each of Kipory's catalog services whose functions the steps call — a key whose first
+word is the service, `<service>.<verb>` — with those functions, by key, under `functions`, and, for
+a service that signs in (an OAuth sign-in rather than a key), whose account its steps use:
+`account: user` (the signed-in person's own; never the project's) or `account: project` (the
+project's, then the organization's), and an optional `app: own | kipory` for the sign-in app. A
+service whose account is left out takes its default, and the export writes every one the steps use.
+`connections.<slug>.account` says the same of a connection. A stated service Kipory's catalog lacks
+is `REQUIRES_SERVICE_UNKNOWN`; a stated function no step calls is `REQUIRES_UNUSED`.
+
+A plan reads each function's needs on the project as it stands: what the project still lacks is one
+`FUNCTION_NEEDS_SETUP` warning per service and need, naming the steps and the fix; a step on a
+function the project switched off is the error `FUNCTION_SWITCHED_OFF`, naming who switched it off
+and the call that switches it on; and the plan's `costs` names each function that runs on Kipory's
+account at a price, once, with the steps that call it and the most one run of them can cost. A flow
+that hands content written outside Kipory to a model step and sends the model's answer outside is
+the warning `OUTSIDE_CONTENT_TO_SEND`: text in that content can steer what is sent.
+
+A flow with a step on a `user` service must state `caller: user`, or the plan answers
+`SERVICE_ACCOUNT_NEEDS_PERSON`; a schedule, a trigger or a table's processing that starts such a flow
+is `FLOW_CALLER_NEVER_SIGNED_IN` — start it once per person with `flow.start-per-person`, or declare
+the service `account: project`. A level the service does not offer is `ACCOUNT_LEVEL_NOT_OFFERED`; a
+step needing permissions Kipory's sign-in app may not ask, with no own app registered, is the warning
+`NEEDS_OWN_APP`.
 
 ## Queries and selections
 

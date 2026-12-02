@@ -28,6 +28,7 @@ A video's link is its largest file; a smaller one among its variants may fit a s
 | --- | --- | --- | --- | --- |
 | `maxItems` | integer, more than 0, at most 100 | no | `20` | How many posts a profile or search link returns, up to 100. ⚠️ Without this bound one pasted link would pull hundreds of posts. |
 | `sort` | `Latest` \| `Top` \| `Latest + Top` | no | `"Latest"` | Order for profile or search links: `Top` for engagement, `Latest` for newest. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

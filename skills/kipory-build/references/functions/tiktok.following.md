@@ -26,6 +26,7 @@ Give a handle or profile link. Each account comes with handle, name, bio and cou
 | Field | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `maxItems` | integer, more than 0, at most 500 | no | `50` | How many accounts to return, up to 500. ⚠️ Each page read is a separate paid request, so a higher bound costs more. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

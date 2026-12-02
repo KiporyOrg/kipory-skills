@@ -27,6 +27,7 @@ Give a place ID, map link or name; a name returns the best match. Listings are c
 | --- | --- | --- | --- | --- |
 | `language` | string, at least 2 characters | no | `"en"` | Language for names, hours and descriptions, like `en` or `de`. ⚠️ Changing the language changes the cache key, so the next run fetches every place again. |
 | `maxImages` | integer, 0 to 20 | no | `0` | How many photo links to include, up to 20; 0 includes none. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

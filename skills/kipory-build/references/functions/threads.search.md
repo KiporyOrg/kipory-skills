@@ -26,6 +26,7 @@ Threads returns at most ten results to a signed-out visitor.
 | Field | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `maxItems` | integer, more than 0, at most 10 | no | `10` | How many posts to return, up to 10. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

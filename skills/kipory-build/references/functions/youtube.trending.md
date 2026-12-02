@@ -6,6 +6,7 @@ List the channels behind a region's trending YouTube videos.
 
 Shows what is hot right now, not what is biggest. Collect it across runs to build a catalogue.
 
+- **Origin:** `ability`
 - **Group:** social · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
 - **I/O:** `string` → `YoutubeTrendingChannels`
@@ -27,6 +28,7 @@ Shows what is hot right now, not what is biggest. Collect it across runs to buil
 | `maxResults` | integer, 1 to 200 | no | `50` | How many trending videos to read in total; a page holds 50. ⚠️ Each page past the first costs another quota unit. |
 | `videoCategoryIds` | string[], at least 1 item | no | — | Read only these video categories; empty reads the whole chart. ⚠️ Each category costs one quota unit, and category ids differ by region. |
 | `includeChannelDetails` | boolean | no | — | Also look up each channel's declared country and subscriber count. ⚠️ Costs two extra quota units per 50 channels; the country is often missing. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

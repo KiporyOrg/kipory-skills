@@ -32,11 +32,12 @@ kipory call alice GET "/v1/app/notes"   one project-host request as test user al
 kipory preview <flow> --as alice        run one flow as alice, a line per write; --apply keeps them, not with --as
 kipory preview --schedule daily         run a schedule's flow the way it fires: as nobody, with its inputs
 kipory tools [-] [<tool> '{"a":1}']     the tools AI apps see, as the key (- none); a name calls one
-kipory find "sign a webhook"            can Kipory do it? the functions that do, or an honest cannot (--report files it)
+kipory find "sign a webhook"            can Kipory do it? the functions, ready or what's missing; or an honest cannot (--report files it)
+kipory services [<slug>]                each service's account and price; a slug: its functions
 kipory docs record query cursor         the best-matching section of the deeper skills
 ```
 
-**app.mjs** prints the document as JSON; a `.json` or `.yaml` file works too. Exit 1: refused or a check failed, 2: usage; `--json` prints the raw answer. A plan counts rows; a flow step is one. The api host: `(set -a; . ./.env; curl -sH "Authorization: Bearer $KIPORY_API_KEY" $KIPORY_BASE_URL/v1/grant)`.
+**app.mjs** prints the document as JSON; a `.json` or `.yaml` file works too. Exit 1: refused or a check failed, 2: usage; `--json` prints the raw answer. A plan counts rows; a flow step is one.
 
 **A plan never undoes someone else's edit unseen.** Each file is bound to its read (its `basedOn`, else its last apply's); an element changed since is `moved`, refusing the plan with each field's old and new value. Take those in (or keep yours), then run the `--seen <version>` line it prints. With no read, a file plans only on an empty project, else `422 VALIDATION_FAILED` on `basedOn`: `kipory pull` first, or the `--seen` line it prints. Limits: an element added under a taken name updates it.
 
@@ -314,50 +315,50 @@ schedules:
   - url.fetch — Fetch text from a web address · url* timeoutMs maxBytes maxRedirects method query headers body bodyAs contentType secret userAgent responseAs → string
   - url.fetch-as-file — Fetch a web address as a file · url* maxBytes timeoutMs maxRedirects allowedMimePatterns failureMode method query headers body bodyAs contentType secret userAgent → file
   - url.metadata — Fetch a page's title and preview · url* timeoutMs maxBytes maxRedirects userAgent → UrlMeta
-  - url.scrape — Fetch a web page · url* onlyMainContent excludeTags includeTags mainContentFallbackMinChars timeoutMs → ScrapedPage
+  - url.scrape — Fetch a web page · url* onlyMainContent excludeTags includeTags mainContentFallbackMinChars timeoutMs fields → ScrapedPage
   - url.screenshot — Take a page screenshot · url* viewportWidth format jpegQuality maxBytes timeoutMs failureMode → file
-- web.search — Search the web · query* maxResults maxPages countryCode languageCode resultsLanguage since after before sites excludeSites includeUrlContains excludeUrlContains → WebSearchResults
+- web.search — Search the web · query* maxResults maxPages countryCode languageCode resultsLanguage since after before sites excludeSites includeUrlContains excludeUrlContains fields → WebSearchResults
 - **Site rankings and traffic** — A country's top sites; a site's visits
-  - web.rankings — Fetch top websites · country* category limit → TopSiteRanking
-  - web.traffic — Fetch website traffic · source* → SiteTrafficMetrics
+  - web.rankings — Fetch top websites · country* category limit fields → TopSiteRanking
+  - web.traffic — Fetch website traffic · source* fields → SiteTrafficMetrics
 - **Places** — Find places, a listing, its reviews; coordinates to a city
-  - location.resolve — Find a place from a map point · location* language → Place
-  - place.details — Fetch a place · place* language maxImages → PlaceCard
-  - place.reviews — Fetch place reviews · place* maxReviews sort since language origin includeReviewerDetails → PlaceReviews
-  - place.search — Search for places · query* maxItems language location includeClosed detail → PlaceCard[]
+  - location.resolve — Find a place from a map point · location* language fields → Place
+  - place.details — Fetch a place · place* language maxImages fields → PlaceCard
+  - place.reviews — Fetch place reviews · place* maxReviews sort since language origin includeReviewerDetails fields → PlaceReviews
+  - place.search — Search for places · query* maxItems language location includeClosed detail fields → PlaceCard[]
 
 **Social and channels** (`social`) — Public accounts, posts, comments and ads on a network. Paid, cached. Pick the family, then the network.
 
 - **Posts of an account** — Recent posts of one account, page or channel
-  - `<network>.posts` · source* maxItems → SocialPost[] · facebook, instagram, linkedin, reddit +sort +timeframe, threads, tiktok +region, x +sort → XPost[], youtube +content +sort
+  - `<network>.posts` · source* maxItems fields → SocialPost[] · facebook, instagram, linkedin, reddit +sort +timeframe, threads, tiktok +region, x +sort → XPost[], youtube +content +sort
 - **One post** — One post, reel or video by its link
-  - `<network>.post` · source* → SocialPost · instagram, linkedin, reddit, threads, tiktok
-  - youtube.video — Fetch a YouTube video · url* parts → YoutubeVideo
+  - `<network>.post` · source* fields → SocialPost · instagram, linkedin, reddit, threads, tiktok
+  - youtube.video — Fetch a YouTube video · url* parts fields → YoutubeVideo
 - **One profile** — Account details and counts
-  - `<network>.profile` · source* → SocialProfile · instagram, linkedin, threads, tiktok, x
-  - facebook.page — Fetch a Facebook page · source* withLastPost → FacebookPage
-  - linkedin.company — Fetch a LinkedIn company page · source* → SocialProfile
-  - youtube.channel — Fetch a YouTube channel · channel* parts listUploads uploadsLimit → YoutubeChannel
+  - `<network>.profile` · source* fields → SocialProfile · instagram, linkedin, threads, tiktok, x
+  - facebook.page — Fetch a Facebook page · source* withLastPost fields → FacebookPage
+  - linkedin.company — Fetch a LinkedIn company page · source* fields → SocialProfile
+  - youtube.channel — Fetch a YouTube channel · channel* parts listUploads uploadsLimit fields → YoutubeChannel
 - **Followers and audience** — Who follows, whom it follows, where its audience is
-  - tiktok.audience — Fetch a TikTok account's audience · source* → SocialAudience
-  - tiktok.followers — Fetch a TikTok account's followers · source* maxItems → SocialProfile[]
-  - tiktok.following — Fetch who a TikTok account follows · source* maxItems → SocialProfile[]
+  - tiktok.audience — Fetch a TikTok account's audience · source* fields → SocialAudience
+  - tiktok.followers — Fetch a TikTok account's followers · source* maxItems fields → SocialProfile[]
+  - tiktok.following — Fetch who a TikTok account follows · source* maxItems fields → SocialProfile[]
 - **Comments** — Comments on a post or video
-  - `<network>.comments` · source* maxItems → SocialComment[] · instagram +includeReplies, reddit, tiktok, youtube +sort
+  - `<network>.comments` · source* maxItems fields → SocialComment[] · instagram +includeReplies, reddit, tiktok, youtube +sort
 - **Search a network** — Posts or accounts matching words
-  - `<network>.search` · source* maxItems → SocialPost[] · instagram, reddit +sort +timeframe, threads, tiktok, youtube +sort +uploaded
-  - instagram.search-profiles — Search Instagram accounts · source* maxItems → SocialProfile[]
+  - `<network>.search` · source* maxItems fields → SocialPost[] · instagram, reddit +sort +timeframe, threads, tiktok, youtube +sort +uploaded
+  - instagram.search-profiles — Search Instagram accounts · source* maxItems fields → SocialProfile[]
 - **Transcripts** — Spoken words in a video
   - `<network>.transcript` · → string · instagram +source*, tiktok +source* +language +aiFallback, x +source*, youtube +video* +lang +includeTimestamps
 - **Ad libraries** — A company's or a keyword's ads, or one ad
-  - `<network>.ad` · source* → SocialAd · facebook, google, linkedin
-  - `<network>.ads` · source* maxItems → SocialAd[] · facebook +by +activeOnly +country, google +details +format +country, linkedin +by, tiktok +by
-- youtube.trending — Fetch trending YouTube channels · region* maxResults videoCategoryIds includeChannelDetails → YoutubeTrendingChannels
+  - `<network>.ad` · source* fields → SocialAd · facebook, google, linkedin
+  - `<network>.ads` · source* maxItems fields → SocialAd[] · facebook +by +activeOnly +country, google +details +format +country, linkedin +by, tiktok +by
+- youtube.trending — Fetch trending YouTube channels · region* maxResults videoCategoryIds includeChannelDetails fields → YoutubeTrendingChannels
 - **Telegram channels** — Find channels, look one up, watch it or stop watching
-  - source.unwatch — Stop watching a source · provider* channel* holder* userId → SourceUnwatch
-  - source.watch — Watch a source · provider* channel* holder* userId → SourceWatch
+  - source.unwatch — Stop watching a source · provider* holder* channel service event params userId → SourceUnwatch
+  - source.watch — Watch a source · provider* holder* channel service event params userId → SourceWatch
   - telegram.resolve-channel — Fetch a Telegram channel · handle* freshnessMinutes maxWaitMs pollIntervalMs → TelegramChannelResolution
-  - telegram.search-channels — Search Telegram channels · terms* maxChannels maxChannelsPerSearchTerm minMembers skipScam → TelegramChannelSearchResults
+  - telegram.search-channels — Search Telegram channels · terms* maxChannels maxChannelsPerSearchTerm minMembers skipScam fields → TelegramChannelSearchResults
 
 **Files** (`files`) — What a file holds, a new file made from it, or a link to it.
 
@@ -516,6 +517,10 @@ schedules:
   - `sign: {header: string ≤128 chars, secret: value, storedSecret: string ≤128 chars, algorithm: sha256|sha1|sha512, encoding: hex|base64, prefix: string, format: plain|timestamped|standard}` — Sign the body sent with a shared secret.
   - gives: `true` once queued, not a receipt; it leaves after the run saves. No flow reads the answer: to act on one, the receiver calls an endpoint back.
   - e.g. `with: {"url":"targetUrl","method":"POST","body":"notice","secret":"harbour-office","idempotencyKey":"notice.id","timeoutMs":15000}`
+
+**Services** (`services`) — An outside service's own functions, one family per service.
+
+Every service with its account and price: `kipory services`. A service's functions, each with what it needs: `kipory services <slug>`, or `kipory find "<what>"`. Nothing is turned on first: a step on one this project cannot run yet still plans, with a warning naming what to set up.
 
 <!-- end of the generated function catalog -->
 

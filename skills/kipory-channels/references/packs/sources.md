@@ -16,7 +16,7 @@ what it watches, and the platform keeps one source row for as long as a trigger 
 it. "One message, three flows" is one source, one event and three triggers — which is what it
 always was underneath.
 
-Every source has a **provider** (`telegram`, `webhook`, `postgres`, `apify`) and the settings a
+Every source has a **provider** (`telegram`, `webhook`, `postgres`, `apify`, `service`) and the settings a
 watch states in that provider's own shape, validated by that provider's schema at every write. The
 first watch of a provider in a project seeds the provider's event vocabulary into the project's
 registry (capability pack `events` — `GET /v1/capability-packs/events`): its `message` type in the `telegram` namespace, durable and
@@ -176,6 +176,58 @@ An edited message is a second event with a different id; a deleted one a third.
 `record.create`, or `POST /v1/files/{id}/attach`) and it lives with the record. A copy nothing
 claims is deleted after at least 7 days — a video's still too, so attach its `thumbnailFileId` when
 you want to keep it.
+
+## A webhook watch and a service watch
+
+A **`webhook`** watch names what its address is for and states how a call to it proves it came
+from its sender, and which header names one delivery: `{ name, verify, idempotency }`. `name` is
+lower kebab case (`orders`), and two triggers naming it hear one address; the platform mints the
+address and its signing secret when the source is made and answers them once. `verify` and
+`idempotency` have defaults, so `{ name: orders }` is a whole watch: `verify` is the Standard
+Webhooks scheme (a `webhook-id` header and a `webhook-timestamp` header, signed in
+`webhook-signature: v1,<base64>`, checked on the raw bytes, 300 s of clock tolerance), and
+`idempotency.header` is `webhook-id`. State another scheme in `verify` when the sender signs another way; its secret is
+always the source's own (`secret.from: "source"`). The watch holds no secret, and a `secret` field
+is refused: the signing secret belongs to the source and is kept in the vault, never in a watch.
+A scheme you state must let a repeat be told apart: it signs a `timestamp`, or names the
+`deliveryId` header, or states `replay` (what its signature covers and how a repeat is recognised);
+one with none of the three is refused, since an old call sent again would be recorded again. A
+delivery id the scheme does not sign is not trusted to tell repeats apart: the call's body is. A
+`jwt` scheme also pins the sender it expects: `sender: { claim, equals }`, the token claim and its
+value; a token another sender of the same issuer got signed is refused.
+
+A **`service`** watch is an event a connected service reports, as that service's pack declares
+it: `{ service, event, params }` — the service's slug, the event's key in lower kebab case, and
+the event's own settings (`{}` when it takes none). `params` is checked against the shape the pack
+gives that event, and each different set of settings is its own source; the same settings in
+another key order are one. Its events sit under the service's slug as their category, and
+`sources.watched-per-provider` counts a service's watches per service.
+
+A webhook's sender calls `POST /hooks/{address}`: no session and no key, the signature on the raw
+bytes is the only credential. A call that proves itself is stored before the answer, `202`, and
+turned into events after; a repeat of a delivery id seen within 30 days is answered `202` and
+stored once. A refused signature is `401`, an unknown address `404`, a retired one `410`, a body
+over the cap `413`, too many calls `429`. A `service` or `webhook` source in the sources list
+carries `incoming`: how many subscriptions stand in each state, the newest event, the next renewal
+or poll, an unfilled gap, and how many calls could not be read in the last 7 days, by reason —
+never a body or a secret.
+
+A `service` source is heard through **subscriptions**, one per account that serves it — per
+person when the project declares the service `account: user`, else the project's (or its
+organization's). Kipory makes, renews and removes them itself: connecting an account subscribes,
+disconnecting it or a person leaving unsubscribes, a lapse is made again and what it missed is read
+back by the event's catch-up; an event Kipory reads on a clock is polled within its freshness.
+`GET /v1/event-subscriptions?project=` lists them, walked both ways on `after`/`before` like every
+list: state, when each renews or next reads, the newest event, a gap that could not be read back
+(and a `platform/events.gap` event for it), and items that could not be recorded. A subscription you set up by hand at the service (`way: manual`)
+shows its address to an EDITOR and takes the service's signing secret with
+`PATCH /v1/event-subscriptions/{id}`; no read shows a secret back. A flow watches a service's event
+on demand with `source.watch` `{ provider: "service", service, event, params }`, as it watches a
+channel.
+
+⚠️ No Kipory service carries events yet, so a `service` watch is refused as a watch of any
+unknown event is. Read `availability` on `GET /v1/sources/providers` for what is offered, and do
+not promise a customer an event from a watch until a test event has arrived.
 
 ## What the platform refuses
 

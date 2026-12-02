@@ -31,6 +31,7 @@ Give a place ID or map link, not a name. Newest first by default; cached for a d
 | `language` | string, at least 2 characters | no | `"en"` | Language for translated review text, as a code like `en` or `de`. |
 | `origin` | `all` \| `google` | no | `"all"` | `all` adds reviews from other review sites; `google` keeps only its own. |
 | `includeReviewerDetails` | boolean | no | `false` | Include each reviewer's name, profile link and photo, and the review's link. ⚠️ Reviewer names, profiles and photos are personal data; turn this on only with a lawful reason. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

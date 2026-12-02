@@ -26,6 +26,7 @@ Give a handle or page link. Returns name, category, contact, address, counts, ad
 | Field | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `withLastPost` | boolean | no | `false` | Also read when the page last posted; costs a second paid request. ⚠️ On, the step makes a second paid request, so it costs twice as much. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

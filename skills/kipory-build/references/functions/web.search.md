@@ -37,6 +37,7 @@ Reads pages until it has about `maxResults`; each page is charged. A search that
 | `excludeSites` | string[], 1 to 20 items | no | — | Leave out results on these hosts and their subdomains. |
 | `includeUrlContains` | string[], 1 to 20 items | no | — | Keep only results whose address contains one of these texts. |
 | `excludeUrlContains` | string[], 1 to 20 items | no | — | Leave out results whose address contains any of these texts. ⚠️ A result this leaves out is still charged with its page and can buy another; `dropped` counts them. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ### `maxResults` — one of
 

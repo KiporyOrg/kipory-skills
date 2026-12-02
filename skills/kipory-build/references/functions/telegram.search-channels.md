@@ -29,6 +29,7 @@ Takes comma-separated search terms. A per-term limit stops one broad term using 
 | `maxChannelsPerSearchTerm` | integer, 1 to 100 | no | `10` | The most channels one search term may return. |
 | `minMembers` | integer, at least 1 | no | — | Keep channels with at least this many members; unknown counts drop out. ⚠️ Channels it leaves out were still returned by the search, and are charged. |
 | `skipScam` | boolean | no | — | Leave out channels Telegram marks as a scam or fake. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example
 

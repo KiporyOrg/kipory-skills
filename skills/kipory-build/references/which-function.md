@@ -57,6 +57,8 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
 - **Send** (`send`) — judgment: `kipory-channels`; `url.send` is `kipory-gather`
   - Message a person: `email.send`, `push.send`
   - Call a system: `url.send`
+- **Services** (`services`) — judgment: `kipory-gather`; what a service function needs is its entry's `needs` card
+  - your project's connected services, one family per tag or server
 - **Your connections** (`connections`) — judgment: `kipory-gather`'s `references/connections.md`
   - your project's connected services, one family per tag or server
 

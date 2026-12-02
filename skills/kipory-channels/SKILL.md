@@ -49,8 +49,30 @@ triggers:
 GET    /v1/sources/providers                                the provider registry — availability says which can be watched today
 GET    /v1/sources?project={nodeId}[&provider=telegram]     every source the project holds, with health and how many triggers listen
 GET    /v1/sources/{id}
+POST   /v1/sources/{id}/signing-secret                      a webhook source's address and a new signing secret, answered once (EDITOR)
 GET    /v1/project-events?project={nodeId}&sourceId={id}   the events this source wrote, newest first, cursor-paged
 ```
+
+A **webhook** source is made by a trigger's `watch: [{ name }]` on `webhook/received`. Its address
+and signing secret come from `POST /v1/sources/{id}/signing-secret`, answered once: the first call
+mints both, a later one rotates the secret (the old one keeps verifying for 24 hours) and keeps the
+address. No read shows the secret again, so store it where the sender keeps its key.
+
+A **service** source is an event a connected service reports, as the service's pack declares it:
+a trigger's `watch: [{ notebook: "field" }]` on `<service>/<event>` holds one per set of settings.
+Unlike a Telegram channel, which the platform reads, a service is heard through **subscriptions**,
+one per account that serves the source (per person when the project declares the service
+`account: user`). Kipory makes, renews and removes them as accounts connect and leave, and reads
+back what a lapse missed when the event allows it; `GET /v1/event-subscriptions?project=` shows
+them (`references/api/event-subscriptions.md`). A subscription set up by hand at the service
+(`way: manual`) shows its address to an EDITOR and takes the signing secret the service shows with
+`PATCH /v1/event-subscriptions/{id}`, or, when the service sends the address a one-time token to paste
+back instead, takes it with `POST /v1/event-subscriptions/{id}/verification` (`open`, `read` once,
+`confirm`); `POST /v1/event-subscriptions/{id}/rotate-address` (ADMIN)
+gives one a new address, the old one working 24 hours more. A window nothing could read back is told as one
+`platform/events.gap` event. A service's events come in no order and may arrive twice across a
+lapse and its catch-up: each is recorded once by the service's own id, and a trigger's flow reads
+the service's time from `event.data.occurredAt`, never the arrival order.
 
 A trigger **holds** what it watches. Stating `watch` on a channel the project does not watch yet makes the source in the same save, so a trigger the platform refuses leaves no source behind; the source stays while a trigger or a record holds it and goes with the last hold. `watch` may be edited, and a disabled or platform-paused trigger keeps its hold. A trigger on `telegram/message` with no `watch` hears every channel the project watches. The first Telegram source in a project seeds its `message` event type, in the `telegram` namespace, into the project's registry — a namespace only the source writes. Each message is one `telegram/message` event in the project's log, and the trigger runs the flow with the envelope in the reserved `event` value: the text, channel and message id under `event.data`, the attachments' file ids under `event.data.fileIds` (`kipory-operate` has the trigger's other settings).
 
@@ -99,6 +121,7 @@ Each of these is a trap with its explanation and remedy in [references/pitfalls.
 | `references/packs/sources.md`               | the judgment: providers, health, what a source writes and guarantees, when nothing listens |
 | `references/api/managed-email-addresses.md` | the mint body, grades, refusal codes, the release response                                 |
 | `references/api/sources.md`                 | the provider configs, health, the listening count                                          |
+| `references/api/event-subscriptions.md`     | a service source's subscriptions, a manual one's secret, a new address                     |
 | `references/pitfalls.md`                    | each trap of sending mail and watching a source, with what happens and what to do          |
 
 The sending step is `email.send`. Two <!-- count: functions-in-family-telegram --> functions read Telegram inside a flow, without a source:
