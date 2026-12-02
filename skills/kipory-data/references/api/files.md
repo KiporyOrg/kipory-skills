@@ -115,7 +115,7 @@ Hang a file from the project's library on one of its records (EDITOR, api host).
 
 ### `POST /v1/files/{id}/confirm`
 
-Confirm that an upload's bytes have landed: the platform reads the object, records its real size and type, and marks the file uploaded. Idempotent. Your own file: while it is attached to no project, or from its project's host. A file a project holds: EDITOR on the project, from the api host.
+Confirm that an upload's bytes have landed: the platform reads the object, records its real size and type, and marks the file uploaded. Idempotent. Your own file: while it is attached to no project, or from its project's host. A file a project holds: EDITOR on the project, from the api host. Platform staff with no seat on the project confirm, from its host, only an upload they asked for there.
 
 **Path parameters**
 
@@ -176,7 +176,7 @@ Resolve a signed file URL: a 302 to a short-lived storage URL for the bytes. The
 
 ### `POST /v1/files/upload-url`
 
-Ask for somewhere to put a file: answers the file's id and a presigned URL to PUT the bytes to, then `POST /v1/files/{id}/confirm`. Send the file's exact `size`: the URL takes exactly that many bytes. Without `project` the file is yours, at most 100 MB. With `project` (EDITOR, api host only) the project owns it, so it outlives your account and any run of the project can read it — at most 25 MB.
+Ask for somewhere to put a file: answers the file's id and a presigned URL to PUT the bytes to, then `POST /v1/files/{id}/confirm`. Send the file's exact `size`: the URL takes exactly that many bytes. Without `project` the file is yours, at most 100 MB. With `project` (EDITOR, api host only) the project owns it, so it outlives your account and any run of the project can read it — at most 25 MB. Platform staff on a project's team with no seat on it upload from the project's host into the project, at most 25 MB, without `project`.
 
 **Request body**
 

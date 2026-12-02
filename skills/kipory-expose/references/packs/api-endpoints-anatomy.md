@@ -296,10 +296,11 @@ can read the result.
 ### A team-only endpoint: `auth: "team"`
 
 An endpoint saved `auth: "team"` is for the **project's team**: members of the organization that
-owns the project, from any client, and the project's API key. Use it for the actions the people
+owns the project, or platform staff (Kipory's own), signed in from any client, and the project's API key. A seat on
+the project alone is not the team. Use it for the actions the people
 who run the product take on other people's records — a review, a refund, a moderation call —
 where `key` would leave them no way in but a server. Any other signed-in person, the product's
-users and platform staff included, is refused `403 TEAM_ONLY` before the flow runs, and nothing is
+users included, is refused `403 TEAM_ONLY` before the flow runs, and nothing is
 charged. A member with view-only access is refused an endpoint that writes, `403 FORBIDDEN`. The
 call acts for the project, as a key's does: the run has no `userInfo`, reaches every person's
 records and is paid as the project (no member wallet, no per-user cap). It reads who called as `teamInfo.userId`, which a key's call does not have, so a flow
@@ -708,7 +709,7 @@ API_KEY_REQUIRED`, whatever their role. One saved `auth: "team"` refuses a signe
 | **403** | The grant does not reach this project; or a **VIEWER** principal making a call that counts as a write (step 5) — and VIEWER is what a key is minted at when no role is stated                                                                                                                                                                                                                   |
 | **403** | `WORKLOAD_SUSPENDED`: the project, or an organisation above it, is suspended or archived, so every call that runs a flow is refused before its first step. A `suspended` hold is lifted only by the deployment's operator. An `archived` organisation is reactivated by one of its admins, signed in: `PATCH /v1/nodes/{nodeId}/status` with `{ "status": "active" }`, which refuses an API key |
 | **403** | `API_KEY_REQUIRED`: the endpoint takes an API key only (`auth: "key"`), and a signed-in person called it. No role changes that: call it with a key, from a server                                                                                                                                                                                                                               |
-| **403** | `TEAM_ONLY`: the endpoint is for the project's team only (`auth: "team"`), and a signed-in person who is not a member of the organization that owns the project called it. Call it as a member, or with a key                                                                                                                                                                                   |
+| **403** | `TEAM_ONLY`: the endpoint is for the project's team only (`auth: "team"`), and a signed-in person who is neither a member of the organization that owns the project nor platform staff called it. Call it as a member, or with a key                                                                                                                                                            |
 | **403** | `END_USER_REQUIRED`: the flow needs the signed-in user (`access.requiresUser`), and the call was made with a key: a key acts as the project and has no user. The flow is not at fault and no retry with the key succeeds                                                                                                                                                                        |
 | **404** | Unknown host; no match; **wrong method on a matched path**; over-long path                                                                                                                                                                                                                                                                                                                      |
 | **422** | Bad, undeclared or wrong-typed body or query field — including an **undeclared query key**; or a `fail` step that names no other `status` (with your code and message), or a step refusing what the caller sent — a `value.transform` `$assert` (with your message), a `cursor` no previous page answered                                                                                       |

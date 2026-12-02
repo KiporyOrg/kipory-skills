@@ -62,7 +62,7 @@ each `evals` suite's `applyWrites` before you run it: `true` means a run saves t
 flow writes into your new project. Check each endpoint's `auth` too: `none` would
 make it public, callable with no credential, and a public endpoint is unlimited until
 `project.credits.publicEndpointsLimit` sets a cap. No shipped template declares one, so every
-endpoint a template gives you needs a key or a session until you decide otherwise; `key` would take an API key only, refusing every signed-in person, and `team` the project's team (its organization's members) or a key, acting for the project. An endpoint there is written as on
+endpoint a template gives you needs a key or a session until you decide otherwise; `key` would take an API key only, refusing every signed-in person, and `team` the project's team (its organization's members, or platform staff) or a key, acting for the project. An endpoint there is written as on
 `POST /v1/api-endpoints`, `responseType`, `answer` and a `from: "patch"` input included: read `responseType`
 to know an endpoint answers CSV or other text rather than JSON, and `answer` to know it answers in one
 of the template's selections, named `<table>.<key>` (the table key may start with a capital). A

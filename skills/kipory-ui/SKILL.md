@@ -25,7 +25,7 @@ A section is stated whole, like a flow's steps: what it leaves out is dropped. A
 
 **Where it is served.** One host, the project's (`baseUrl` on `GET /v1/grant`). `/v1/…` stays the API, and `/health`, `/llms.txt` and the addresses AI apps use (`/mcp`, `/.well-known/…`, `/oauth/…`) answer as before. Every other path opened in a browser is the UI. A page's path never starts with `/v1`, `/health`, `/llms`, `/_next`, `/_ui`, `/mcp`, `/.well-known` or `/oauth`.
 
-**`/admin` is the team's.** Beside the users' pages, the host serves a management UI under `/admin` to the members of the organization that owns the project, and to no one else: one `records` page per table (every owner's records, changed by role) and pages for the `auth: team` endpoints, derived unless `ui.admin.pages` is written. A users' page never takes an `/admin` path or names a team endpoint. `ui.admin: off` turns it off; `ui.users: off` serves only `/admin`. A team member sees a "Manage" link in the users' UI (`references/management-ui.md`).
+**`/admin` is the team's.** Beside the users' pages, the host serves a management UI under `/admin` to the members of the organization that owns the project and platform staff, and to no one else: one `records` page per table (every owner's records, changed by role) and pages for the `auth: team` endpoints, derived unless `ui.admin.pages` is written. A users' page never takes an `/admin` path or names a team endpoint. `ui.admin: off` turns it off; `ui.users: off` serves only `/admin`. A team member sees a "Manage" link in the users' UI (`references/management-ui.md`).
 
 ## The worked model
 

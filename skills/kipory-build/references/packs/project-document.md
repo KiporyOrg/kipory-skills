@@ -617,7 +617,7 @@ number takes the `amount` control and format. A date that reads as time from now
 `relative` format. A badge value with no written tone takes the tone its word suggests.
 
 The section also holds the team's management UI, served under `/admin` to the members of the
-organization that owns the project and to no one else. `ui.admin` is `off` or `{ home, menu, pages }`;
+organization that owns the project and platform staff, and to no one else. `ui.admin` is `off` or `{ home, menu, pages }`;
 absent or with no pages, it is derived: one page per table holding a `records` component, plus
 pages for the `auth: team` endpoints with a leading `admin` word dropped from each path. Written
 `ui.admin.pages` are the whole management UI, and each UI is derived or written on its own.
@@ -626,7 +626,7 @@ absent. A management page's path starts with `/admin` and a users' page's never 
 (`UI_PATH_INVALID`); a page key is unique across both, so `acceptBreaks.pages` names one page and
 a management page breaks and is accepted as a users' page is; `records` is drawn only on a
 management page; a users' page naming a team endpoint is refused `UI_ENDPOINT_TEAM_ONLY`. An
-endpoint's `auth` may be `team`: the project's organization or a key.
+endpoint's `auth` may be `team`: the project's organization, platform staff, or a key.
 
 A type's row may carry `renameFields` (`{"<old path>": "<new name>"}`) beside its schema as it
 reads after the rename, `keepExpressions`, the steps whose expressions or templates keep the

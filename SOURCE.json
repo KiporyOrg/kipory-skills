@@ -1,7 +1,9 @@
 {
-  "source": "5cf500c0e8f2e04e33606d32435aab0b95df5b2e",
+  "source": "06b76764345311a3ea34c4fb258832b0566f64a0",
   "since": "2026-08-20",
   "history": [
+    {"sha":"06b767643453","skills":"Platform staff are every project's team: they reach /admin, team-only endpoints and file uploads with no seat on the project (#3836)"},
+    {"sha":"2b064ce44d94"},
     {"sha":"5cf500c0e8f2","skills":"A flow turns base64 it receives into a stored file: file.from-base64, so pdf.parse and the other file steps read a document sent as base64 in JSON (#3838)"},
     {"sha":"e4dce315f772","skills":"Every outside service is configuration: an engine core with no vendor code, service packs, customers' and end users' own accounts, incoming events, data-provider blocks and purges, and a test per action (443–449) (#3835)"},
     {"sha":"30571261f037","skills":"A file removed from a record, a vocabulary delete and a term merge name their person, and the operator app's record page lists who changed it (450 follow-ups) (#3834)"},
@@ -999,8 +1001,6 @@
     {"sha":"42c9840b2906"},
     {"sha":"a9a44aa578b2"},
     {"sha":"292c31162f6a"},
-    {"sha":"e24c2c7e0d2c"},
-    {"sha":"7f61e962a48a"},
-    {"sha":"36ed0ddcdcd0"}
+    {"sha":"e24c2c7e0d2c"}
   ]
 }
