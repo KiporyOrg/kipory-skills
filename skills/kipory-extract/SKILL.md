@@ -19,9 +19,11 @@ vision model read it — which is the whole reason `pdf.screenshot` exists.
 ## Before the first call
 
 - **A file reference comes from somewhere.** Upload and attachment live in `kipory-data`; downloading
-  from the web is `url.fetch-as-file` in `kipory-gather`.
+  from the web is `url.fetch-as-file` in `kipory-gather`. A file a caller sends as base64 inside JSON becomes one
+  with `file.from-base64`; never decode a PDF or image with `$base64decode`, which reads text only.
 - **Confirm each function's config live** with `GET /v1/functions/{key}`.
-- **The file functions run in the ingest phase** — queued and cached on the input — with
+- **The file functions run in the ingest phase** — queued and cached on the input (a file one
+  makes in a run with no record is never cached) — with
   `file.download-url` the exception, which is inline because signing a link calls nothing. How
   many attempts each makes is on its function page (the PDF, metadata and stats functions make one).
   The cache has **no expiry by default**: the same file and settings return the previous result

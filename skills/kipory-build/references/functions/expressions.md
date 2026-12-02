@@ -106,7 +106,7 @@ The items, keeping the first with each value of their `key` field, in order. Ite
 
 ### `$base64decode(text)`
 
-The base64 text decoded as UTF-8 text, so letters outside English come back as written. The URL-safe alphabet (`-`, `_`) and a missing `=` are read too. Text that is not base64, or bytes that are not text (an image), fail the step.
+The base64 text decoded as UTF-8 text, so letters outside English come back as written. The URL-safe alphabet (`-`, `_`) and a missing `=` are read too. Text that is not base64, or bytes that are not text (an image), fail the step. For a file's bytes (a PDF, an image) use a `file.from-base64` step instead, which saves them as a file.
 
 - **No value:** Nothing (a step reading only it is skipped).
 - **Signature:** `<(sla)-:s>`

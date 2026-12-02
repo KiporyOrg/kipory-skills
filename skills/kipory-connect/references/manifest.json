@@ -131,6 +131,10 @@
       "hash": "7b1d306146dd",
       "page": "kipory-build/references/functions/file.download-url.md"
     },
+    "file.from-base64": {
+      "hash": "8ae770fa261f",
+      "page": "kipory-build/references/functions/file.from-base64.md"
+    },
     "file.read-text": {
       "hash": "7b88d6fac0a9",
       "page": "kipory-build/references/functions/file.read-text.md"
@@ -2047,7 +2051,7 @@
   },
   "codes": {
     "refusal-codes": {
-      "hash": "976277478dd5",
+      "hash": "f4a778add952",
       "page": "kipory-connect/references/refusal-codes.md"
     }
   }

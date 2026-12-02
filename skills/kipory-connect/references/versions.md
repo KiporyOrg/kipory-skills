@@ -7,11 +7,11 @@ Every page under `references/api/`, `references/functions/` and `references/pack
 | Source | Version | Served live as |
 | --- | --- | --- |
 | packs | `7bb001c24fd9` | `version` on `GET /v1/capability-packs` |
-| functions | `ef031578ee2df58de6ccad325bb3c3b42b3777f12320e61f91f00a0c0da42ed7` | `version` on `GET /v1/functions` |
+| functions | `023e07f8fc2d75f5a6c80ef7252ec785b3ba287ea76c44cf71bd85bc9b684c96` | `version` on `GET /v1/functions` |
 | api | `3251edd207b7` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
-| codes | `976277478dd5` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |
+| codes | `f4a778add952` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |
 
-Function pages: 115 customer functions, key set `5a667025f392`; platform-only, listed live and not documented: `description.brief`, `description.plan`, `description.write`, `term.threshold-gate`.
+Function pages: 116 customer functions, key set `d483db525bf3`; platform-only, listed live and not documented: `description.brief`, `description.plan`, `description.write`, `term.threshold-gate`.
 
 Kipory's seeded abilities: 59 rows, set `50469fe3539a`; their pages say `Origin: ability`.
 

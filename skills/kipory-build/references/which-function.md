@@ -36,7 +36,7 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
 - **Files** (`files`) — judgment: `kipory-extract`
   - Read a file: `file.read-text`, `image.decode-qr`, `pdf.parse`
   - File details: `audio.metadata`, `file.stats`, `image.metadata`
-  - Make a file: `file.copy`, `image.resize`, `pdf.screenshot`
+  - Make a file: `file.copy`, `file.from-base64`, `image.resize`, `pdf.screenshot`
   - Share a file: `file.download-url`
 - **Records** (`records`) — judgment: `references/records-and-endpoints.md`, `record-query.md`, `queries.md`; links and history: `kipory-data`'s `references/in-flow-record-functions.md`
   - Read records: `record.query`, `record.read`

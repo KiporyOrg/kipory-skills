@@ -2,6 +2,22 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261202.141348 — 2026-12-02
+
+Synced from the Kipory monorepo at `5cf500c0e`.
+
+Functions added: `file.from-base64`.
+
+- changed: `skills/kipory-build/references/functions/README.md`
+- changed: `skills/kipory-build/references/functions/expressions.md`
+- added: `skills/kipory-build/references/functions/file.from-base64.md`
+- changed: `skills/kipory-build/references/which-function.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-extract/SKILL.md`
+
 ## 1.20261202.90802 — 2026-12-02
 
 Synced from the Kipory monorepo at `e4dce315f`.
