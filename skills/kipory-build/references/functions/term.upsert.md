@@ -12,7 +12,6 @@ Matches existing terms, creates the rest and indexes them for search. A preview 
 - **Also found as:** store terms, add tags, create terms
 - **Reads:** The resolved terms to save, from `resolutions` — usually what `vocabulary.resolve` emitted. An empty list saves nothing and succeeds. _(shape hint: `TermResolution[]`)_
 - **Emits:** Nothing — the terms are saved. The step gives no value for a later step to read. A repeat changes nothing.
-- **Softens these failures:** `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Queue:** 3 attempts, exponential from 2 s; waits up to 30 s; cache no expiry — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh)
 
 ## Config

@@ -7,7 +7,7 @@ Every page under `references/api/`, `references/functions/` and `references/pack
 | Source | Version | Served live as |
 | --- | --- | --- |
 | packs | `1febcce08eed` | `version` on `GET /v1/capability-packs` |
-| functions | `023e07f8fc2d75f5a6c80ef7252ec785b3ba287ea76c44cf71bd85bc9b684c96` | `version` on `GET /v1/functions` |
+| functions | `b7a5e83fb68ead288ac10dd6506f48b1c1f5f99b88c6a7ee9b579e93da7b6ac8` | `version` on `GET /v1/functions` |
 | api | `68f07b696d95` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
 | codes | `0595869c343f` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |
 

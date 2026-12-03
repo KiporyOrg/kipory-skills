@@ -1,7 +1,10 @@
 {
-  "source": "06b76764345311a3ea34c4fb258832b0566f64a0",
+  "source": "886737617d485a709036079bccac6f7ac1af5820",
   "since": "2026-08-20",
   "history": [
+    {"sha":"886737617d48","skills":"term.upsert fails the run when it cannot save a record's terms, and a bundle it refuses fails once as the flow's (#3837)"},
+    {"sha":"0c74335eb5f5"},
+    {"sha":"d07b51dfb97b"},
     {"sha":"06b767643453","skills":"Platform staff are every project's team: they reach /admin, team-only endpoints and file uploads with no seat on the project (#3836)"},
     {"sha":"2b064ce44d94"},
     {"sha":"5cf500c0e8f2","skills":"A flow turns base64 it receives into a stored file: file.from-base64, so pdf.parse and the other file steps read a document sent as base64 in JSON (#3838)"},
@@ -998,9 +1001,6 @@
     {"sha":"4e19d23feafd"},
     {"sha":"4fcc445a9858"},
     {"sha":"49134ceddafa"},
-    {"sha":"42c9840b2906"},
-    {"sha":"a9a44aa578b2"},
-    {"sha":"292c31162f6a"},
-    {"sha":"e24c2c7e0d2c"}
+    {"sha":"42c9840b2906"}
   ]
 }
