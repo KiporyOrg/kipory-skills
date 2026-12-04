@@ -12,7 +12,7 @@ reference and produces text, data or another file. None of them read a file the 
 already hold.
 
 **The fact most people get wrong: `pdf.parse` extracts _embedded_ text, and a scanned document has
-none.** It returns a `PdfDocument` whose `text` is `""`, and a flow that treats empty as "no
+none.** It returns a `kipory.PdfDocument` whose `text` is `""`, and a flow that treats empty as "no
 content" throws away every scanned page it will ever be given. The answer is to render the page and let a
 vision model read it — which is the whole reason `pdf.screenshot` exists.
 

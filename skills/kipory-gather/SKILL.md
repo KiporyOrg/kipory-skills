@@ -86,12 +86,12 @@ that fails hands the video to the other; a key of your own the chosen vendor
 refuses fails the step instead. A video with no captions is an answer, and is
 not retried on the second vendor. A switch is billed as in ¹.
 
-The social-platform reads return shared types — `SocialProfile`, `SocialPost`,
-`SocialComment`, `SocialAd`, `SocialAudience` — whichever platform they read, so
+The social reads return shared types — `kipory.SocialProfile`, `kipory.SocialPost`,
+`kipory.SocialComment`, `kipory.SocialAd`, `kipory.SocialAudience` — whatever the platform, so
 a flow built for one platform is re-pointed at another by changing the step's
 function. `x.posts`, `youtube.video`, `youtube.channel` and `facebook.page` return those
-types with typed fields of their own added (`XPost`, `YoutubeVideo`, `YoutubeChannel`,
-`FacebookPage`): a
+types with typed fields of their own added (`kipory.XPost`, `kipory.YoutubeVideo`, `kipory.YoutubeChannel`,
+`kipory.FacebookPage`): a
 path over a shared field carries across platforms, a path over an added one does
 not. The transcript reads return text. Every list read takes a `maxItems`
 bound; on a read that pages, each page is one paid request.

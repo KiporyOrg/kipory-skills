@@ -9,10 +9,10 @@ Each place comes with address, coordinates, category, rating, phone, website and
 - **Origin:** `ability`
 - **Group:** web · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `PlaceCard[]`
+- **I/O:** `string` → `kipory.PlaceCard[]`
 - **Also found as:** places nearby, nearby, near me, local businesses, find businesses
 - **Reads:** One text query that says what and where, like a category and a town. With `location` set, it says where and the text only what. _(shape hint: `string`)_
-- **Emits:** A list of `PlaceCard`, each with the place ID other place steps take. Empty when the map lists nothing; a `TRUNCATED` warning means more places may exist.
+- **Emits:** A list of `kipory.PlaceCard`, each with the place ID other place steps take. Empty when the map lists nothing; a `TRUNCATED` warning means more places may exist.
 - **Softens these failures:** `rate-limited`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `query`
 - **External dependency:** Apify — Runs an Apify actor that searches the map. Actor runs are billed and queued by Apify, not by this platform. Uses an Apify API key: the project's own, stored in its secrets, or Kipory's.
@@ -58,7 +58,7 @@ Finds the places a map lists for a query, one card per place.
 
 One card per place; feed a place ID to the reviews step to read what people wrote.
 
-Reads `string` → emits `PlaceCard[]` · 1 in → 1 out
+Reads `string` → emits `kipory.PlaceCard[]` · 1 in → 1 out
 
 Step settings (`with`):
 

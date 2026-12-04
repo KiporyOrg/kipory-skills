@@ -9,10 +9,10 @@ Give a handle or page link. Returns name, category, contact, address, counts, ad
 - **Origin:** `ability`
 - **Group:** social · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `FacebookPage`
+- **I/O:** `string` → `kipory.FacebookPage`
 - **Also found as:** facebook business, fb page, page info
 - **Reads:** One Facebook page handle, with or without `@`, or a page link. Results are cached for a day. _(shape hint: `string`)_
-- **Emits:** A `FacebookPage`. A bare `{}` when the page does not exist; a private page has `isPrivate` set.
+- **Emits:** A `kipory.FacebookPage`. A bare `{}` when the page does not exist; a private page has `isPrivate` set.
 - **Softens these failures:** `vendor-refused`, `rate-limited`, `not-found`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `source`
 - **External dependency:** ScrapeCreators — Reads Facebook through ScrapeCreators. Uses a ScrapeCreators API key: the project's own, stored in its secrets, or Kipory's.
@@ -36,7 +36,7 @@ Looks up one public Facebook page from its link.
 
 The page's identity, contact details and counts.
 
-Reads `string` → emits `FacebookPage` · 1 in → 1 out
+Reads `string` → emits `kipory.FacebookPage` · 1 in → 1 out
 
 Input:
 

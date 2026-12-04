@@ -64,7 +64,7 @@ The other model functions answer no question of yours: `text.rerank` orders a li
 
 ## 3. Writing a `text.decide` question
 
-**Every field of the `outputSchema` type is one question** (except one typed `DecisionConfidence`, below), asked in the type's field order against `with.message`. The field's `description` is the question's wording, and it is required on every field. There are exactly three forms:
+**Every field of the `outputSchema` type is one question** (except one typed `kipory.DecisionConfidence`, below), asked in the type's field order against `with.message`. The field's `description` is the question's wording, and it is required on every field. There are exactly three forms:
 
 | Form   | The field's schema                                                                                                                                                                    | What comes back                                                                  |
 | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
@@ -107,15 +107,15 @@ The other model functions answer no question of yours: `text.rerank` orders a li
   - a level or an `x-criteria` side with no words;
   - a choice with one option, more than 255, or an option that is not text;
   - a type that is not an object with at least one field;
-  - a second field typed `DecisionConfidence`.
+  - a second field typed `kipory.DecisionConfidence`.
 - **A probability is not a truth value.** Branch on it by comparing with a threshold: `{gte: [triage.refund, 0.5]}`.
 
 ### Catching a guess: the confidence field
 
-**A choice always answers; an `unknown` option is not an abstention.** The model picks one option for every question, whatever the input, so junk text still comes back with a language and a category. To get "unsure" instead of a guess, give the type one more field typed `DecisionConfidence`:
+**A choice always answers; an `unknown` option is not an abstention.** The model picks one option for every question, whatever the input, so junk text still comes back with a language and a category. To get "unsure" instead of a guess, give the type one more field typed `kipory.DecisionConfidence`:
 
 ```json
-"sureness": { "$ref": "#/$defs/<id of the platform's DecisionConfidence type>" }
+"sureness": { "$ref": "#/$defs/<id of kipory.DecisionConfidence>" }
 ```
 
 That field is no question: the step writes how sure the model was into it, beside the answers, in its one value (`triage.sureness`). It holds:

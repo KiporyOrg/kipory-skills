@@ -8,10 +8,10 @@ A file with no tags still gets the technical fields; an unreadable one gets noth
 
 - **Group:** files · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `file` → `AudioMetadata`
+- **I/O:** `file` → `kipory.AudioMetadata`
 - **Also found as:** audio length, duration, song details, audio info
 - **Reads:** One audio file. A non-audio mime fails rather than being guessed at. _(shape hint: `file`)_
-- **Emits:** An `AudioMetadata`. Every field is independently optional, so a file with no tags still returns its length and format. An empty object means nothing was readable.
+- **Emits:** A `kipory.AudioMetadata`. Every field is independently optional, so a file with no tags still returns its length and format. An empty object means nothing was readable.
 - **Inputs (`with`):** `audio`
 - **Queue:** 1 attempt, no backoff; waits up to 1 min; cache no expiry — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh)
 
@@ -29,7 +29,7 @@ An audio file's header and tags, read in one pass. The variants show a tagged tr
 
 MP3 with ID3v2 tags. Title / artist / album / genre / year populate alongside the codec and bitrate.
 
-Reads `file` → emits `AudioMetadata` · 1 in → 1 out
+Reads `file` → emits `kipory.AudioMetadata` · 1 in → 1 out
 
 Input:
 
@@ -60,7 +60,7 @@ Output:
 
 Tagless m4a from iOS Voice Memos — no ID3 tags. Only the technical fields survive.
 
-Reads `file` → emits `AudioMetadata` · 1 in → 1 out
+Reads `file` → emits `kipory.AudioMetadata` · 1 in → 1 out
 
 Input:
 
@@ -83,9 +83,9 @@ Output:
 
 #### A broken file
 
-Unparseable bytes (truncated upload, unknown codec). `music-metadata` rejects; we degrade to the empty `AudioMetadata` sentinel.
+Unparseable bytes (truncated upload, unknown codec). `music-metadata` rejects; we degrade to the empty `kipory.AudioMetadata` sentinel.
 
-Reads `file` → emits `AudioMetadata` · 1 in → 1 out
+Reads `file` → emits `kipory.AudioMetadata` · 1 in → 1 out
 
 Input:
 

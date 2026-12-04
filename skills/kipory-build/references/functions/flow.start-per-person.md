@@ -8,10 +8,10 @@ Each run acts for its person; the project pays. They start once this run saves; 
 
 - **Group:** run · **Phase:** `inline` · **Effect class:** `idempotent-side-effect`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `may-repeat` — Each run stages its own start, so a new run starts everyone's runs again.
-- **I/O:** `people and inputs` → `PeopleStartResult`
+- **I/O:** `people and inputs` → `kipory.PeopleStartResult`
 - **Also found as:** for each person, run for everyone, per user, start flow for people, everyone's own run
 - **Reads:** The people, from `people`, and what every run starts with, from `inputs`. A run that acts for a person, or a set over the limit, fails the step. _(shape hint: `people and inputs`)_
-- **Emits:** A `PeopleStartResult` — how many people the start named. A preview starts nobody and says how many it would have.
+- **Emits:** A `kipory.PeopleStartResult` — how many people the start named. A preview starts nobody and says how many it would have.
 
 ## Config
 
@@ -52,7 +52,7 @@ Every morning a schedule starts the digest flow once for each person, so each pe
 
 Three people, so three runs start once this run is saved.
 
-Reads `object` → emits `PeopleStartResult` · 1 in → 1 out
+Reads `object` → emits `kipory.PeopleStartResult` · 1 in → 1 out
 
 Step settings (`with`):
 
@@ -88,7 +88,7 @@ Output:
 
 Two people follow the feed, so two runs start.
 
-Reads `object` → emits `PeopleStartResult` · 1 in → 1 out
+Reads `object` → emits `kipory.PeopleStartResult` · 1 in → 1 out
 
 Step settings (`with`):
 

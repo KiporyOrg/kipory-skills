@@ -8,10 +8,10 @@ Links the first input's record to the second's, under this step's label; only th
 
 - **Group:** records · **Phase:** `inline` · **Effect class:** `idempotent-side-effect`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string, string` → `RelationAssertion`
+- **I/O:** `string, string` → `kipory.RelationAssertion`
 - **Also found as:** connect records, relate, associate, add link
 - **Reads:** Two slots: the record the link runs FROM, then the one it runs TO. They are read by position, so order decides which way a directed link points. _(shape hint: `string, string`)_
-- **Emits:** A `RelationAssertion`: `stated` when the link stands — written, revived, or already there — and `refused` when it does not, with `reason` saying why.
+- **Emits:** A `kipory.RelationAssertion`: `stated` when the link stands — written, revived, or already there — and `refused` when it does not, with `reason` saying why.
 - **Inputs (`with`):** `sourceRecordId`, `targetRecordId`
 
 ## Config
@@ -48,7 +48,7 @@ States one link between two records and reports what came of it — it stands, o
 
 The link stands under this node's label — written now, revived, or already there.
 
-Reads `mixed` → emits `RelationAssertion` · 1 in → 1 out
+Reads `mixed` → emits `kipory.RelationAssertion` · 1 in → 1 out
 
 Step settings (`with`):
 
@@ -78,7 +78,7 @@ Output:
 
 One end names no record this run may read. `UNRESOLVABLE` covers every such cause as ONE answer.
 
-Reads `mixed` → emits `RelationAssertion` · 1 in → 1 out
+Reads `mixed` → emits `kipory.RelationAssertion` · 1 in → 1 out
 
 Step settings (`with`):
 

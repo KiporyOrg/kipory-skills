@@ -9,10 +9,10 @@ Give the company page's link. Each post has its text, link and time, without eng
 - **Origin:** `ability`
 - **Group:** social · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `SocialPost[]`
+- **I/O:** `string` → `kipory.SocialPost[]`
 - **Also found as:** company updates, linkedin feed, company posts
 - **Reads:** One LinkedIn company link (`linkedin.com/company/…`). Results are cached for a day. _(shape hint: `string`)_
-- **Emits:** A list of `SocialPost`, in the order the platform lists them. Empty when the company has posted nothing or cannot be read.
+- **Emits:** A list of `kipory.SocialPost`, in the order the platform lists them. Empty when the company has posted nothing or cannot be read.
 - **Softens these failures:** `vendor-refused`, `rate-limited`, `not-found`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `source`
 - **External dependency:** ScrapeCreators — Reads LinkedIn through ScrapeCreators. Uses a ScrapeCreators API key: the project's own, stored in its secrets, or Kipory's.
@@ -36,7 +36,7 @@ Lists a company's recent public LinkedIn posts.
 
 One entry per post, in the order the platform lists them.
 
-Reads `string` → emits `SocialPost[]` · 1 in → 1 out
+Reads `string` → emits `kipory.SocialPost[]` · 1 in → 1 out
 
 Input:
 

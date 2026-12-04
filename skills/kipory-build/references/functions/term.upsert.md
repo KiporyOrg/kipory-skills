@@ -8,9 +8,9 @@ Matches existing terms, creates the rest and indexes them for search. A preview 
 
 - **Group:** vocabularies · **Phase:** `ingest` · **Effect class:** `idempotent-side-effect`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `TermResolution[]` → `nothing`
+- **I/O:** `kipory.TermResolution[]` → `nothing`
 - **Also found as:** store terms, add tags, create terms
-- **Reads:** The resolved terms to save, from `resolutions` — usually what `vocabulary.resolve` emitted. An empty list saves nothing and succeeds. _(shape hint: `TermResolution[]`)_
+- **Reads:** The resolved terms to save, from `resolutions` — usually what `vocabulary.resolve` emitted. An empty list saves nothing and succeeds. _(shape hint: `kipory.TermResolution[]`)_
 - **Emits:** Nothing — the terms are saved. The step gives no value for a later step to read. A repeat changes nothing.
 - **Queue:** 3 attempts, exponential from 2 s; waits up to 30 s; cache no expiry — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh)
 
@@ -46,7 +46,7 @@ Saves a bundle of resolved terms and links them to the record. Nothing comes bac
 
 The matched term is reused and the new one is created and embedded. The step writes no slot.
 
-Reads `TermResolution[]` → emits `nothing` · 1 in → (empty)
+Reads `kipory.TermResolution[]` → emits `nothing` · 1 in → (empty)
 
 Step settings (`with`):
 
@@ -76,7 +76,7 @@ Output:
 
 Nothing was resolved, so nothing is written and the step still succeeds.
 
-Reads `TermResolution[]` → emits `nothing` · 1 in → (empty)
+Reads `kipory.TermResolution[]` → emits `nothing` · 1 in → (empty)
 
 Step settings (`with`):
 

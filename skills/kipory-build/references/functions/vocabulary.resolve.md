@@ -8,10 +8,10 @@ Reuses a matching term or coins a new one when allowed. Wire the output into one
 
 - **Group:** vocabularies · **Phase:** `inline` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `record context` → `TermResolution[]`
+- **I/O:** `record context` → `kipory.TermResolution[]`
 - **Also found as:** tag, auto tag, categorise record, assign terms
 - **Reads:** Reads the record context object it proposes vocabulary values from (the configured vocabulary keys drive which vocabularies are resolved). _(shape hint: `record context`)_
-- **Emits:** A list of `TermResolution`, one per resolved value. Wire this into exactly one `term.upsert` step to save them.
+- **Emits:** A list of `kipory.TermResolution`, one per resolved value. Wire this into exactly one `term.upsert` step to save them.
 
 ## Config
 
@@ -68,7 +68,7 @@ Proposes vocabulary values for a record and resolves each into a term, ready to 
 
 One value matched a term that already exists; the other is new and carries what is needed to create it.
 
-Reads `object` → emits `TermResolution[]` · 1 in → 1 out
+Reads `object` → emits `kipory.TermResolution[]` · 1 in → 1 out
 
 Step settings (`with`):
 
@@ -106,7 +106,7 @@ Output:
 
 The model proposed no value for any configured vocabulary, so an empty list comes back.
 
-Reads `object` → emits `TermResolution[]` · 1 in → 1 out
+Reads `object` → emits `kipory.TermResolution[]` · 1 in → 1 out
 
 Step settings (`with`):
 

@@ -9,10 +9,10 @@ Give the profile link. Returns name, about text, photo, location and follower co
 - **Origin:** `ability`
 - **Group:** social · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `SocialProfile`
+- **I/O:** `string` → `kipory.SocialProfile`
 - **Also found as:** person profile, resume, cv, work history
 - **Reads:** One LinkedIn profile link (`linkedin.com/in/…`). Results are cached for a day. _(shape hint: `string`)_
-- **Emits:** A `SocialProfile`. A bare `{}` when the profile does not exist or is not public.
+- **Emits:** A `kipory.SocialProfile`. A bare `{}` when the profile does not exist or is not public.
 - **Softens these failures:** `vendor-refused`, `rate-limited`, `not-found`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `source`
 - **External dependency:** ScrapeCreators — Reads LinkedIn through ScrapeCreators. Uses a ScrapeCreators API key: the project's own, stored in its secrets, or Kipory's.
@@ -35,7 +35,7 @@ Looks up one person's public LinkedIn profile from its link.
 
 The person's public details.
 
-Reads `string` → emits `SocialProfile` · 1 in → 1 out
+Reads `string` → emits `kipory.SocialProfile` · 1 in → 1 out
 
 Input:
 

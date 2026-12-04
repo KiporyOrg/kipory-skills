@@ -8,10 +8,10 @@ Merged terms count toward the term they point at. Use it to show what someone ha
 
 - **Group:** vocabularies · **Phase:** `inline` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `VocabularyAggregate`
+- **I/O:** `string` → `kipory.VocabularyAggregate`
 - **Also found as:** count per term, tag counts, group by tag, vocabulary counts
 - **Reads:** The user id, from `userId`. Every count is scoped to that user. Everything else is settings on the step. _(shape hint: `string`)_
-- **Emits:** A `VocabularyAggregate` — the user's terms grouped per vocabulary with counts — or a `VocabularyTree` when `shape` is `tree`. A user with no terms gets an empty result.
+- **Emits:** A `kipory.VocabularyAggregate` — the user's terms grouped per vocabulary with counts — or a `kipory.VocabularyTree` when `shape` is `tree`. A user with no terms gets an empty result.
 
 ## Config
 
@@ -48,7 +48,7 @@ Groups a user's terms per vocabulary and counts their records, so a step can ans
 
 No vocabulary filter, so every vocabulary the user has surfaces, each with its count and the biggest first.
 
-Reads `object` → emits `VocabularyAggregate` · 1 in → 1 out
+Reads `object` → emits `kipory.VocabularyAggregate` · 1 in → 1 out
 
 Step settings (`with`):
 
@@ -89,7 +89,7 @@ Output:
 
 Nothing has been categorized yet, so the function stops early and emits an empty catalog.
 
-Reads `object` → emits `VocabularyAggregate` · 1 in → 1 out
+Reads `object` → emits `kipory.VocabularyAggregate` · 1 in → 1 out
 
 Input:
 
@@ -107,7 +107,7 @@ Output:
 
 The same counts, nested instead of flat. Empty branches are pruned unless they lead to a term that survives.
 
-Reads `object` → emits `VocabularyTree` · 1 in → 1 out
+Reads `object` → emits `kipory.VocabularyTree` · 1 in → 1 out
 
 Step settings (`with`):
 

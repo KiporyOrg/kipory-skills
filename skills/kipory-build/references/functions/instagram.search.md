@@ -9,10 +9,10 @@ Returns Instagram's own pick for the topic, with caption, author, link and play 
 - **Origin:** `ability`
 - **Group:** social · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `SocialPost[]`
+- **I/O:** `string` → `kipory.SocialPost[]`
 - **Also found as:** instagram hashtag, ig search, find instagram posts
 - **Reads:** One topic or phrase. Results are cached for a day. _(shape hint: `string`)_
-- **Emits:** A list of `SocialPost`. Empty when nothing matches.
+- **Emits:** A list of `kipory.SocialPost`. Empty when nothing matches.
 - **Softens these failures:** `vendor-refused`, `rate-limited`, `not-found`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `source`
 - **External dependency:** ScrapeCreators — Reads Instagram through ScrapeCreators. Uses a ScrapeCreators API key: the project's own, stored in its secrets, or Kipory's.
@@ -36,7 +36,7 @@ Finds the posts Instagram shows for a topic.
 
 One entry per post.
 
-Reads `string` → emits `SocialPost[]` · 1 in → 1 out
+Reads `string` → emits `kipory.SocialPost[]` · 1 in → 1 out
 
 Input:
 

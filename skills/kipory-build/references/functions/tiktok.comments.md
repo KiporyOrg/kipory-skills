@@ -9,10 +9,10 @@ Give the video's link. Each comment has its text, author, time and like count.
 - **Origin:** `ability`
 - **Group:** social · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `SocialComment[]`
+- **I/O:** `string` → `kipory.SocialComment[]`
 - **Also found as:** tiktok replies, video comments, comment section
 - **Reads:** One TikTok video link. Results are cached for a day. _(shape hint: `string`)_
-- **Emits:** A list of `SocialComment`. Empty when the video has no comments or cannot be read.
+- **Emits:** A list of `kipory.SocialComment`. Empty when the video has no comments or cannot be read.
 - **Softens these failures:** `vendor-refused`, `rate-limited`, `not-found`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `source`
 - **External dependency:** ScrapeCreators — Reads TikTok through ScrapeCreators. Uses a ScrapeCreators API key: the project's own, stored in its secrets, or Kipory's.
@@ -36,7 +36,7 @@ Lists the comments on one TikTok video.
 
 One entry per comment.
 
-Reads `string` → emits `SocialComment[]` · 1 in → 1 out
+Reads `string` → emits `kipory.SocialComment[]` · 1 in → 1 out
 
 Input:
 

@@ -9,10 +9,10 @@ Give a place ID or map link, not a name. Newest first by default; cached for a d
 - **Origin:** `ability`
 - **Group:** web · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `PlaceReviews`
+- **I/O:** `string` → `kipory.PlaceReviews`
 - **Also found as:** ratings, customer reviews, star rating, business reviews
 - **Reads:** One place: a place ID or a full map link. A name alone returns nothing, with a warning. _(shape hint: `string`)_
-- **Emits:** `PlaceReviews` — the place and its reviews. A place with no reviews comes back empty, and that answer is cached.
+- **Emits:** `kipory.PlaceReviews` — the place and its reviews. A place with no reviews comes back empty, and that answer is cached.
 - **Softens these failures:** `rate-limited`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `place`
 - **External dependency:** Apify — Runs an Apify actor that reads the place's reviews. Actor runs are billed and queued by Apify, not by this platform. Uses an Apify API key: the project's own, stored in its secrets, or Kipory's.
@@ -41,7 +41,7 @@ Reads the latest reviews of one place, without saying who wrote them.
 
 Reviewer names and profiles are left out unless the step asks for them.
 
-Reads `string` → emits `PlaceReviews` · 1 in → 1 out
+Reads `string` → emits `kipory.PlaceReviews` · 1 in → 1 out
 
 Step settings (`with`):
 

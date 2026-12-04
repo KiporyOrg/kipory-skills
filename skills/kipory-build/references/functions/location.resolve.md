@@ -9,10 +9,10 @@ A point it cannot place comes back empty. Answers are cached, so repeats are fre
 - **Origin:** `ability`
 - **Group:** web · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `Location` → `Place`
+- **I/O:** `kipory.Location` → `kipory.Place`
 - **Also found as:** reverse geocode, coordinates to place, latitude longitude, gps
-- **Reads:** One `Location` — a latitude and a longitude, and nothing else. Coordinates it cannot use come back empty without a call. _(shape hint: `object`)_
-- **Emits:** A `Place`, every field optional as coverage varies. Nothing when no place is known at the point; a failed lookup throws, so the step fails rather than reporting a blank.
+- **Reads:** One `kipory.Location` — a latitude and a longitude, and nothing else. Coordinates it cannot use come back empty without a call. _(shape hint: `object`)_
+- **Emits:** A `kipory.Place`, every field optional as coverage varies. Nothing when no place is known at the point; a failed lookup throws, so the step fails rather than reporting a blank.
 - **Inputs (`with`):** `location`
 - **External dependency:** OpenStreetMap — Reverse-geocodes through Nominatim, the public OpenStreetMap endpoint: free, no key, one request a second per environment (best effort: while the limiter is down, requests go through). Answers are cached per coordinate, so repeats cost nothing. Place data © OpenStreetMap contributors, under the ODbL: credit it where you show it.
 - **Rate limit:** 60 per min in bucket `location.resolve`, counted per project
@@ -33,7 +33,7 @@ Turns one pair of coordinates into a place. Repeated coordinates are answered fr
 
 Urban coordinate — the lookup returns the full quartet (city, region, country, formatted address).
 
-Reads `Location` → emits `Place` · 1 in → 1 out
+Reads `kipory.Location` → emits `kipory.Place` · 1 in → 1 out
 
 Input:
 
@@ -59,7 +59,7 @@ Output:
 
 A remote coordinate with no city or region known — only the country and a formatted name come back.
 
-Reads `Location` → emits `Place` · 1 in → 1 out
+Reads `kipory.Location` → emits `kipory.Place` · 1 in → 1 out
 
 Input:
 

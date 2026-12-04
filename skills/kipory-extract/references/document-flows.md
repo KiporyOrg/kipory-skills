@@ -37,7 +37,7 @@ steps:
     fail: { code: NO_RESULT, message: "No text could be read from the file." }
 ```
 
-`pdf.parse` gives a `PdfDocument` object: `text`, `pageCount`, the file's own `pdf*` properties,
+`pdf.parse` gives a `kipory.PdfDocument` object: `text`, `pageCount`, the file's own `pdf*` properties,
 and `isEncrypted`. The flow's output is one string, so `return` gives `parsed.text`, never the whole
 object. Empty `text` is a **result**, not a failure: `isEncrypted: true` means the file was locked;
 empty `text` with no flag means the pages carry no text layer — a scan. A `return` ends the flow,

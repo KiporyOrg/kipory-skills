@@ -8,10 +8,10 @@ One exact answer over every matching record, grouped by a field, a date, a term 
 
 - **Group:** records · **Phase:** `inline` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `the values its clauses compare against` → `RecordAggregate`
+- **I/O:** `the values its clauses compare against` → `kipory.RecordAggregate`
 - **Also found as:** total, sum, average, group by, per day, dashboard figures, how many per
 - **Reads:** The values its clauses compare against, each a slot, a fixed value or an expression; on a user-owned table the `userId`. _(shape hint: `the values its clauses compare against`)_
-- **Emits:** A `RecordAggregate`: a row per group with its keys and totals. A count or sum of nothing is `0`; an average, minimum or maximum of nothing is left out.
+- **Emits:** A `kipory.RecordAggregate`: a row per group with its keys and totals. A count or sum of nothing is `0`; an average, minimum or maximum of nothing is left out.
 
 ## Config
 
@@ -366,7 +366,7 @@ Totals every matching record in one statement, so a figure is exact however larg
 
 No group keys, so one row: the approved loans, their summed amount and the largest.
 
-Reads `{ decision }` → emits `RecordAggregate` · 1 in → 1 out
+Reads `{ decision }` → emits `kipory.RecordAggregate` · 1 in → 1 out
 
 Step settings (`with`):
 
@@ -414,7 +414,7 @@ Output:
 
 Two keys: a field and a date cut into months. Loans with no region form the `null` group.
 
-Reads `{ from }` → emits `RecordAggregate` · 1 in → 1 out
+Reads `{ from }` → emits `kipory.RecordAggregate` · 1 in → 1 out
 
 Step settings (`with`):
 
@@ -478,7 +478,7 @@ Output:
 
 No record matched. The count and the sum are `0`, a real answer; the largest of nothing is left out.
 
-Reads `string` → emits `RecordAggregate` · 1 in → 1 out
+Reads `string` → emits `kipory.RecordAggregate` · 1 in → 1 out
 
 Step settings (`with`):
 

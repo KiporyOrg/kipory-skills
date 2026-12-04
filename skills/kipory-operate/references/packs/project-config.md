@@ -97,9 +97,9 @@ Three corners worth holding:
   **schema**, never partial against the **stored row**: see the replacement warning above.
 - **Updating requires the version you last read**, and a stale one is refused. Re-read and
   reconcile.
-- **A namespace is a member of `ProjectInfo`'s `config`, so it reaches endpoint and table
+- **A namespace is a member of `kipory.ProjectInfo`'s `config`, so it reaches endpoint and table
   contracts.** Creating one, re-binding its type or deleting it changes what the callers of every
-  endpoint and flow-backed table bound to a flow typed by `ProjectInfo` read. The write is judged
+  endpoint and flow-backed table bound to a flow typed by `kipory.ProjectInfo` read. The write is judged
   by the one check every design write runs: the answer lists each change in `contractChanges`
   (`[]` when none moved; a table's row also carries `consequences`, what the change does to its
   stored records, `shape-behind` and `field-values-hidden` among them:

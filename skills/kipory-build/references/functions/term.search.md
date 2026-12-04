@@ -8,10 +8,10 @@ Results come best first, each with a similarity score. Use it to check for a ter
 
 - **Group:** vocabularies · **Phase:** `inline` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `phrase + vocabulary` → `TermHit[]`
+- **I/O:** `phrase + vocabulary` → `kipory.TermHit[]`
 - **Also found as:** similar terms, find term, synonym, closest tag
 - **Reads:** Reads the phrase from `text`, and the vocabulary and a parent term from `vocabulary` and `parentTermId` when those are set. _(shape hint: `phrase + vocabulary`)_
-- **Emits:** A list of `TermHit`, best first, at most `topK`: each term's id, slug and closeness. Empty when the phrase is empty or the vocabulary has no terms.
+- **Emits:** A list of `kipory.TermHit`, best first, at most `topK`: each term's id, slug and closeness. Empty when the phrase is empty or the vocabulary has no terms.
 - **Rate limit:** 300 per min in bucket `ai-embed`, counted per project — shared with `record.query`
 
 ## Config
@@ -87,7 +87,7 @@ A phrase goes in and the nearest terms of one vocabulary come back, best first.
 
 The first term scores high: the phrase means what that term means.
 
-Reads `string` → emits `TermHit[]` · 1 in → 1 out
+Reads `string` → emits `kipory.TermHit[]` · 1 in → 1 out
 
 Step settings (`with`):
 
@@ -123,7 +123,7 @@ Output:
 
 With a minimum score set, a phrase no term resembles answers an empty list: the value is new.
 
-Reads `string` → emits `TermHit[]` · 1 in → 1 out
+Reads `string` → emits `kipory.TermHit[]` · 1 in → 1 out
 
 Step settings (`with`):
 

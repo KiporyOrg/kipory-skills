@@ -8,10 +8,10 @@ Tags come back only for formats that carry them. It never fails on a file that d
 
 - **Group:** files · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `file` → `FileMetadata`
+- **I/O:** `file` → `kipory.FileMetadata`
 - **Also found as:** exif, photo location, camera details, image size
 - **Reads:** One image file. The type is not checked — anything that is not a readable image comes back with only its `byteSize`. _(shape hint: `file`)_
-- **Emits:** A `FileMetadata`, every field optional. A corrupt image never fails — it comes back as `{ byteSize }` alone; one without EXIF still has its dimensions and format.
+- **Emits:** A `kipory.FileMetadata`, every field optional. A corrupt image never fails — it comes back as `{ byteSize }` alone; one without EXIF still has its dimensions and format.
 - **Inputs (`with`):** `image`
 - **Queue:** 1 attempt, no backoff; waits up to 1 min; cache no expiry — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh)
 
@@ -30,7 +30,7 @@ Whatever metadata an image carries, read and mapped. The variants show a phone p
 
 JPEG with the full EXIF + GPS + IPTC suite. Every supported field is populated.
 
-Reads `file` → emits `FileMetadata` · 1 in → 1 out
+Reads `file` → emits `kipory.FileMetadata` · 1 in → 1 out
 
 Input:
 
@@ -70,7 +70,7 @@ Output:
 
 PNG screenshot — no GPS, no device, no IPTC. Only `dimensions` and `capturedAt` survive.
 
-Reads `file` → emits `FileMetadata` · 1 in → 1 out
+Reads `file` → emits `kipory.FileMetadata` · 1 in → 1 out
 
 Input:
 
@@ -94,7 +94,7 @@ Output:
 
 An image whose metadata was stripped on the way in. There is nothing to read, so the result is empty.
 
-Reads `file` → emits `FileMetadata` · 1 in → 1 out
+Reads `file` → emits `kipory.FileMetadata` · 1 in → 1 out
 
 Input:
 

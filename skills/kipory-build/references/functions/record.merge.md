@@ -8,10 +8,10 @@ Records naming the duplicate then name the kept record; the duplicate stays only
 
 - **Group:** records · **Phase:** `inline` · **Effect class:** `record-mutation`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `two record ids` → `RecordMerge`
+- **I/O:** `two record ids` → `kipory.RecordMerge`
 - **Also found as:** deduplicate, combine duplicates, fold twin
 - **Reads:** Two record ids of one table: `keep`, the one that stays, and `merge`, its duplicate. _(shape hint: `two record ids`)_
-- **Emits:** A `RecordMerge`: the kept record, its folded twin, and `merged` once every record naming the twin names the kept one — or `moving`, with how many still move.
+- **Emits:** A `kipory.RecordMerge`: the kept record, its folded twin, and `merged` once every record naming the twin names the kept one — or `moving`, with how many still move.
 
 ## Config
 
@@ -83,7 +83,7 @@ Folds a twin story into the one that stays.
 
 Every post naming the twin now names the story that stays; the twin is a redirect.
 
-Reads `{ keep, merge }` → emits `RecordMerge` · 1 in → 1 out
+Reads `{ keep, merge }` → emits `kipory.RecordMerge` · 1 in → 1 out
 
 Step settings (`with`):
 

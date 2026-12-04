@@ -108,8 +108,8 @@ over its `records` whose steps hold the `record.update` (`maxItems` caps the ele
 
 Every design write — a type, flow, endpoint, table, query or selection, on its own route or in a document, a
 rename, a checkpoint restore, (dis)connecting the end-user profile type, creating or
-deleting a config namespace (they reshape `UserInfo` and `ProjectInfo`) — is checked for each endpoint and flow-backed table it reaches: what
-their callers meet, before and after the whole write. An endpoint answering a query or a
+deleting a config namespace (they reshape `kipory.UserInfo`, `kipory.ProjectInfo`) — is checked for each endpoint and flow-backed table it reaches: what
+their callers meet, before and after the write. An endpoint answering a query or a
 declared `answer` takes its items live from its query or selection: an edit of either, of a table,
 type or relation it reads, its flow's steps or `answer.list` reaches it. Labels are no change (`title`, `description`,
 `examples`, field order, `x-record-ref`). The side decides:

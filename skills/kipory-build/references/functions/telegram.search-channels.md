@@ -9,10 +9,10 @@ Takes comma-separated search terms. A per-term limit stops one broad term using 
 - **Origin:** `ability`
 - **Group:** social · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `TelegramChannelSearchResults`
+- **I/O:** `string` → `kipory.TelegramChannelSearchResults`
 - **Also found as:** find telegram channels, telegram groups, channel search
 - **Reads:** One string of comma-separated search terms. The terms are sorted for the cache key, so the same set in any order shares one entry. _(shape hint: `string`)_
-- **Emits:** `TelegramChannelSearchResults` — candidate channels, deduped by username. A bare `{}` when nothing matches.
+- **Emits:** `kipory.TelegramChannelSearchResults` — candidate channels, deduped by username. A bare `{}` when nothing matches.
 - **Softens these failures:** `rate-limited`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `terms`
 - **External dependency:** Apify — Runs Apify's `telegram-search` actor. Actor runs are billed and queued by Apify, not by this platform. Uses an Apify API key: the project's own, stored in its secrets, or Kipory's.
@@ -39,7 +39,7 @@ Searches public Telegram channels by keyword. Its sibling `telegram.resolve-chan
 
 Discovery, not ranking. `memberCount` is often absent, and absent means unknown, not zero.
 
-Reads `string` → emits `TelegramChannelSearchResults` · 1 in → 1 out
+Reads `string` → emits `kipory.TelegramChannelSearchResults` · 1 in → 1 out
 
 Input:
 

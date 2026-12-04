@@ -8,10 +8,10 @@ Exact clauses narrow first; `semantic` ranks by meaning, over every table in `ta
 
 - **Group:** records · **Phase:** `inline` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `the values its clauses compare against` → `RecordQueryPage`
+- **I/O:** `the values its clauses compare against` → `kipory.RecordQueryPage`
 - **Also found as:** look up, lookup, find a record, find records, filter records, search records, search rows
 - **Reads:** The values its clauses compare against, each a slot, a fixed value or an expression; optionally a `cursor`; and on a user-owned type the `userId`. _(shape hint: `the values its clauses compare against`)_
-- **Emits:** A `RecordQueryPage`: the records satisfying every clause, a `nextCursor` when an exact-only query has more, and `bounded` plus `explanation` on every answer.
+- **Emits:** A `kipory.RecordQueryPage`: the records satisfying every clause, a `nextCursor` when an exact-only query has more, and `bounded` plus `explanation` on every answer.
 - **Rate limit:** 300 per min in bucket `ai-embed`, counted per project — shared with `term.search`
 
 ## Config
@@ -510,7 +510,7 @@ Asks one question across a table's stores and says, on every answer, whether it 
 
 Term and link legs ran first; their intersection was pushed into the index exactly, so `bounded` is false.
 
-Reads `{ userId }` → emits `RecordQueryPage` · 1 in → 1 out
+Reads `{ userId }` → emits `kipory.RecordQueryPage` · 1 in → 1 out
 
 Step settings (`with`):
 
@@ -578,7 +578,7 @@ Output:
 
 Each answered post carries its source under `linked.source`; the answer's order is unchanged.
 
-Reads `{ userId }` → emits `RecordQueryPage` · 1 in → 1 out
+Reads `{ userId }` → emits `kipory.RecordQueryPage` · 1 in → 1 out
 
 Step settings (`with`):
 
@@ -639,7 +639,7 @@ Output:
 
 The link leg found nobody, so the semantic clause never ran: `emptiedBy` names it.
 
-Reads `{ userId }` → emits `RecordQueryPage` · 1 in → 1 out
+Reads `{ userId }` → emits `kipory.RecordQueryPage` · 1 in → 1 out
 
 Step settings (`with`):
 
@@ -705,7 +705,7 @@ Output:
 
 The followed guides came from a slot; the clause row says so, with the member count, never the values.
 
-Reads `{ guideIds }` → emits `RecordQueryPage` · 1 in → 1 out
+Reads `{ guideIds }` → emits `kipory.RecordQueryPage` · 1 in → 1 out
 
 Step settings (`with`):
 
@@ -763,7 +763,7 @@ Output:
 
 The outings were ranked first; the guides linked to the closest come back by start date, and `bounded` says so.
 
-Reads `{ q }` → emits `RecordQueryPage` · 1 in → 1 out
+Reads `{ q }` → emits `kipory.RecordQueryPage` · 1 in → 1 out
 
 Step settings (`with`):
 
@@ -822,7 +822,7 @@ Output:
 
 No semantic clause, so the answer is complete and pages newest-first; the cursor resumes after this page.
 
-Reads `string` → emits `RecordQueryPage` · 1 in → 1 out
+Reads `string` → emits `kipory.RecordQueryPage` · 1 in → 1 out
 
 Step settings (`with`):
 
@@ -873,7 +873,7 @@ Output:
 
 `pages` reads page after page of an exact question: every match, and no cursor.
 
-Reads `{ userId }` → emits `RecordQueryPage` · 1 in → 1 out
+Reads `{ userId }` → emits `kipory.RecordQueryPage` · 1 in → 1 out
 
 Step settings (`with`):
 

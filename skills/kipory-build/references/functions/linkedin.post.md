@@ -9,10 +9,10 @@ Give the post's link. Returns headline, text, author, time, likes and comment co
 - **Origin:** `ability`
 - **Group:** social · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `SocialPost`
+- **I/O:** `string` → `kipory.SocialPost`
 - **Also found as:** linkedin update, linkedin article, post details
 - **Reads:** One LinkedIn post or article link. Results are cached for a day. _(shape hint: `string`)_
-- **Emits:** A `SocialPost`. A bare `{}` when the post does not exist or is not public.
+- **Emits:** A `kipory.SocialPost`. A bare `{}` when the post does not exist or is not public.
 - **Softens these failures:** `vendor-refused`, `rate-limited`, `not-found`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `source`
 - **External dependency:** ScrapeCreators — Reads LinkedIn through ScrapeCreators. Uses a ScrapeCreators API key: the project's own, stored in its secrets, or Kipory's.
@@ -35,7 +35,7 @@ Looks up one LinkedIn post from its link.
 
 The post's text, author and engagement.
 
-Reads `string` → emits `SocialPost` · 1 in → 1 out
+Reads `string` → emits `kipory.SocialPost` · 1 in → 1 out
 
 Input:
 

@@ -9,10 +9,10 @@ Also covers Instagram. Each ad comes with its advertiser, copy, media links, des
 - **Origin:** `ability`
 - **Group:** social · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `SocialAd[]`
+- **I/O:** `string` → `kipory.SocialAd[]`
 - **Also found as:** facebook adverts, meta ads, competitor ads
 - **Reads:** One company name; or one keyword, or one page's ad library id, when the step is set to it. Results are cached for a day. _(shape hint: `string`)_
-- **Emits:** A list of `SocialAd`. Empty when the library has no matching ads, or no page for the company name (with a `NOT_FOUND` warning).
+- **Emits:** A list of `kipory.SocialAd`. Empty when the library has no matching ads, or no page for the company name (with a `NOT_FOUND` warning).
 - **Softens these failures:** `vendor-refused`, `rate-limited`, `not-found`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `source`
 - **External dependency:** ScrapeCreators — Reads the Facebook ad library through ScrapeCreators. Uses a ScrapeCreators API key: the project's own, stored in its secrets, or Kipory's.
@@ -39,7 +39,7 @@ Lists the ads a company or one page runs on Facebook and Instagram.
 
 One entry per ad.
 
-Reads `string` → emits `SocialAd[]` · 1 in → 1 out
+Reads `string` → emits `kipory.SocialAd[]` · 1 in → 1 out
 
 Input:
 

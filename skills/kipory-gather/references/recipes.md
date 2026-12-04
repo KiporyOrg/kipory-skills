@@ -42,7 +42,7 @@ keep whichever filled:
       out: { points: keyPoints }
 ```
 
-1. **Coalesce text with text.** `url.scrape` gives a `ScrapedPage` object and `url.fetch` the raw
+1. **Coalesce text with text.** `url.scrape` gives a `kipory.ScrapedPage` object and `url.fetch` the raw
    body as one string, so `body` weighs `content` (the scraped markdown) against the stripped
    fetch, never the bare objects. `$ifEmpty` takes the second when the first is nothing or `""`.
 2. **Put the fetch in a `try`.** The two sources fail differently. `url.scrape` turns a vendor

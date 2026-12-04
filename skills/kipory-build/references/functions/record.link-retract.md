@@ -8,10 +8,10 @@ Expires the link between the first and second inputs' records, keeping who state
 
 - **Group:** records · **Phase:** `inline` · **Effect class:** `idempotent-side-effect`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string, string` → `RelationRetraction`
+- **I/O:** `string, string` → `kipory.RelationRetraction`
 - **Also found as:** unlink, disconnect records, delete link
 - **Reads:** Two slots: the record the link runs FROM, then the one it runs TO. The same pair the assert node was given, in the same order. _(shape hint: `string, string`)_
-- **Emits:** A `RelationRetraction`: `retracted` when a link was expired, `not-found` when this actor had nothing to take back. Finding nothing is an ordinary answer, not a failure.
+- **Emits:** A `kipory.RelationRetraction`: `retracted` when a link was expired, `not-found` when this actor had nothing to take back. Finding nothing is an ordinary answer, not a failure.
 - **Inputs (`with`):** `sourceRecordId`, `targetRecordId`
 
 ## Config
@@ -48,7 +48,7 @@ Takes back one link this node's own label stated, and says whether there was one
 
 The link was expired rather than deleted, so who stated it and when both survive it.
 
-Reads `mixed` → emits `RelationRetraction` · 1 in → 1 out
+Reads `mixed` → emits `kipory.RelationRetraction` · 1 in → 1 out
 
 Step settings (`with`):
 
@@ -78,7 +78,7 @@ Output:
 
 Nothing stood under THIS label. Somebody else's assertion looks identical from here, and cannot be retracted.
 
-Reads `mixed` → emits `RelationRetraction` · 1 in → 1 out
+Reads `mixed` → emits `kipory.RelationRetraction` · 1 in → 1 out
 
 Step settings (`with`):
 

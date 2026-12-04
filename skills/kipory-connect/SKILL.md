@@ -241,10 +241,10 @@ schedules:
     inputs: {}
 ```
 
-- **A flow is its steps, in the order they run.** A step is a function (`function` + `with`), `return`, `fail`, or a block: `if`/`else`, `each`, `repeat`, `try`/`catch` (all in `close-overdue`) and `parallel` (steps at once, none reading another). A step's key names its value (`save.recordId`); a value made inside a block is read outside only through the block's `out` (a `repeat`'s is its `vars`), and an `each` gives the list of its passes' `out`. A flow gives outputs only through `return`, never inside an `each`, `repeat` or `parallel`.
+- **A flow is its steps, in order.** A step is a function (`function` + `with`), `return`, `fail`, or a block: `if`/`else`, `each`, `repeat`, `try`/`catch` (all in `close-overdue`) and `parallel` (steps at once, none reading another). A step's key names its value (`save.recordId`); a value made inside a block is read outside only through the block's `out` (a `repeat`'s is its `vars`), and an `each` gives the list of its passes' `out`. A flow gives outputs only through `return`, never inside an `each`, `repeat` or `parallel`.
 - **What steps give.** A row (from `record.read`, `record.query`) is its fields at the top level plus `id`, `status`, `createdAt`, `updatedAt` (ISO times), `processing` (and `ownerId` on a per-user table), none of which makes a project row new (below); a field with no value is left out. `record.query` gives `{ records, nextCursor, bounded, explanation }` (`nextCursor` while more remain), `record.read` a list of rows, `record.create` `{ recordId, table, keyTaken }`, `record.update` `true`, or `false` when nothing matched.
 - **A run is all or nothing**: its writes are saved together at its end, and a failed step or `fail` keeps none; mail and requests leave only after the save. So a `record.query` later in the run does not see the rows it created; a `record.read` by id does. A failure inside `try`, a `fail` too, drops what `try` staged and runs `catch`; a failed `each` pass fails the block unless `maxFailedBranches` or `maxFailedShare` lets it go, and gives no `out`.
-- **Endpoint inputs.** Leave `inputs` out and each flow input binds by its name: a `{part}` of the path, else the query on GET and DELETE, the body on POST and PATCH (one added later too, unless `internal: true`); an object or list never comes from the query. State `inputs` for another name or source, each `{ from: … }`: `path.<p>`, `query.<p>` (declared in `params`), `header.<name>` (lower case, an optional text input), `rawBody` (the exact text, for `request.verify-signature`), `patch`, `body`. Stated, an unlisted input is not bound. An input's type is `string`, `number`, `boolean`, `object`, `file`, `probability`, a library type (`RecordRead`) or a type of yours: `title: Title`, `dueOn: string?` (optional), `tags: string[]` (a list); the long form is `{ type, list, optional, internal, description }`; there is no `integer`. A file sent as base64 becomes one through `file.from-base64`, input a plain path, never `{ expr }`.
+- **Endpoint inputs.** Leave `inputs` out and each flow input binds by its name: a `{part}` of the path, else the query on GET and DELETE, the body on POST and PATCH (one added later too, unless `internal: true`); an object or list never comes from the query. State `inputs` for another name or source, each `{ from: … }`: `path.<p>`, `query.<p>` (declared in `params`), `header.<name>` (lower case, an optional text input), `rawBody` (the exact text, for `request.verify-signature`), `patch`, `body`. Stated, an unlisted input is not bound. An input's type is `string`, `number`, `boolean`, `object`, `file`, `probability`, a library type (`kipory.RecordRead`) or a type of yours: `title: Title`, `dueOn: string?` (optional), `tags: string[]` (a list); the long form is `{ type, list, optional, internal, description }`; there is no `integer`. A file sent as base64 becomes one through `file.from-base64`, input a plain path, never `{ expr }`.
 - **An input's limits go on its type.** `minLength`, `maxLength`, `minimum`, `maximum`, `pattern` and `enum` on the type an input names (`Title`; never beside the input) are checked at the endpoint before any step runs: `422 VALIDATION_FAILED`, `details.reason` `FLOW_INPUT_INVALID`. Write no step that only checks an input. A start by another flow, a schedule or a trigger checks only a non-empty rule (`minLength: 1`).
 - **An argument** is exactly one of: a path (`title`, `rows.records`), `{ literal: … }`, `{ expr: "<JSONata>" }`, `{ path: x, optional: true }`, `{ path: x, default: … }`. Never mix their keys: a default for an expression goes inside it, `{ expr: "$default(limit, 20)" }`. A setting that names a thing (`table`, `query`, `flow`) is a plain value. A test is one of `has`, `filled`, `eq`, `in`, `gt`, `gte`, `lt`, `lte`, `before`, `after`, `startsWith`, `contains`, `matches`, `expr`, combined with `and`, `or`, `not`. An expression reads `runInfo.now`, `runInfo.nonce`, and `userInfo.userId` (the caller); `$now()` and `$random()` are refused.
 - **An endpoint answers its flow's outputs by name**; `responseBody: note` answers one bare, `redirect: { location: url }` a redirect, and **an answer of records is a selection, never a `value.transform`**: `answer: { select: note.card }` (`get-note`) answers one record (by id, or after a write) in the contract's names, `status`/`createdAt` from your fields, `{ field, values }` for an enum, a `default`; `list: true` answers a returned `record.query` page as `{ items, nextCursor }` (`endpoint-answers.md`).
@@ -267,7 +267,7 @@ schedules:
 6. **A function's settings are its own** (its catalog lines below): one it does not take is `STEP_SETTING_UNKNOWN`; `record.delete` takes `ids`, not `table`.
 7. **Queried, ordered or totalled fields carry a `filter` use** on the table; on a table that already holds records, apply the new use before planning the steps that read it. An expression names a record's fields exactly as its type has them (`JSONATA_FIELD_UNKNOWN`). `record.count` and `record.aggregate` compare text only with `eq` or `in`; a range on text is `record.query`'s.
 8. **Expressions**: wrap a list one builds in `$list(…)` (JSONata gives one item as the item, none as nothing); `x != "v"` is false when `x` is missing, so write `$not(x = "v")`; a yes/no pattern test is `$contains(s, /re/)`, not `$match`; read a `cursor` from the previous page's `nextCursor` or an input, never a value step.
-9. **Keys**: step, table and input keys are camelCase, and no two steps of a flow share a key at any depth (`STEP_KEY_TAKEN`); flow and relation keys are kebab-case; type keys are PascalCase. Record fields never use `id`, `status`, `createdAt`, `updatedAt`, `processing` or `statusError`.
+9. **Keys**: step, table and input keys are camelCase, and no two steps of a flow share a key at any depth (`STEP_KEY_TAKEN`); flow and relation keys are kebab-case; type keys are PascalCase, no dot. Record fields never use `id`, `status`, `createdAt`, `updatedAt`, `processing` or `statusError`.
 10. **Blocks nest at most 4 deep** (move the inside to a called flow); `repeat.max` is at most 50; a schedule's `failurePolicy` is `pause` or `keep-running`. A credential goes in `url.send`'s or `url.fetch`'s `secret`, never in `headers`.
 11. **Endpoints**: GET, POST, PATCH or DELETE (no PUT); a path starts `/v1/<a word of yours>/` (`/v1/app/boxes`; `/v1/boxes` is a platform route); a parameter is `{ in: path }` or `{ in: query }`, and a stated `inputs` reads only declared ones (`ENDPOINT_INPUT_UNSATISFIED`); `status` is 200, 201, 202, 204 or 206. `auth: team`: its organization or a key; `none`: public, unlimited unless `project.credits.publicEndpointsLimit` sets credits a day (`1000000` = $1); if its flow calls a model or vendor, the plan warns its worst day.
 12. **Changing a flow or type an endpoint or tool serves**: a safe change applies unasked; a break needs an admin to name every breaking row (the 409's fix names them) in the top-level `acceptBreaks` (an editor key: `CONTRACT_BREAK_FORBIDDEN`).
@@ -292,7 +292,7 @@ schedules:
   - `outputSchema: {kind*: ref, ref*: string} or {kind*: list, element*: …} or {kind*: optional, inner*: …} or {kind*: union, members*: … ≥2 items} or {kind*: record, valueType*: …} or {kind*: recordRef, table*: string}` — The answer's type; empty means the answer is text.
   - gives: The model's answer: text, or a value of the declared shape. A misfit is never repaired: the model is asked once more, and a second miss fails the try.
   - e.g. `with: {"prompt":"Summarize in three sentences:\n\n{{article}}"}`
-- text.rerank — Rank by relevance · queryStreams* documentItems* model topN maxDocuments maxDocumentChars → RerankHit[]
+- text.rerank — Rank by relevance · queryStreams* documentItems* model topN maxDocuments maxDocumentChars → kipory.RerankHit[]
 - audio.transcribe — Transcribe audio · audio* model language maxBytes → string
 
 **Shape values and text** (`values`) — No model and no outside call. Most value logic is an expression in any setting.
@@ -314,62 +314,62 @@ schedules:
 - **Read a web page** — Raw JSON, text or a feed (fetch); a page rendered in a browser (scrape); its head (metadata); a picture; its file
   - url.fetch — Fetch text from a web address · url* timeoutMs maxBytes maxRedirects method query headers body bodyAs contentType secret userAgent responseAs → string
   - url.fetch-as-file — Fetch a web address as a file · url* maxBytes timeoutMs maxRedirects allowedMimePatterns failureMode method query headers body bodyAs contentType secret userAgent → file
-  - url.metadata — Fetch a page's title and preview · url* timeoutMs maxBytes maxRedirects userAgent → UrlMeta
-  - url.scrape — Fetch a web page · url* onlyMainContent excludeTags includeTags mainContentFallbackMinChars timeoutMs fields → ScrapedPage
+  - url.metadata — Fetch a page's title and preview · url* timeoutMs maxBytes maxRedirects userAgent → kipory.UrlMeta
+  - url.scrape — Fetch a web page · url* onlyMainContent excludeTags includeTags mainContentFallbackMinChars timeoutMs fields → kipory.ScrapedPage
   - url.screenshot — Take a page screenshot · url* viewportWidth format jpegQuality maxBytes timeoutMs failureMode → file
-- web.search — Search the web · query* maxResults maxPages countryCode languageCode resultsLanguage since after before sites excludeSites includeUrlContains excludeUrlContains fields → WebSearchResults
+- web.search — Search the web · query* maxResults maxPages countryCode languageCode resultsLanguage since after before sites excludeSites includeUrlContains excludeUrlContains fields → kipory.WebSearchResults
 - **Site rankings and traffic** — A country's top sites; a site's visits
-  - web.rankings — Fetch top websites · country* category limit fields → TopSiteRanking
-  - web.traffic — Fetch website traffic · source* fields → SiteTrafficMetrics
+  - web.rankings — Fetch top websites · country* category limit fields → kipory.TopSiteRanking
+  - web.traffic — Fetch website traffic · source* fields → kipory.SiteTrafficMetrics
 - **Places** — Find places, a listing, its reviews; coordinates to a city
-  - location.resolve — Find a place from a map point · location* language fields → Place
-  - place.details — Fetch a place · place* language maxImages fields → PlaceCard
-  - place.reviews — Fetch place reviews · place* maxReviews sort since language origin includeReviewerDetails fields → PlaceReviews
-  - place.search — Search for places · query* maxItems language location includeClosed detail fields → PlaceCard[]
+  - location.resolve — Find a place from a map point · location* language fields → kipory.Place
+  - place.details — Fetch a place · place* language maxImages fields → kipory.PlaceCard
+  - place.reviews — Fetch place reviews · place* maxReviews sort since language origin includeReviewerDetails fields → kipory.PlaceReviews
+  - place.search — Search for places · query* maxItems language location includeClosed detail fields → kipory.PlaceCard[]
 
 **Social and channels** (`social`) — Public accounts, posts, comments and ads on a network. Paid, cached. Pick the family, then the network.
 
 - **Posts of an account** — Recent posts of one account, page or channel
-  - `<network>.posts` · source* maxItems fields → SocialPost[] · facebook, instagram, linkedin, reddit +sort +timeframe, threads, tiktok +region, x +sort → XPost[], youtube +content +sort
+  - `<network>.posts` · source* maxItems fields → kipory.SocialPost[] · facebook, instagram, linkedin, reddit +sort +timeframe, threads, tiktok +region, x +sort → kipory.XPost[], youtube +content +sort
 - **One post** — One post, reel or video by its link
-  - `<network>.post` · source* fields → SocialPost · instagram, linkedin, reddit, threads, tiktok
-  - youtube.video — Fetch a YouTube video · url* parts fields → YoutubeVideo
+  - `<network>.post` · source* fields → kipory.SocialPost · instagram, linkedin, reddit, threads, tiktok
+  - youtube.video — Fetch a YouTube video · url* parts fields → kipory.YoutubeVideo
 - **One profile** — Account details and counts
-  - `<network>.profile` · source* fields → SocialProfile · instagram, linkedin, threads, tiktok, x
-  - facebook.page — Fetch a Facebook page · source* withLastPost fields → FacebookPage
-  - linkedin.company — Fetch a LinkedIn company page · source* fields → SocialProfile
-  - youtube.channel — Fetch a YouTube channel · channel* parts listUploads uploadsLimit fields → YoutubeChannel
+  - `<network>.profile` · source* fields → kipory.SocialProfile · instagram, linkedin, threads, tiktok, x
+  - facebook.page — Fetch a Facebook page · source* withLastPost fields → kipory.FacebookPage
+  - linkedin.company — Fetch a LinkedIn company page · source* fields → kipory.SocialProfile
+  - youtube.channel — Fetch a YouTube channel · channel* parts listUploads uploadsLimit fields → kipory.YoutubeChannel
 - **Followers and audience** — Who follows, whom it follows, where its audience is
-  - tiktok.audience — Fetch a TikTok account's audience · source* fields → SocialAudience
-  - tiktok.followers — Fetch a TikTok account's followers · source* maxItems fields → SocialProfile[]
-  - tiktok.following — Fetch who a TikTok account follows · source* maxItems fields → SocialProfile[]
+  - tiktok.audience — Fetch a TikTok account's audience · source* fields → kipory.SocialAudience
+  - tiktok.followers — Fetch a TikTok account's followers · source* maxItems fields → kipory.SocialProfile[]
+  - tiktok.following — Fetch who a TikTok account follows · source* maxItems fields → kipory.SocialProfile[]
 - **Comments** — Comments on a post or video
-  - `<network>.comments` · source* maxItems fields → SocialComment[] · instagram +includeReplies, reddit, tiktok, youtube +sort
+  - `<network>.comments` · source* maxItems fields → kipory.SocialComment[] · instagram +includeReplies, reddit, tiktok, youtube +sort
 - **Search a network** — Posts or accounts matching words
-  - `<network>.search` · source* maxItems fields → SocialPost[] · instagram, reddit +sort +timeframe, threads, tiktok, youtube +sort +uploaded
-  - instagram.search-profiles — Search Instagram accounts · source* maxItems fields → SocialProfile[]
+  - `<network>.search` · source* maxItems fields → kipory.SocialPost[] · instagram, reddit +sort +timeframe, threads, tiktok, youtube +sort +uploaded
+  - instagram.search-profiles — Search Instagram accounts · source* maxItems fields → kipory.SocialProfile[]
 - **Transcripts** — Spoken words in a video
   - `<network>.transcript` · → string · instagram +source*, tiktok +source* +language +aiFallback, x +source*, youtube +video* +lang +includeTimestamps
 - **Ad libraries** — A company's or a keyword's ads, or one ad
-  - `<network>.ad` · source* fields → SocialAd · facebook, google, linkedin
-  - `<network>.ads` · source* maxItems fields → SocialAd[] · facebook +by +activeOnly +country, google +details +format +country, linkedin +by, tiktok +by
-- youtube.trending — Fetch trending YouTube channels · region* maxResults videoCategoryIds includeChannelDetails fields → YoutubeTrendingChannels
+  - `<network>.ad` · source* fields → kipory.SocialAd · facebook, google, linkedin
+  - `<network>.ads` · source* maxItems fields → kipory.SocialAd[] · facebook +by +activeOnly +country, google +details +format +country, linkedin +by, tiktok +by
+- youtube.trending — Fetch trending YouTube channels · region* maxResults videoCategoryIds includeChannelDetails fields → kipory.YoutubeTrendingChannels
 - **Telegram channels** — Find channels, look one up, watch it or stop watching
-  - source.unwatch — Stop watching a source · provider* holder* channel service event params userId → SourceUnwatch
-  - source.watch — Watch a source · provider* holder* channel service event params userId → SourceWatch
-  - telegram.resolve-channel — Fetch a Telegram channel · handle* freshnessMinutes maxWaitMs pollIntervalMs → TelegramChannelResolution
-  - telegram.search-channels — Search Telegram channels · terms* maxChannels maxChannelsPerSearchTerm minMembers skipScam fields → TelegramChannelSearchResults
+  - source.unwatch — Stop watching a source · provider* holder* channel service event params userId → kipory.SourceUnwatch
+  - source.watch — Watch a source · provider* holder* channel service event params userId → kipory.SourceWatch
+  - telegram.resolve-channel — Fetch a Telegram channel · handle* freshnessMinutes maxWaitMs pollIntervalMs → kipory.TelegramChannelResolution
+  - telegram.search-channels — Search Telegram channels · terms* maxChannels maxChannelsPerSearchTerm minMembers skipScam fields → kipory.TelegramChannelSearchResults
 
 **Files** (`files`) — What a file holds, a new file made from it, or a link to it.
 
 - **Read a file** — The text of a text file or a PDF; QR codes in an image
   - file.read-text — Read a text file · file* maxBytes → string
   - image.decode-qr — Scan QR codes · image* requireUrl → string[]
-  - pdf.parse — Extract text from a PDF · file* maxPages → PdfDocument
+  - pdf.parse — Extract text from a PDF · file* maxPages → kipory.PdfDocument
 - **File details** — Size, hash, dates; image size and EXIF; audio length and tags
-  - audio.metadata — Extract audio details · audio* duration → AudioMetadata
-  - file.stats — Extract file details · file* → FileStats
-  - image.metadata — Extract image details · image* segments includeRawDebug → FileMetadata
+  - audio.metadata — Extract audio details · audio* duration → kipory.AudioMetadata
+  - file.stats — Extract file details · file* → kipory.FileStats
+  - image.metadata — Extract image details · image* segments includeRawDebug → kipory.FileMetadata
 - **Make a file** — A smaller image, a PDF page as an image, a copy
   - file.copy — Copy a file · file* maxBytes → file
   - file.from-base64 — Save base64 content as a file · content* name contentType maxBytes allowedMimePatterns → file
@@ -380,7 +380,7 @@ schedules:
 **Records** (`records`) — Read and change the project's records: their fields, links and shares. Tagging one with terms is in Vocabularies.
 
 - **Read records** — By id (read), or by fields, terms, links, meaning or a table's query (query)
-  - record.query — Query records → RecordQueryPage
+  - record.query — Query records → kipory.RecordQueryPage
     - `query: string` — A table's query to read instead of clauses, as `<table>.<key>`.
     - `table: string` — The table to query; set exactly one of this and `tables`.
     - `tables: string[] 2–8 items` — 2 to 8 tables ranked in one answer, in place of `table`.
@@ -398,9 +398,9 @@ schedules:
     - `whose: all|own|shared` — `all` (default), `own`, or `shared` (newest share first) on a sharing table.
     - `include: {vocabularies: boolean, links: boolean, files: boolean, cost: boolean}` — Extra details per row; each is off unless set.
     - `scalars: {statusError: boolean, fileCount: boolean}` — Extra values per row: failure summary and file count.
-    - gives: A `RecordQueryPage`: the records satisfying every clause, a `nextCursor` when an exact-only query has more, and `bounded` plus `explanation` on every answer.
+    - gives: A `kipory.RecordQueryPage`: the records satisfying every clause, a `nextCursor` when an exact-only query has more, and `bounded` plus `explanation` on every answer.
     - e.g. `with: {"table":"person","userId":"userInfo.userId","clauses":[{"kind":"term","vocabulary":"language","slug":{"literal":"hebrew"}},{"kind":"link","relation":"friend-of","where":[{"property":"tag","op":"eq","value":{"literal":"close"}}]},{"kind":"semantic","text":{"literal":"loves hiking"}}]}`
-  - record.read — Read records → RecordRead[]
+  - record.read — Read records → kipory.RecordRead[]
     - `ids*: value` — A list of ids, or a path like `hits[].recordId`.
     - `table*: string` — The table to read.
     - `userId: value` — The person whose records to read; empty reads as the run.
@@ -411,24 +411,24 @@ schedules:
     - `failIfEmpty: boolean` — Fail when nothing is found instead of returning an empty list.
     - `linked: {‹name›: {relation*: string, direction: outgoing|incoming = outgoing, peerTable: string, fields: string[], include: {…}, limit: integer 1–100, sortField: string, order: desc|asc, onMore: fail|stop, when: value, linked: {‹name›: {…}}}}` — Linked records each record carries, under `linked.<name>`.
     - `redirect: follow|report = follow` — A merged id: `follow` reads its survivor; `report` fails the read. ⚠ With `follow`, two ids merged into one record read as that record once.
-    - gives: A `RecordRead` per record, its fields flattened to the top level, in the order asked and deduplicated; unresolved ids drop, and a merged id reads its survivor.
+    - gives: A `kipory.RecordRead` per record, its fields flattened to the top level, in the order asked and deduplicated; unresolved ids drop, and a merged id reads its survivor.
     - e.g. `with: {"ids":"candidates","table":"item"}`
 - **Count and total** — Count, sum, average, group by
-  - record.aggregate — Total records · table* measures* clauses groupBy order limit timeZone userId → RecordAggregate
+  - record.aggregate — Total records · table* measures* clauses groupBy order limit timeZone userId → kipory.RecordAggregate
   - record.count — Count records · table* userId statuses linkFilters createdAfter createdBefore vocabularyFilter fieldFilters → number
 - **Change records** — Create, update, delete, add history events, merge a duplicate
   - record.append — Add events to a record · table* field* recordId* event* userId eventId → string
-  - record.create — Create a record → RecordCreate
+  - record.create — Create a record → kipory.RecordCreate
     - `table*: string` — The table to create a record in.
     - `userId: value` — The person a run that acts for nobody writes for.
     - `data: value` — The new record's data object, whole; or use `fields`.
     - `fields: object` — The new record's fields, each a slot path, fixed value or expression.
     - `fileIds: value` — The uploaded file ids to attach to the new record.
     - `onKeyTaken: refuse|skip` — What to do when another record already holds the natural key. ⚠ With `skip`, a key another record holds adds nothing and answers `keyTaken`; two payloads claiming one key fail.
-    - gives: A `RecordCreate`: the new record's id, reused on a retry under the same key. With `userId` or `skip`, a `RecordCreateForPerson`, whose id may be absent.
+    - gives: A `kipory.RecordCreate`: the new record's id, reused on a retry under the same key. With `userId` or `skip`, a `kipory.RecordCreateForPerson`, whose id may be absent.
     - e.g. `with: {"table":"item","data":"submission"}`
   - record.delete — Delete records · ids* userId → boolean
-  - record.merge — Merge records · keep* merge* userId → RecordMerge
+  - record.merge — Merge records · keep* merge* userId → kipory.RecordMerge
   - record.update — Update a record → boolean
     - `recordId*: value` — The id of the record to patch.
     - `userId: value` — The person a run that acts for nobody writes for.
@@ -446,23 +446,23 @@ schedules:
     - gives: A bare boolean — `true` iff a row was patched, `false` when the record was absent, foreign, or failed the status precondition (mirrors `record.delete`).
     - e.g. `with: {"recordId":"patch.recordId","data":"patch.data","mode":"merge"}`
 - **Links** — Link, unlink, read links, count links
-  - record.link-assert — Link two records · sourceRecordId* targetRecordId* relationKey* actor* userId → RelationAssertion
-  - record.link-counts — Count a record's links · relationKey* recordIds* direction → RecordLinkCount[]
-  - record.link-retract — Remove a link · sourceRecordId* targetRecordId* relationKey* actor* userId → RelationRetraction
-  - record.links — Read a record's links · recordId* relationKey limit includeExpired → RecordLink[]
+  - record.link-assert — Link two records · sourceRecordId* targetRecordId* relationKey* actor* userId → kipory.RelationAssertion
+  - record.link-counts — Count a record's links · relationKey* recordIds* direction → kipory.RecordLinkCount[]
+  - record.link-retract — Remove a link · sourceRecordId* targetRecordId* relationKey* actor* userId → kipory.RelationRetraction
+  - record.links — Read a record's links · recordId* relationKey limit includeExpired → kipory.RecordLink[]
 - **Sharing** — Share, list shares, stop sharing
   - record.grant — Share a record · recordId* principal* level memberLevel userId → boolean
   - record.revoke — Stop sharing a record · recordId* principal* ifAbsent userId → boolean
-  - record.shares — List a record's shares · recordId* userId → RecordShare[]
+  - record.shares — List a record's shares · recordId* userId → kipory.RecordShare[]
 - record.enqueue-process — Queue for processing · recordId* userId mode replay → boolean
 
 **Vocabularies** (`vocabularies`) — Tag records with terms and read by them.
 
 - **Tag a record** — Pick terms for a record, then save them
   - term.upsert — Save terms · resolutions* → nothing
-  - vocabulary.resolve — Pick terms for a record · vocabularies context extractedVocabularies deterministic maxValues model → TermResolution[]
-- term.search — Search terms by meaning · vocabulary* text* parentTermId status topK minScore → TermHit[]
-- vocabulary.aggregate — Count records by term · shape userId vocabularies maxEntriesPerVocabulary → VocabularyAggregate
+  - vocabulary.resolve — Pick terms for a record · vocabularies context extractedVocabularies deterministic maxValues model → kipory.TermResolution[]
+- term.search — Search terms by meaning · vocabulary* text* parentTermId status topK minScore → kipory.TermHit[]
+- vocabulary.aggregate — Count records by term · shape userId vocabularies maxEntriesPerVocabulary → kipory.VocabularyAggregate
 
 **Run** (`run`) — Call another flow, start more runs, tell the client, check the caller. Branching and loops are steps.
 
@@ -473,8 +473,8 @@ schedules:
   - gives: What the called flow's `return` gives, one field per output of its signature; `{}` when it returns nothing.
   - e.g. `with: {"flow":"article-scrape-summarize","inputs":{"entryUrl":"currentUrl","window":"dateRange"}}`
 - **Start more runs** — The next page in a new run; one run per person
-  - flow.continue — Continue with the next page · cursor* cursorInput* inputs → ContinueResult
-  - flow.start-per-person — Start a flow for each person · flow* people* inputs → PeopleStartResult
+  - flow.continue — Continue with the next page · cursor* cursorInput* inputs → kipory.ContinueResult
+  - flow.start-per-person — Start a flow for each person · flow* people* inputs → kipory.PeopleStartResult
 - event.emit — Send an event · category* event* payload → nothing
 - request.verify-signature — Check a call's signature (one of secret|storedSecret) → boolean
   - `payload*: value` — The text that was signed, usually the call's raw body.
@@ -504,7 +504,7 @@ schedules:
     - `replyTo: string` — Optional address replies go to, instead of the sending address.
     - gives: The message's id — not a receipt: it leaves only if the run finishes and saves. Past the project's daily mail cap the step fails (`project-mail-cap-reached`).
     - e.g. `with: {"sender":"digest","to":"draft.to","subject":"draft.subject","text":"draft.body"}`
-  - push.send — Send a push notification · recipient kind title body data collapseKey threadId badge sound urgency expiresIn → PushSendResult
+  - push.send — Send a push notification · recipient kind title body data collapseKey threadId badge sound urgency expiresIn → kipory.PushSendResult
 - url.send — Send a request · url* → boolean
   - `method: POST|PUT|PATCH|DELETE = POST` — The request method.
   - `query: object` — Query parameters for the address by name; an empty value omits one.

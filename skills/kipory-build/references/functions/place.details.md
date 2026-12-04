@@ -9,10 +9,10 @@ Give a place ID, map link or name; a name returns the best match. Listings are c
 - **Origin:** `ability`
 - **Group:** web · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `PlaceCard`
+- **I/O:** `string` → `kipory.PlaceCard`
 - **Also found as:** phone number, opening hours, business hours, contact details, business address
 - **Reads:** One place: a place ID, a full map link, or a name with its city. A name returns the best match only. _(shape hint: `string`)_
-- **Emits:** `PlaceCard` — one place's listing. A place the map does not know comes back empty, and that answer is cached.
+- **Emits:** `kipory.PlaceCard` — one place's listing. A place the map does not know comes back empty, and that answer is cached.
 - **Softens these failures:** `rate-limited`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `place`
 - **External dependency:** Apify — Runs an Apify actor that reads the map listing. Actor runs are billed and queued by Apify, not by this platform. Uses an Apify API key: the project's own, stored in its secrets, or Kipory's.
@@ -37,7 +37,7 @@ Reads one place's listing — where it is, when it is open, and how it is rated.
 
 A name returns the best match, so add the city to keep it unambiguous.
 
-Reads `string` → emits `PlaceCard` · 1 in → 1 out
+Reads `string` → emits `kipory.PlaceCard` · 1 in → 1 out
 
 Step settings (`with`):
 

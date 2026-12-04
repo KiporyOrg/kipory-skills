@@ -9,10 +9,10 @@ Give the ad's library link. Returns format, headline, text, image, destination, 
 - **Origin:** `ability`
 - **Group:** social · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `SocialAd`
+- **I/O:** `string` → `kipory.SocialAd`
 - **Also found as:** google advert, ad details, search ad
 - **Reads:** One Google ad library link (`adstransparency.google.com/…`). Results are cached for a day. _(shape hint: `string`)_
-- **Emits:** A `SocialAd`. A bare `{}` when the library has no such ad.
+- **Emits:** A `kipory.SocialAd`. A bare `{}` when the library has no such ad.
 - **Softens these failures:** `vendor-refused`, `rate-limited`, `not-found`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `source`
 - **External dependency:** ScrapeCreators — Reads the Google ad library through ScrapeCreators. Uses a ScrapeCreators API key: the project's own, stored in its secrets, or Kipory's.
@@ -35,7 +35,7 @@ Looks up one ad in the Google ad library.
 
 The ad's copy and where it ran.
 
-Reads `string` → emits `SocialAd` · 1 in → 1 out
+Reads `string` → emits `kipory.SocialAd` · 1 in → 1 out
 
 Input:
 

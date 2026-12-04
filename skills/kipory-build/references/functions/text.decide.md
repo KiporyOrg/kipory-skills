@@ -11,7 +11,7 @@ Each question is a probability (yes/no), a choice, or a number with levels; text
 - **I/O:** `any` → `the step's outputSchema`
 - **Also found as:** classify, categorize, categorise, answer a question, yes or no, label, score, sentiment, spam check, detect
 - **Reads:** The value to judge — text, or a JSON object or list. Every question is answered against the same value.
-- **Emits:** The step's output type, each field answered: a chance of yes, a chosen option, or a score. Optionally a `DecisionConfidence` too. Empty when the input was empty.
+- **Emits:** The step's output type, each field answered: a chance of yes, a chosen option, or a score. Optionally a `kipory.DecisionConfidence` too. Empty when the input was empty.
 - **Inputs (`with`):** `message`
 - **External dependency:** TypeSafe AI — Answers through TypeSafe's decision model, Jev. Uses a TypeSafe AI API key: the project's own, stored in its secrets, or Kipory's.
 - **Credential:** resolved from the secrets vault as type `api_key`, purpose `typesafe` (vendor: TypeSafe AI); falls through to the platform's own key when no node holds one.
@@ -23,7 +23,7 @@ Each question is a probability (yes/no), a choice, or a number with levels; text
 | Field | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `model` | string | no | `"typesafe/jev-latest"` | Which decision model answers, by its catalog id. ⚠️ Only a decision model can answer; a chat model is refused on save. |
-| `outputSchema` | union | no | — | The answer's type: one question per field. ⚠️ Add a `DecisionConfidence` field; check its `lowest` to catch guesses. |
+| `outputSchema` | union | no | — | The answer's type: one question per field. ⚠️ Add a `kipory.DecisionConfidence` field; check its `lowest` to catch guesses. |
 
 ### `outputSchema` — one of
 
@@ -107,7 +107,7 @@ The output type `TicketTriage`, whose definition decides what the step does:
       "description": "How urgent is it?"
     },
     "sureness": {
-      "$ref": "#/$defs/<DecisionConfidence entry id>"
+      "$ref": "#/$defs/<id of kipory.DecisionConfidence>"
     }
   }
 }

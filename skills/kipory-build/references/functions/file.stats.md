@@ -8,10 +8,10 @@ Works on any file type. Run it once before a flow branches by file type.
 
 - **Group:** files · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `file` → `FileStats`
+- **I/O:** `file` → `kipory.FileStats`
 - **Also found as:** file size, checksum, hash, file fingerprint
 - **Reads:** One file, of any kind. The bytes are read to hash them, so a large file costs time even though nothing is stored. _(shape hint: `file`)_
-- **Emits:** A `FileStats` — the byte size, a content hash, and a last-modified time when the store reports one. An empty object when there was no file.
+- **Emits:** A `kipory.FileStats` — the byte size, a content hash, and a last-modified time when the store reports one. An empty object when there was no file.
 - **Inputs (`with`):** `file`
 - **External dependency:** S3 / MinIO — Heads and downloads the object to size and hash it. S3-compatible rather than S3: the deployment runs MinIO on its own box.
 - **Queue:** 1 attempt, no backoff; waits up to 1 min; cache no expiry — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh)
@@ -28,7 +28,7 @@ The file is read once for its size and hash. It runs before any per-type branchi
 
 All three facts present. The hash is computed from the bytes; the modified time comes from the store.
 
-Reads `file` → emits `FileStats` · 1 in → 1 out
+Reads `file` → emits `kipory.FileStats` · 1 in → 1 out
 
 Input:
 
@@ -50,7 +50,7 @@ Output:
 
 Storage backend (or unhappy path) doesn't expose `LastModified`. Function logs at `info` and emits just `byteSize` + `sha256ContentHash`.
 
-Reads `file` → emits `FileStats` · 1 in → 1 out
+Reads `file` → emits `kipory.FileStats` · 1 in → 1 out
 
 Input:
 
@@ -71,7 +71,7 @@ Output:
 
 No file wired in, so nothing is read and the result is empty.
 
-Reads `file` → emits `FileStats` · 1 in → 1 out
+Reads `file` → emits `kipory.FileStats` · 1 in → 1 out
 
 Input:
 

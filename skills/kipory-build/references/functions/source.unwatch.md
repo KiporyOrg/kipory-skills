@@ -8,10 +8,10 @@ Removes one record's watch. The last one switches the source off, never deletes 
 
 - **Group:** social · **Phase:** `inline` · **Effect class:** `idempotent-side-effect`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `channel and holder` → `SourceUnwatch`
+- **I/O:** `channel and holder` → `kipory.SourceUnwatch`
 - **Also found as:** unfollow channel, unsubscribe, stop watching, release watch
 - **Reads:** The channel, from `channel`, and the holder, from `holder` — the same holder `source.watch` was given. _(shape hint: `channel and holder`)_
-- **Emits:** A `SourceUnwatch` — the watch as this step left it. A flow preview changes nothing and says what it would have done.
+- **Emits:** A `kipory.SourceUnwatch` — the watch as this step left it. A flow preview changes nothing and says what it would have done.
 
 ## Config
 
@@ -87,7 +87,7 @@ A person unfollows an outlet. Its channel stays watched while anyone else follow
 
 One hold is gone; the channel stays watched.
 
-Reads `object` → emits `SourceUnwatch` · 1 in → 1 out
+Reads `object` → emits `kipory.SourceUnwatch` · 1 in → 1 out
 
 Step settings (`with`):
 
@@ -122,7 +122,7 @@ Output:
 
 Nobody holds the channel any more, so its source is switched off.
 
-Reads `object` → emits `SourceUnwatch` · 1 in → 1 out
+Reads `object` → emits `kipory.SourceUnwatch` · 1 in → 1 out
 
 Step settings (`with`):
 

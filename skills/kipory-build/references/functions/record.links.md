@@ -8,10 +8,10 @@ Shows the record on the other end, the direction, and the relation's properties.
 
 - **Group:** records · **Phase:** `inline` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `RecordLink[]`
+- **I/O:** `string` → `kipory.RecordLink[]`
 - **Also found as:** related records, linked records, what links here
 - **Reads:** One slot carrying the record id to read links for. An empty or non-text slot gives an empty list rather than an error. _(shape hint: `string`)_
-- **Emits:** A `RecordLink` per link, with the far end, the relation, the direction, and any declared properties. A record with no links gives an empty list.
+- **Emits:** A `kipory.RecordLink` per link, with the far end, the relation, the direction, and any declared properties. A record with no links gives an empty list.
 - **Inputs (`with`):** `recordId`
 
 ## Config
@@ -30,7 +30,7 @@ Reads the links a record carries, with what is on the other end of each.
 
 Each link names the far end, the relation, and which way it points from this record.
 
-Reads `string` → emits `RecordLink[]` · 1 in → 1 out
+Reads `string` → emits `kipory.RecordLink[]` · 1 in → 1 out
 
 Input:
 
@@ -53,7 +53,7 @@ Output:
 
 The record links to nothing, so an empty list comes back rather than an error.
 
-Reads `string` → emits `RecordLink[]` · 1 in → 1 out
+Reads `string` → emits `kipory.RecordLink[]` · 1 in → 1 out
 
 Input:
 

@@ -9,10 +9,10 @@ Give a handle or profile link. Returns name, bio, avatar, verified flag and foll
 - **Origin:** `ability`
 - **Group:** social · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `SocialProfile`
+- **I/O:** `string` → `kipory.SocialProfile`
 - **Also found as:** threads account, follower count, threads bio
 - **Reads:** One Threads handle, with or without `@`, or a profile link. Results are cached for a day. _(shape hint: `string`)_
-- **Emits:** A `SocialProfile`. A bare `{}` when the account does not exist or is private.
+- **Emits:** A `kipory.SocialProfile`. A bare `{}` when the account does not exist or is private.
 - **Softens these failures:** `vendor-refused`, `rate-limited`, `not-found`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `source`
 - **External dependency:** ScrapeCreators — Reads Threads through ScrapeCreators. Uses a ScrapeCreators API key: the project's own, stored in its secrets, or Kipory's.
@@ -35,7 +35,7 @@ Looks up one public Threads account from its handle.
 
 The account's identity and follower count.
 
-Reads `string` → emits `SocialProfile` · 1 in → 1 out
+Reads `string` → emits `kipory.SocialProfile` · 1 in → 1 out
 
 Input:
 

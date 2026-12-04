@@ -8,10 +8,10 @@ Returns records in the order of the ids given; on user-owned types, only the use
 
 - **Group:** records · **Phase:** `inline` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `any+` → `RecordRead[]`
+- **I/O:** `any+` → `kipory.RecordRead[]`
 - **Also found as:** get record, load record, fetch record by id
 - **Reads:** A list of ids from `ids` — plain ids or objects carrying an `id`. Plus the user id from `userId`. _(shape hint: `any+`)_
-- **Emits:** A `RecordRead` per record, its fields flattened to the top level, in the order asked and deduplicated; unresolved ids drop, and a merged id reads its survivor.
+- **Emits:** A `kipory.RecordRead` per record, its fields flattened to the top level, in the order asked and deduplicated; unresolved ids drop, and a merged id reads its survivor.
 
 ## Config
 
@@ -178,7 +178,7 @@ Reads the full record behind each id an earlier step produced, so a later step c
 
 Four ids in, three rows out: a step reads ONE table, and the fourth id belongs to another.
 
-Reads `list<{ id }>` → emits `RecordRead[]` · 1 in → 1 out
+Reads `list<{ id }>` → emits `kipory.RecordRead[]` · 1 in → 1 out
 
 Step settings (`with`):
 
@@ -214,7 +214,7 @@ Output:
 
 Three ids in, one owned by another user. That row never comes back and no error is raised.
 
-Reads `list<string>` → emits `RecordRead[]` · 1 in → 1 out
+Reads `list<string>` → emits `kipory.RecordRead[]` · 1 in → 1 out
 
 Step settings (`with`):
 
@@ -245,7 +245,7 @@ Output:
 
 `linked` brings the record each review points at, and that book's author one level further, for every id at once.
 
-Reads `list<string>` → emits `RecordRead[]` · 1 in → 1 out
+Reads `list<string>` → emits `kipory.RecordRead[]` · 1 in → 1 out
 
 Step settings (`with`):
 
@@ -298,7 +298,7 @@ Output:
 
 The step upstream found nothing. The function skips the database entirely and returns an empty list.
 
-Reads `list<{ id }>` → emits `RecordRead[]` · 1 in → 1 out
+Reads `list<{ id }>` → emits `kipory.RecordRead[]` · 1 in → 1 out
 
 Step settings (`with`):
 

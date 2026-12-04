@@ -9,10 +9,10 @@ Each ad comes with its advertiser, copy, image, destination and run dates.
 - **Origin:** `ability`
 - **Group:** social · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `SocialAd[]`
+- **I/O:** `string` → `kipory.SocialAd[]`
 - **Also found as:** linkedin adverts, b2b ads, linkedin ad library
 - **Reads:** One company name, or one keyword when the step searches by keyword. Results are cached for a day. _(shape hint: `string`)_
-- **Emits:** A list of `SocialAd`. Empty when the library has no matching ads.
+- **Emits:** A list of `kipory.SocialAd`. Empty when the library has no matching ads.
 - **Softens these failures:** `vendor-refused`, `rate-limited`, `not-found`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `source`
 - **External dependency:** ScrapeCreators — Reads the LinkedIn ad library through ScrapeCreators. Uses a ScrapeCreators API key: the project's own, stored in its secrets, or Kipory's.
@@ -37,7 +37,7 @@ Lists the ads a company runs on LinkedIn.
 
 One entry per ad.
 
-Reads `string` → emits `SocialAd[]` · 1 in → 1 out
+Reads `string` → emits `kipory.SocialAd[]` · 1 in → 1 out
 
 Input:
 

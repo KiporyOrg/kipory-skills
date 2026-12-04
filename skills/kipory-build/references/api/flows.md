@@ -300,7 +300,7 @@ Each item of `values`:
 | `from` | `"input" \| "platform" \| "step" \| "item" \| "var" \| "error"` | yes | Where it comes from: a flow `input`; a `platform` value every run or some runs carry (`runInfo`, `userInfo`); a `step`'s value, by its key; an `each`'s `item` (its `as`); a `repeat`'s `var`; the `error` a `try` gives the steps of its `catch`. |
 | `stepKey` | `string \| null` | yes | The key of the step that gives it: the step itself, or the `each` or `repeat` around it. Null for an input, a platform value, and `error`, which every `try` gives its `catch` alike. |
 | `jsonType` | `string \| null` | yes | Its JSON type; for a list, its items' type. Null where the type does not say. |
-| `type` | `string \| null` | yes | The named type it is (for a list, its items'), such as `ScrapedPage` or one of the project's types. Null for a builtin, an inline shape or a value with no type. |
+| `type` | `string \| null` | yes | The named type it is (for a list, its items'), such as `kipory.ScrapedPage` or one of the project's types. Null for a builtin, an inline shape or a value with no type. |
 | `list` | `boolean` | yes | The value is a list. |
 | `fields` | `object[] \| null` | yes | Every field under it, depth first, in declared order, up to 6 levels down and 400 fields. A sub-flow call's value lists the called flow's outputs; a block's, its `out` names. Empty for a value with no fields (a text, a number, an open object). Null when the platform cannot type it: a function with no output type, a name given twice, a union. |
 

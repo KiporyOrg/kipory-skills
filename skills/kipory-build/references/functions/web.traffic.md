@@ -9,10 +9,10 @@ The address is cut to its bare domain. The audience shows where a site's visitor
 - **Origin:** `ability`
 - **Group:** web · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `SiteTrafficMetrics`
+- **I/O:** `string` → `kipory.SiteTrafficMetrics`
 - **Also found as:** visitors, site visits, website traffic stats, monthly visits
 - **Reads:** One site URL, reduced to its bare domain. Numbers are monthly, so results are cached for a week by default. _(shape hint: `string`)_
-- **Emits:** A `SiteTrafficMetrics`. Every metric can be null — the upstream hides data for small sites — while `domain` echoes the normalised host. Empty when the domain is unknown.
+- **Emits:** A `kipory.SiteTrafficMetrics`. Every metric can be null — the upstream hides data for small sites — while `domain` echoes the normalised host. Empty when the domain is unknown.
 - **Softens these failures:** `rate-limited`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `source`
 - **External dependency:** Apify — Runs Apify's `similarweb-scraper` actor. Actor runs are billed and queued by Apify, not by this platform. Uses an Apify API key: the project's own, stored in its secrets, or Kipory's.
@@ -35,7 +35,7 @@ Reads one domain's traffic profile. Any URL on a site reduces to the same domain
 
 Every metric can be null rather than missing, so a consumer branches on `null` without checking the key exists.
 
-Reads `string` → emits `SiteTrafficMetrics` · 1 in → 1 out
+Reads `string` → emits `kipory.SiteTrafficMetrics` · 1 in → 1 out
 
 Input:
 

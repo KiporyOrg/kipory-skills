@@ -8,10 +8,10 @@ A scan has no text, so its text is empty. A locked file is flagged, and non-PDFs
 
 - **Group:** files · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `file` → `PdfDocument`
+- **I/O:** `file` → `kipory.PdfDocument`
 - **Also found as:** read a pdf, pdf text, parse pdf, pdf to text
 - **Reads:** One PDF file. A non-PDF mime fails rather than being guessed at — route them elsewhere upstream. _(shape hint: `file`)_
-- **Emits:** A `PdfDocument`. Empty text: with `pageCount`, a scan; with `isEncrypted`, locked; with neither, unreadable or missing — warns `PDF_PARSE_FAILED`, uncached. No file named: empty, no warning.
+- **Emits:** A `kipory.PdfDocument`. Empty text: with `pageCount`, a scan; with `isEncrypted`, locked; with neither, unreadable or missing — warns `PDF_PARSE_FAILED`, uncached. No file named: empty, no warning.
 - **Softens these failures:** `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `file`
 - **Queue:** 1 attempt, no backoff; waits up to 3 min; cache no expiry — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh)
@@ -30,7 +30,7 @@ One pass over the file gives both its text and its metadata. The variants show a
 
 A PDF with a real text layer: the prose, the page count and the metadata come out of one pass.
 
-Reads `file` → emits `PdfDocument` · 1 in → 1 out
+Reads `file` → emits `kipory.PdfDocument` · 1 in → 1 out
 
 Input:
 
@@ -60,7 +60,7 @@ Output:
 
 A scan has no text layer, so the text is empty — the page count and metadata still come through.
 
-Reads `file` → emits `PdfDocument` · 1 in → 1 out
+Reads `file` → emits `kipory.PdfDocument` · 1 in → 1 out
 
 Input:
 
@@ -82,7 +82,7 @@ Output:
 
 A locked file cannot be read. The flag distinguishes that from an ordinary empty result.
 
-Reads `file` → emits `PdfDocument` · 1 in → 1 out
+Reads `file` → emits `kipory.PdfDocument` · 1 in → 1 out
 
 Input:
 

@@ -9,10 +9,10 @@ Newest or most viewed first, from a handle, id or link. Each has title, descript
 - **Origin:** `ability`
 - **Group:** social · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `SocialPost[]`
+- **I/O:** `string` → `kipory.SocialPost[]`
 - **Also found as:** channel videos, youtube uploads, latest videos
 - **Reads:** One YouTube channel handle (with or without `@`), channel id (`UC…`), or a `/@handle` or `/channel/UC…` link. Results are cached for a day. _(shape hint: `string`)_
-- **Emits:** A list of `SocialPost`. Empty when the channel has published nothing or cannot be read.
+- **Emits:** A list of `kipory.SocialPost`. Empty when the channel has published nothing or cannot be read.
 - **Softens these failures:** `vendor-refused`, `rate-limited`, `not-found`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `source`
 - **External dependency:** ScrapeCreators — Reads YouTube through ScrapeCreators. Uses a ScrapeCreators API key: the project's own, stored in its secrets, or Kipory's.
@@ -38,7 +38,7 @@ Lists a YouTube channel's recent videos.
 
 One entry per video, newest first.
 
-Reads `string` → emits `SocialPost[]` · 1 in → 1 out
+Reads `string` → emits `kipory.SocialPost[]` · 1 in → 1 out
 
 Input:
 

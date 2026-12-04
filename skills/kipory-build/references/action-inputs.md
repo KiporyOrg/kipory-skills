@@ -11,15 +11,15 @@ Read this for how a step's inputs are typed and read: sections 3, 4, 5 and 7 of 
 
 A type is named **by its key**: `{ "kind": "ref", "ref": "BookCard" }`, in a document and on the step routes alike; every save resolves the key to the type's id, and a key no type answers to is refused at save with a fix per near key. Named types match by identity, never by structure: two types with identical fields are still two types, and handing one where the other is expected is a `NOMINAL_MISMATCH`. Reuse one type. The other forms wrap one of those:
 
-| Form                                             | Means                                                 |
-| ------------------------------------------------ | ----------------------------------------------------- |
-| `{ "kind": "list", "element": <ref> }`           | a list — `RecordRead[]` is `list` of `ref RecordRead` |
-| `{ "kind": "optional", "inner": <ref> }`         | may be absent                                         |
-| `{ "kind": "union", "members": [<ref>, <ref>] }` | one of several — on an input only, never an output    |
-| `{ "kind": "record", "valueType": <ref> }`       | a string-keyed map                                    |
-| `{ "kind": "recordRef", "table": "<type>" }`     | one stored record's id                                |
+| Form                                             | Means                                                               |
+| ------------------------------------------------ | ------------------------------------------------------------------- |
+| `{ "kind": "list", "element": <ref> }`           | a list — `kipory.RecordRead[]` is `list` of `ref kipory.RecordRead` |
+| `{ "kind": "optional", "inner": <ref> }`         | may be absent                                                       |
+| `{ "kind": "union", "members": [<ref>, <ref>] }` | one of several — on an input only, never an output                  |
+| `{ "kind": "record", "valueType": <ref> }`       | a string-keyed map                                                  |
+| `{ "kind": "recordRef", "table": "<type>" }`     | one stored record's id                                              |
 
-The built-ins (`string`, `number`, `boolean`, `object`, `file`, …) and the platform's own types (`RecordRead`, `RecordQueryPage`, `UserInfo`, `ProjectInfo`, …) are named by key like yours.
+The built-ins (`string`, `number`, `boolean`, `object`, `file`, …) and the platform's own types (`kipory.RecordRead`, `kipory.RecordQueryPage`, `kipory.UserInfo`, `kipory.ProjectInfo`, …) are named by key like yours.
 
 **A flow's inputs and outputs are maps by name**, each a type key: `BookCard`, `BookCard?` (optional), `BookCard[]` (a list), `BookCard[]?`; or the long form `{ "type": "BookCard", "list": true, "optional": true, "description": "…" }` with only `type` required. A flow gives its outputs only through a `return` step.
 

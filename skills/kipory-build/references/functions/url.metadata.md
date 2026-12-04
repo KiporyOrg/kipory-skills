@@ -8,10 +8,10 @@ Reads only the page head, not the body. An unreachable site is reported in the r
 
 - **Group:** web · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `UrlMeta`
+- **I/O:** `string` → `kipory.UrlMeta`
 - **Also found as:** page title, link preview, open graph, favicon
 - **Reads:** One URL — the page to read. Anything that is not `http` or `https`, or that resolves to a private address, is refused before the request goes out. _(shape hint: `string`)_
-- **Emits:** A `UrlMeta`; an unreachable site does not fail the step and carries `failure` instead of a status. Only `&amp;` `&lt;` `&gt;` `&quot;` `&#39;` `&apos;` are decoded.
+- **Emits:** A `kipory.UrlMeta`; an unreachable site does not fail the step and carries `failure` instead of a status. Only `&amp;` `&lt;` `&gt;` `&quot;` `&#39;` `&apos;` are decoded.
 - **Softens these failures:** `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `url`
 - **External dependency:** the open web — Reads the page's head over plain HTTP. No JS render and no vendor — the site itself is the dependency.

@@ -188,7 +188,7 @@ every one already existed, so a retry converges.
 
 ## Reading links
 
-`record.links` returns one `RecordLink` per link with the far end, the relation, the direction and
+`record.links` returns one `kipory.RecordLink` per link with the far end, the relation, the direction and
 any declared properties. Three things about it are easy to get wrong:
 
 - **`limit` defaults to 100** and applies across the whole read, after a deterministic ordering with

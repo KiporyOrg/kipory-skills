@@ -8,10 +8,10 @@ Reaches every device the people registered, once the run saves; a failed run not
 
 - **Group:** send · **Phase:** `inline` · **Effect class:** `idempotent-side-effect`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `may-repeat` — Each run stages its own push, so a new run of the same input notifies again.
-- **I/O:** `people and text` → `PushSendResult`
+- **I/O:** `people and text` → `kipory.PushSendResult`
 - **Also found as:** push notification, notify, alert phone, send to phone, mobile notification
 - **Reads:** The people, from `recipient`, and the title, body and data, each from its setting. A payload over the services' size limit fails the step. _(shape hint: `people and text`)_
-- **Emits:** A `PushSendResult` — how many people and devices the push addressed. A preview sends nothing and says what it would have.
+- **Emits:** A `kipory.PushSendResult` — how many people and devices the push addressed. A preview sends nothing and says what it would have.
 - **External dependency:** Apple and Google push — Delivered through Apple's and Google's push services, with the push keys the project stores for its apps.
 
 ## Config
@@ -114,7 +114,7 @@ When a new item lands in a feed a person follows, their phone shows it.
 
 One person, three devices — two phones and a tablet.
 
-Reads `object` → emits `PushSendResult` · 1 in → 1 out
+Reads `object` → emits `kipory.PushSendResult` · 1 in → 1 out
 
 Step settings (`with`):
 

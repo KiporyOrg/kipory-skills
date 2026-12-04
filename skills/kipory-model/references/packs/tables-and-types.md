@@ -50,7 +50,7 @@ PATCH /v1/tables/{id}   bind a flowId to make it flow-backed; replace `uses` who
 POST /v1/types/seed
 ```
 
-A flow may type a slot by a seeded type (`UserInfo`, `ProjectInfo`), so a seed that rewrites one
+A flow may type a slot by a seeded type (`kipory.UserInfo`, `kipory.ProjectInfo`), so a seed that rewrites one
 changes what the callers of the endpoints, tools and tables bound to that flow meet. The seed is judged
 like any design write: its answer is the registry read plus `contractChanges`, and a change that
 breaks callers is refused, writing nothing — 403 `CONTRACT_BREAK_FORBIDDEN` below ADMIN, 409
@@ -1752,14 +1752,21 @@ a `#` — is refused at the write rather than mangled later.
 resolve by id, so a rename breaks nothing. The charset rule applies to the rename exactly as it does
 to the create.
 
+⚠️ **A type's key has no dot.** A dotted name is a platform or service type: `kipory.SocialPost`
+(the library), `kipory.UserInfo` (a provider), `gmail.Message` (a service's or a connection's
+`<service>.<Name>`). A bare name always means your own type, so your `ScrapedPage` and the
+platform's `kipory.ScrapedPage` sit side by side. A key with a dot, or a builtin's name (`string`,
+`file`), is a `422` (`SCHEMA_KEY_RESERVED`); a bare built-in name you have no type of is refused
+at its line with the fix ("Write `kipory.SocialPost`").
+
 ### Two keys that differ only by case or separator are refused
 
-`OrderItem`, `Order_Item` and `Order.Item` are three legal keys a reader cannot tell apart, so a
-create or rename whose key folds (lower-case, `.` `-` `_` dropped to one dash) onto a key another
-type already holds is a `409` (`SCHEMA_SLUG_DUPLICATE`) — including against a `builtin` or
-`library` name, which has no row to collide with in the table. For the same reason a key that
-differs from an existing one **only by capitalisation** is refused as well: `String` beside the
-builtin `string` is two types a reader cannot tell apart. Rows written before these rules keep
+`OrderItem`, `Order_Item` and `Order-Item` are three legal keys a reader cannot tell apart, so a
+create or rename whose key folds (lower-case, `-` `_` dropped to one dash) onto a key another of
+your types already holds is a `409` (`SCHEMA_SLUG_DUPLICATE`). For the same reason a key that
+differs from one of yours **only by capitalisation** is refused as well. A platform type never
+collides: its name has a dot and yours never does, and a builtin's name in any case (`String`) is
+reserved, as above. Rows written before these rules keep
 resolving; only new writes are refused.
 
 ### The registry read carries the `version` a PATCH needs
@@ -1787,8 +1794,8 @@ Every type on the same three reads carries **`declaredBy`**: the function key fo
 type, and `null` on every other tier.
 
 ```
-AudioMetadata → "audio.metadata"     RecordRead → "record.read"
-RunInfo       → null                 string     → null
+kipory.AudioMetadata → "audio.metadata"     kipory.RecordRead → "record.read"
+kipory.RunInfo       → null                 string            → null
 ```
 
 **`null` is an answer, not a gap.** A `builtin` and an `infrastructure` type are platform code with

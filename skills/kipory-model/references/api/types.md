@@ -72,7 +72,7 @@ Create a type — a JSON Schema document other rows (tables, event types, config
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `project` | `string` | yes | Node id of the project that will own the type. |
-| `key` | `string` | yes | The type's key. Letters, digits, dots, dashes and underscores only, starting with a letter or digit; it is used as an address, so it may not contain slashes, spaces or braces, up to 64 characters. |
+| `key` | `string` | yes | The type's key, with no dot: a dotted name is a platform or service type (`kipory.SocialPost`, `gmail.Message`), and a builtin's name (`string`, `file`) is the platform's. Letters, digits, dots, dashes and underscores only, starting with a letter or digit; it is used as an address, so it may not contain slashes, spaces or braces, up to 64 characters. |
 | `definition` | `object` | yes | The type, as a JSON Schema document with an object at the top. Checked against the project's other types when you save, so a reference to something that does not exist is refused. |
 | `description` | `string \| null` | no | An optional note about what this type is for, up to 4,000 characters. A type has one description: a top-level `description` inside `definition` is lifted here, and one stated here wins over it. |
 | `validateOnly` | `boolean` | no | Check this body and answer what would happen, writing nothing. 200 with a verdict — see the validate response. ⚠️ THAT IS A VERDICT ABOUT THE BODY, NOT ABOUT EVERY FAILURE: a 4xx still answers 4xx. A refusal the platform makes ABOUT YOUR DRAFT rides the 200; a request it could not look at — an id that addresses nothing, a role it will not serve — answers the status it always did. Default false. |
@@ -214,7 +214,7 @@ Update one type's key, description or definition, or with `declare` one keyword 
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `key` | `string` | no | The type's new key. References resolve by id, so nothing breaks. The same charset rule as on a create applies. Letters, digits, dots, dashes and underscores only, starting with a letter or digit; it is used as an address, so it may not contain slashes, spaces or braces, up to 64 characters. |
+| `key` | `string` | no | The type's new key. References resolve by id, so nothing breaks. The same rule as on a create applies: no dot, and not a builtin's name. Letters, digits, dots, dashes and underscores only, starting with a letter or digit; it is used as an address, so it may not contain slashes, spaces or braces, up to 64 characters. |
 | `definition` | `object` | no | REPLACES the definition wholesale rather than merging into it. |
 | `description` | `string \| null` | no | Change the type's description, or pass `null` or `""` to clear it. A new or changed one is up to 4,000 characters; a longer one saved before restates unchanged. Left out, a top-level `description` inside a sent `definition` becomes it; with neither, it stays as it is. |
 | `version` | `integer` | yes | The version you last read. REQUIRED; a stale one is refused 409. A write on another resource can move this version; the response of that write lists the rows it touched under `touched`. |
@@ -416,7 +416,7 @@ Each item of `diagnostics`:
 
 ### `POST /v1/types/seed`
 
-Store the platform-provided types a project's flows need (idempotent), then answer the registry read `GET /v1/types` would give. A repair for a project whose seeded types are missing or out of date; a project is seeded when it is created. A flow may type a slot by one of them (`UserInfo`, `ProjectInfo`), so a repair that rewrites one changes what the callers of the endpoints and tables bound to that flow meet: the answer lists each change in `contractChanges`, and one that breaks them is refused (409 `CONTRACT_BREAK_NOT_ACCEPTED`) until `acceptBreaks` names each broken endpoint or table — only an admin of the project may accept (403 `CONTRACT_BREAK_FORBIDDEN` otherwise).
+Store the platform-provided types a project's flows need (idempotent), then answer the registry read `GET /v1/types` would give. A repair for a project whose seeded types are missing or out of date; a project is seeded when it is created. A flow may type a slot by one of them (`kipory.UserInfo`, `kipory.ProjectInfo`), so a repair that rewrites one changes what the callers of the endpoints and tables bound to that flow meet: the answer lists each change in `contractChanges`, and one that breaks them is refused (409 `CONTRACT_BREAK_NOT_ACCEPTED`) until `acceptBreaks` names each broken endpoint or table — only an admin of the project may accept (403 `CONTRACT_BREAK_FORBIDDEN` otherwise).
 
 **Request body**
 

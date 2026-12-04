@@ -2,6 +2,114 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261204.232507 — 2026-12-04
+
+Synced from the Kipory monorepo at `895014008`.
+
+- changed: `skills/kipory-build/references/action-inputs.md`
+- changed: `skills/kipory-build/references/api/flows.md`
+- changed: `skills/kipory-build/references/functions/README.md`
+- changed: `skills/kipory-build/references/functions/audio.metadata.md`
+- changed: `skills/kipory-build/references/functions/facebook.ad.md`
+- changed: `skills/kipory-build/references/functions/facebook.ads.md`
+- changed: `skills/kipory-build/references/functions/facebook.page.md`
+- changed: `skills/kipory-build/references/functions/facebook.posts.md`
+- changed: `skills/kipory-build/references/functions/file.stats.md`
+- changed: `skills/kipory-build/references/functions/flow.continue.md`
+- changed: `skills/kipory-build/references/functions/flow.start-per-person.md`
+- changed: `skills/kipory-build/references/functions/google.ad.md`
+- changed: `skills/kipory-build/references/functions/google.ads.md`
+- changed: `skills/kipory-build/references/functions/image.metadata.md`
+- changed: `skills/kipory-build/references/functions/instagram.comments.md`
+- changed: `skills/kipory-build/references/functions/instagram.post.md`
+- changed: `skills/kipory-build/references/functions/instagram.posts.md`
+- changed: `skills/kipory-build/references/functions/instagram.profile.md`
+- changed: `skills/kipory-build/references/functions/instagram.search-profiles.md`
+- changed: `skills/kipory-build/references/functions/instagram.search.md`
+- changed: `skills/kipory-build/references/functions/linkedin.ad.md`
+- changed: `skills/kipory-build/references/functions/linkedin.ads.md`
+- changed: `skills/kipory-build/references/functions/linkedin.company.md`
+- changed: `skills/kipory-build/references/functions/linkedin.post.md`
+- changed: `skills/kipory-build/references/functions/linkedin.posts.md`
+- changed: `skills/kipory-build/references/functions/linkedin.profile.md`
+- changed: `skills/kipory-build/references/functions/location.resolve.md`
+- changed: `skills/kipory-build/references/functions/pdf.parse.md`
+- changed: `skills/kipory-build/references/functions/place.details.md`
+- changed: `skills/kipory-build/references/functions/place.reviews.md`
+- changed: `skills/kipory-build/references/functions/place.search.md`
+- changed: `skills/kipory-build/references/functions/push.send.md`
+- changed: `skills/kipory-build/references/functions/record.aggregate.md`
+- changed: `skills/kipory-build/references/functions/record.create.md`
+- changed: `skills/kipory-build/references/functions/record.link-assert.md`
+- changed: `skills/kipory-build/references/functions/record.link-counts.md`
+- changed: `skills/kipory-build/references/functions/record.link-retract.md`
+- changed: `skills/kipory-build/references/functions/record.links.md`
+- changed: `skills/kipory-build/references/functions/record.merge.md`
+- changed: `skills/kipory-build/references/functions/record.query.md`
+- changed: `skills/kipory-build/references/functions/record.read.md`
+- changed: `skills/kipory-build/references/functions/record.shares.md`
+- changed: `skills/kipory-build/references/functions/reddit.comments.md`
+- changed: `skills/kipory-build/references/functions/reddit.post.md`
+- changed: `skills/kipory-build/references/functions/reddit.posts.md`
+- changed: `skills/kipory-build/references/functions/reddit.search.md`
+- changed: `skills/kipory-build/references/functions/source.unwatch.md`
+- changed: `skills/kipory-build/references/functions/source.watch.md`
+- changed: `skills/kipory-build/references/functions/telegram.resolve-channel.md`
+- changed: `skills/kipory-build/references/functions/telegram.search-channels.md`
+- changed: `skills/kipory-build/references/functions/term.search.md`
+- changed: `skills/kipory-build/references/functions/term.upsert.md`
+- changed: `skills/kipory-build/references/functions/text.decide.md`
+- changed: `skills/kipory-build/references/functions/text.rerank.md`
+- changed: `skills/kipory-build/references/functions/threads.post.md`
+- changed: `skills/kipory-build/references/functions/threads.posts.md`
+- changed: `skills/kipory-build/references/functions/threads.profile.md`
+- changed: `skills/kipory-build/references/functions/threads.search.md`
+- changed: `skills/kipory-build/references/functions/tiktok.ads.md`
+- changed: `skills/kipory-build/references/functions/tiktok.audience.md`
+- changed: `skills/kipory-build/references/functions/tiktok.comments.md`
+- changed: `skills/kipory-build/references/functions/tiktok.followers.md`
+- changed: `skills/kipory-build/references/functions/tiktok.following.md`
+- changed: `skills/kipory-build/references/functions/tiktok.post.md`
+- changed: `skills/kipory-build/references/functions/tiktok.posts.md`
+- changed: `skills/kipory-build/references/functions/tiktok.profile.md`
+- changed: `skills/kipory-build/references/functions/tiktok.search.md`
+- changed: `skills/kipory-build/references/functions/url.metadata.md`
+- changed: `skills/kipory-build/references/functions/url.scrape.md`
+- changed: `skills/kipory-build/references/functions/vocabulary.aggregate.md`
+- changed: `skills/kipory-build/references/functions/vocabulary.resolve.md`
+- changed: `skills/kipory-build/references/functions/web.rankings.md`
+- changed: `skills/kipory-build/references/functions/web.search.md`
+- changed: `skills/kipory-build/references/functions/web.traffic.md`
+- changed: `skills/kipory-build/references/functions/x.posts.md`
+- changed: `skills/kipory-build/references/functions/x.profile.md`
+- changed: `skills/kipory-build/references/functions/youtube.channel.md`
+- changed: `skills/kipory-build/references/functions/youtube.comments.md`
+- changed: `skills/kipory-build/references/functions/youtube.posts.md`
+- changed: `skills/kipory-build/references/functions/youtube.search.md`
+- changed: `skills/kipory-build/references/functions/youtube.trending.md`
+- changed: `skills/kipory-build/references/functions/youtube.video.md`
+- changed: `skills/kipory-build/references/models.md`
+- changed: `skills/kipory-build/references/patterns.md`
+- changed: `skills/kipory-channels/SKILL.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-data/references/in-flow-record-functions.md`
+- changed: `skills/kipory-evolve/references/change-order.md`
+- changed: `skills/kipory-expose/references/api/end-users.md`
+- changed: `skills/kipory-extract/SKILL.md`
+- changed: `skills/kipory-extract/references/document-flows.md`
+- changed: `skills/kipory-gather/SKILL.md`
+- changed: `skills/kipory-gather/references/connections.md`
+- changed: `skills/kipory-gather/references/recipes.md`
+- changed: `skills/kipory-model/references/api/types.md`
+- changed: `skills/kipory-model/references/api/vocabularies-and-terms.md`
+- changed: `skills/kipory-model/references/packs/tables-and-types.md`
+- changed: `skills/kipory-operate/references/api/project-config.md`
+- changed: `skills/kipory-operate/references/packs/project-config.md`
+- changed: `skills/kipory-operate/references/packs/triggers.md`
+
 ## 1.20261204.193258 — 2026-12-04
 
 Synced from the Kipory monorepo at `9f1e1b9fc`.

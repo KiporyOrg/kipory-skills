@@ -9,10 +9,10 @@ A video's link is its largest file; a smaller one among its variants may fit a s
 - **Origin:** `ability`
 - **Group:** social · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `XPost[]`
+- **I/O:** `string` → `kipory.XPost[]`
 - **Also found as:** tweets, twitter posts, x feed
 - **Reads:** One X URL — a single post, a profile, or a search. Results are cached for a day by default. _(shape hint: `string`)_
-- **Emits:** A list of `XPost`, in the order the source gave them. An empty list when the source returns nothing.
+- **Emits:** A list of `kipory.XPost`, in the order the source gave them. An empty list when the source returns nothing.
 - **Softens these failures:** `vendor-refused`, `rate-limited`, `not-found`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `source`
 - **External dependency:** the vendors `servedBy` lists on `GET /v1/functions/x.posts` — Which vendors serve this function, in order, and what each keeps of a step's settings is listed live under `servedBy` on `GET /v1/functions/{key}`. A step may name its vendor (`vendor.use`) and say when it may move to the next (`vendor.switch`); a vendor that cannot keep the step's settings is refused at save. Each vendor uses its own API key: the project's own, stored in its secrets, or Kipory's.
@@ -38,7 +38,7 @@ Reads one X URL — a post, a profile, or a search — into a list of posts.
 
 The account's recent posts, each with its text, time, counts and whether it is a repost or a reply.
 
-Reads `string` → emits `XPost[]` · 1 in → 1 out
+Reads `string` → emits `kipory.XPost[]` · 1 in → 1 out
 
 Input:
 

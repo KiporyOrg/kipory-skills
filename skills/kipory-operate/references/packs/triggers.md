@@ -278,28 +278,28 @@ You cannot add to it, change it or emit into it; `GET /v1/event-types` lists the
 document neither creates nor prunes them. **A failure trigger is an ordinary trigger on one of
 them, bound to an ordinary flow** — one that posts to your chat, opens a ticket, writes a record.
 
-| Event                   | Recorded when                                                                 | `data` is                     |
-| ----------------------- | ----------------------------------------------------------------------------- | ----------------------------- |
-| `run.failed`            | An unattended run failed for good — the first of an episode for its subject   | `PlatformRunFailed`           |
-| `run.failures`          | More runs of that subject failed: one summary per window                      | `PlatformRunFailures`         |
-| `run.partial`           | Runs of a subject finished having tolerated a failure: one summary per window | `PlatformRunPartial`          |
-| `health.failing`        | A subject's runs began failing for a reason that is its own                   | `PlatformHealthChange`        |
-| `health.recovered`      | A failing subject ran clean again                                             | `PlatformHealthChange`        |
-| `health.quiet`          | A schedule that should have run has not                                       | `PlatformHealthChange`        |
-| `health.pause-warned`   | A failing schedule or trigger will be paused in 24 hours                      | `PlatformHealthChange`        |
-| `health.paused`         | It was paused                                                                 | `PlatformHealthChange`        |
-| `mail.failed`           | A message a run sent was refused, failed for good, or was returned            | `PlatformMailFailed`          |
-| `price.changed`         | A model the project follows moved, or a price it paid this week changed       | `PlatformPriceChanged`        |
-| `member.left`           | A person's seat in the project ended: they left, were removed, or were erased | `PlatformMemberLeft`          |
-| `flow-health.failing`   | A flow's health went from no errors to some — an edit, or a new build's rules | `PlatformFlowHealthChange`    |
-| `flow-health.recovered` | That flow's health has no errors again                                        | `PlatformFlowHealthChange`    |
-| `vendor.unavailable`    | A service the platform provides stopped serving                               | `PlatformVendorServingChange` |
-| `vendor.available`      | That service serves again                                                     | `PlatformVendorServingChange` |
-| `vendor.changed`        | The vendor behind a function this project uses changed                        | `PlatformVendorChanged`       |
-| `notice.published`      | Kipory announced a breaking change that reaches this project                  | `PlatformNoticePublished`     |
-| `data.purged`           | Kipory deleted what it kept from a data provider that served this project     | `PlatformDataPurged`          |
-| `events.gap`            | A connected service's events may have been missed and could not be read back  | `PlatformEventsGap`           |
-| `service.switched`      | The project switched a service off or back on: what it paused or resumed      | `PlatformServiceSwitched`     |
+| Event                   | Recorded when                                                                 | `data` is                            |
+| ----------------------- | ----------------------------------------------------------------------------- | ------------------------------------ |
+| `run.failed`            | An unattended run failed for good — the first of an episode for its subject   | `kipory.PlatformRunFailed`           |
+| `run.failures`          | More runs of that subject failed: one summary per window                      | `kipory.PlatformRunFailures`         |
+| `run.partial`           | Runs of a subject finished having tolerated a failure: one summary per window | `kipory.PlatformRunPartial`          |
+| `health.failing`        | A subject's runs began failing for a reason that is its own                   | `kipory.PlatformHealthChange`        |
+| `health.recovered`      | A failing subject ran clean again                                             | `kipory.PlatformHealthChange`        |
+| `health.quiet`          | A schedule that should have run has not                                       | `kipory.PlatformHealthChange`        |
+| `health.pause-warned`   | A failing schedule or trigger will be paused in 24 hours                      | `kipory.PlatformHealthChange`        |
+| `health.paused`         | It was paused                                                                 | `kipory.PlatformHealthChange`        |
+| `mail.failed`           | A message a run sent was refused, failed for good, or was returned            | `kipory.PlatformMailFailed`          |
+| `price.changed`         | A model the project follows moved, or a price it paid this week changed       | `kipory.PlatformPriceChanged`        |
+| `member.left`           | A person's seat in the project ended: they left, were removed, or were erased | `kipory.PlatformMemberLeft`          |
+| `flow-health.failing`   | A flow's health went from no errors to some — an edit, or a new build's rules | `kipory.PlatformFlowHealthChange`    |
+| `flow-health.recovered` | That flow's health has no errors again                                        | `kipory.PlatformFlowHealthChange`    |
+| `vendor.unavailable`    | A service the platform provides stopped serving                               | `kipory.PlatformVendorServingChange` |
+| `vendor.available`      | That service serves again                                                     | `kipory.PlatformVendorServingChange` |
+| `vendor.changed`        | The vendor behind a function this project uses changed                        | `kipory.PlatformVendorChanged`       |
+| `notice.published`      | Kipory announced a breaking change that reaches this project                  | `kipory.PlatformNoticePublished`     |
+| `data.purged`           | Kipory deleted what it kept from a data provider that served this project     | `kipory.PlatformDataPurged`          |
+| `events.gap`            | A connected service's events may have been missed and could not be read back  | `kipory.PlatformEventsGap`           |
+| `service.switched`      | The project switched a service off or back on: what it paused or resumed      | `kipory.PlatformServiceSwitched`     |
 
 An unattended run is a schedule's occurrence, a trigger's fire, an asynchronous endpoint call, or
 a record's processing. Its **subject** is what it ran for — `{ kind, key }` with `kind` one of

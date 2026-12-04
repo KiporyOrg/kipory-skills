@@ -229,14 +229,16 @@ POST /v1/nodes/{nodeId}/connections/{slug}/refresh
 { "version": "…", "validateOnly": true }   // validateOnly: what would change, nothing called
 ```
 
+Its types are `<slug>.<Name>` (`parcel-desk.Parcel`); a bare `Parcel` is refused with the fix.
+
 The document is read again and pinned. Each served function that changed without breaking is
 tested on your key and serves its new version once the test passes (`changed`). One whose change
 would break it — a setting newly required or retyped, an answer field removed, a changed
 description (the same rule the daily check uses) — keeps serving its old shape, and the new shape becomes a **new function beside it**, named with a number:
-`parcel-desk.get-carrier-2` (then `-3`, …). The new one is tested on your key like any connect,
+`parcel-desk.get-carrier-2` (then `-3`, …). It is tested on your key like any connect,
 shown when its test passes or gives no verdict, hidden with its reason when its call was judged
 wrong; a type of its answer that already
-names another shape takes a number too (`ParcelDeskCarrier2`). The answer's `breaking` gives each
+names another shape takes a number too (`parcel-desk.Carrier2`). The answer's `breaking` gives each
 one's `newFunction`, and `sideBySide` lists every old function still serving beside its new one;
 the operation reads "breaking: the new shape is `parcel-desk.get-carrier-2`; move your steps, then
 drop the old one" and carries `newShape`. Move your steps to the new function, then drop the old

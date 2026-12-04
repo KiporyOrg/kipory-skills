@@ -8,10 +8,10 @@ Holds one channel for a record, usually the follow, making or switching on its s
 
 - **Group:** social · **Phase:** `inline` · **Effect class:** `idempotent-side-effect`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `channel and holder` → `SourceWatch`
+- **I/O:** `channel and holder` → `kipory.SourceWatch`
 - **Also found as:** follow channel, subscribe to channel, start watching, listen to channel
 - **Reads:** The channel, from `channel`, and the holder record, from `holder`. A malformed channel, or a holder this run may not write, fails the step. _(shape hint: `channel and holder`)_
-- **Emits:** A `SourceWatch` — the watch as this step left it. A flow preview watches nothing and says what it would have done.
+- **Emits:** A `kipory.SourceWatch` — the watch as this step left it. A flow preview watches nothing and says what it would have done.
 
 ## Config
 
@@ -87,7 +87,7 @@ A person follows an outlet, and the outlet's channel is watched from then on —
 
 Nobody watched the channel yet, so this hold makes the source.
 
-Reads `object` → emits `SourceWatch` · 1 in → 1 out
+Reads `object` → emits `kipory.SourceWatch` · 1 in → 1 out
 
 Step settings (`with`):
 
@@ -123,7 +123,7 @@ Output:
 
 The channel is already watched; this follow adds a hold.
 
-Reads `object` → emits `SourceWatch` · 1 in → 1 out
+Reads `object` → emits `kipory.SourceWatch` · 1 in → 1 out
 
 Step settings (`with`):
 

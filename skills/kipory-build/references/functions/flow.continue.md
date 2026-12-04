@@ -8,10 +8,10 @@ The next run starts once this run saves, from the read's cursor. An empty cursor
 
 - **Group:** run · **Phase:** `inline` · **Effect class:** `idempotent-side-effect`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `may-repeat` — Each run stages its own next page, so a run started again stages it again; the page's own writes skip what is already there.
-- **I/O:** `cursor and inputs` → `ContinueResult`
+- **I/O:** `cursor and inputs` → `kipory.ContinueResult`
 - **Also found as:** next page, continue, paginate, batch, large job, process in chunks
 - **Reads:** The cursor, from `cursor`, and the next run's other inputs, from `inputs`. Past the job's page limit, in a sub-flow, or acting for a person, it fails. _(shape hint: `cursor and inputs`)_
-- **Emits:** A `ContinueResult` — whether the next page starts, and which page it is. A preview starts nothing and says which page it would have.
+- **Emits:** A `kipory.ContinueResult` — whether the next page starts, and which page it is. A preview starts nothing and says which page it would have.
 
 ## Config
 
@@ -47,7 +47,7 @@ A nightly job reads 1,000 open tasks a run, reminds each, and continues from the
 
 The read stopped with a cursor, so page 2 starts once this run is saved.
 
-Reads `object` → emits `ContinueResult` · 1 in → 1 out
+Reads `object` → emits `kipory.ContinueResult` · 1 in → 1 out
 
 Step settings (`with`):
 

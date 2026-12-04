@@ -9,10 +9,10 @@ Newest first, from a handle or page link. Each post has its text, time, link, co
 - **Origin:** `ability`
 - **Group:** social · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `SocialPost[]`
+- **I/O:** `string` → `kipory.SocialPost[]`
 - **Also found as:** facebook feed, fb posts, page updates
 - **Reads:** One Facebook page handle, with or without `@`, or a page link. Results are cached for a day. _(shape hint: `string`)_
-- **Emits:** A list of `SocialPost`, newest first. Empty when the page has posted nothing or cannot be read.
+- **Emits:** A list of `kipory.SocialPost`, newest first. Empty when the page has posted nothing or cannot be read.
 - **Softens these failures:** `vendor-refused`, `rate-limited`, `not-found`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `source`
 - **External dependency:** ScrapeCreators — Reads Facebook through ScrapeCreators. Uses a ScrapeCreators API key: the project's own, stored in its secrets, or Kipory's.
@@ -36,7 +36,7 @@ Lists a public Facebook page's most recent posts.
 
 One entry per post, newest first.
 
-Reads `string` → emits `SocialPost[]` · 1 in → 1 out
+Reads `string` → emits `kipory.SocialPost[]` · 1 in → 1 out
 
 Input:
 

@@ -9,10 +9,10 @@ Ranks by where visitors come from, not where a site is published. Cached for a m
 - **Origin:** `ability`
 - **Group:** web · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `TopSiteRanking`
+- **I/O:** `string` → `kipory.TopSiteRanking`
 - **Also found as:** top sites, popular websites, site ranking
 - **Reads:** One country slug, like `israel` or `worldwide`. The ranking is by where the traffic comes from, not where a site is published. _(shape hint: `string`)_
-- **Emits:** `TopSiteRanking` — ranked domains with search traffic parsed to numbers. An empty ranking is treated as a SOURCE FAILURE, never cached: a country with no popular websites does not exist.
+- **Emits:** `kipory.TopSiteRanking` — ranked domains with search traffic parsed to numbers. An empty ranking is treated as a SOURCE FAILURE, never cached: a country with no popular websites does not exist.
 - **Softens these failures:** `rate-limited`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `country`
 - **External dependency:** Apify — Runs Apify's `top-websites` actor. Actor runs are billed and queued by Apify, not by this platform. Uses an Apify API key: the project's own, stored in its secrets, or Kipory's.
@@ -37,7 +37,7 @@ Lists a country's most-visited websites — ranked by where the traffic comes fr
 
 Local publishers and global platforms mix together, so a catalogue has to filter the platforms out.
 
-Reads `string` → emits `TopSiteRanking` · 1 in → 1 out
+Reads `string` → emits `kipory.TopSiteRanking` · 1 in → 1 out
 
 Input:
 

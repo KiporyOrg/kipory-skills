@@ -9,10 +9,10 @@ Reads pages until it has about `maxResults`; each page is charged. A search that
 - **Origin:** `ability`
 - **Group:** web · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `WebSearchResults`
+- **I/O:** `string` → `kipory.WebSearchResults`
 - **Also found as:** search online, search engine, look up online, find on the web
 - **Reads:** One search query. Each page of results read is charged; a page holds about ten, often fewer, so up to two more than one per ten results are read. _(shape hint: `string`)_
-- **Emits:** A `WebSearchResults`. Warns `TRUNCATED` when time or pages ran out well short, `NO_RESULTS` with no value when nothing is found or kept, and `SEARCH_FAILED` when it could not be made.
+- **Emits:** A `kipory.WebSearchResults`. Warns `TRUNCATED` when time or pages ran out well short, `NO_RESULTS` with no value when nothing is found or kept, and `SEARCH_FAILED` when it could not be made.
 - **Softens these failures:** `rate-limited`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `query`
 - **External dependency:** Apify — Runs Apify's `google-search-scraper` actor. Actor runs are billed and queued by Apify, not by this platform. Uses an Apify API key: the project's own, stored in its secrets, or Kipory's.
@@ -65,7 +65,7 @@ Runs one search and returns the organic results with the related searches beside
 
 One page was enough for ten results, so one page is charged. `hasMore` says more exist.
 
-Reads `string` → emits `WebSearchResults` · 1 in → 1 out
+Reads `string` → emits `kipory.WebSearchResults` · 1 in → 1 out
 
 Input:
 

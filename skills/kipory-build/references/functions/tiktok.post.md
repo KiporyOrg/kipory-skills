@@ -9,10 +9,10 @@ Give the video's link. Returns caption, author, time, cover, video file link and
 - **Origin:** `ability`
 - **Group:** social · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
-- **I/O:** `string` → `SocialPost`
+- **I/O:** `string` → `kipory.SocialPost`
 - **Also found as:** tiktok clip, video details, tiktok link
 - **Reads:** One TikTok video link. Results are cached for a day. _(shape hint: `string`)_
-- **Emits:** A `SocialPost`. A bare `{}` when the video does not exist or is private.
+- **Emits:** A `kipory.SocialPost`. A bare `{}` when the video does not exist or is private.
 - **Softens these failures:** `vendor-refused`, `rate-limited`, `not-found`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `source`
 - **External dependency:** ScrapeCreators — Reads TikTok through ScrapeCreators. Uses a ScrapeCreators API key: the project's own, stored in its secrets, or Kipory's.
@@ -35,7 +35,7 @@ Looks up one TikTok video from its link.
 
 The video's caption, author and engagement.
 
-Reads `string` → emits `SocialPost` · 1 in → 1 out
+Reads `string` → emits `kipory.SocialPost` · 1 in → 1 out
 
 Input:
 
