@@ -164,7 +164,7 @@
       "page": "kipory-build/references/functions/google.ads.md"
     },
     "image.decode-qr": {
-      "hash": "6467a915df9b",
+      "hash": "e3756f2e070e",
       "page": "kipory-build/references/functions/image.decode-qr.md"
     },
     "image.metadata": {
@@ -240,7 +240,7 @@
       "page": "kipory-build/references/functions/pdf.parse.md"
     },
     "pdf.screenshot": {
-      "hash": "a6cfec98dbe3",
+      "hash": "485cbde1934d",
       "page": "kipory-build/references/functions/pdf.screenshot.md"
     },
     "place.details": {
