@@ -739,10 +739,10 @@
       "page": "kipory-model/references/api/vocabularies-and-terms.md"
     },
     "GET /v1/_ui/": {
-      "hash": "26af7586ea21"
+      "hash": "0fb0b639d3b2"
     },
     "GET /v1/_ui/admin": {
-      "hash": "3e9cdc5921f3"
+      "hash": "5a320005b621"
     },
     "GET /v1/_ui/admin/files/{id}/download-url": {
       "hash": "1897e82ee519"
@@ -1697,7 +1697,7 @@
       "page": "kipory-operate/references/api/events.md"
     },
     "POST /v1/files/upload-url": {
-      "hash": "16b7b4475a80",
+      "hash": "f9abe10c3fa8",
       "page": "kipory-data/references/api/files.md"
     },
     "POST /v1/files/{id}/attach": {
@@ -1705,7 +1705,7 @@
       "page": "kipory-data/references/api/files.md"
     },
     "POST /v1/files/{id}/confirm": {
-      "hash": "d44f6fa928f6",
+      "hash": "fc365dbe124e",
       "page": "kipory-data/references/api/files.md"
     },
     "POST /v1/files/{id}/detach": {

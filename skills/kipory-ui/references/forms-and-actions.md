@@ -73,20 +73,20 @@ One level only: a property that is itself an object is one field, drawn as an in
 
 ## The 12 controls
 
-| Control     | Drawn for, when `fields` names none                                               |
-| ----------- | --------------------------------------------------------------------------------- |
-| `text`      | a string                                                                          |
-| `long-text` | a string whose `maxLength` is over 200 and that has no `format`                   |
-| `number`    | a number                                                                          |
-| `select`    | an `enum`                                                                         |
-| `radio`     | an `enum`, only when `fields` names it: every option shown                        |
-| `checkbox`  | a list of an `enum`; a boolean, when `fields` names it                            |
-| `switch`    | a boolean                                                                         |
-| `date`      | a string with `format: date`                                                      |
-| `date-time` | a string with `format: date-time`: typed and shown in UTC, marked "UTC"           |
-| `file`      | a `file` input: the visitor's own file, uploaded, its reference sent              |
-| `pick`      | an id chosen from a list endpoint of the project, or from people                  |
-| `amount`    | a number in hundredths, only when `fields` names it: typed as 45.00, sent as 4500 |
+| Control     | Drawn for, when `fields` names none                                                                                                                                  |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`      | a string                                                                                                                                                             |
+| `long-text` | a string whose `maxLength` is over 200 and that has no `format`                                                                                                      |
+| `number`    | a number                                                                                                                                                             |
+| `select`    | an `enum`                                                                                                                                                            |
+| `radio`     | an `enum`, only when `fields` names it: every option shown                                                                                                           |
+| `checkbox`  | a list of an `enum`; a boolean, when `fields` names it                                                                                                               |
+| `switch`    | a boolean                                                                                                                                                            |
+| `date`      | a string with `format: date`                                                                                                                                         |
+| `date-time` | a string with `format: date-time`: typed and shown in UTC, marked "UTC"                                                                                              |
+| `file`      | a `file` or `file[]` input, or such a property of an object input: the files uploaded (the visitor's own; the project's on a management page), their references sent |
+| `pick`      | an id chosen from a list endpoint of the project, or from people                                                                                                     |
+| `amount`    | a number in hundredths, only when `fields` names it: typed as 45.00, sent as 4500                                                                                    |
 
 An `amount` takes "45.50", "45,50", "1,234.50" and "1.234,50"; one mark with exactly three digits after it groups thousands ("1,500" and "1.500" are 1,500.00).
 

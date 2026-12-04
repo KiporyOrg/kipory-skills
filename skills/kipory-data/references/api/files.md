@@ -115,7 +115,7 @@ Hang a file from the project's library on one of its records (EDITOR, api host).
 
 ### `POST /v1/files/{id}/confirm`
 
-Confirm that an upload's bytes have landed: the platform reads the object, records its real size and type, and marks the file uploaded. Idempotent. Your own file: while it is attached to no project, or from its project's host. A file a project holds: EDITOR on the project, from the api host. Platform staff with no seat on the project confirm, from its host, only an upload they asked for there.
+Confirm that an upload's bytes have landed: the platform reads the object, records its real size and type, and marks the file uploaded. Idempotent. Your own file: while it is attached to no project, or from its project's host. A file a project holds: EDITOR on the project, from the api host. Platform staff with no seat on the project, and a team member who sent `forTeam`, confirm from its host only an upload they asked for there. Call it after the PUT to the URL `POST /v1/files/upload-url` answered.
 
 **Path parameters**
 
@@ -176,7 +176,7 @@ Resolve a signed file URL: a 302 to a short-lived storage URL for the bytes. The
 
 ### `POST /v1/files/upload-url`
 
-Ask for somewhere to put a file: answers the file's id and a presigned URL to PUT the bytes to, then `POST /v1/files/{id}/confirm`. Send the file's exact `size`: the URL takes exactly that many bytes. Without `project` the file is yours, at most 100 MB. With `project` (EDITOR, api host only) the project owns it, so it outlives your account and any run of the project can read it — at most 25 MB. Platform staff on a project's team with no seat on it upload from the project's host into the project, at most 25 MB, without `project`.
+Ask for somewhere to put a file: answers the file's id and a presigned URL to PUT the bytes to, then `POST /v1/files/{id}/confirm`. Send the file's exact `size`: the URL takes exactly that many bytes. Without `project` the file is yours, at most 100 MB. With `project` (EDITOR, api host only) the project owns it, so it outlives your account and any run of the project can read it — at most 25 MB. Platform staff on a project's team with no seat on it upload from the project's host into the project, at most 25 MB, without `project`. A member of the team with a seat does the same for a form of the management pages with `forTeam: true` (editor or above).
 
 **Request body**
 
@@ -184,8 +184,9 @@ Ask for somewhere to put a file: answers the file's id and a presigned URL to PU
 | --- | --- | --- | --- |
 | `fileName` | `string` | yes | The file's name, kept for display. |
 | `contentType` | `string` | yes | The file's MIME type. It is recorded and served back on download, so getting it wrong makes the file arrive as the wrong kind. |
-| `size` | `integer` | yes | The exact size in bytes of what you will PUT: at most 100000000, or 25000000 with `project`. The upload URL takes exactly this many bytes; a PUT of any other length is refused by storage (403). |
+| `size` | `integer` | yes | The exact size in bytes of what you will PUT: at most 100000000, or 25000000 with `project` or `forTeam`. The upload URL takes exactly this many bytes; a PUT of any other length is refused by storage (403). |
 | `project` | `string` | no | Put the file into this PROJECT (its node id) rather than into your own files: the stored object belongs to the project, so it outlives your account and any run of the project can read it. Needs EDITOR on the project, and is refused on a project's own host. Omitted, the file is yours. |
+| `forTeam` | `boolean` | no | On a project's own host, `true` puts the file into that project, at most 25 MB, as a form of its management pages does. Needs an editor role or above on the project's team; refused on the api host and beside `project`. Omitted, the file is yours, unless you are platform staff with no seat on the project, whose upload from its host is always the project's. |
 
 **Response `200`**
 

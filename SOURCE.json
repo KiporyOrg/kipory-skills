@@ -1,7 +1,8 @@
 {
-  "source": "886737617d485a709036079bccac6f7ac1af5820",
+  "source": "f054f8996f45ac01b23d284d5989f3c308eca29b",
   "since": "2026-08-20",
   "history": [
+    {"sha":"f054f8996f45","skills":"A project's forms take files: one or several, and a team member's upload on /admin is the project's (#3844)"},
     {"sha":"886737617d48","skills":"term.upsert fails the run when it cannot save a record's terms, and a bundle it refuses fails once as the flow's (#3837)"},
     {"sha":"0c74335eb5f5"},
     {"sha":"d07b51dfb97b"},
@@ -1000,7 +1001,6 @@
     {"sha":"dfae008e0069"},
     {"sha":"4e19d23feafd"},
     {"sha":"4fcc445a9858"},
-    {"sha":"49134ceddafa"},
-    {"sha":"42c9840b2906"}
+    {"sha":"49134ceddafa"}
   ]
 }
