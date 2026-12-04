@@ -2832,9 +2832,12 @@ const services = async (slug) => {
     "functions",
     `no service ${slug} here: kipory services lists them, or kipory find "<what>"`,
   );
+  /* The answer's `vendors` carries each service's mark as inline SVG, for a
+   * page to draw: an agent reading the JSON has no use for it. */
+  const { vendors: _marks, ...service } = first;
   if (asJson)
-    return out(JSON.stringify({ ...first, functions: items }, null, 2));
-  out(serviceLineOf({ ...first, functions: items.length }));
+    return out(JSON.stringify({ ...service, functions: items }, null, 2));
+  out(serviceLineOf({ ...service, functions: items.length }));
   for (const f of items) out(serviceFunctionLineOf(f));
 };
 

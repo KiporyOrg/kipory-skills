@@ -1,7 +1,9 @@
 {
-  "source": "95395b6dda0b2d0a32b5d62ca87cc4e122e7b097",
+  "source": "9f1e1b9fc75c3354a234dcb329ca191e9d660f00",
   "since": "2026-08-21",
   "history": [
+    {"sha":"9f1e1b9fc75c","skills":"One of Kipory's services has a vendor page that says where it stands, what is left to do and what turning it off reaches, and its functions are made live together (#3845)"},
+    {"sha":"350ea7b528c1"},
     {"sha":"95395b6dda0b","skills":"A small file can no longer take a worker down through pdf.screenshot or image.decode-qr: a PDF image pdf.js would decode past its cap is refused, a large one is drawn left off, and QR scans run on the CPU pool two at a time (#3843)"},
     {"sha":"f054f8996f45","skills":"A project's forms take files: one or several, and a team member's upload on /admin is the project's (#3844)"},
     {"sha":"886737617d48","skills":"term.upsert fails the run when it cannot save a record's terms, and a bundle it refuses fails once as the flow's (#3837)"},
@@ -999,8 +1001,6 @@
     {"sha":"c63f64c6337d"},
     {"sha":"f14bd1dcc0c9"},
     {"sha":"0b6ca005dff1"},
-    {"sha":"dfae008e0069"},
-    {"sha":"4e19d23feafd"},
-    {"sha":"4fcc445a9858"}
+    {"sha":"dfae008e0069"}
   ]
 }

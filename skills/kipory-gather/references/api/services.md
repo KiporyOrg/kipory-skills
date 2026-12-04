@@ -549,6 +549,7 @@ Every service a builder can use, one line each, by name: Kipory's catalog servic
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `services` | `object[]` | yes | This page's services, by name (case aside), then slug. |
+| `vendors` | `object[]` | yes | The name and mark of every vendor this answer names by id, by id. A model provider is not listed. |
 | `nextCursor` | `string \| null` | yes | Pass back as `after` for the NEXT page along the list's own ordering. NULL means there is nothing further — a short page on its own does not mean the end. |
 | `prevCursor` | `string \| null` | yes | Pass back as `before` for the page BEFORE this one. NULL means this is the first page. |
 | `paging` | `object` | yes | Where this page sits among the services. |
@@ -566,6 +567,14 @@ Each item of `services`:
 | `from` | `object \| null` | yes | The lowest price among its functions on Kipory's account, per call or per 100 items; null when none has a Kipory price (its functions run on the customer's own account, which the vendor bills, or the price is not known). |
 | `functions` | `integer` | yes | How many of its functions are shown. |
 | `here` | `object` | no | With `project`: `ready` when every function is, `switched-off` when the project or Kipory switched it off, else `needs-setup` with its first missing need. Absent without `project`. |
+
+Each item of `vendors`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `vendor` | `string` | yes | The vendor's id (its row's slug). |
+| `name` | `string` | yes | The vendor's name, as the vendor writes it. |
+| `iconSvg` | `string \| null` | yes | The vendor's mark as one standalone `<svg>` document — checked when written to hold no script, event handler or outside reference — or `null` when its row records none. |
 
 ### `GET /v1/services/{slug}`
 
@@ -601,6 +610,7 @@ One service's line, then its functions by key, each with its needs card (its acc
 | `events` | `object[]` | yes | The events it reports that a trigger can listen to; none when it reports none. |
 | `functions` | `object[]` | yes | This page of its shown functions, by key, each with its needs card; with `project`, each card says whether the project can run it now. `paging.total` counts them all. |
 | `proofs` | `object[]` | yes | Each function on this page of a Kipory service, in the same order: how it is tested and how often, its last passing test, and how often its real calls succeeded over 30 days. Empty for a connection: its tests are its organization's. |
+| `vendors` | `object[]` | yes | The name and mark of every vendor this answer names by id, by id. A model provider is not listed. |
 | `nextCursor` | `string \| null` | yes | Pass back as `after` for the NEXT page along the list's own ordering. NULL means there is nothing further — a short page on its own does not mean the end. |
 | `prevCursor` | `string \| null` | yes | Pass back as `before` for the page BEFORE this one. NULL means this is the first page. |
 | `paging` | `object` | yes | Where this page sits among its functions. |
@@ -670,6 +680,14 @@ Each item of `proofs`:
 | `successRate` | `number \| null` | yes | The share of judged calls answered over the window; null under 20 judged calls. |
 | `judgedCalls` | `integer` | yes | Real calls counted over the window: a refused key, an empty account, a rate limit or a pause counts neither way. |
 | `windowDays` | `30` | yes | The window, in days. |
+
+Each item of `vendors`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `vendor` | `string` | yes | The vendor's id (its row's slug). |
+| `name` | `string` | yes | The vendor's name, as the vendor writes it. |
+| `iconSvg` | `string \| null` | yes | The vendor's mark as one standalone `<svg>` document — checked when written to hold no script, event handler or outside reference — or `null` when its row records none. |
 
 ### `GET /v1/services/{slug}/icon`
 

@@ -1390,11 +1390,11 @@
       "page": "kipory-secrets/references/api/secrets.md"
     },
     "GET /v1/services/": {
-      "hash": "47662ff7c309",
+      "hash": "3a846792d645",
       "page": "kipory-gather/references/api/services.md"
     },
     "GET /v1/services/{slug}": {
-      "hash": "358c4f7a4dab",
+      "hash": "f7026893d555",
       "page": "kipory-gather/references/api/services.md"
     },
     "GET /v1/services/{slug}/icon": {
