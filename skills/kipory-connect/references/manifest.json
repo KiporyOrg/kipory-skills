@@ -985,7 +985,7 @@
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "GET /v1/functions/search": {
-      "hash": "3db929a1b174",
+      "hash": "48e177d37547",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "GET /v1/functions/{key}": {

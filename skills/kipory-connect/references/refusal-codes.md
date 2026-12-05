@@ -6,7 +6,7 @@ Every code the platform can refuse a builder with, once each: what it means and 
 
 - **Branch on `code`, never on `message`.** A message's wording may change at any time; the codes here are the contract.
 - **A code this page does not list is no longer sent.** When `scripts/sync.mjs` reports this page out of date, the deployment is newer than the page: read a code missing here as undocumented, not as retired.
-- 72 codes that only staff or the platform itself can meet are left off.
+- 73 codes that only staff or the platform itself can meet are left off.
 - Each line: the code · where it appears (its HTTP statuses, a finding's severity, or `details.reason`) — what it means. **Remedy:** what to do. **Details:** the `details` members the remedy reads.
 
 ## Envelope `code`
