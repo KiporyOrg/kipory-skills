@@ -1460,7 +1460,7 @@ lets an editor say so before the save instead of after it.
 
 ⚠️ **`targetTableKeys` is a LIST, and empty means untyped.** A union of two annotated references
 names two tables and is right for a link to either, so it cannot collapse to one value. An untyped
-reference — a plain string that happens to hold an id — is still legal: the save warns with
+reference — a plain string that happens to hold an id — is still legal: the save notes
 `RELATION_SOURCE_FIELD_UNTYPED` rather than refusing, so do not treat an empty `targetTableKeys` as
 a refusal.
 

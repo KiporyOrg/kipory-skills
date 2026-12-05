@@ -353,8 +353,8 @@ needs the viewer role, and writes, charges and runs nothing. `GET /v1/tables/{id
 `…/selections/{key}`) is judged as a plan judges it: it answers `contractChanges` for every
 endpoint answering from the row, and a breaking one is refused 409 `CONTRACT_BREAK_NOT_ACCEPTED`
 until the body's `acceptBreaks` names it. A plan steers reads to queries: clauses
-written in place in a `record.query` step equal to a declared query warn
-`READ_REPEATS_QUERY`, and a `GET` endpoint whose flow is only one such read warns
+written in place in a `record.query` step equal to a declared query get the note
+`READ_REPEATS_QUERY`, and a `GET` endpoint whose flow is only one such read the note
 `ENDPOINT_IS_A_QUERY`; neither refuses.
 
 ## Three reference forms
@@ -710,7 +710,7 @@ The answer holds the `version` the plan was computed against, its `planId` and `
   plan comes from the attempt the plan rolls back, so it is not the id the apply will give the row:
   take ids from the apply's `document`. A step row whose function takes a JSONata expression
   carries `expressionParts`: each stated expression's size in parts, beside the 1,000-part limit
-  (`JSONATA_EXPRESSION_NEAR_LIMIT` warns from 800).
+  (`JSONATA_EXPRESSION_NEAR_LIMIT`, a note, from 800).
 - `diagnostics` — every finding, each with a `field` that is a path in YOUR document
   (`tables.member.type`), never a path in some row's request body. Gate on `severity` and
   `introduced`: a finding about the state the document leaves carries `introduced` — `false` when

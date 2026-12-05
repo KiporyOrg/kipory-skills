@@ -278,28 +278,28 @@ You cannot add to it, change it or emit into it; `GET /v1/event-types` lists the
 document neither creates nor prunes them. **A failure trigger is an ordinary trigger on one of
 them, bound to an ordinary flow** — one that posts to your chat, opens a ticket, writes a record.
 
-| Event                   | Recorded when                                                                 | `data` is                            |
-| ----------------------- | ----------------------------------------------------------------------------- | ------------------------------------ |
-| `run.failed`            | An unattended run failed for good — the first of an episode for its subject   | `kipory.PlatformRunFailed`           |
-| `run.failures`          | More runs of that subject failed: one summary per window                      | `kipory.PlatformRunFailures`         |
-| `run.partial`           | Runs of a subject finished having tolerated a failure: one summary per window | `kipory.PlatformRunPartial`          |
-| `health.failing`        | A subject's runs began failing for a reason that is its own                   | `kipory.PlatformHealthChange`        |
-| `health.recovered`      | A failing subject ran clean again                                             | `kipory.PlatformHealthChange`        |
-| `health.quiet`          | A schedule that should have run has not                                       | `kipory.PlatformHealthChange`        |
-| `health.pause-warned`   | A failing schedule or trigger will be paused in 24 hours                      | `kipory.PlatformHealthChange`        |
-| `health.paused`         | It was paused                                                                 | `kipory.PlatformHealthChange`        |
-| `mail.failed`           | A message a run sent was refused, failed for good, or was returned            | `kipory.PlatformMailFailed`          |
-| `price.changed`         | A model the project follows moved, or a price it paid this week changed       | `kipory.PlatformPriceChanged`        |
-| `member.left`           | A person's seat in the project ended: they left, were removed, or were erased | `kipory.PlatformMemberLeft`          |
-| `flow-health.failing`   | A flow's health went from no errors to some — an edit, or a new build's rules | `kipory.PlatformFlowHealthChange`    |
-| `flow-health.recovered` | That flow's health has no errors again                                        | `kipory.PlatformFlowHealthChange`    |
-| `vendor.unavailable`    | A service the platform provides stopped serving                               | `kipory.PlatformVendorServingChange` |
-| `vendor.available`      | That service serves again                                                     | `kipory.PlatformVendorServingChange` |
-| `vendor.changed`        | The vendor behind a function this project uses changed                        | `kipory.PlatformVendorChanged`       |
-| `notice.published`      | Kipory announced a breaking change that reaches this project                  | `kipory.PlatformNoticePublished`     |
-| `data.purged`           | Kipory deleted what it kept from a data provider that served this project     | `kipory.PlatformDataPurged`          |
-| `events.gap`            | A connected service's events may have been missed and could not be read back  | `kipory.PlatformEventsGap`           |
-| `service.switched`      | The project switched a service off or back on: what it paused or resumed      | `kipory.PlatformServiceSwitched`     |
+| Event                   | Recorded when                                                                    | `data` is                            |
+| ----------------------- | -------------------------------------------------------------------------------- | ------------------------------------ |
+| `run.failed`            | An unattended run failed for good — the first of an episode for its subject      | `kipory.PlatformRunFailed`           |
+| `run.failures`          | More runs of that subject failed: one summary per window                         | `kipory.PlatformRunFailures`         |
+| `run.partial`           | Runs of a subject finished having tolerated a failure: one summary per window    | `kipory.PlatformRunPartial`          |
+| `health.failing`        | A subject's runs began failing for a reason that is its own                      | `kipory.PlatformHealthChange`        |
+| `health.recovered`      | A failing subject ran clean again                                                | `kipory.PlatformHealthChange`        |
+| `health.quiet`          | A schedule that should have run has not                                          | `kipory.PlatformHealthChange`        |
+| `health.pause-warned`   | A failing schedule or trigger will be paused in 24 hours                         | `kipory.PlatformHealthChange`        |
+| `health.paused`         | It was paused                                                                    | `kipory.PlatformHealthChange`        |
+| `mail.failed`           | A message a run sent was refused, failed for good, or was returned               | `kipory.PlatformMailFailed`          |
+| `price.changed`         | A model the project follows moved, or a price it paid this week changed          | `kipory.PlatformPriceChanged`        |
+| `member.left`           | A person's seat in the project ended: they left, were removed, or were erased    | `kipory.PlatformMemberLeft`          |
+| `flow-health.failing`   | A flow got an error, or a step certain to fail — an edit, or a new build's rules | `kipory.PlatformFlowHealthChange`    |
+| `flow-health.recovered` | That flow has no error and no step certain to fail again                         | `kipory.PlatformFlowHealthChange`    |
+| `vendor.unavailable`    | A service the platform provides stopped serving                                  | `kipory.PlatformVendorServingChange` |
+| `vendor.available`      | That service serves again                                                        | `kipory.PlatformVendorServingChange` |
+| `vendor.changed`        | The vendor behind a function this project uses changed                           | `kipory.PlatformVendorChanged`       |
+| `notice.published`      | Kipory announced a breaking change that reaches this project                     | `kipory.PlatformNoticePublished`     |
+| `data.purged`           | Kipory deleted what it kept from a data provider that served this project        | `kipory.PlatformDataPurged`          |
+| `events.gap`            | A connected service's events may have been missed and could not be read back     | `kipory.PlatformEventsGap`           |
+| `service.switched`      | The project switched a service off or back on: what it paused or resumed         | `kipory.PlatformServiceSwitched`     |
 
 An unattended run is a schedule's occurrence, a trigger's fire, an asynchronous endpoint call, or
 a record's processing. Its **subject** is what it ran for — `{ kind, key }` with `kind` one of
@@ -363,15 +363,18 @@ your shared records keep about the person — a copy, a count, a mention — whi
 A seat at an organization above the project is an operator's and is not told.
 
 **What `flow-health.failing` carries.** A flow's health — what `GET /v1/flows/{id}/health` reports —
-has errors where it had none. Its runs may still be succeeding: health judges the configuration, not
-a run, and an error a flow already has refuses no save until a write rewrites the step it is on.
+has errors, or a step certain to fail when it runs (a warning with `fails`: a secret not stored, an
+event not declared), where it had neither. Its runs may still be succeeding: health judges the
+configuration, not a run, and an error a flow already has refuses no save until a write rewrites
+the step it is on.
 The platform measures a project's flows after a change to its configuration (usually within a
 minute), after a new build starts serving (over the following minutes, projects whose
-configuration moved first), and at least hourly, and tells each flow once when its errors go above
-0 and once (`flow-health.recovered`) when they are back at 0 — not again while it stays failing.
+configuration moved first), and at least hourly, and tells each flow once when it gets an error or
+a fail and once (`flow-health.recovered`) when it has neither — not again while it stays failing.
 The first measure of a project tells every flow failing then, however long it has been. `data`
-carries the `flow` (`id`, `key`), the `errors` and `warnings` counts, the distinct error `codes`,
-`firstErrors` (at most ten: `code`, the `stepKey` it is on, and the platform's sentence), and
+carries the `flow` (`id`, `key`), the `errors` and `warnings` counts with `fails` (the warnings
+certain to fail at run), the distinct error and fail `codes`, `firstErrors` and `firstFails` (at
+most ten each: `code`, the `stepKey` it is on, and the platform's sentence), and
 `cause` — what moved the project, not this one flow: `first-check` on its first measure, `build`
 when a new build is serving (its rules judged every flow afresh, edited or not), `change` when the
 project's configuration moved (any edit — this flow, one it calls, a table it reads), `other` for

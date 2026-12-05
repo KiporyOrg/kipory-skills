@@ -106,6 +106,19 @@ const STATE = resolve(".kipory");
 const BODY_CUT = 2048;
 /** A plan with this many warnings or fewer prints each of them whole. */
 const WARNINGS_WHOLE = 5;
+/** …and this many notes or fewer: a note blocks nothing, so fewer. */
+const NOTES_WHOLE = 3;
+/** The word a finding's level is printed with: `info` is a note. */
+const LEVEL_WORD = { error: "error", warning: "warning", info: "note" };
+/** A warning the platform says is certain to fail at run prints as `fails`. */
+const levelOf = (d) =>
+  (d.severity === "warning" && d.fails !== undefined
+    ? "fails"
+    : (LEVEL_WORD[d.severity] ?? d.severity)) +
+  // On a step saved before the rule: it refuses once that step is edited.
+  (d.stored === true ? " [stored]" : "") +
+  // A warning the step's `accept` names, printed with the author's reason.
+  (d.accepted?.reason ? ` [accepted: ${oneLine(d.accepted.reason)}]` : "");
 const DOCS_CUT = 3072;
 
 class Exit extends Error {
@@ -594,7 +607,7 @@ const printDiagnostics = (diagnostics) => {
   if (flags.get("all") === true) {
     for (const d of rest)
       out(
-        `${d.severity} ${d.code} ${d.field ?? "-"}:${alreadyThere(d)} ${oneLine(d.message)}`,
+        `${levelOf(d)} ${d.code} ${d.field ?? "-"}:${alreadyThere(d)} ${oneLine(d.message)}`,
       );
   } else {
     // Neither refuses. A warning is printed whole when there are few, and
@@ -602,20 +615,28 @@ const printDiagnostics = (diagnostics) => {
     // expression reads another value than the author meant, and a count
     // hid one that broke a list's paging (crm, 2026-11-12), and when an
     // endpoint starts accepting an input (ENDPOINT_ACCEPTS_NEW_INPUT): a
-    // contract row calls that safe. The rest, and info findings, are
-    // counted by code.
+    // contract row calls that safe. A warning certain to fail at run
+    // (`fails`) is always printed whole, as `fails`: the step it names will
+    // break. A note (`info`: nothing is wrong) is printed whole when there
+    // are few. The rest are counted by code.
     const warnings = rest.filter((d) => d.severity === "warning");
-    const whole = warnings.filter(
-      (d) =>
-        warnings.length <= WARNINGS_WHOLE ||
-        d.code.startsWith("JSONATA_") ||
-        d.code === "ENDPOINT_ACCEPTS_NEW_INPUT",
-    );
-    for (const d of whole)
-      out(
-        `warning ${d.code} ${d.field ?? d.at ?? "-"}:${alreadyThere(d)} ${oneLine(d.message)}`,
-      );
+    const notes = rest.filter((d) => d.severity === "info");
+    const whole = [
+      ...warnings.filter(
+        (d) =>
+          warnings.length <= WARNINGS_WHOLE ||
+          d.fails !== undefined ||
+          d.code.startsWith("JSONATA_") ||
+          d.code === "ENDPOINT_ACCEPTS_NEW_INPUT",
+      ),
+      ...(notes.length <= NOTES_WHOLE ? notes : []),
+    ];
+    // Warnings first, whole then counted; then the notes, the same way.
     for (const severity of ["warning", "info"]) {
+      for (const d of whole.filter((w) => w.severity === severity))
+        out(
+          `${levelOf(d)} ${d.code} ${d.field ?? d.at ?? "-"}:${alreadyThere(d)} ${oneLine(d.message)}`,
+        );
       const found = rest.filter(
         (d) => d.severity === severity && !whole.includes(d),
       );
@@ -623,7 +644,7 @@ const printDiagnostics = (diagnostics) => {
       const byCode = new Map();
       for (const w of found) byCode.set(w.code, (byCode.get(w.code) ?? 0) + 1);
       out(
-        `${found.length} ${severity === "info" ? "info" : `${whole.length > 0 ? "more " : ""}warning(s)`}: ${[...byCode].map(([c, n]) => (n > 1 ? `${c}×${n}` : c)).join(", ")} (--all to read them)`,
+        `${found.length} ${severity === "info" ? "note(s)" : `${whole.some((d) => d.severity === "warning") ? "more " : ""}warning(s)`}: ${[...byCode].map(([c, n]) => (n > 1 ? `${c}×${n}` : c)).join(", ")} (--all to read them)`,
       );
     }
   }
@@ -1187,6 +1208,14 @@ const apply = async (named, rerun) => {
   printDiagnostics(
     (a?.diagnostics ?? []).filter((d) => d.severity === "error"),
   );
+  // The plan already printed its warnings and notes. Work owed after the
+  // commit that failed is the one finding an apply adds: it is printed
+  // whole, as its message says how to retry it.
+  for (const d of a?.diagnostics ?? [])
+    if (d.code === "DOCUMENT_EFFECT_FAILED")
+      out(
+        `warning ${d.code} ${d.field ?? "-"}: ${oneLine(d.message)}`,
+      );
   return a;
 };
 
@@ -2628,6 +2657,13 @@ const preview = async (flowKey) => {
   );
   const failure = run?.closing?.failure;
   if (failure) out(`failure: ${oneLine(JSON.stringify(failure))}`);
+  // Each warning kind the run closed with, by its class: `fails` lost
+  // something for certain, `note` says nothing went wrong.
+  const said = (run?.closing?.warnings ?? []).map(
+    (w) =>
+      `${w.warningKind ?? w.kind}${w.count > 1 ? ` ×${w.count}` : ""} (${w.class ?? "warning"})`,
+  );
+  if (said.length > 0) out(`warnings: ${said.join(", ")}`);
   // Run as the caller, a key has no person: say how to run it as one. Not
   // only `caller: user` needs one: a person's records or `userInfo` do too.
   if (

@@ -617,7 +617,7 @@ endpoint save;
 NOT_FOUND` whether it does not exist or the caller may not read it. A cursor from another query,
   person or params is `400 QUERY_CURSOR_INVALID`.
 - **Not a query endpoint**: an `async: true` one, or one whose contract declares any of the three
-  paging names itself. It keeps its declared contract, and the plan warns
+  paging names itself. It keeps its declared contract, and the plan notes
   `QUERY_ENDPOINT_NOT_DERIVED`.
 - **Revalidation**: when the flow is that one `record.query` and every input comes from the request,
   and the query reads only fields and links (no term, stream or meaning clause, no vocabulary, no
@@ -850,7 +850,7 @@ verdict:
   "diagnostics": [
     {
       "code": "DERIVED_SNAPSHOT",
-      "severity": "warning",
+      "severity": "info",
       "message": "`derived` describes this draft against the project as it stands now. …"
     }
   ],
@@ -876,8 +876,8 @@ created.
 
 ⚠️ **Both members are snapshots, and the verdict says so.** `resolutionRank` is a position among the
 project's OTHER endpoints, so a sibling saved before yours moves it; `access` is re-derived from the
-bound flow inside the write's own transaction. That is what the `DERIVED_SNAPSHOT` warning is for —
-it is a warning, not an error, so `ok` stays true.
+bound flow inside the write's own transaction. That is what the `DERIVED_SNAPSHOT` note is for —
+a note, not an error, so `ok` stays true.
 
 ⛔ **The findings name the field you sent**, flat: `status`, the method key, `inputs.<name>`,
 `subscribe.categoryKey`, `subscribe.eventKeys[0]`, `events.0` — the path in your request body; an
@@ -914,7 +914,7 @@ address.
 ⚠️ `validateOnly` is the delete's only query parameter; anything else in the query is refused.
 
 ⛔ **Gate on `severity`, never on `code`.** The code is a deliberately open string: a rule added
-tomorrow arrives with a code your build has never heard of and a severity it has. A severity is one of three: `error` (the body will not save as it stands), `warning` (advisory, blocks nothing) and `info` (a note about something the platform left alone — a whole-project plan reports the ids it ignored this way; a row-level verdict rarely carries one).
+tomorrow arrives with a code your build has never heard of and a severity it has. A severity is one of three: `error` (the body will not save as it stands), `warning` (advisory, blocks nothing; one with `fails` is certain to fail when it runs) and `info` (a note: nothing is wrong — how the platform will run it, something it left alone or could not check, or a shorter way to write it).
 
 ## Its health
 

@@ -195,8 +195,8 @@ ticket. Its settings are the operation's parameters and body, as a read's are.
 - **A failed send shows on its run.** A send that ends unsent or unknown — refused, a 4xx, an
   unknown outcome, no key, its tries spent — adds a warning to the step that staged it on the
   run's timeline (`GET /v1/runs/{runId}/timeline`, a `step-warned` row whose `detail.kind` is
-  `send-failed` or `send-outcome-unknown`, with the reason in `detail.message`), after the run
-  was saved. Three failed or unknown sends of one connection within 24 hours, or one whose key
+  `send-failed` or `send-outcome-unknown`, the reason in `detail.message`), after the run
+  closed; `closing.warnings` too: a success turns `warned`. Three failed or unknown sends of one connection within 24 hours, or one whose key
   your API refused, raise the alert "Sends through a connected API keep failing" where the
   connection is held (its project or organization), naming the connection. The next send your API answers (or a new key) clears it.
 - **One API, always.** A send is never moved to another vendor, and never tested daily.

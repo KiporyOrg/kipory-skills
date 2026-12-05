@@ -317,7 +317,8 @@ list's order.
 - **`maxParallel`** caps how many elements run at once. Left out, elements run together when they
   cannot affect one another, one at a time otherwise. When a step inside changes or deletes a
   record, makes another lasting change or emits an event, the elements run one at
-  a time whatever `maxParallel` says, and the save warns `EACH_RUNS_ONE_AT_A_TIME` (set
+  a time whatever `maxParallel` says: a `maxParallel` above 1 is ignored and the save warns
+  `EACH_MAX_PARALLEL_IGNORED`; left out, it notes `EACH_RUNS_ONE_AT_A_TIME` (set
   `maxParallel: 1` to say so on purpose). A write to the element's own record is fine.
 - **`maxItems`** is your guard, not a cut: a run handed more fails the step with
   `EACH_OVER_MAX_ITEMS`, running no element. Past the project's `runs.each-items` limit it fails
@@ -548,7 +549,8 @@ with no cursor at that path. Everything else reads page one:
 - a `default` stands in for a missing value. The default is the value given, so `default: ""` reads
   page one. A read whose `nextCursor` nothing
   reads warns `RECORD_CURSOR_UNREAD` (`details.stepKey` names it); `pages: {max: 1, onMore:
-"stop"}` says one page on purpose.
+"stop"}` says one page on purpose, and a read with a fixed `limit: 1` asks for one record, so it
+  is not warned.
 
 There are no fan-out, merge, loop or dispatch functions: `each`, `repeat` and `if` are how a flow
 repeats and branches, and a merge is an `out`.
@@ -659,8 +661,8 @@ The three codes for a name out of sight (and `PARALLEL_READS_SIBLING`, a `parall
 sibling) are raised in a `repeat`'s `next` and in a `default` too, whether or not the `default` is
 ever used. A `next` that reads a name nothing gives would give nothing, so its var would hold
 nothing from that pass on. A flow that already holds such a read in a `next`, or in a `default`
-whose own read is always there or is itself refused, carries the code's `_STORED` form
-(`STEP_READS_UNKNOWN_STORED` and its like): a warning, which stays one while the read stands where
+whose own read is always there or is itself refused, carries the same code marked `stored`
+(`STEP_READS_UNKNOWN` and its like, marked `stored`): a warning, which stays one while the read stands where
 it stood, whichever other step a save changes and even when that changes why the name is out of
 sight (the step it names moved into a block). A write that brings a new such read is refused under
 the error's code, and so is one that makes the run use such a `default` outside a `next` (the step
@@ -672,12 +674,12 @@ an `out`, an `each`'s list. A read inside an expression is not judged by it (the
 are: `JSONATA_FIELD_UNKNOWN`, `JSONATA_FIELD_UNDECLARED`). A test on such a field is refused too, and no longer counts as proving the field for the path reads it guards. So a change that takes the field from
 under a reader — a step answering another type, a flow input retyped, a type's field made plain
 text — is refused; change the reader in the same save or document. A type or flow change that
-strands a reader in a flow it does not itself write names that reader under the `_STORED` code.
+strands a reader in a flow it does not itself write names that reader under its code marked `stored`.
 
 It speaks only where the type is sure: text, a number, a yes/no, a list, a filled template (`text.interpolate` always gives text), or an object type that states it takes no other fields, for example the type of a flow input, a called flow's output, a model answer under `outputSchema`, or a platform function's checked answer. The type's word decides, not what a run happens to carry: a `flow.invoke`, like every start but an endpoint's, does not strip a field its callee's input type leaves out, so a step reading such a field would work at run, and a save that brings it is refused all the same. If a caller passes a field your steps read, declare it on the input's type. An object type counts only when it states
 `additionalProperties: false`: a type that lists its fields and says nothing of others may carry
 more, and stays silent, as do a value with no declared type, a function output the platform does not
-check (`text.generate` with no `outputSchema`), a record read's value (an undeclared field of the record itself is refused by its table's name), the platform's own values (`runInfo`, `projectInfo`, `userInfo`, `tableInfo`) for an object type, and stored project config and user profile values at any depth. What a prompt renders of a list read by name (`{{tags.length}}`, `{{tags.first}}`, `{{files.name}}` and their like) is never a missing field. A flow that already holds such a read carries `STEP_READS_NO_SUCH_FIELD_STORED`, a warning that blocks no save of that flow, whichever of its steps the save edits. One case stays an error on a stored flow: a required step input with no `optional` or `default` and no value proved for it, which the save refused before this rule too.
+check (`text.generate` with no `outputSchema`), a record read's value (an undeclared field of the record itself is refused by its table's name), the platform's own values (`runInfo`, `projectInfo`, `userInfo`, `tableInfo`) for an object type, and stored project config and user profile values at any depth. What a prompt renders of a list read by name (`{{tags.length}}`, `{{tags.first}}`, `{{files.name}}` and their like) is never a missing field. A flow that already holds such a read carries `STEP_READS_NO_SUCH_FIELD` marked `stored`, a warning that blocks no save of that flow, whichever of its steps the save edits. One case stays an error on a stored flow: a required step input with no `optional` or `default` and no value proved for it, which the save refused before this rule too.
 
 Three ways clear a may-be-nothing read: fail first with your own code and status (an `if` on
 `{not: {has: x}}`), put the step inside `if` with `{has: x}` (or `{filled: x}`), or read it

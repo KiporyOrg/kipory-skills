@@ -54,7 +54,8 @@ A `record.query` with no `semantic` clause over one table answers ONE page
 - **A one-page read on purpose is `"pages": { "max": 1, "onMore": "stop" }`.** A read without
   `pages` whose `nextCursor` no step reads and no flow output passes on carries the warning
   `RECORD_CURSOR_UNREAD` at save and on health (`details.stepKey` names the read): the flow is treating the first page as every
-  record. It never blocks the save; either setting above silences it, whatever the read's order.
+  record. It never blocks the save; either setting above silences it, whatever the read's order,
+  and a read with a fixed `limit: 1` (one record asked for) never carries it.
 - Saving refuses `pages` with `max` above 1 where a record could move across the cursor while the
   pages are read: ordered by update time, by a field that is not a date with a `filter` use, or by
   a date processing fills (`READ_PAGES_SORT_NOT_DATE`); `max: 1` reads no second page, so it takes

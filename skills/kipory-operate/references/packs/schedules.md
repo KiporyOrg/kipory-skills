@@ -377,7 +377,7 @@ nothing to validate against: a `PATCH` to an id that does not exist answers **40
 
 ⛔ **Gate on `severity`, never on `code`.** The code is a deliberately open string: a rule added to
 the platform tomorrow arrives with a code your build has never heard of and a severity it has.
-Treat an unrecognised code as a generic finding of its stated severity. A severity is one of three: `error` (the body will not save as it stands), `warning` (advisory, blocks nothing) and `info` (a note about something the platform left alone — a whole-project plan reports the ids it ignored this way; a row-level verdict rarely carries one).
+Treat an unrecognised code as a generic finding of its stated severity. A severity is one of three: `error` (the body will not save as it stands), `warning` (advisory, blocks nothing; one with `fails` is certain to fail when it runs) and `info` (a note: nothing is wrong — how the platform will run it, something it left alone or could not check, or a shorter way to write it).
 
 ⚠️ **`complete: false` means checking stopped early**, because an earlier finding made the later
 rules unanswerable. Fix what is listed, ask again, and expect more. **A shorter list is not a

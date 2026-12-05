@@ -578,7 +578,7 @@ answerable before any record exists: whether the SOURCE table is paired. The tar
 from the record's own data, so a record naming a record of a table the relation does not point at
 is refused at the write (`REFERENCE_UNRESOLVED`, reason `wrong-table`; see the rule below).
 
-⚠️ **But a plain-string field is a WARNING, not a refusal** (`RELATION_SOURCE_FIELD_UNTYPED`).
+⚠️ **But a plain-string field is a NOTE, not a refusal** (`RELATION_SOURCE_FIELD_UNTYPED`).
 Pointing a declaration at an unannotated string saves successfully and works. Requiring the
 stronger form would have gated adoption on migrating every existing type in a live project — so
 this is a deliberate concession, and it means a successful save does not prove your field is

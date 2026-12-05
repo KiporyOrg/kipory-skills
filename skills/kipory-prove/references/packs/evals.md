@@ -257,7 +257,7 @@ will and will not have measured when it finishes. Gate on `severity`, never on `
 | --------------------------------- | ---------------------------------------------------------------- | --------------------- |
 | `EVAL_RUN_NO_CASES`               | the selection grades nothing, so the run lands `error`           | yes                   |
 | `EVAL_RUN_SCORER_UNRESOLVABLE`    | a named scorer flow is gone; its cases come back ungraded        | yes                   |
-| `EVAL_SUITE_DISABLED`             | the sweep skips this suite; only a run asked for by hand happens | yes                   |
+| `EVAL_SUITE_DISABLED` (a note)    | the sweep skips this suite; only a run asked for by hand happens | yes                   |
 | `EVAL_REGRESSION_EVENT_UNDEFINED` | a detected regression is recorded and emitted to nobody          | yes                   |
 | `EVAL_SCORER_SLOT_UNFILLABLE`     | a scorer reads a value no subject step gives; its cases error    | yes                   |
 | `EVAL_CASE_CANNOT_FAIL`           | a scorer-less suite has cases with no assertions                 | yes                   |

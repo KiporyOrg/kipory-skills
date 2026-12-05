@@ -10,7 +10,7 @@
 
 ## 11. A read is a query; a flow only when it computes
 
-A read the project asks more than once — "my shelf", "the authors I follow", "one book" — is declared once as a **query** under its table's `queries` and read by name: by one `record.query` step naming it (`with: { query: book.myShelf }`) in a flow, by another query as a set or a base, and by a `GET` endpoint that declares nothing but its path. Write an inline `record.query` with clauses only when the read needs a value another step computes, or something a query cannot say (the end of this section). A plan steers you: an inline read equal to a declared query warns `READ_REPEATS_QUERY`, and a `GET` whose flow is one inline read answered as is warns `ENDPOINT_IS_A_QUERY`. Neither refuses.
+A read the project asks more than once — "my shelf", "the authors I follow", "one book" — is declared once as a **query** under its table's `queries` and read by name: by one `record.query` step naming it (`with: { query: book.myShelf }`) in a flow, by another query as a set or a base, and by a `GET` endpoint that declares nothing but its path. Write an inline `record.query` with clauses only when the read needs a value another step computes, or something a query cannot say (the end of this section). A plan steers you: an inline read equal to a declared query gets the note `READ_REPEATS_QUERY`, and a `GET` whose flow is one inline read answered as is gets the note `ENDPOINT_IS_A_QUERY`. Neither refuses.
 
 ### The worked model, as one document
 
