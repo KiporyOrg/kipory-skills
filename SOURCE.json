@@ -1,7 +1,8 @@
 {
-  "source": "5566aa235235c63b581d65a190986225c7a8a887",
+  "source": "cb167f78e5aacb207e88cc4b22d33b361ed89c50",
   "since": "2026-08-21",
   "history": [
+    {"sha":"cb167f78e5aa","skills":"Kipory's own functions written before ruling 39 carry their service's type names, and a stored version that does not read is refused by name instead of a 500 (451) (#3849)"},
     {"sha":"5566aa235235","skills":"Capability search finds the right function at 12,000 functions: a platform-paid Claude Haiku 5.5 decides each unsure search, every shown function carries its search phrases, and the catalog may grow (446) (#3847)"},
     {"sha":"895014008c29","skills":"Every platform type is named with a dot, and a project's bare name only ever means its own type (451) (#3846)"},
     {"sha":"9f1e1b9fc75c","skills":"One of Kipory's services has a vendor page that says where it stands, what is left to do and what turning it off reaches, and its functions are made live together (#3845)"},
@@ -1000,7 +1001,6 @@
     {"sha":"352e5bfb1f0d"},
     {"sha":"c537d08309c2"},
     {"sha":"3a176cff5507"},
-    {"sha":"c63f64c6337d"},
-    {"sha":"f14bd1dcc0c9"}
+    {"sha":"c63f64c6337d"}
   ]
 }
