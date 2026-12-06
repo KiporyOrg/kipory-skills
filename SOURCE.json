@@ -1,7 +1,13 @@
 {
-  "source": "cd6ee53e7264c9e2f9a08a8ef344e7a64d85d829",
+  "source": "159dfe4bf4a418c754304a0855281a243d980062",
   "since": "2026-08-21",
   "history": [
+    {"sha":"159dfe4bf4a4","skills":"An answer a retry gets from the earlier attempt's still-running call stays charged too, and a retry that paid again releases the earlier charge (#3858)"},
+    {"sha":"04e1d04e796e"},
+    {"sha":"3f834f704296"},
+    {"sha":"22cb1054057a"},
+    {"sha":"863b0cafa064"},
+    {"sha":"915abec3e634"},
     {"sha":"cd6ee53e7264","skills":"A warning now means the flow may be wrong: notes are notes, a certain failure says it will fail, one code per rule, a run's warnings are classed, and a step can accept a warning it has weighed (#3851)"},
     {"sha":"9558440b218f"},
     {"sha":"cb167f78e5aa","skills":"Kipory's own functions written before ruling 39 carry their service's type names, and a stored version that does not read is refused by name instead of a 500 (451) (#3849)"},
@@ -995,12 +1001,6 @@
     {"sha":"9d008f9bb9df"},
     {"sha":"9ed804cdca1d"},
     {"sha":"eb214ac5abd5"},
-    {"sha":"757c9cfa28a1"},
-    {"sha":"df30de16b325"},
-    {"sha":"20359a5d0b8a"},
-    {"sha":"3ccca9cb4a3b"},
-    {"sha":"b2513725dacb"},
-    {"sha":"352e5bfb1f0d"},
-    {"sha":"c537d08309c2"}
+    {"sha":"757c9cfa28a1"}
   ]
 }

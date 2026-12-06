@@ -2,6 +2,13 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261206.104331 — 2026-12-06
+
+Synced from the Kipory monorepo at `159dfe4bf`.
+
+- changed: `skills/kipory-operate/references/spend.md`
+- changed: `skills/kipory-operate/references/when-a-run-fails.md`
+
 ## 1.20261205.183522 — 2026-12-05
 
 Synced from the Kipory monorepo at `cd6ee53e7`.
