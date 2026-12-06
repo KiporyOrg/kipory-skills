@@ -21,7 +21,7 @@ A type is named **by its key**: `{ "kind": "ref", "ref": "BookCard" }`, in a doc
 
 The built-ins (`string`, `number`, `boolean`, `object`, `file`, …) and the platform's own types (`kipory.RecordRead`, `kipory.RecordQueryPage`, `kipory.UserInfo`, `kipory.ProjectInfo`, …) are named by key like yours.
 
-**A flow's inputs and outputs are maps by name**, each a type key: `BookCard`, `BookCard?` (optional), `BookCard[]` (a list), `BookCard[]?`; or the long form `{ "type": "BookCard", "list": true, "optional": true, "description": "…" }` with only `type` required. A flow gives its outputs only through a `return` step.
+**A flow's inputs and outputs are maps by name**, each a type key: `BookCard`, `BookCard?` (optional), `BookCard[]` (a list), `BookCard[]?`; or the long form `{ "type": "BookCard", "list": true, "optional": true, "title": "Book", "description": "…" }` with only `type` required; `title` is the name a screen shows beside the key, and changing it changes no contract. A flow gives its outputs only through a `return` step.
 
 **Only `text.generate` and `text.decide` declare a type for their answer**, in `with.outputSchema`; every other function types its own value. A list type's `maxItems` is held at run: a step whose declared answer is a list past it fails `OUTPUT_TYPE_MISMATCH`, naming the count and the bound.
 

@@ -131,10 +131,11 @@ model (the `substrate-embedding` task).
   node is a 422 (`details.reason: "TASK_READ_AT_ROOT_ONLY"`), and binding `embedding` there moves
   record search, not terms. There is no project-side escape; retry later.
 - **When its provider refuses (quota, outage), the write fails** — `502 UPSTREAM_FAILED` when the
-  provider answers no usable vector, or the provider's own status (a 429 for an exhausted
-  account) — and nothing is saved, even on an `exact` vocabulary.
-- **A `429 RATE_LIMITED` whose message says the provider account is exhausted and "non-retryable"**
-  is the provider's quota, not your own rate limit: do not retry it in a loop.
+  provider answers no usable vector, or `503 PLATFORM_DEPENDENCY_UNAVAILABLE` when the platform's
+  account with it cannot serve (`details.class: "platform-account"`) or the provider is failing
+  (`"vendor"`) — and nothing is saved, even on an `exact` vocabulary.
+- **That 503 is the platform's, not your own rate limit**: wait for `Retry-After` (when it is sent)
+  and do not retry it in a loop.
 - **A `validateOnly` seed does not embed**, so it can answer `ok` for a seed the real call refuses.
 - **`qdrantUpsertFailures` and `reembedWarning` are a different, later failure**: the term row
   saved but its vector store write did not.

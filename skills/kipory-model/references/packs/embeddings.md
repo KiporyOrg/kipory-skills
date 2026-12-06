@@ -82,8 +82,9 @@ common case.
 The `model` is an embedding model's id from `GET /v1/ai-models?type=embedding`. Listed is not
 the same as working: a provider whose account is out of quota refuses every embed. Before you
 choose, read `GET /v1/ai-calls?project={nodeId}&origins=all&outcome=error` for recent
-rows whose `errorCode` is `quota-exhausted`, by provider, and prefer a model on a provider
-with none.
+rows whose `errorCode` is `quota-exhausted` (the provider's account is empty) or
+`quota-refused` (its account, or that model's quota, is spent), by provider and model, and prefer
+a model with none.
 
 That inversion is the whole design. The metric is a property of the model it was trained for, and
 choosing the wrong one does not raise an error — it quietly degrades every search you will ever
@@ -239,7 +240,8 @@ vocabulary's (which also carries `assignedTerms`); anything else in the query is
 - ⚠️ **An invalid draft is not a failed request.** A 4xx still means the platform could not look at
   the draft — an embedding id that addresses nothing, or a role it will not serve.
 - ⛔ **Gate on `severity`, never on `code`.** An unrecognised code is a generic finding of its stated
-  severity.
+  severity. A finding may also carry `details`: the facts its message states, as fields, whose
+  members depend on its `code` (the refusal-codes reference lists them).
 
 ## What will bite you
 

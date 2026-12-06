@@ -469,7 +469,7 @@ different thing to show a person.
 
 ⛔ **Gate on `severity`, never on `code`.** The code is a deliberately open string: a rule added to
 the platform tomorrow arrives with a code your build has never heard of and a severity it has.
-Treat an unrecognised code as a generic finding of its stated severity.
+Treat an unrecognised code as a generic finding of its stated severity. A finding may also carry `details`: the facts its message states, as fields, whose members depend on its `code` (the refusal-codes reference lists them). Read those, never the message's wording, which may change.
 
 ⚠️ **`complete: false` means checking stopped early**, because an earlier finding made the later
 rules unanswerable. Fix what is listed, ask again, and expect more. **A shorter list is not a

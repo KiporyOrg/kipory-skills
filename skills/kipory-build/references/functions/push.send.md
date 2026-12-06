@@ -10,7 +10,7 @@ Reaches every device the people registered, once the run saves; a failed run not
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `may-repeat` — Each run stages its own push, so a new run of the same input notifies again.
 - **I/O:** `people and text` → `kipory.PushSendResult`
 - **Also found as:** push notification, notify, alert phone, send to phone, mobile notification
-- **Reads:** The people, from `recipient`, and the title, body and data, each from its setting. A payload over the services' size limit fails the step. _(shape hint: `people and text`)_
+- **Reads:** The people, from `recipient`, and the title, body, data, collapse key, thread and badge, each from its setting. A payload over the services' size limit fails the step. _(shape hint: `people and text`)_
 - **Emits:** A `kipory.PushSendResult` — how many people and devices the push addressed. A preview sends nothing and says what it would have.
 - **External dependency:** Apple and Google push — Delivered through Apple's and Google's push services, with the push keys the project stores for its apps.
 
@@ -23,9 +23,9 @@ Reaches every device the people registered, once the run saves; a failed run not
 | `title` | union | no | — | The title; required for an alert. |
 | `body` | union | no | — | The body text; required for an alert. |
 | `data` | union | no | — | An object of strings the app receives. |
-| `collapseKey` | string | no | — | Same-key pushes replace each other on the device; at most 64 bytes. |
-| `threadId` | string | no | — | Groups the alert with others of the same thread on the device. |
-| `badge` | integer, at least 0 | no | — | The number to show on the app's icon. |
+| `collapseKey` | union | no | — | A same-key alert replaces the one shown; at most 64 bytes. ⚠️ On Android only an alert takes the key; a background push shows nothing to replace. |
+| `threadId` | union | no | — | Stacks alerts of one thread together; on iPhone only. |
+| `badge` | union | no | — | The icon's number, the same for every recipient. ⚠️ One number for every recipient; for a count per person, send one push per person in an `each`. |
 | `sound` | `default` \| `none` | no | `"default"` | Whether an alert plays the device's sound. |
 | `urgency` | `normal` \| `high` | no | `"normal"` | `high` delivers at once even when the device saves power. ⚠️ Use `high` sparingly. |
 | `expiresIn` | integer, 0 to 2419200, in seconds | no | `86400` | Seconds to keep trying an offline device; 0 tries once. |
@@ -89,6 +89,60 @@ Reaches every device the people registered, once the run saves; a failed run not
 | `expr` | string | yes | — |  |
 
 ### `data` — one of
+
+- `string`
+- `number`
+- `boolean`
+
+**An object with `literal`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `literal` | any | yes | — |  |
+
+**An object with `expr`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `expr` | string | yes | — |  |
+
+### `collapseKey` — one of
+
+- `string`
+- `number`
+- `boolean`
+
+**An object with `literal`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `literal` | any | yes | — |  |
+
+**An object with `expr`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `expr` | string | yes | — |  |
+
+### `threadId` — one of
+
+- `string`
+- `number`
+- `boolean`
+
+**An object with `literal`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `literal` | any | yes | — |  |
+
+**An object with `expr`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `expr` | string | yes | — |  |
+
+### `badge` — one of
 
 - `string`
 - `number`

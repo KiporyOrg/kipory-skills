@@ -884,6 +884,13 @@ a note, not an error, so `ok` stays true.
 unknown event is `SUBSCRIBE_EVENT_UNKNOWN`. The same is true of a refused SAVE: a real POST that fails
 carries the same findings on `details.issues`, so a form does not need two readers.
 
+⭐ **A synchronous endpoint that waits less than a step of its flow may take is warned**
+`ENDPOINT_WAIT_SHORTER_THAN_STEP` at `timeoutMs`, here and in a document plan: a vendor read
+queued for up to 300 s outlasts the default 30 s, and a slow call answers 504 while the step goes
+on. Its `details` say it as fields — the step (`flowKey`, `stepKey`, `functionKey`), the longest it
+may wait and the endpoint's wait, both in milliseconds — so a client words it itself; the
+refusal-codes reference lists each member.
+
 ⭐ **Both ways an address can be taken come back the same way.** A `CONFLICT` finding on `key`
 means the key is already used; a `CONFLICT` finding on the method key (`GET`, `POST`, …) means another endpoint
 already serves that method and path. Neither is an exception in the verdict — both are findings you
@@ -975,7 +982,9 @@ be cached (`ttlMs`, private to the caller).
   with no user, so every call would be refused.
 
 **A call** always waits for its run, within the waiting endpoint's default 30 s; there is no
-background tool call. It passes the same gates as an endpoint call, through the same code — the
+background tool call. A tool whose flow has a step that may wait longer is warned
+`TOOL_WAIT_SHORTER_THAN_STEP` by a document plan and by the tool's own `validateOnly` (create and
+update, at `flowId`), with the same `details` as the endpoint's warning. It passes the same gates as an endpoint call, through the same code — the
 role against whether the flow writes, the signed-in-person requirement, the project's admission
 limits, credits and suspension — and takes the flow's one-at-a-time line (`flows.<flow>.serialize`)
 as an endpoint call does. It answers the flow's outputs as a structured result, never an endpoint's

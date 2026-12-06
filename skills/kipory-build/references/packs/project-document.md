@@ -380,6 +380,10 @@ keys in the document — flows, types, and an embedding:
 | `scorerFlowIds`         | `scorers`               | an eval suite's scorer flows, by key                  |
 | `uses.search.profileId` | `uses.search.embedding` | a table's embedding, by key — its live generation     |
 
+A flow value may also carry a `title`, the one-line name a screen shows beside the value's key (up
+to 80 characters), next to its type, whether it is optional or internal, and its description. It is never part of the
+flow's contract, so changing it never needs `acceptBreaks`, and the export keeps it.
+
 A flow's steps hold no id to re-spell: they are written the same way in the document and in
 `PUT /v1/flows/{id}/steps`, and a `flow.invoke` step names the flow it calls by key, as `flow` in its `with`.
 
@@ -714,7 +718,9 @@ The answer holds the `version` the plan was computed against, its `planId` and `
 - `diagnostics` — every finding, each with a `field` that is a path in YOUR document
   (`tables.member.type`), never a path in some row's request body. Gate on `severity` and
   `introduced`: a finding about the state the document leaves carries `introduced` — `false` when
-  it was already in the project, which reports it without gating. A finding about a flow's steps
+  it was already in the project, which reports it without gating. A finding may carry `details`:
+  the facts its message states, as fields, whose members depend on its `code` (the refusal-codes
+  reference lists them) — read those, never the message's wording. A finding about a flow's steps
   also carries `at`, the key path of the step it is about, and its remedy: `fixes`, each a list of
   step edits that clears it (apply them to the flow's `steps` in your document, or with
   `POST /v1/flows/{id}/steps/edit` once the flow exists), or, when there is no ready fix, the

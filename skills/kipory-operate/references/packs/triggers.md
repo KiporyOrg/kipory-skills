@@ -385,11 +385,19 @@ raised or reworded is on `GET /v1/platform-status` (`rules`).
 
 **What `vendor.unavailable` carries.** One of the platform's own accounts at a vendor — the one a
 project without its own key for that vendor fetches through — stopped serving: it refuses calls
-(out of credit, key refused), or, for a model provider a function names itself (TypeSafe behind
-`text.decide`, Cohere behind `text.rerank`), the provider is failing its calls on its own side
-(`degraded` on `GET /v1/platform-status`). The platform tells
+(out of credit, at its spend cap, key refused), or, for any AI provider, the provider is failing its
+calls on its own side (`degraded` on `GET /v1/platform-status`). The platform tells
 each project whose flows hold a step that can run only on that account, once when it stops and
-once (`vendor.available`) when it serves again — not again in between. The platform checks every
+once (`vendor.available`) when it serves again — not again in between. For the account of an AI
+provider a project reaches through its models (OpenAI, Anthropic, Google, xAI, OpenRouter) it also
+tells each project with an AI call to that provider in the last 7 days — model steps, record
+embeddings and searches by meaning; such an event's `functions` is empty and its message names those
+calls. Cohere and TypeSafe are reached only through `text.rerank` and `text.decide`, so their steps
+alone decide who is told. A refusal that only says "quota" — the account's credit, or one model's
+quota, is spent, and the provider does not say which — reaches the platform's staff, not projects.
+The message says whether the platform's account cannot serve or the provider itself is failing its
+calls; it says a project that stored its own key is not affected only when the account refuses and
+the vendor takes a project's own key (a function vendor, Cohere, TypeSafe). The platform checks every
 minute, and an outage ends when its alert closes (an empty balance read again with credit on it, or a
 failing provider's calls answered again for 10 minutes), or, for one
 known only from refused calls, after at least an hour with none; `available` goes
@@ -401,9 +409,7 @@ such as `twitterapi`), its `vendorName` (`twitterapi.io`), `functions` (the func
 project's flows use on that account, such as `["x.posts"]`), `since` (when the outage began: its alert's
 start, or the check that first saw the account unable to serve), `at` (on `available`, the check
 that found the outage over; on `unavailable`, the same as `since`), a `message` the platform writes, and `test` (true on a test event). A project
-that stored its own key for that vendor is told too, and the message says it is not affected. No
-mail is sent. The model providers behind `text.generate` and the other model functions are not
-covered by these events yet.
+that stored its own key for that vendor is told too. No mail is sent.
 
 **What `vendor.changed` carries.** Kipory changed which vendor serves a function this project uses,
 what a result of it costs, or who processes the data it sends — a reorder, an offer switched off or

@@ -43,8 +43,11 @@ A flow is `{key, label, description, inputs, outputs, steps}`:
 - **`inputs` and `outputs`** — maps by name. Authored, each value is a type name — a
   registered type (`string`, `number`, `boolean`, a library type or one of your project's) — with
   `?` when it is optional and `[]` when it is a list (`string?`, `Note[]`, `number[]?`), or the long
-  form `{type, list, optional, internal, description}` with only `type` required, for a value that
-  needs a `description` or is `internal`. A caller may leave out an `optional` input; a flow may
+  form `{type, list, optional, internal, title, description}` with only `type` required, for a
+  value that needs a `title`, a `description` or is `internal`. A `title` is the name a screen
+  shows beside the value's key (`currentTerms: {type: PricedTerms, title: Current Terms of Loan}`),
+  one line of up to 80 characters; like the description it is never part of the flow's contract,
+  so change it at any time. A caller may leave out an `optional` input; a flow may
   not give an `optional` output. An input marked `internal: true` is set only by other flows,
   schedules and triggers: no endpoint binds it (one binding by name leaves it out, a written
   binding of it is refused), and it must be optional for an endpoint on the flow to be served. An
@@ -1129,7 +1132,9 @@ sets none runs with the function's own behaviour.
 - **`reuseResultsForMinutes`** — how long a saved result for the same settings is reused instead of
   running again, up to sixty days. `0` always runs fresh — what polling a source needs. Steps whose
   fetch is identical share one saved result, kept for the longest period any asked for. Refused on a
-  function that saves none (`RUN_REUSE_NOT_SUPPORTED`).
+  function that saves none (`RUN_REUSE_NOT_SUPPORTED`). A step with `vocabularyFields` always runs
+  fresh, because it shows the model the vocabulary's live terms; a period on it is ignored and warned
+  (`RUN_REUSE_IGNORED`).
 - **`onOversize`** — `cut` | `fail`: what a result over the value limit does. `cut` keeps a text's start or
   a list's first elements and warns; `fail` fails the step. Left out, a text is cut and a list fails.
   ⚠️ A total or ranking computed over a cut list is computed on the rows kept — narrow the read

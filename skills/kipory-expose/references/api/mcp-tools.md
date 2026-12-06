@@ -59,7 +59,7 @@ Each item of `tools`:
 
 ### `POST /v1/mcp-tools`
 
-Offer a flow of the project to AI apps as a tool. With no `flowId`, the flow whose key is the tool's key. Refused (422) when the flow does not exist, has a required `internal` input, or — for a public tool (`auth: "none"`) — needs a signed-in person; refused (409 `TOOL_LIMIT_REACHED`) past the project's tool limit; making a tool public whose flow calls a model or a metered vendor needs ADMIN (403). With `validateOnly: true` it answers whether the create would be refused and what it would be warned of, writing nothing. Several tools at once, beside the flows they run: the `tools` section of `POST /v1/projects/{nodeId}/document` (preview it with `/plan`).
+Offer a flow of the project to AI apps as a tool. With no `flowId`, the flow whose key is the tool's key. Refused (422) when the flow does not exist, has a required `internal` input, or — for a public tool (`auth: "none"`) — needs a signed-in person; refused (409 `TOOL_LIMIT_REACHED`) past the project's tool limit; making a tool public whose flow calls a model or a metered vendor needs ADMIN (403). With `validateOnly: true` it answers whether the create would be refused and what it would be warned of — `TOOL_WAIT_SHORTER_THAN_STEP` when a step of its flow may wait longer than an AI app's call does — writing nothing. Several tools at once, beside the flows they run: the `tools` section of `POST /v1/projects/{nodeId}/document` (preview it with `/plan`).
 
 **Request body**
 
@@ -93,6 +93,7 @@ Each item of `diagnostics`:
 | `accepted` | `object` | no | Present when the step's `accept` names this finding's code: a warning the author looked at and accepted, answered as a note (`severity: info`). Remove the entry from the step's `accept` to see it as a warning again. |
 | `message` | `string` | yes | What is wrong, in one line, safe to show a person. Wording may change — do not parse it. |
 | `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
+| `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
 
 **Response `201`**
 
@@ -152,7 +153,7 @@ Read one tool. Every tool of a project at once: `GET /v1/mcp-tools?project=`.
 
 ### `PATCH /v1/mcp-tools/{id}`
 
-Change a tool — the flow it runs, its title and description, who may call it and a public tool's rate. Requires the `version` you read; a stale one is 409 `VERSION_CONFLICT`. Refused (422) as a create is; making it public, moving it while public to another flow, or raising its `publicRpm` when its flow spends needs ADMIN (403). Running another flow whose inputs or outputs differ changes what the tool's callers send or read: answered in `contractChanges`, and a breaking change is refused 409 `CONTRACT_BREAK_NOT_ACCEPTED` until `acceptBreaks` names the tool (only an admin may: 403 `CONTRACT_BREAK_FORBIDDEN`). With `validateOnly: true` it answers whether the patch would be refused and what it changes for callers, writing nothing. Several rows at once: `POST /v1/projects/{nodeId}/document` (preview it with `/plan`).
+Change a tool — the flow it runs, its title and description, who may call it and a public tool's rate. Requires the `version` you read; a stale one is 409 `VERSION_CONFLICT`. Refused (422) as a create is; making it public, moving it while public to another flow, or raising its `publicRpm` when its flow spends needs ADMIN (403). Running another flow whose inputs or outputs differ changes what the tool's callers send or read: answered in `contractChanges`, and a breaking change is refused 409 `CONTRACT_BREAK_NOT_ACCEPTED` until `acceptBreaks` names the tool (only an admin may: 403 `CONTRACT_BREAK_FORBIDDEN`). With `validateOnly: true` it answers whether the patch would be refused and what it changes for callers, with `TOOL_WAIT_SHORTER_THAN_STEP` when a step of the flow it would run may wait longer than an AI app's call does, writing nothing. Several rows at once: `POST /v1/projects/{nodeId}/document` (preview it with `/plan`).
 
 **Path parameters**
 
@@ -236,6 +237,7 @@ Each item of `diagnostics`:
 | `accepted` | `object` | no | Present when the step's `accept` names this finding's code: a warning the author looked at and accepted, answered as a note (`severity: info`). Remove the entry from the step's `accept` to see it as a warning again. |
 | `message` | `string` | yes | What is wrong, in one line, safe to show a person. Wording may change — do not parse it. |
 | `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
+| `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
 
 Each item of `contractChanges`:
 
@@ -295,6 +297,7 @@ Each item of `diagnostics`:
 | `accepted` | `object` | no | Present when the step's `accept` names this finding's code: a warning the author looked at and accepted, answered as a note (`severity: info`). Remove the entry from the step's `accept` to see it as a warning again. |
 | `message` | `string` | yes | What is wrong, in one line, safe to show a person. Wording may change — do not parse it. |
 | `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
+| `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
 
 ### `GET /v1/projects/{nodeId}/connected-apps`
 

@@ -6,7 +6,7 @@
 > paths & request shapes → live `GET /v1/openapi.json`. This pack carries judgment about when a
 > template is the right starting point and what it does to the project it seeds.
 >
-> **Format 12 names:** a template's files are project documents, so they spell the names format 12 set and format 13 keeps: a table's `owner`, a vocabulary's `parent`, a flow value's `type` and `list`, a schedule's `cron` and a step's `table`.
+> **Format 12 names:** a template's files are project documents, so they spell the names format 12 set and format 13 keeps: a table's `owner`, a vocabulary's `parent`, a flow value's `type` and `list` (and its optional `title`, the name a screen shows), a schedule's `cron` and a step's `table`.
 
 ## What it is
 

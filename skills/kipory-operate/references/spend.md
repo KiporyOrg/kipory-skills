@@ -52,6 +52,8 @@ A run that repeats an input can cost far less than the first. Two caches answer 
 | the step-result cache (same step, same settings, same inputs). Read by endpoint, schedule and trigger runs, and by a record's processing only when a `record.enqueue-process` step queued it with `mode: "from-cache"`. Not read by previews, eval runs, a record's first processing or `POST /v1/records/{id}/reprocess`. Only steps whose function keeps one are answered from it: `text.generate`, `audio.transcribe`, the file and image readers and `location.resolve`. A fetch or a `text.decide` step is answered only by the cache below | nothing — the step makes no charge at all                 |
 | a function's input-keyed cache (a fetched page, a model answer to one prompt), kept for the time the function's page states. Read by every kind of run except an eval run of a suite with `subjectUncached: true` (the default) and a reprocess (single or bulk, or a record queued with `replay: "clean"`), which look nothing up and still store their result                                                                                                                                                                                  | its compute fee for the lookup; no model or vendor charge |
 
+A `text.generate` step with `vocabularyFields` is answered by neither cache: it shows the model the vocabulary's live terms, so it always runs fresh and is charged in full every run, whatever its `reuseResultsForMinutes`.
+
 Predict a range, and reconcile against `/spend` rather than a fixed number.
 
 ### `uncharged`

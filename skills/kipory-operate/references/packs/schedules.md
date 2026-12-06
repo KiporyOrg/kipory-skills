@@ -377,7 +377,7 @@ nothing to validate against: a `PATCH` to an id that does not exist answers **40
 
 ⛔ **Gate on `severity`, never on `code`.** The code is a deliberately open string: a rule added to
 the platform tomorrow arrives with a code your build has never heard of and a severity it has.
-Treat an unrecognised code as a generic finding of its stated severity. A severity is one of three: `error` (the body will not save as it stands), `warning` (advisory, blocks nothing; one with `fails` is certain to fail when it runs) and `info` (a note: nothing is wrong — how the platform will run it, something it left alone or could not check, or a shorter way to write it).
+Treat an unrecognised code as a generic finding of its stated severity. A severity is one of three: `error` (the body will not save as it stands), `warning` (advisory, blocks nothing; one with `fails` is certain to fail when it runs) and `info` (a note: nothing is wrong — how the platform will run it, something it left alone or could not check, or a shorter way to write it). A finding may also carry `details`: the facts its message states, as fields, whose members depend on its `code` (the refusal-codes reference lists them). Read those, never the message's wording, which may change.
 
 ⚠️ **`complete: false` means checking stopped early**, because an earlier finding made the later
 rules unanswerable. Fix what is listed, ask again, and expect more. **A shorter list is not a

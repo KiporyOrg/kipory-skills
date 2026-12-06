@@ -27,7 +27,8 @@ Each bullet is a trap met while bringing data in from outside: what happens, and
   the step runs on your account from the next call. The project hears it too: a trigger on
   `platform/vendor.unavailable` fires once when the account stops serving, naming the `functions`
   your flows use on it (only steps that cannot run elsewhere count: an `x.posts` step whose
-  `vendor.switch` is not `never` is not one), and `platform/vendor.available` once when it serves again. An `each`
+  `vendor.switch` is not `never` is not one; for a provider your models reach, such as OpenAI,
+  `functions` is empty and it fires for a project that called it in the last 7 days), and `platform/vendor.available` once when it serves again. An `each`
   over many `x.posts` reads can carry on past an empty platform account: state a tolerance
   (`maxFailedBranches` or `maxFailedShare`) and a failed value leaves nothing behind, the run
   closes `partial`, and its timeline names each failure (phase `platform-fault`,
