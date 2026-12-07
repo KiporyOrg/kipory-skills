@@ -1,7 +1,9 @@
 {
-  "source": "b390b9945eef97a6b13cebaff84439b894046fda",
+  "source": "fdf30f8e1ddfc878d76a5c599e1ce86d7279b605",
   "since": "2026-08-21",
   "history": [
+    {"sha":"fdf30f8e1ddf","skills":"A model provider refusing or throttling the platform's key is the platform's account inside a run too, and the published API names MODEL_REQUEST_REFUSED (#3863)"},
+    {"sha":"d68ce2bc4748"},
     {"sha":"b390b9945eef","skills":"Five staging customer reports are answered in the platform: wait warnings carry their numbers, an empty platform account is the platform's 503 and its projects hear of it, rewording a typed step asks the model again, a push's collapse key comes from the run, a flow value takes a title, and a field beside a $ref publishes its own words (#3859)"},
     {"sha":"b338d9c93d75"},
     {"sha":"159dfe4bf4a4","skills":"An answer a retry gets from the earlier attempt's still-running call stays charged too, and a retry that paid again releases the earlier charge (#3858)"},
@@ -999,8 +1001,6 @@
     {"sha":"8fb38ef90c70"},
     {"sha":"05d5c1c79c10"},
     {"sha":"51226e532020"},
-    {"sha":"809728ee8ad7"},
-    {"sha":"9d008f9bb9df"},
-    {"sha":"9ed804cdca1d"}
+    {"sha":"809728ee8ad7"}
   ]
 }
