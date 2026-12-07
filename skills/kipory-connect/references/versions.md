@@ -8,7 +8,7 @@ Every page under `references/api/`, `references/functions/` and `references/pack
 | --- | --- | --- |
 | packs | `fecc900ae7e4` | `version` on `GET /v1/capability-packs` |
 | functions | `40fe0f3ced8a687a02e908241c20a44cb651c03e3e6390d3a486715638f916d0` | `version` on `GET /v1/functions` |
-| api | `019bab4180cd` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
+| api | `db102e77dd8f` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
 | codes | `4909a561e7b7` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |
 
 Function pages: 116 customer functions, key set `d483db525bf3`; platform-only, listed live and not documented: `description.brief`, `description.plan`, `description.write`, `term.threshold-gate`.

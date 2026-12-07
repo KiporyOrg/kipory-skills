@@ -1,7 +1,8 @@
 {
-  "source": "ce227eac3e74ec9218994c9cee3075ce092950fd",
+  "source": "75bd43acc85709f14c547e4c82ec26139b7028b2",
   "since": "2026-08-21",
   "history": [
+    {"sha":"75bd43acc857","skills":"The API document says what the server accepts about null: an optional body is not required, and a nullable enum lists null (#3862)"},
     {"sha":"ce227eac3e74","skills":"A project's derived UI knows its actions' state, chooses records instead of typed ids, edits settings in place, groups its menu and shows team access — and the UI generation feature is reviewed and fixed (#3864)"},
     {"sha":"fdf30f8e1ddf","skills":"A model provider refusing or throttling the platform's key is the platform's account inside a run too, and the published API names MODEL_REQUEST_REFUSED (#3863)"},
     {"sha":"d68ce2bc4748"},
@@ -1000,7 +1001,6 @@
     {"sha":"28c5edcbc2cd"},
     {"sha":"4c5b3577f847"},
     {"sha":"8fb38ef90c70"},
-    {"sha":"05d5c1c79c10"},
-    {"sha":"51226e532020"}
+    {"sha":"05d5c1c79c10"}
   ]
 }
