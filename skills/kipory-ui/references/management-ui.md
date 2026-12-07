@@ -25,7 +25,7 @@ Every project whose UI is on serves two UIs on its host. The users' UI is the se
 ## The derived pages
 
 - **Tables.** One page per table at `/admin/tables/<table>`, keyed `table-<table>`, holding a `records` of that table and titled by its key in words (`salesReports` is "Sales reports").
-- **Team endpoints.** The `auth: team` endpoints are grouped and placed by the same rules as the users' pages (`references/default-ui.md`), with a leading `admin` word dropped from each path and `/admin` put in front: `/v1/admin/reports` gives `/admin/reports`, never `/admin/admin/reports`. A key the users' UI also derives becomes `admin-<key>`.
+- **Team endpoints.** The `auth: team` endpoints are grouped and placed by the same rules as the users' pages (`references/default-ui.md`), with a leading `admin` word dropped from each path, after a namespace word too, and `/admin` put in front: `/v1/admin/reports` and `/v1/app/admin/reports` both give `/admin/reports`, never `/admin/admin/reports`. A key the users' UI also derives becomes `admin-<key>`.
 - **The menu** lists the endpoints' pages first, then a "Tables" group.
 
 A users' UI never derives a page for a team endpoint, and a users' page that would start with `/admin` moves under `/app`.
@@ -78,6 +78,6 @@ It lists every owner's records, paged and searchable. A row opens the record's p
 
 ## Switching, and reading it
 
-A team member sees "Manage" in the users' UI, a link to `/admin`, and "View as a user" in `/admin`, a link to `/`. No one else sees either. With `users: off` there is no `/`: no "View as a user" is drawn, sign-out returns to `/admin`, and a signed-in person off the team sees a page saying the pages are for the project's team.
+A team member sees "Manage <project>" with their role at the foot of the users' UI menu, a link to `/admin`, and "Back to <project>" in `/admin`, a link to `/`. The row is in the side menu on a wide screen and in the menu drawer on a phone; a `top` layout, or a menu with no items but `foot` pages, keeps it as a small link in the top bar ("Manage · Editor"). Under `/admin` a "Manage" mark stands beside the project's name and the member's role beside their account, wherever the account is drawn. No one else sees any of these. With `users: off` there is no `/`: no way back is drawn (the role still shows), sign-out returns to `/admin`, and a signed-in person off the team sees a page saying the pages are for the project's team.
 
 `GET /v1/_ui/admin` on the project host, signed in as a team member, answers `{ version, role, ui, surface }`: the member's `role`, the management UI in the form the section takes (`ui.derived` says whether it was derived) and the surface with its `tables`. It answers 401 signed out, 403 to anyone off the team (`TEAM_ONLY`), to a key (`END_USER_REQUIRED`) and to a session your app's server was handed for the person (`SESSION_SCOPED_TO_PROJECT`), and 404 when `admin` is `off`. `GET /v1/_ui`, the users' read, never names a management page, a team endpoint or a table, so a check that reads it proves nothing about `/admin`: open the host's `/admin` in a browser as a member of the organization.

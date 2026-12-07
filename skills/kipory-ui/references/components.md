@@ -3,14 +3,14 @@
 <!-- field-ok: bookId — the worked model's own input -->
 <!-- field-ok: addedAt — the worked model's own field -->
 
-The catalog is closed: 21 components, and nothing else is drawn. A name or a setting it does not have is refused, never ignored. This page has the layout and display components; `forms-and-actions.md` has `form`, `search`, `filter`, `button`, `link` and `menu`.
+The catalog is closed: 23 components, and nothing else is drawn. A name or a setting it does not have is refused, never ignored. This page has the layout and display components, `live` included; `forms-and-actions.md` has `form`, `search`, `filter`, `button`, `link` and `menu`, and `management-ui.md` has `records`, drawn on a management page only.
 
-| Group   | Components                                                                                             |
-| ------- | ------------------------------------------------------------------------------------------------------ |
-| layout  | `section`, `columns`, `tabs`, `dialog`                                                                 |
-| display | `heading`, `text`, `image`, `facts`, `table`, `list`, `timeline`, `stat`, `badge`, `progress`, `alert` |
-| input   | `form`, `search`, `filter`                                                                             |
-| action  | `button`, `link`, `menu`                                                                               |
+| Group   | Components                                                                                                                                        |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| layout  | `section`, `columns`, `tabs`, `dialog`                                                                                                            |
+| display | `heading`, `text`, `image`, `facts`, `table`, `list`, `timeline`, `stat`, `badge`, `progress`, `alert`, `live`, `records` (management pages only) |
+| input   | `form`, `search`, `filter`                                                                                                                        |
+| action  | `button`, `link`, `menu`                                                                                                                          |
 
 **A component is a one-key object**: the key is its name, the value its settings. Every component takes `show:` inside its settings (`{ table: { show: …, rows: … } }`); `columns` and `tabs` take it on each column or tab. `heading`, `text` and `alert` have a short form, a bare text, which carries no `show`. Loading, empty and refused states are drawn by the platform the same way everywhere; a component sets only its `empty` text.
 
@@ -106,7 +106,24 @@ Each example below is one body for that page.
     }
 ```
 
-**`facts`** — `from` (data: one object), `fields` (default: every field but the record's processing state), `title` (word: the facts are drawn in a card under it), `labels` (`beside`, the default, or `above` each value). A field is its name, or `{ field, label, format }`, or `{ field, label, go }`: a link to the page `go`, whose address has one parameter, filled by the field's value. With `go`, `text` names another field of the same value shown as the link's text, drawn as a chip (a member's name beside the id that opens the member). `tile: true` on any field draws a tile of initials, coloured from the value's text, before it.
+**`facts`** — `from` (data: one object), `fields` (default: every field but the record's processing state), `title` (word: the facts are drawn in a card under it), `labels` (`beside`, the default, or `above` each value). A field is its name, or `{ field, label, format }`, or `{ field, label, go }`: a link to the page `go`, whose address has one parameter, filled by the field's value. With `go`, `text` names another field of the same value shown as the link's text, drawn as a chip (a member's name beside the id that opens the member). `tile: true` on any field draws a tile of initials, coloured from the value's text, before it. A field with no value (missing, null, blank or an empty list) is left out, and facts with none filled draw nothing.
+
+`edit` (a body, usually one form that changes those facts) gives the facts an Edit button. Pressing it draws the body in their place: the facts the form does not change stay as values, each field beside its label, with Cancel beside the form's button. Cancel, or a successful submit, shows the facts again.
+
+```yaml
+- facts:
+    from: book
+    title: About the book
+    fields: [author, year]
+    edit:
+      - form:
+          endpoint: update-book
+          with: { bookId: path.bookId }
+          fields:
+            author: { value: book.author }
+            year: { value: book.year }
+          submit: Save
+```
 
 ```yaml
 - facts:
@@ -119,7 +136,7 @@ Each example below is one body for that page.
       ]
 ```
 
-**`table`** — `rows` (data: a list), `columns` (fields as in `facts`; default: every field), `open` (a `go` a row opens, reading `row`; a row whose columns are all links gets an "Open <row>" link in its first cell, shown when focused), `actions` (entries offered on each row), `empty` (word), and the card it is drawn in: `title` (word; the row count sits beside it), `noun` (word, plural: a footer counts the rows, "12 reviews"), `limit` (1 to 100: that many rows, then "5 of 6 shown · Show all"), `search` (`true` filters the loaded rows by what is typed; `{ into, placeholder }` writes the text into a page state key the page's read passes to its endpoint). A table over `<key>.items` pages with the endpoint's cursor. Inside a `section` the table is drawn in the section's card, with no card of its own.
+**`table`** — `rows` (data: a list), `columns` (fields as in `facts`; default: every field), `open` (a `go` a row opens, reading `row`; a row whose columns are all links gets an "Open <row>" link in its first cell, shown when focused), `actions` (entries offered on each row), `buttons` (buttons at the end of each row, reading `row`; one with an `icon` is drawn as the icon alone, named by its label), `empty` (word), and the card it is drawn in: `title` (word; the row count sits beside it), `noun` (word, plural: a footer counts the rows, "12 reviews"), `limit` (1 to 100: that many rows, then "5 of 6 shown · Show all"), `search` (`true` filters the loaded rows by what is typed; `{ into, placeholder }` writes the text into a page state key the page's read passes to its endpoint). A table over `<key>.items` pages with the endpoint's cursor. Inside a `section` the table is drawn in the section's card, with no card of its own.
 
 ```yaml
 - table:
@@ -133,7 +150,17 @@ Each example below is one body for that page.
     empty: No reviews yet.
 ```
 
-**`list`** — `rows` (data), `title` (word, required), `text`, `meta` (words), `image` (data), `open`, `actions`, `empty`. Each word reads the row as `row`.
+**`list`** — `rows` (data), `title` (word, required), `text`, `meta` (words), `image` (data), `open`, `actions`, `buttons` (as on a `table`), `empty`. Each word reads the row as `row`.
+
+```yaml
+- list:
+    rows: reviews.items
+    title: "{{row.stars}} stars"
+    buttons:
+      - label: Recommend
+        icon: star
+        do: [{ open: recommend }]
+```
 
 ```yaml
 - list:
@@ -193,3 +220,19 @@ Each example below is one body for that page.
     body:
       - text: You added this book.
 ```
+
+## `live`: a stream's run
+
+**`live`** — `endpoint` (a streaming endpoint, required), `with` (its inputs), `body`. The one component that may name a stream. It starts once every input the stream requires has a value from `with`, and again when one changes; while it runs it shows the stream's steps by the labels of the project events it reports; when it ends it draws `body` with the stream's answer as `result`. A refusal or a broken stream shows in its place, never a spinner that does not stop. Each required input comes from `with`, and a stream that requires a header input cannot be used. On a public page the stream must be `auth: none`.
+
+```yaml
+# book-events: a streaming endpoint added to the worked model, taking bookId
+# and answering a summary
+- live:
+    endpoint: book-events
+    with: { bookId: path.bookId }
+    body:
+      - text: "{{result.summary}}"
+```
+
+A stream named anywhere else, or a `live` over an endpoint that is not a stream, is refused with `UI_ENDPOINT_NOT_DRAWABLE` (`checks.md`).

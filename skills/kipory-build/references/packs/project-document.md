@@ -611,14 +611,24 @@ what a page passes, so a page it breaks is fixed in the same document or named i
 `acceptBreaks.pages`. Every refusal's fix sets one `acceptBreaks` naming every break of every kind. A
 `ui` section that is itself wrong is refused and cannot be accepted, and so is a change elsewhere
 that breaks the section as a whole (its own `data` reads, `home`, a menu item): edit that part of `ui` in the
-same document. An export of a project whose UI is off states no `ui`; `ui: off` turns it off. A page may carry `actions`, the buttons of its header, and a field it
+same document. An export of a project whose UI is off states no `ui`; `ui: off` turns it off. A top-level menu page may carry `foot: true`, a small link at the menu's foot (terms, privacy); inside a group it is refused. A page may carry `actions`, the buttons of its header, and a field it
 shows may open another page (`{ field, label, go }`). A page may also carry a `back`
 link, an identity `tile`, a `count` beside its title, a `meta` line under it and a `side` column;
 a table is drawn as a card and may carry a `title`, a `noun` for its footer, a `limit` and a
-`search`; facts may carry a `title` and `labels: above`; a shown field may carry `tile` or, with
+`search`; facts may carry a `title`, `labels: above` and `edit` (a body, usually the form that changes them, drawn in their place once their Edit button is pressed); a form may carry `tone: default` for a plain button; a shown field may carry `tile` or, with
 `go`, a `text` field drawn as a chip; a form field may carry a locked `chip`, and a hundredths
 number takes the `amount` control and format. A date that reads as time from now is the
-`relative` format. A badge value with no written tone takes the tone its word suggests.
+`relative` format. A badge value with no written tone takes the tone its word suggests. A button
+may be a toggle: `pressed` (a condition) draws it pressed with `pressedLabel`, and a press then runs
+`undo` (`pressed` and `undo` go together); it may carry an `icon` and `more` (menu entries beside
+it). A table or list may carry `buttons`, drawn on each row and read against it. A `notice` action
+shows a short message, with an Undo when it gives `undo`. A derived UI turns a `POST` and `DELETE`
+on one path with an id (save and unsave) into one toggle wherever the record or row says its state. A
+form field may carry `options` (written out, or `{ from, value, label }` read from a list the page
+holds) for a select or a checkbox list, and `read` with `as: file` to send a chosen file inside a
+text input as base64 or text. No page sends a header input, so an endpoint that requires one is refused wherever a page names
+it. A `live` component runs a stream endpoint, the only place one may be
+named: its progress events show by label, then its `body` is drawn with the answer as `result`.
 
 The section also holds the team's management UI, served under `/admin` to the members of the
 organization that owns the project and platform staff, and to no one else. `ui.admin` is `off` or `{ home, menu, pages }`;

@@ -7,7 +7,9 @@ Examples are bodies for the worked model's `book` page, as in `components.md`: i
 
 ## `form`
 
-`endpoint` (required), `with`, `fields`, `submit` (word), `then` (actions). A form draws **one control per input of its endpoint**, chosen from the input's type, and sends them to that endpoint as the visitor. An input `with:` supplies is not drawn. A header input is never drawn, so a required one is passed in `with:`.
+`endpoint` (required), `with`, `fields`, `submit` (word), `tone` (`primary`, the default, or `default`: a plain button, for a form that is not the page's own work, such as a check), `then` (actions). A form draws **one control per input of its endpoint**, chosen from the input's type, and sends them to that endpoint as the visitor. An input `with:` supplies is not drawn. A header input is never drawn or sent, so an endpoint that requires one cannot be a page's form (`UI_INPUT_MISSING`).
+
+A form standing on a page is drawn as the card it is in: its button in a footer across the card, or, for a form of one field drawn as `text`, `number`, `select`, `switch`, `date`, `date-time`, `pick` or `amount`, on the field's line.
 
 ```yaml
 - form:
@@ -33,15 +35,17 @@ add-a-book:
 
 **`fields`** overrides one input, by its name:
 
-| Setting  | Means                                                                    |
-| -------- | ------------------------------------------------------------------------ |
-| `label`  | the field's label; default: the input's title, or its name made readable |
-| `help`   | a line under the field                                                   |
-| `as`     | the control, one of the 12 below                                         |
-| `pick`   | where a `pick` takes its options                                         |
-| `value`  | a prefilled value (data): `value: book.title`                            |
-| `hidden` | `true`: not drawn; sent only when `with:` or `value` gives it a value    |
-| `chip`   | a word: the input drawn locked, as a chip with this text and its tile    |
+| Setting   | Means                                                                                                                                                                 |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `label`   | the field's label; default: the input's title, or its name made readable                                                                                              |
+| `help`    | a line under the field                                                                                                                                                |
+| `as`      | the control, one of the 12 below                                                                                                                                      |
+| `pick`    | where a `pick` takes its options                                                                                                                                      |
+| `options` | the choices a `select`, `radio` or `checkbox` offers instead of the input's `enum`: `[{ value, label }]`, or `{ from, value, label }` read from a list the page holds |
+| `read`    | with `as: file` on a text input: `{ encoding: base64 or text, type }`, the chosen file read in the browser and sent in that input                                     |
+| `value`   | a prefilled value (data): `value: book.title`                                                                                                                         |
+| `hidden`  | `true`: not drawn; sent only when `with:` or `value` gives it a value                                                                                                 |
+| `chip`    | a word: the input drawn locked, as a chip with this text and its tile                                                                                                 |
 
 A `chip` shows the visitor what a supplied input is set to without letting them change it — the book a review is added to, when the form opens from the book's page. Its value comes from `with:` or `value` (else `UI_VALUE_INVALID`), and it is not `hidden` too:
 
@@ -90,6 +94,29 @@ One level only: a property that is itself an object is one field, drawn as an in
 
 An `amount` takes "45.50", "45,50", "1,234.50" and "1.234,50"; one mark with exactly three digits after it groups thousands ("1,500" and "1.500" are 1,500.00).
 
+**`options`** replaces the choices of a `select`, `radio` or `checkbox`. Read from a list the page holds, its values are that list's ids: a list input with `options` is a checkbox list, which sends the ids ticked (none ticked sends `[]`); `options` never goes with `pick`, and its values must be of the input's type.
+
+```yaml
+# the page also reads members: { endpoint: list-members }
+- form:
+    endpoint: recommend
+    with: { bookId: path.bookId }
+    fields:
+      userId:
+        label: Member
+        options: { from: members.items, value: id, label: name }
+```
+
+**`read`** sends a file's content in a text input, with nothing uploaded. `{ encoding: base64 }` sends its bytes as base64, `{ encoding: text }` its text; `type` names the input that receives the file's media type, which is then filled from the file and never drawn. A file of a type that input does not list, or longer than the text input allows (10 MB when it sets no `maxLength`), is refused before sending; of two choices the later one counts.
+
+```yaml
+# import-cover: a POST added to the worked model, taking content and mediaType
+- form:
+    endpoint: import-cover
+    fields:
+      content: { as: file, read: { encoding: base64, type: mediaType } }
+```
+
 ## `pick`
 
 A field that takes the id of something the project lists shows a searchable list of those things instead of a text box. `pick` names the list endpoint (a GET), the row field submitted (`value`), the row field shown (`label`), and optionally the endpoint's input that receives the typed text (`search`):
@@ -105,7 +132,7 @@ A field that takes the id of something the project lists shows a searchable list
     submit: Recommend
 ```
 
-The options are what that endpoint answers to this visitor. `value` and `label` must be fields of its rows, and `search` one of its inputs. `pick: people` lists the project's users instead, as the project's `findPeople` setting allows; with it `off` the field is a text box (`sign-in-and-sharing.md`).
+The options are what that endpoint answers to this visitor. `value` and `label` must be fields of its rows, or of an object one level down in them (`value: creator.creatorId`, `label: creator.name`), and `search` one of its inputs. Over a list input (`userIds`) the visitor picks several, each a chip that comes off. `pick: people` lists the project's users instead, as the project's `findPeople` setting allows; with it `off` the field is a text box (`sign-in-and-sharing.md`).
 
 ## `search` and `filter`
 
@@ -132,7 +159,7 @@ A state value does something only where a `with:` or a `show:` reads it.
 
 ## `button`, `link` and `menu`
 
-**`button`** — `label` (word), `tone` (`primary`, `default`, `danger`), `confirm` (word: asked before the actions run), `do` (actions).
+**`button`** — `label` (word), `tone` (`primary`, `default`, `danger`), `confirm` (word: asked before the actions run), `do` (actions), `icon`, `pressed`, `pressedLabel`, `undo`, `more` (below).
 
 ```yaml
 - button:
@@ -142,6 +169,22 @@ A state value does something only where a `with:` or a `show:` reads it.
     do:
       - { call: add-review, with: { bookId: path.bookId, stars: 5 } }
       - { set: stars, to: result.stars }
+```
+
+**A toggle.** `pressed` (a condition) makes a button a toggle: while it holds, the button is drawn pressed, with `pressedLabel` and its `icon` filled (else a check), and a press runs `undo` instead of `do`. `pressed` and `undo` go together, and `pressedLabel` needs `pressed`. `icon` is one of the menu's icons (`menu-and-theme.md`); `more` is menu entries in a small menu beside the button.
+
+```yaml
+# save-book and unsave-book: a POST and a DELETE at /v1/app/books/{bookId}/save,
+# added to the worked model; the book answers savedAt
+- button:
+    label: Save
+    pressedLabel: Saved
+    icon: bookmark
+    pressed: { filled: book.savedAt }
+    do: [{ call: save-book, with: { bookId: path.bookId } }]
+    undo: [{ call: unsave-book, with: { bookId: path.bookId } }]
+    more:
+      - { label: Recommend, do: [{ open: recommend }] }
 ```
 
 **`link`** — `label` (word), and either `go` (a page) with `with`, or `href` (data), never both. An outside address is a literal: `https`, `http` or `mailto`.
@@ -172,14 +215,15 @@ A state value does something only where a `with:` or a `show:` reads it.
 
 A `button`, a menu entry, a row action and a form's `then` run a list of actions, in order. The list stops at the first one that fails.
 
-| Action  | Written as                      | Does                                                                                 |
-| ------- | ------------------------------- | ------------------------------------------------------------------------------------ |
-| `call`  | `{ call: <endpoint>, with: … }` | calls an endpoint as the visitor; its answer is `result` for what follows            |
-| `go`    | `{ go: <page>, with: … }`       | opens a page; `with` passes every parameter of its address, and may add query values |
-| `set`   | `{ set: <state key>, to: … }`   | sets a page state value; the key must be declared under the page's `state` first     |
-| `open`  | `{ open: <dialog> }`            | opens a dialog of this page                                                          |
-| `close` | `{ close: <dialog> }`           | closes it                                                                            |
+| Action   | Written as                        | Does                                                                                                                                                                                   |
+| -------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `call`   | `{ call: <endpoint>, with: … }`   | calls an endpoint as the visitor; its answer is `result` for what follows                                                                                                              |
+| `go`     | `{ go: <page>, with: … }`         | opens a page; `with` passes every parameter of its address, and may add query values                                                                                                   |
+| `set`    | `{ set: <state key>, to: … }`     | sets a page state value; the key must be declared under the page's `state` first                                                                                                       |
+| `open`   | `{ open: <dialog> }`              | opens a dialog of this page                                                                                                                                                            |
+| `close`  | `{ close: <dialog> }`             | closes it                                                                                                                                                                              |
+| `notice` | `{ notice: <word>, undo: [ … ] }` | a short message at the foot of the page, with an Undo that runs `undo` when given (it may read `result`); it goes by itself after a few seconds, and waits while pointed at or focused |
 
-`confirm:` on a button or an entry asks before anything runs; its yes button carries the pressed control's label, in the danger tone for a `danger` control or a `DELETE` call. After a successful `call`, every read of the page runs again. A `call` passes every required input of its endpoint in `with:`; a stream or subscribe endpoint cannot be called. There is no script: nothing else runs on a page.
+`confirm:` on a button or an entry asks before anything runs; its yes button carries the pressed control's label, in the danger tone for a `danger` control or a `DELETE` call. After a successful `call`, every read of the page runs again. A `call` passes every required input of its endpoint in `with:`; a stream or subscribe endpoint cannot be called: a stream is run by a `live` component (`components.md`). There is no script: nothing else runs on a page.
 
 **Refusals reach the visitor.** A `403` from an endpoint is shown as the refusal; nothing hides a control by role unless the page's own `show:` says so. A `401` mid-visit sends the visitor to sign in and back.

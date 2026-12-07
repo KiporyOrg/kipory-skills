@@ -27,11 +27,11 @@ An item is one of four things:
 | Item            | Written as                                                           |
 | --------------- | -------------------------------------------------------------------- |
 | a page          | its key: `books`                                                     |
-| a page, dressed | `{ page: books, label: All books, icon: book, show: … }`             |
+| a page, dressed | `{ page: books, label: All books, icon: book, show: …, foot: true }` |
 | a group         | `{ group: Club, items: [books, add-book] }`, one level deep          |
 | an outside link | `{ link: "https://example.com/club", label: Our site, icon: globe }` |
 
-A page item's label defaults to the page's title. A link goes to `https`, `http` or `mailto`; it is a plain address here, not a path. A page that is broken drops out of the menu, and a group with none of its pages left is not shown.
+A page item's label defaults to the page's title, and an item with no `icon` has no mark. `foot: true` draws the page as a small link at the menu's foot (terms, privacy), and only at the top level: inside a group it is refused (`UI_VALUE_INVALID`). A menu of foot pages alone draws no menu, only those links, and the home is a foot page only when no other page opens without an id. A link goes to `https`, `http` or `mailto`; it is a plain address here, not a path, and the shell draws no link to any other address. A page that is broken drops out of the menu, and a group with none of its pages left is not shown.
 
 ```yaml
 ui:

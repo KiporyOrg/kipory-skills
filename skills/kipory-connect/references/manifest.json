@@ -46,7 +46,7 @@
       "page": "kipory-operate/references/packs/project-config.md"
     },
     "project-document": {
-      "hash": "8adc232c1d2d",
+      "hash": "abc854e21615",
       "page": "kipory-build/references/packs/project-document.md"
     },
     "project-provisioning": {
@@ -78,7 +78,7 @@
       "page": "kipory-model/references/packs/tables-and-types.md"
     },
     "templates": {
-      "hash": "c27d992b8127",
+      "hash": "59984aa463d9",
       "page": "kipory-connect/references/packs/templates.md"
     },
     "triggers": {
@@ -739,10 +739,10 @@
       "page": "kipory-model/references/api/vocabularies-and-terms.md"
     },
     "GET /v1/_ui/": {
-      "hash": "0fb0b639d3b2"
+      "hash": "10f411ed4243"
     },
     "GET /v1/_ui/admin": {
-      "hash": "19c79d2b38a5"
+      "hash": "b7a1eeccdc46"
     },
     "GET /v1/_ui/admin/files/{id}/download-url": {
       "hash": "dc6189151c1b"
@@ -1158,7 +1158,7 @@
       "page": "kipory-operate/references/api/project-config.md"
     },
     "GET /v1/project-document/example": {
-      "hash": "f06e643fe7fe",
+      "hash": "7ebe7425228d",
       "page": "kipory-build/references/api/project-document.md"
     },
     "GET /v1/project-document/schema": {
@@ -1206,7 +1206,7 @@
       "page": "kipory-connect/references/api/projects.md"
     },
     "GET /v1/projects/{nodeId}/document": {
-      "hash": "f54b23551dff",
+      "hash": "bdcc5f03dfe7",
       "page": "kipory-build/references/api/project-document.md"
     },
     "GET /v1/projects/{nodeId}/document/plans/{planId}": {
@@ -1442,7 +1442,7 @@
       "page": "kipory-connect/references/api/templates.md"
     },
     "GET /v1/templates/{slug}": {
-      "hash": "008e15103268",
+      "hash": "2819af84bb2d",
       "page": "kipory-connect/references/api/templates.md"
     },
     "GET /v1/terms/": {

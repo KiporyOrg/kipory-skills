@@ -19,7 +19,7 @@ The worked model is Reading club, in `SKILL.md`. Every example here plans clean 
 | `actions`     | buttons and menus       | the page's header buttons, right of its title                                             |
 | `body`        | components, required    | what the page shows, in order                                                             |
 
-A path starts with `/`, names each parameter once as `{name}`, and has no empty, `.` or `..` part and no trailing `/`. Two pages may not share a path once parameter names are erased: `/books/{bookId}` and `/books/{id}` are the same path. A path under `/v1`, `/health`, `/llms`, `/_next`, `/_ui`, `/mcp`, `/.well-known` or `/oauth` is refused: the platform answers those.
+A path starts with `/`, names each parameter once as `{name}`, and has no empty, `.` or `..` part and no trailing `/`. Two pages may not share a path once parameter names are erased: `/books/{bookId}` and `/books/{id}` are the same path. A path under `/v1`, `/health`, `/llms`, `/_next`, `/_ui`, `/mcp`, `/.well-known`, `/oauth` or `/hooks` is refused: the platform answers those.
 
 **A `data` read** names one GET endpoint, passes its inputs in `with:`, and may set `every`, a re-read interval from `2s` to `10m` while the page is open; a re-read waits for the one still in flight. Every required input of the endpoint is passed; a path parameter of the page usually supplies the id:
 

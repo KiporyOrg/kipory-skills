@@ -23,9 +23,9 @@ A project can carry its own web UI in its document. The top-level `ui` section h
 
 A section is stated whole, like a flow's steps: what it leaves out is dropped. A new project starts with `ui: {}`. As soon as `pages` holds one page, visitors see only the written pages, and an endpoint no page uses is not shown.
 
-**Where it is served.** One host, the project's (`baseUrl` on `GET /v1/grant`). `/v1/…` stays the API, and `/health`, `/llms.txt` and the addresses AI apps use (`/mcp`, `/.well-known/…`, `/oauth/…`) answer as before. Every other path opened in a browser is the UI. A page's path never starts with `/v1`, `/health`, `/llms`, `/_next`, `/_ui`, `/mcp`, `/.well-known` or `/oauth`.
+**Where it is served.** One host, the project's (`baseUrl` on `GET /v1/grant`). `/v1/…` stays the API, and `/health`, `/llms.txt`, the addresses AI apps use (`/mcp`, `/.well-known/…`, `/oauth/…`) and the event ingress (`/hooks/…`) answer as before. Every other path opened in a browser is the UI. A page's path never starts with `/v1`, `/health`, `/llms`, `/_next`, `/_ui`, `/mcp`, `/.well-known`, `/oauth` or `/hooks`.
 
-**`/admin` is the team's.** Beside the users' pages, the host serves a management UI under `/admin` to the members of the organization that owns the project and platform staff, and to no one else: one `records` page per table (every owner's records, changed by role) and pages for the `auth: team` endpoints, derived unless `ui.admin.pages` is written. A users' page never takes an `/admin` path or names a team endpoint. `ui.admin: off` turns it off; `ui.users: off` serves only `/admin`. A team member sees a "Manage" link in the users' UI (`references/management-ui.md`).
+**`/admin` is the team's.** Beside the users' pages, the host serves a management UI under `/admin` to the members of the organization that owns the project and platform staff, and to no one else: one `records` page per table (every owner's records, changed by role) and pages for the `auth: team` endpoints, derived unless `ui.admin.pages` is written. A users' page never takes an `/admin` path or names a team endpoint. `ui.admin: off` turns it off; `ui.users: off` serves only `/admin`. A team member sees "Manage <project>" with their role at the foot of the users' menu, and "Back to <project>" under `/admin` (`references/management-ui.md`).
 
 ## The worked model
 
@@ -125,13 +125,13 @@ There are **no expressions and no `matches`** in pages: paths, templates with fi
 ## Rules that keep the plan clean
 
 - **A bare string in a data setting is a path.** An outside address in a `link` is `href: { literal: "https://…" }`; `href: https://…` reads a path and is refused.
-- **Every required input is supplied**: a `data` read and a `call` pass each in `with:`; a `form` supplies it by `with:`, a field's `value`, or a visible field. A header input is always passed in `with:`.
+- **Every required input is supplied**: a `data` read and a `call` pass each in `with:`; a `form` supplies it by `with:`, a field's `value`, or a visible field. A page never sends a header input, so an endpoint that requires one is refused wherever a page names it, `with:` included (`UI_INPUT_MISSING`): give the page an endpoint without it.
 - **A `go` passes every parameter of the target's address** (`go: book` needs `with: { bookId: … }`).
 - **A page reads only GET endpoints**: a `data` read and a `pick`'s list name a GET; a write is a `call` or a `form`.
 - **A public page reads only endpoints with `auth: none`**, its pickers' lists too (`references/sign-in-and-sharing.md`).
 - **`home` names a page whose path has no `{…}`**: nothing fills its parameters there.
 - **Components nest at most four deep**, the page body being the first level. `path`, `query`, `state`, `row` and `result` are not names for a data key, a state key or an `as`.
-- **A streaming, subscribe or key-only (`auth: key`) endpoint is never used by a page**: not its data, a picker's list, a button's call or a form's endpoint. A visitor has no key; an endpoint people use is `auth: required`, or `none`.
+- **A subscribe or key-only (`auth: key`) endpoint is never used by a page**: not its data, a picker's list, a button's call or a form's endpoint. A visitor has no key; an endpoint people use is `auth: required`, or `none`. A streaming endpoint is drawn by a `live` component and nowhere else (`references/components.md`).
 
 ## What will bite you
 
@@ -145,13 +145,13 @@ There are **no expressions and no `matches`** in pages: paths, templates with fi
 | File                                | What it answers                                                                                   |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------- |
 | `references/pages-and-values.md`    | a page's settings, `data` and `every`, `state`, `dialogs`, `each`; templates, conditions, formats |
-| `references/components.md`          | the layout and display components, each with its settings and an example                          |
+| `references/components.md`          | the layout and display components, `live` included, each with its settings and an example         |
 | `references/forms-and-actions.md`   | `form` and its 12 controls, `pick`, `search`, `filter`, `button`, `link`, `menu`, the actions     |
 | `references/menu-and-theme.md`      | the menu (items, groups, links, `show`), `home`, `layout`, `ui.data`, the icons, the theme        |
 | `references/checks.md`              | every `UI_*` code with its fix; breaking a page; `acceptBreaks.pages`; broken pages               |
 | `references/default-ui.md`          | how pages are derived from the endpoints, how to name endpoints for it, `GET /v1/_ui`             |
 | `references/sign-in-and-sharing.md` | serving and sign-in, public pages and link previews, `signUp`, `findPeople`, `pick: people`       |
-| `references/management-ui.md`       | `/admin`: `ui.admin`, `ui.users`, `records`, team endpoints in pages, the Manage link, reading it |
+| `references/management-ui.md`       | `/admin`: `ui.admin`, `ui.users`, `records`, team endpoints in pages, the team row, reading it    |
 
 ## Then
 
