@@ -51,6 +51,7 @@ Shape 1, with `flowId`, `version`, `changes`, `touched`, `contractChanges`:
 | `diagnostics` | `object[]` | yes | Warnings about the saved steps; a write with an error is refused instead. |
 | `changes` | `object[]` | yes | Each step the write added, removed, changed or moved, by key. Empty when the list saved as it stood. |
 | `touched` | `object[]` | yes | Rows of OTHER resources whose `version` this write moved, with the version each holds now. Empty when the write moved only the resource it addressed. Update the copies you hold before their next PATCH. |
+| `copies` | `object[]` | no | A batch of step edits with a `copy`: the keys each copy got, so a client can open it. Absent otherwise. |
 | `contractChanges` | `object[]` | yes | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`. |
 | `acceptBreaksNotNeeded` | `object` | no | Names in `acceptBreaks` that were not needed: their contract does not break. They do not refuse the write; drop them next time. |
 | `brokenPages` | `string[]` | no | The written pages of the project's `ui` section that are broken in the state this write leaves: each still uses an endpoint, input or field the project no longer has, and visitors see it as unavailable until a later write makes it whole. A write that newly breaks one is refused until `acceptBreaks.pages` names it. Absent when the project has no written page. |
@@ -67,6 +68,7 @@ Each item of `diagnostics`:
 | `message` | `string` | yes | What is wrong, in one line, safe to show a person. Wording may change — do not parse it. |
 | `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
 | `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
+| `summary` | `string` | no | What is wrong, in one plain sentence a person reads at once, in the names the step shows (the input, the setting), such as “`since` may be empty: it is worked out from the polling setting `maxItemAgeHours`, and nothing proves that setting is always there.” `message` keeps the exact words. Absent on a finding that has none yet: show `message`. |
 | `at` | `string` | yes | Where the finding sits, as a key path from the flow: `steps[perMember].steps[settle].else.steps[notify].with.to`. Steps are named by key, never by position. |
 | `fixes` | `object[]` | yes | The ready fixes, best first. Empty exactly when `decision` says what you must decide instead. |
 | `decision` | `string \| null` | yes | When no edit clears this finding without changing what you wrote: the step, the field and what you must decide. Null exactly when `fixes` is not empty. |
@@ -87,6 +89,13 @@ Each item of `touched`:
 | `resource` | `string` | yes | Which design resource the row belongs to, spelled as the bootstrap read spells its sections — `tables`, `types`, `relations`, … — or, for `terms`, which the bootstrap does not carry, as its route does (`/v1/terms/{id}`). |
 | `id` | `string` | yes | The row's id. |
 | `version` | `integer` | yes | The row's optimistic-lock version AFTER this write. Replace the version you cached for this row with it; a PATCH sent with the old one is refused with 409. |
+
+Each item of `copies`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `edit` | `integer` | yes | The `copy` edit's index in the batch. |
+| `keys` | `object` | yes | Each copied step's key → its copy's key as the batch leaves it (a later rename followed, a removed step left out), the copied step first: `copy`'s own key names the copy itself. |
 
 Each item of `contractChanges`:
 
@@ -111,6 +120,7 @@ Shape 2, with `ok`, `complete`, `expressions`, `pathExpressions`, `fromTypeScrip
 | `pathExpressions` | `object[]` | yes | Each path the steps read at a place that may hold an expression instead, with the expression that reads the same. |
 | `fromTypeScript` | `object[]` | yes | One entry per `typescript` the request sent, in its order; empty when it sent none. |
 | `fromPython` | `object[]` | yes | One entry per `python` the request sent, in its order; empty when it sent none. |
+| `copies` | `object[]` | no | A batch of step edits with a `copy`: the keys each copy got, so a client can open it. Absent otherwise. |
 | `contractChanges` | `object[]` | no | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`. |
 | `acceptBreaksNotNeeded` | `object` | no | Names in `acceptBreaks` that were not needed: their contract does not break. They do not refuse the write; drop them next time. |
 | `brokenPages` | `string[]` | no | The written pages of the project's `ui` section that are broken in the state this write leaves: each still uses an endpoint, input or field the project no longer has, and visitors see it as unavailable until a later write makes it whole. A write that newly breaks one is refused until `acceptBreaks.pages` names it. Absent when the project has no written page. |
@@ -128,6 +138,7 @@ Each item of `diagnostics`:
 | `message` | `string` | yes | What is wrong, in one line, safe to show a person. Wording may change — do not parse it. |
 | `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
 | `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
+| `summary` | `string` | no | What is wrong, in one plain sentence a person reads at once, in the names the step shows (the input, the setting), such as “`since` may be empty: it is worked out from the polling setting `maxItemAgeHours`, and nothing proves that setting is always there.” `message` keeps the exact words. Absent on a finding that has none yet: show `message`. |
 | `at` | `string` | yes | Where the finding sits, as a key path from the flow: `steps[perMember].steps[settle].else.steps[notify].with.to`. Steps are named by key, never by position. |
 | `fixes` | `object[]` | yes | The ready fixes, best first. Empty exactly when `decision` says what you must decide instead. |
 | `decision` | `string \| null` | yes | When no edit clears this finding without changing what you wrote: the step, the field and what you must decide. Null exactly when `fixes` is not empty. |
@@ -167,6 +178,13 @@ Each item of `fromPython`:
 | `at` | `string` | yes | Where the expression sits, as a key path from the flow, the way a finding's `at` names it: a function's own expression (`steps[shape].with.expression`, `steps[make].with.fields.title`), an `{expr}` argument (`steps[mail].with.to`, `steps[perMember].each`, `steps[done].return.total`), or an expression test (`steps[check].if[0].test.and[1].expr`). |
 | `jsonata` | `string \| null` | yes | The JSONata the Python reads back to, or null when it was refused. Every statement the edit left unchanged keeps the step's JSONata text there byte for byte, so an unedited text answers the expression itself. |
 | `refusal` | `object \| null` | yes | Why there is no JSONata, with what to write instead; null when read back. The text does not parse; it reaches outside the expression (a request, files, the console, timers, the environment, async, a class, `try` / `except`, a callback changing an outer name); it uses a construct this function does not support or one that would run with another meaning (`==` in TypeScript, `x \|\| "default"` / `x or "default"`); it calls a function by an unknown name or with the wrong number of arguments; or its place holds no expression, or was sent twice, or in both languages. |
+
+Each item of `copies`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `edit` | `integer` | yes | The `copy` edit's index in the batch. |
+| `keys` | `object` | yes | Each copied step's key → its copy's key as the batch leaves it (a later rename followed, a removed step left out), the copied step first: `copy`'s own key names the copy itself. |
 
 Each item of `contractChanges`:
 
@@ -287,7 +305,7 @@ Render one step's prompt on values you give and, when its function calls a model
 
 ### `POST /v1/flows/{id}/steps/edit`
 
-Apply a batch of edits to the flow's steps as one change, against the `version` you read: insert, move, set a field, remove, wrap steps in a block or unwrap one. All of them save or none. The result is checked as a whole list would be; a refusal answers 422 `VALIDATION_FAILED` with every finding in `details.diagnostics`, an edit that cannot apply naming its `editIndex`; a stale `version` answers 409, since edits are not idempotent. Edits that change what an endpoint answering a view takes or answers are listed in `contractChanges`, and a change that breaks its callers needs `acceptBreaks` from an admin, as on `PUT …/steps`. The `fixes` a finding carries are batches for this route. `validateOnly: true` answers the verdict and writes nothing, with the steps' expressions as TypeScript, and reads back any `typescript` or `python` sent. To replace the whole list: `PUT /v1/flows/{id}/steps`.
+Apply a batch of edits to the flow's steps as one change, against the `version` you read: insert, move, set a field, remove, wrap steps in a block, unwrap one, or copy a step or a block (the copy lands after the original unless placed, with fresh inner keys, and `copies` in the answer names them). All of them save or none. The result is checked as a whole list would be; a refusal answers 422 `VALIDATION_FAILED` with every finding in `details.diagnostics`, an edit that cannot apply naming its `editIndex`; a stale `version` answers 409, since edits are not idempotent. Edits that change what an endpoint answering a view takes or answers are listed in `contractChanges`, and a change that breaks its callers needs `acceptBreaks` from an admin, as on `PUT …/steps`. The `fixes` a finding carries are batches for this route. `validateOnly: true` answers the verdict and writes nothing, with the steps' expressions as TypeScript, and reads back any `typescript` or `python` sent. To replace the whole list: `PUT /v1/flows/{id}/steps`.
 
 **Path parameters**
 
@@ -319,6 +337,7 @@ Shape 1, with `flowId`, `version`, `changes`, `touched`, `contractChanges`:
 | `diagnostics` | `object[]` | yes | Warnings about the saved steps; a write with an error is refused instead. |
 | `changes` | `object[]` | yes | Each step the write added, removed, changed or moved, by key. Empty when the list saved as it stood. |
 | `touched` | `object[]` | yes | Rows of OTHER resources whose `version` this write moved, with the version each holds now. Empty when the write moved only the resource it addressed. Update the copies you hold before their next PATCH. |
+| `copies` | `object[]` | no | A batch of step edits with a `copy`: the keys each copy got, so a client can open it. Absent otherwise. |
 | `contractChanges` | `object[]` | yes | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`. |
 | `acceptBreaksNotNeeded` | `object` | no | Names in `acceptBreaks` that were not needed: their contract does not break. They do not refuse the write; drop them next time. |
 | `brokenPages` | `string[]` | no | The written pages of the project's `ui` section that are broken in the state this write leaves: each still uses an endpoint, input or field the project no longer has, and visitors see it as unavailable until a later write makes it whole. A write that newly breaks one is refused until `acceptBreaks.pages` names it. Absent when the project has no written page. |
@@ -335,6 +354,7 @@ Each item of `diagnostics`:
 | `message` | `string` | yes | What is wrong, in one line, safe to show a person. Wording may change — do not parse it. |
 | `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
 | `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
+| `summary` | `string` | no | What is wrong, in one plain sentence a person reads at once, in the names the step shows (the input, the setting), such as “`since` may be empty: it is worked out from the polling setting `maxItemAgeHours`, and nothing proves that setting is always there.” `message` keeps the exact words. Absent on a finding that has none yet: show `message`. |
 | `at` | `string` | yes | Where the finding sits, as a key path from the flow: `steps[perMember].steps[settle].else.steps[notify].with.to`. Steps are named by key, never by position. |
 | `fixes` | `object[]` | yes | The ready fixes, best first. Empty exactly when `decision` says what you must decide instead. |
 | `decision` | `string \| null` | yes | When no edit clears this finding without changing what you wrote: the step, the field and what you must decide. Null exactly when `fixes` is not empty. |
@@ -355,6 +375,13 @@ Each item of `touched`:
 | `resource` | `string` | yes | Which design resource the row belongs to, spelled as the bootstrap read spells its sections — `tables`, `types`, `relations`, … — or, for `terms`, which the bootstrap does not carry, as its route does (`/v1/terms/{id}`). |
 | `id` | `string` | yes | The row's id. |
 | `version` | `integer` | yes | The row's optimistic-lock version AFTER this write. Replace the version you cached for this row with it; a PATCH sent with the old one is refused with 409. |
+
+Each item of `copies`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `edit` | `integer` | yes | The `copy` edit's index in the batch. |
+| `keys` | `object` | yes | Each copied step's key → its copy's key as the batch leaves it (a later rename followed, a removed step left out), the copied step first: `copy`'s own key names the copy itself. |
 
 Each item of `contractChanges`:
 
@@ -379,6 +406,7 @@ Shape 2, with `ok`, `complete`, `expressions`, `pathExpressions`, `fromTypeScrip
 | `pathExpressions` | `object[]` | yes | Each path the steps read at a place that may hold an expression instead, with the expression that reads the same. |
 | `fromTypeScript` | `object[]` | yes | One entry per `typescript` the request sent, in its order; empty when it sent none. |
 | `fromPython` | `object[]` | yes | One entry per `python` the request sent, in its order; empty when it sent none. |
+| `copies` | `object[]` | no | A batch of step edits with a `copy`: the keys each copy got, so a client can open it. Absent otherwise. |
 | `contractChanges` | `object[]` | no | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`. |
 | `acceptBreaksNotNeeded` | `object` | no | Names in `acceptBreaks` that were not needed: their contract does not break. They do not refuse the write; drop them next time. |
 | `brokenPages` | `string[]` | no | The written pages of the project's `ui` section that are broken in the state this write leaves: each still uses an endpoint, input or field the project no longer has, and visitors see it as unavailable until a later write makes it whole. A write that newly breaks one is refused until `acceptBreaks.pages` names it. Absent when the project has no written page. |
@@ -396,6 +424,7 @@ Each item of `diagnostics`:
 | `message` | `string` | yes | What is wrong, in one line, safe to show a person. Wording may change — do not parse it. |
 | `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
 | `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
+| `summary` | `string` | no | What is wrong, in one plain sentence a person reads at once, in the names the step shows (the input, the setting), such as “`since` may be empty: it is worked out from the polling setting `maxItemAgeHours`, and nothing proves that setting is always there.” `message` keeps the exact words. Absent on a finding that has none yet: show `message`. |
 | `at` | `string` | yes | Where the finding sits, as a key path from the flow: `steps[perMember].steps[settle].else.steps[notify].with.to`. Steps are named by key, never by position. |
 | `fixes` | `object[]` | yes | The ready fixes, best first. Empty exactly when `decision` says what you must decide instead. |
 | `decision` | `string \| null` | yes | When no edit clears this finding without changing what you wrote: the step, the field and what you must decide. Null exactly when `fixes` is not empty. |
@@ -435,6 +464,13 @@ Each item of `fromPython`:
 | `at` | `string` | yes | Where the expression sits, as a key path from the flow, the way a finding's `at` names it: a function's own expression (`steps[shape].with.expression`, `steps[make].with.fields.title`), an `{expr}` argument (`steps[mail].with.to`, `steps[perMember].each`, `steps[done].return.total`), or an expression test (`steps[check].if[0].test.and[1].expr`). |
 | `jsonata` | `string \| null` | yes | The JSONata the Python reads back to, or null when it was refused. Every statement the edit left unchanged keeps the step's JSONata text there byte for byte, so an unedited text answers the expression itself. |
 | `refusal` | `object \| null` | yes | Why there is no JSONata, with what to write instead; null when read back. The text does not parse; it reaches outside the expression (a request, files, the console, timers, the environment, async, a class, `try` / `except`, a callback changing an outer name); it uses a construct this function does not support or one that would run with another meaning (`==` in TypeScript, `x \|\| "default"` / `x or "default"`); it calls a function by an unknown name or with the wrong number of arguments; or its place holds no expression, or was sent twice, or in both languages. |
+
+Each item of `copies`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `edit` | `integer` | yes | The `copy` edit's index in the batch. |
+| `keys` | `object` | yes | Each copied step's key → its copy's key as the batch leaves it (a later rename followed, a removed step left out), the copied step first: `copy`'s own key names the copy itself. |
 
 Each item of `contractChanges`:
 

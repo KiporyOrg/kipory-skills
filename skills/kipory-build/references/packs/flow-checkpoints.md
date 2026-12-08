@@ -102,7 +102,8 @@ function cannot be sent to — an embedding model on a step that generates text 
 pin changes, and a read the save can no longer prove (a table field since removed, a value that may
 be missing) is refused as it would be on any save. `ok: true` and empty warnings mean a clean
 restore. The warnings the save raises without refusing come back on the restore as `warnings`, in
-the same shape a steps save answers them, `at` and `fixes` included.
+the same shape a steps save answers them: each with its summary, the place it is about, and the fixes it offers (a fix's step edits are those
+`POST /v1/flows/{id}/steps/edit` takes, a `copy` included).
 
 ## What the platform guarantees
 

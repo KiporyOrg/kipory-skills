@@ -706,10 +706,13 @@ value.
   "code": "STEP_INPUT_FIELD_MAY_BE_ABSENT",
   "severity": "error",
   "message": "…",
+  "summary": "`to` may be empty: it reads `clubMember.email`, and its type says that field may be left out.",
   "at": "steps[perMember].steps[send].with.to",
   "fixes": [
     {
       "title": "Run send only when clubMember.email has a value",
+      "label": "Run `send` only when `email` has a value",
+      "effect": "skips it otherwise",
       "edit": [
         {
           "wrap": ["send"],
@@ -733,6 +736,9 @@ value.
 }
 ```
 
+- **`summary`** — the same finding in one plain sentence for a person, in the names the step shows
+  (the input, a setting by its group and name). `message` keeps the exact words; show `summary`
+  to a person, give `message` to an agent. Absent on a finding that has none yet.
 - **`at`** — where it sits, as a key path from the flow. Steps are named by key, never position.
 - **`fixes`** — best first. Each `edit` is a list of step edits that clears this finding and raises
   none the flow did not have. Post it as it stands to `POST /v1/flows/{id}/steps/edit` with the flow's
@@ -750,6 +756,8 @@ declare}}`: one keyword (`minLength` or `minItems`) declared on a field of a typ
   reads may be missing on a run that still answers.
   Findings on one step that each guard it all carry the same guard, the `and` of their tests: apply
   a fix equal to one you already applied to that flow once.
+- **`label`** and **`effect`** on a fix — its button words (what it adds or changes) and what the
+  run then does. Absent on a fix that has none yet: show its `title`.
 - **`decision`** — set exactly when `fixes` is empty: no edit clears it without changing what you
   meant, and the sentence says what to choose.
 - **`editIndex`** — on an edit batch, which edit was refused.
@@ -782,14 +790,15 @@ Read a fix's `title` before you take it. The first fix is the safest, not always
 }
 ```
 
-| Edit     | Shape                                                                                         | Notes                                                                                                                                                                                                                                                                                                            |
-| -------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `insert` | `{insert: step, after: key}`, `{…, before: key}` or `{…, into: {block, branch, at}}`          | `into` without `block` is the top list; `branch` is an `if`'s index, `else`, `try` or `catch`                                                                                                                                                                                                                    |
-| `move`   | `{move: key, after}`, `{…, before}` or `{…, into}`                                            | keeps the step's value and the paths that read it; into a `parallel`, it is given out and read through it as a `wrap` does; out of one to beside it (or into a `parallel` beside it), the parallel stops giving it and its readers read it by its own name again; moved further, its readers are left as written |
-| `set`    | `{set: key, field: "with.to", value}`                                                         | `value: null` removes an optional field (never a list element)                                                                                                                                                                                                                                                   |
-| `remove` | `{remove: key}`                                                                               | a reader left behind makes the batch fail its proof; change the readers in the same batch                                                                                                                                                                                                                        |
-| `wrap`   | `{wrap: [adjacent keys], in: {if: {test}} \| {try: {}} \| {parallel: {}} \| {each, as}, key}` | builds the block around them; a `parallel` gives out, under its own name, each wrapped step a later step reads, and those steps read it through the block (`hello` becomes `<key>.hello`)                                                                                                                        |
-| `unwrap` | `{unwrap: key}`                                                                               | a one-branch `if`, a `try` with an empty `catch`, or a `parallel`; the steps that read a parallel's steps through it read them by their own names again                                                                                                                                                          |
+| Edit     | Shape                                                                                         | Notes                                                                                                                                                                                                                                                                                                                     |
+| -------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `insert` | `{insert: step, after: key}`, `{…, before: key}` or `{…, into: {block, branch, at}}`          | `into` without `block` is the top list; `branch` is an `if`'s index, `else`, `try` or `catch`                                                                                                                                                                                                                             |
+| `move`   | `{move: key, after}`, `{…, before}` or `{…, into}`                                            | keeps the step's value and the paths that read it; into a `parallel`, it is given out and read through it as a `wrap` does; out of one to beside it (or into a `parallel` beside it), the parallel stops giving it and its readers read it by its own name again; moved further, its readers are left as written          |
+| `set`    | `{set: key, field: "with.to", value}`                                                         | `value: null` removes an optional field (never a list element)                                                                                                                                                                                                                                                            |
+| `remove` | `{remove: key}`                                                                               | a reader left behind makes the batch fail its proof; change the readers in the same batch                                                                                                                                                                                                                                 |
+| `wrap`   | `{wrap: [adjacent keys], in: {if: {test}} \| {try: {}} \| {parallel: {}} \| {each, as}, key}` | builds the block around them; a `parallel` gives out, under its own name, each wrapped step a later step reads, and those steps read it through the block (`hello` becomes `<key>.hello`)                                                                                                                                 |
+| `unwrap` | `{unwrap: key}`                                                                               | a one-branch `if`, a `try` with an empty `catch`, or a `parallel`; the steps that read a parallel's steps through it read them by their own names again                                                                                                                                                                   |
+| `copy`   | `{copy: key, key?, enabled?}`, optionally with `after`, `before` or `into` as `move` takes    | the step or block and every step inside it, under fresh keys (`shorter` → `shorter2`), right after the original unless placed; the copy's reads of its own steps read the copy's; the answer's `copies` names the keys; `enabled: false` keeps a copied write or send from running twice; a `return` or `fail` is refused |
 
 A batch holds at most 100 edits and is all or nothing. An edit that cannot apply (a key that names
 no step, steps to wrap that are not adjacent) refuses the batch with `STEP_EDIT_REFUSED`, naming the
@@ -880,8 +889,11 @@ is not a healthier flow. `ok: true` is a snapshot, not a promise: another write 
 
 - `GET /v1/flows/{id}` — the flow with `steps` in written order and its `version`.
   `?include=reads` adds `reads`: every step's place (`path`, `parentKey`, `branch`, `position`), each
-  path it reads with its tolerance (`required`, `optional`, `default`, `expr`), and the names a block
-  gives. It is how to find every reader of a step before you change it. Each row also carries the
+  path it reads with its tolerance (`required`, `optional`, `default`, `expr`) and what its name is
+  there (`from`: a `step`, a flow `input`, a `block`'s own name — an `each`'s item, a `repeat`'s var,
+  a `catch`'s `error` — or a `platform` value), and the names a block gives. It is how to find every
+  reader of a step before you change it: count only reads `from: "step"`, since a block's name can
+  share a step's key without reading that step. Each row also carries the
   step's `digest`, its version as written: it moves when anything written on that step changes (its
   `description` too) and stays when another step does, a step inside the block included; moving the
   step does not move it. It is for telling what changed, not what will run again: a `description`
@@ -928,7 +940,10 @@ is not a healthier flow. `ok: true` is a snapshot, not a promise: another write 
 - `GET /v1/flows/{id}/outline` — the indented outline above: `lines` (each line with its `depth`,
   its `kind`, its `key` and its `path`), the same as `text`, and `plan` (the flow's size: `steps`, `topLevelSteps`, `depth`, `longestChain`). A switched-off step's line
   starts `off `. Health findings carry the same `path` text as `outlinePath`.
-- `GET /v1/flows/{id}/health` — every finding about the flow as stored now, with `counts`. It
+- `GET /v1/flows/{id}/health` — every finding about the flow as stored now, with `counts`. Each
+  carries `summary` (the plain sentence; a finding with none of its own answers its code's
+  meaning) and `details: {at, fixes}`, the same `at` and `fixes` a steps save answers. Several
+  fixes refused one by one (each leaves another error) save together in one steps edit. It
   answers an `ETag`; send it back as `If-None-Match` and an unchanged report answers 304.
 
 ## Trying one step

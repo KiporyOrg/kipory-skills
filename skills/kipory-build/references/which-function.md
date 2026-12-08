@@ -9,10 +9,10 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
 <!-- generated: one row per catalog group, its families and functions, from the catalog; an edit inside this block is overwritten -->
 
 - **Ask a model** (`ai`) — judgment: `references/models.md`
-  - Answer questions: `text.decide`
-  - Write text: `text.generate`
+  - Answer typed questions: `text.decide`
+  - Generate text: `text.generate`
   - Rank by relevance: `text.rerank`
-  - Transcribe speech: `audio.transcribe`
+  - Transcribe audio: `audio.transcribe`
 - **Shape values and text** (`values`) — judgment: `references/utilities.md` (`text.interpolate`), `kipory-extract`, `kipory-retrieve`
   - Reshape a value: `list.concat`, `value.build`, `value.transform`
   - Fill a template: `text.interpolate`
@@ -37,26 +37,26 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
   - Read a file: `file.read-text`, `image.decode-qr`, `pdf.parse`
   - File details: `audio.metadata`, `file.stats`, `image.metadata`
   - Make a file: `file.copy`, `file.from-base64`, `image.resize`, `pdf.screenshot`
-  - Share a file: `file.download-url`
+  - Create a download link: `file.download-url`
 - **Records** (`records`) — judgment: `references/records-and-endpoints.md`, `record-query.md`, `queries.md`; links and history: `kipory-data`'s `references/in-flow-record-functions.md`
   - Read records: `record.query`, `record.read`
   - Count and total: `record.aggregate`, `record.count`
   - Change records: `record.append`, `record.create`, `record.delete`, `record.merge`, `record.update`
   - Links: `record.link-assert`, `record.link-counts`, `record.link-retract`, `record.links`
   - Sharing: `record.grant`, `record.revoke`, `record.shares`
-  - Process again: `record.enqueue-process`
+  - Queue for processing: `record.enqueue-process`
 - **Vocabularies** (`vocabularies`) — judgment: `kipory-model`; finding by meaning is `kipory-retrieve`
   - Tag a record: `term.upsert`, `vocabulary.resolve`
-  - Find terms: `term.search`
-  - Count by term: `vocabulary.aggregate`
+  - Search terms by meaning: `term.search`
+  - Count records by term: `vocabulary.aggregate`
 - **Run** (`run`) — judgment: `references/patterns.md`, `fan-out.md`; `event.emit` is `kipory-operate`
-  - Call a flow: `flow.invoke`
+  - Run another flow: `flow.invoke`
   - Start more runs: `flow.continue`, `flow.start-per-person`
-  - Tell the client: `event.emit`
-  - Check the caller: `request.verify-signature`
+  - Send an event: `event.emit`
+  - Check a call's signature: `request.verify-signature`
 - **Send** (`send`) — judgment: `kipory-channels`; `url.send` is `kipory-gather`
   - Message a person: `email.send`, `push.send`
-  - Call a system: `url.send`
+  - Send a request: `url.send`
 - **Services** (`services`) — judgment: `kipory-gather`; what a service function needs is its entry's `needs` card
   - your project's connected services, one family per tag or server
 - **Your connections** (`connections`) — judgment: `kipory-gather`'s `references/connections.md`

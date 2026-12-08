@@ -642,12 +642,13 @@ Each item of `diagnostics`:
 | `stored` | `true` | no | Present when the finding is on a step saved before and left unchanged by this write. A rule that would refuse a new or edited step reports it on such a step as a `warning`, under the same `code`, so an old step keeps saving; edit the step and the rule applies in full. |
 | `accepted` | `object` | no | Present when the step's `accept` names this finding's code: a warning the author looked at and accepted, answered as a note (`severity: info`). Remove the entry from the step's `accept` to see it as a warning again. |
 | `message` | `string` | yes | What is wrong, in one line, safe to show to a person. Wording may change — do not parse it; read `segments` instead when you want the objects it names. |
+| `summary` | `string` | yes | What is wrong, in one plain sentence a person reads at once, in the names the step shows. `message` keeps the exact words, for an agent. Wording may change — do not parse it. |
 | `segments` | `object[]` | yes | `message` in pieces, for a consumer that can draw the objects it names as references. The two are folded from one list by the producer and cannot disagree about the words — but they are not the same characters: `message` quotes what a segment names and backticks what it spells as configuration, where a segment's `text` is the bare word. |
 | `remedy` | `string \| null` | yes | What to do about it, in one line. Null is a real answer: some findings have no action a person can take from here. |
 | `remedySegments` | `object[]` | yes | `remedy` in pieces. Empty exactly when `remedy` is null. |
 | `target` | `"step" \| "edge" \| "flow"` | yes | What the diagnostic is about — the whole flow, one step, or one connection. This is what decides where to render it, and it is independent of `attribution`. |
 | `attribution` | `object` | yes | Where to point the reader, which is not the same as `target`: a flow-level diagnostic can still name the step that caused it. |
-| `details` | `unknown` | no | Extra context whose shape depends on `code`. Read it only after matching the code. |
+| `details` | `object` | yes | Where the finding sits and how to fix it. |
 | `outlinePath` | `string` | no | Where the step this is about sits in the flow's outline, such as `each-member › send-note`: the keys of the fan-outs and loops around it, then its own key. Present when the diagnostic names a switched-on step; see `GET /v1/flows/{id}/outline`. |
 
 ### `GET /v1/flows/{id}/outline`

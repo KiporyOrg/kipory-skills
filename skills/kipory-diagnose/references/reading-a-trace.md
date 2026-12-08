@@ -75,6 +75,8 @@ GET /v1/flows/{id}/traces?source=production&limit=20
 
 `sampling.request` of `0.2` means one run in five leaves a trace, so "only four traces for twenty runs" is expected. The listing is cursor-paged (older traces behind `after=<nextCursor>`) and carries no values — no `inputs`, `output` or `stepOutputs` — but every row names its `runId`, so the complaint's trace is the one whose `runId` is the run you already hold; otherwise choose by time, `recordId` or duration, and open one with `GET /v1/flows/{id}/traces/{traceId}` to see its values.
 
+Before opening one trace, `GET /v1/flows/{id}/step-runs` says which step moved: each step across the flow's newest runs, with how many ran, failed or were skipped, their time and charge, and the last value it gave. Its outcomes come from the step log, which every run writes; its values come from traces, so a `lastValue` of `null` does not mean the step never ran.
+
 In this run's trace, `stepOutputs.writes` holds one entry, for `stepKey: page`, and its `content` is **empty** (`""`) — the real "ran and gave an empty answer" signal. There is no entry for `summarise`: it never ran. So the question moves upstream: why did the scrape return nothing?
 
 ## 4. Compare with a good run

@@ -731,9 +731,12 @@ The answer holds the `version` the plan was computed against, its `planId` and `
   it was already in the project, which reports it without gating. A finding may carry `details`:
   the facts its message states, as fields, whose members depend on its `code` (the refusal-codes
   reference lists them) — read those, never the message's wording. A finding about a flow's steps
-  also carries `at`, the key path of the step it is about, and its remedy: `fixes`, each a list of
+  also carries `at`, the key path of the step it is about, `summary` (the finding in one plain
+  sentence for a person; each fix may carry `label` and `effect` the same way), and its remedy:
+  `fixes`, each a list of
   step edits that clears it (apply them to the flow's `steps` in your document, or with
-  `POST /v1/flows/{id}/steps/edit` once the flow exists), or, when there is no ready fix, the
+  `POST /v1/flows/{id}/steps/edit` once the flow exists; a step edit is the same shape that route
+  takes, a `copy` of a step or block included), or, when there is no ready fix, the
   `decision` it needs from you. Any other finding may carry `fixes` too, each
   `{title, set: [{field, value}]}`: set each `value` at its `field` — a path in your document, in
   the same form as the finding's own `field`; `value: null` removes it — and plan again. A break

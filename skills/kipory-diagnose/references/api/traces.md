@@ -2,7 +2,7 @@
 
 # Flow traces
 
-What a run received, produced, and held in each output slot. Sampled per project, dropped on a TTL, and the list carries no payloads. `recent-records` names the records a flow ran on lately, from its traces and its run log together.
+What a run received, produced, and held in each output slot. Sampled per project, dropped on a TTL, and the list carries no payloads. `recent-records` names the records a flow ran on lately, from its traces and its run log together. `step-runs` says, per step, how each of the flow's newest runs went for it, its typical time and charge, and its last value.
 
 Fields are listed one level deep with the text the API itself carries; a response field that is a list of objects also lists the fields of each item. The full shape of every request and response is `GET /v1/openapi.json` on the deployment you are building on, and it wins if the two disagree.
 
@@ -11,6 +11,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | Method | Path | Notes |
 | --- | --- | --- |
 | `GET` | [`/v1/flows/{id}/recent-records`](#get-v1-flows-id-recent-records) |  |
+| `GET` | [`/v1/flows/{id}/step-runs`](#get-v1-flows-id-step-runs) |  |
 | `GET` | [`/v1/flows/{id}/traces`](#get-v1-flows-id-traces) |  |
 | `GET` | [`/v1/flows/{id}/traces/{traceId}`](#get-v1-flows-id-traces-traceid) |  |
 
@@ -44,6 +45,52 @@ Each item of `records`:
 | `table` | `string` | yes | The record's own type — which, for a flow bound to several types, says which binding the run came through. |
 | `identity` | `object` | yes | What to call the record — its natural key, or a fragment of its content when it has none. The same identity every records surface draws. |
 | `lastRanAt` | `string` | yes | When this flow last ran on the record — its latest trace or run opener, whichever is newer. ⚠️ A floor, not a fact about every run: traces are sampled and expire, and the run log is scanned over a bounded recent window. |
+
+### `GET /v1/flows/{id}/step-runs`
+
+What each step of this flow did across its newest runs (`limit`, default 20, up to 50; previews and sub-flow calls count): per step, how each run ended for it (`ran`, `failed`, `stopped`, `skipped`, `not-reached`, `running`), its typical (median) and longest time, its mean charge per run where one was recorded, and its newest value with the run and trace it came from. Statuses come from the step log every run writes; values from traces, which are sampled and expire, so a step can have runs and no `lastValue`. One run's steps are `GET /v1/runs/{runId}/timeline`; its values `GET /v1/runs/{runId}/trace`; its cost by step `GET /v1/runs/{runId}/spend`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The flow's id, as returned when it was created or listed. |
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `limit` | `integer` | no | How many of the flow's newest runs to read, up to 50. A cap, not a page: there is no cursor. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `flowId` | `string` | yes | The flow read. |
+| `runs` | `object[]` | yes | The flow's newest runs, newest first: the runs it started and the runs that called it as a sub-flow. Every kind of start counts, previews too. |
+| `measured` | `boolean` | yes | False when the step log could not be read in time: `runs` is empty and every step's `runs` with it. Not the same as a flow that never ran. |
+| `steps` | `object[]` | yes | Each step of this flow the log or the traces name in these runs, by key. A step absent here was not reached in any of `runs`; a step that is no longer in the flow can still be listed. |
+
+Each item of `runs`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `runId` | `string` | yes | The run; read it at `GET /v1/runs/{runId}`. |
+| `startedAt` | `string` | yes | When the run started. |
+| `outcome` | `string \| null` | yes | How its latest attempt closed, in the runs list's words (`succeeded`, `warned`, `failed`, `stopped`, `partial`, `other`); null while it is going. |
+
+Each item of `steps`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `stepKey` | `string` | yes | The step, by key in this flow. |
+| `logged` | `boolean` | yes | False for a step the run log keeps no rows for — a block, a `return` or a `fail`, named here only by its last value: its `runs` is empty and its `counts` are all 0. |
+| `counts` | `object` | yes | How many of `runs` ended each way for this step; they sum to the number of runs. |
+| `runs` | `object[]` | yes | The step in each of `runs`, in the same order. |
+| `typicalMs` | `integer \| null` | yes | The median of the step's times over the runs that timed it; null when none did. |
+| `longestMs` | `integer \| null` | yes | The longest of those times; null when none. |
+| `creditsPerRun` | `integer \| null` | yes | The step's mean charge over the runs it ran or failed in, in credits (micro-USD); null when no charge was recorded for it in any run (nothing measured, not free). |
+| `lastValue` | `object \| null` | yes | The step's newest value among the flow's 10 newest traces. Traces are sampled and expire (7 days by default), so null does not mean it never ran. |
 
 ### `GET /v1/flows/{id}/traces`
 
