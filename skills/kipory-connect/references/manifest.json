@@ -1284,6 +1284,10 @@
       "hash": "0687fe8f7c55",
       "page": "kipory-operate/references/api/spend.md"
     },
+    "GET /v1/projects/{nodeId}/usage/standing": {
+      "hash": "f46bce0075c2",
+      "page": "kipory-operate/references/api/spend.md"
+    },
     "GET /v1/pushes/": {
       "hash": "8fff7fd0b07b",
       "page": "kipory-diagnose/references/api/pushes.md"

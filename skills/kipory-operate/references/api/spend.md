@@ -21,6 +21,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `GET` | [`/v1/projects/{nodeId}/usage`](#get-v1-projects-nodeid-usage) |  |
 | `GET` | [`/v1/projects/{nodeId}/usage/events`](#get-v1-projects-nodeid-usage-events) |  |
 | `GET` | [`/v1/projects/{nodeId}/usage/events.csv`](#get-v1-projects-nodeid-usage-events-csv) |  |
+| `GET` | [`/v1/projects/{nodeId}/usage/standing`](#get-v1-projects-nodeid-usage-standing) |  |
 | `GET` | [`/v1/runs/{runId}/spend`](#get-v1-runs-runid-spend) |  |
 
 ### `GET /v1/ai-calls`
@@ -656,6 +657,23 @@ The statement of `GET /v1/projects/{nodeId}/usage/events` as CSV, newest first, 
 **Response `200`**
 
 _No fields._
+
+### `GET /v1/projects/{nodeId}/usage/standing`
+
+Who pays for this project's work and its ceilings, without the window's spend: the same `payer` as `GET /v1/projects/{nodeId}/usage`, and its `caps` without naming the end user nearest the per-user ceiling. It reads no spend, so it is light enough to ask on every page; when the balance is shown, its runway still sums the wallet's last thirty and seven days of debits. The balance is shown only to an ADMIN of the wallet's holder or to staff; others get the payer with `wallet: null`. The window's spend, by kind, and who is nearest the per-user ceiling are `GET /v1/projects/{nodeId}/usage`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `nodeId` | `string` | yes | The project's node id — the same id `GET /v1/bootstrap` takes, and the value a charge actually stores. Not `projectId`, which is a different value on the same project. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `payer` | `object \| null` | yes | The wallet this project's work settles to, as `payer` on `GET /v1/projects/{nodeId}/usage`. `null` when no wallet resolves anywhere above it. |
+| `caps` | `object` | yes | The project's spend ceilings and how close the design-time one is. Measured on the ceilings' own windows. |
 
 ### `GET /v1/runs/{runId}/spend`
 

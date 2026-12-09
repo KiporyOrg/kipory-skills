@@ -2,6 +2,16 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261209.173413 — 2026-12-09
+
+Synced from the Kipory monorepo at `01332b5a5`.
+
+Routes added: `GET /v1/projects/{nodeId}/usage/standing`.
+
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-operate/references/api/spend.md`
+
 ## 1.20261209.130103 — 2026-12-09
 
 Synced from the Kipory monorepo at `e82d4963a`.
