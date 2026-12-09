@@ -39,7 +39,7 @@ claude plugin marketplace add KiporyOrg/kipory-skills
 claude plugin install kipory@kipory-skills --scope project
 ```
 
-**Keep them current.** Claude Code updates an installed plugin on its own only when the plugin's marketplace has auto-update on, and it turns that on by default only for Anthropic's own marketplaces. So `kipory-skills` starts with it off, and nothing a marketplace publishes can turn it on. Turn it on once, in your user settings (`~/.claude/settings.json`):
+**Keep them current.** Claude Code updates an installed plugin on its own only when the plugin's marketplace has auto-update on, and it turns that on by default only for Anthropic's own marketplaces. So `kipory-skills` starts with it off, and nothing a marketplace publishes can turn it on. Turn it on once, in your user settings (`~/.claude/settings.json`), where `claude plugin marketplace add` already wrote the entry: add `"autoUpdate": true` to it, keeping the file's other entries and keys:
 
 ```json
 {
@@ -111,12 +111,14 @@ Every generated file opens with a stamp naming its source, and the content hashe
 
 ## Before you start
 
-You need two things, and **an agent cannot discover either of them** — they come from you:
+**The short way: pair.** In the Kipory app, press **Start with your agent** and paste the prompt it gives you into your agent. The prompt holds a one-time code; the agent runs `kipory.mjs connect --pair <CODE> --base <url> --agent "<its name>"`, which trades the code for an API key and writes `KIPORY_BASE_URL` and `KIPORY_API_KEY` into `.env` at mode 600 without printing the key. Inside a git repository it lists `.env` in `.gitignore` unless git already ignores it, and refuses, before spending the code, a `.env` git already tracks. The key is `owner` on your organization and never expires; revoke it on the app's Keys page, where it is named after the agent and the day it paired. The code works once, for 15 minutes. If you own no organization yet, pressing the button creates one for you. With no project yet, `kipory.mjs new-project --name "<name>"` creates one and writes `KIPORY_PROJECT_ID` to `.env`.
+
+**The long way: by hand.** You need two things, and **an agent cannot discover either of them** — they come from you:
 
 1. **The base URL** of your Kipory deployment's api host.
 2. **An API key.** Only a signed-in human can mint one: a key cannot mint another key, so that a leaked key cannot manufacture siblings that outlive revoking the original. Mint it with the role the work needs — a key is `viewer` unless you ask, and previewing or testing a flow needs `admin`.
 
-Put them in `.env` beside your work as `KIPORY_BASE_URL` and `KIPORY_API_KEY` (and `KIPORY_PROJECT_ID` when the key reaches more than one project). `kipory-connect` ships a small command that reads them, `node .claude/skills/kipory-connect/scripts/kipory.mjs`: it plans and applies a project document, makes test users and calls the project as them, previews a flow, prints what a project holds, and finds the section of these skills that answers a question, each in one call with a short answer. Node 18 or later, nothing to install.
+Put them in `.env` beside your work as `KIPORY_BASE_URL` and `KIPORY_API_KEY` (and `KIPORY_PROJECT_ID` when the key reaches more than one project). `kipory-connect` ships a small command that reads them, `node <kipory-connect's folder>/scripts/kipory.mjs` (`.claude/skills/kipory-connect` for a copy in your project, a folder under `~/.claude/plugins/cache/kipory-skills/` for the Claude Code plugin): it plans and applies a project document, makes test users and calls the project as them, previews a flow, prints what a project holds, and finds the section of these skills that answers a question, each in one call with a short answer. Node 18 or later, nothing to install.
 
 The project's id is not one of them. The key reads its own grant — its node, its role and the projects it reaches — from `GET /v1/grant`, which `kipory-connect` does at turn zero.
 

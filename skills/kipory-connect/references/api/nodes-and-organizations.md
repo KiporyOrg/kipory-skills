@@ -2,7 +2,7 @@
 
 # Nodes and organisations
 
-The ownership tree: an organisation node holds project nodes, and a grant at a node reaches everything beneath it. Reading or administering a node and its members is a signed-in human's surface; the routes here are the ones an API key can call. A key learns its own grant from `GET /v1/grant`, which takes no id.
+The ownership tree: an organisation node holds project nodes, and a grant at a node reaches everything beneath it. Reading or administering a node and its members is a signed-in human's surface; the routes here are the ones an API key can call. A key learns its own grant from `GET /v1/grant`, which takes no id. An agent gets its key by trading the person's one-time code at `POST /v1/agent-pairings/redeem`, which needs no credential.
 
 Fields are listed one level deep with the text the API itself carries; a response field that is a list of objects also lists the fields of each item. The full shape of every request and response is `GET /v1/openapi.json` on the deployment you are building on, and it wins if the two disagree.
 
@@ -10,9 +10,30 @@ Fields are listed one level deep with the text the API itself carries; a respons
 
 | Method | Path | Notes |
 | --- | --- | --- |
+| `POST` | [`/v1/agent-pairings/redeem`](#post-v1-agent-pairings-redeem) |  |
 | `GET` | [`/v1/grant`](#get-v1-grant) |  |
 | `GET` | [`/v1/nodes/{nodeId}/effective-role`](#get-v1-nodes-nodeid-effective-role) |  |
 | `POST` | [`/v1/organizations`](#post-v1-organizations) |  |
+
+### `POST /v1/agent-pairings/redeem`
+
+Trade the one-time code a person gave you for an API key — for a coding agent connecting on their behalf. Needs no credential. The code is made in the Kipory app (`POST /v1/agent-pairings`), works once and for 15 minutes; an unknown, used or expired code is the same 404 `ONE_TIME_CODE_INVALID`, so ask the person for a new one rather than retrying. Too many tries from one address answer 429. With the key, create a project with `POST /v1/projects` and `parentNodeId` set to the `nodeId` answered here.
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `code` | `string` | yes | The one-time code from the prompt the person gave you: eight characters, shown as `7KQM-R4XW`. Case, dashes and spaces are ignored. |
+| `agent` | `string` | yes | What you are, e.g. `Claude Code`: letters, numbers, spaces and `. _ ( ) -` only, at most 60 characters. It names the key, so the person can tell it apart in their key list. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `apiKey` | `string` | yes | Your API key, an **owner** key on the organization that never expires. Returned exactly once: store it where your project's code reads it (`.env`), never print or commit it, and send it as `Authorization: Bearer <key>`. |
+| `baseUrl` | `string` | yes | The account API to call with the key, e.g. to create a project with `POST /v1/projects`. |
+| `nodeId` | `string` | yes | The organization the key acts for. Pass it as `parentNodeId` to `POST /v1/projects` to create a project there. |
+| `organizationName` | `string` | yes | That organization's name. |
 
 ### `GET /v1/grant`
 

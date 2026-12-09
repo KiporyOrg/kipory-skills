@@ -1,12 +1,21 @@
 #!/usr/bin/env node
 // kipory — plan, apply and try a Kipory project in single, short commands.
 //
-//   node .claude/skills/kipory-connect/scripts/kipory.mjs <command> [args] [--json]
+//   node <kipory-connect skill folder>/scripts/kipory.mjs <command> [args] [--json]
 //
 //   connect                    first call: writes ./kipory (this command, for every later
 //                              call: ./kipory <command>), proves the key, prints the summary
 //                              headed by the key's role (a delete needs admin), then whether
 //                              these skills match the deployment and how to update them
+//   connect --pair <CODE> --base <url> [--agent <name>]
+//                              trade the one-time code from the Kipory app for an owner
+//                              key on the organization: writes KIPORY_BASE_URL and
+//                              KIPORY_API_KEY to ./.env (or the --env file; mode 600, listed
+//                              in .gitignore inside a git repository, refused while git
+//                              tracks it), never prints the key, then connects as above
+//   new-project --name <name> [--slug <slug>]
+//                              create a project with an organization key and write its id
+//                              to .env as KIPORY_PROJECT_ID
 //   report <json>              file a report: '{"trying": …, "happened": …, "impact": …}';
 //                              sent with this skills bundle, for the key's project
 //                              unless the JSON names another
@@ -72,14 +81,16 @@
 // environment. Node 18+, no deps.
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { createHash, createHmac, randomBytes } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomInt } from "node:crypto";
 import {
   accessSync,
   constants as fsConstants,
   existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
+  readlinkSync,
   realpathSync,
   statSync,
   writeFileSync,
@@ -87,7 +98,7 @@ import {
   chmodSync,
   rmSync,
 } from "node:fs";
-import { dirname, extname, join, relative, resolve } from "node:path";
+import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const SKILLS = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -163,6 +174,11 @@ const VALUED = new Set([
   "page-param",
   "schedule",
   "seen",
+  "pair",
+  "base",
+  "agent",
+  "name",
+  "slug",
 ]);
 /** Flags that may be given more than once; each value is kept, in order. */
 const REPEATED = new Set(["header"]);
@@ -204,13 +220,17 @@ const cut = (s, n, more = "--json for all") =>
 
 const ENV_FILE =
   typeof flags.get("env") === "string" ? flags.get("env") : ".env";
+/** The commands that write the env file, so may name one not made yet. */
+const WRITES_ENV =
+  (words[0] === "connect" && flags.has("pair")) || words[0] === "new-project";
 const readDotEnv = () => {
   const vars = {};
   if (!existsSync(ENV_FILE)) {
-    if (ENV_FILE !== ".env") badFlag ??= `no such env file: ${ENV_FILE}`;
+    if (ENV_FILE !== ".env" && !WRITES_ENV)
+      badFlag ??= `no such env file: ${ENV_FILE}`;
     return vars;
   }
-  for (const raw of readFileSync(ENV_FILE, "utf8").split("\n")) {
+  for (const raw of readFileSync(ENV_FILE, "utf8").split(/\r?\n/)) {
     const m = /^\s*(?:export\s+)?([A-Z0-9_]+)\s*=\s*(.*)\s*$/.exec(raw);
     if (!m) continue;
     vars[m[1]] = m[2].replace(/^(['"])(.*)\1$/, "$2");
@@ -220,8 +240,9 @@ const readDotEnv = () => {
 const dotEnv = readDotEnv();
 const env = (name) => process.env[name] ?? dotEnv[name];
 
-const BASE = (env("KIPORY_BASE_URL") ?? "").replace(/\/+$/, "");
-const KEY = env("KIPORY_API_KEY");
+// `let`: `connect --pair` writes them to .env and sets them here, then connects.
+let BASE = (env("KIPORY_BASE_URL") ?? "").replace(/\/+$/, "");
+let KEY = env("KIPORY_API_KEY");
 
 const state = {
   read(name) {
@@ -1213,9 +1234,7 @@ const apply = async (named, rerun) => {
   // whole, as its message says how to retry it.
   for (const d of a?.diagnostics ?? [])
     if (d.code === "DOCUMENT_EFFECT_FAILED")
-      out(
-        `warning ${d.code} ${d.field ?? "-"}: ${oneLine(d.message)}`,
-      );
+      out(`warning ${d.code} ${d.field ?? "-"}: ${oneLine(d.message)}`);
   return a;
 };
 
@@ -2888,6 +2907,10 @@ const SHIM_MARK = "# kipory: this folder's kipory command";
  * (zsh does not split `K="node …"; $K`: 12 failed calls in the 11-11 sweep).
  */
 const connect = async () => {
+  const paired =
+    flags.has("pair") || flags.has("base") || flags.has("agent")
+      ? await pair()
+      : undefined;
   const shim = resolve("kipory");
   const script = fileURLToPath(import.meta.url);
   const body = `#!/bin/sh\n${SHIM_MARK}\nexec node '${script.replaceAll("'", "'\\''")}' "$@"\n`;
@@ -2899,8 +2922,467 @@ const connect = async () => {
   chmodSync(shim, 0o755);
   if (!asJson)
     out("./kipory is this command now: ./kipory <command> from here on");
-  await summary();
+  const extra = paired ? { paired } : {};
+  // A key at an organization: no project yet (a fresh pairing) or several,
+  // and none chosen — its grant and what to do next, instead of a summary.
+  const g = ok(await api("GET", "/v1/grant"), "GET /v1/grant");
+  const projects = g?.projects ?? [];
+  if (
+    env("KIPORY_PROJECT_ID") === undefined &&
+    g?.node?.kind !== "project" &&
+    projects.length !== 1
+  ) {
+    if (asJson)
+      out(
+        JSON.stringify(
+          {
+            node: g?.node,
+            role: g?.role,
+            projects: projects.map((p) => ({
+              id: p.id,
+              slug: p.slug,
+              name: p.name,
+            })),
+            ...extra,
+          },
+          null,
+          2,
+        ),
+      );
+    else if (projects.length === 0) {
+      out(
+        `no project yet: the key is ${g?.role ?? "a key"} on organization "${g?.node?.name}" (${g?.node?.id})`,
+      );
+      out(
+        `make one: ./kipory new-project --name "<name>" [--slug <slug>]; it writes KIPORY_PROJECT_ID to ${ENV_FILE}`,
+      );
+    } else {
+      out(
+        `the key is ${g?.role ?? "a key"} on organization "${g?.node?.name}" (${g?.node?.id}) and reaches ${projects.length} projects:`,
+      );
+      for (const p of projects)
+        out(
+          `  ${p.name ?? p.slug ?? p.id}  ${p.id}${p.slug ? `  ${p.slug}` : ""}`,
+        );
+      out(
+        `choose one: set KIPORY_PROJECT_ID=<id> in ${ENV_FILE}, then ./kipory connect; or make a new one with ./kipory new-project --name "<name>"`,
+      );
+    }
+  } else await summary(extra);
   if (!asJson) for (const line of freshness()) out(line);
+};
+
+/**
+ * `NAME=value` set or replaced in dotenv text; `undefined` removes the line.
+ * Every other line is kept, and the text's own line ending (`\r\n` or `\n`).
+ */
+const withEnvLines = (text, vars) => {
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  const left = new Map(Object.entries(vars));
+  const lines = [];
+  for (const raw of text === ""
+    ? []
+    : text.replace(/\r?\n$/, "").split(/\r?\n/)) {
+    const m = /^\s*(?:export\s+)?([A-Z0-9_]+)\s*=/.exec(raw);
+    if (m && left.has(m[1])) {
+      const value = left.get(m[1]);
+      left.delete(m[1]);
+      if (value !== undefined) lines.push(`${m[1]}=${value}`);
+      continue;
+    }
+    // A second line for a name already set: dropped, so one value wins.
+    if (m && m[1] in vars) continue;
+    lines.push(raw);
+  }
+  for (const [name, value] of left)
+    if (value !== undefined) lines.push(`${name}=${value}`);
+  return `${lines.join(eol)}${eol}`;
+};
+
+/** A value a dotenv text sets for a name, or undefined. */
+const envValueIn = (text, name) => {
+  let found;
+  for (const raw of text.split(/\r?\n/)) {
+    const m = /^\s*(?:export\s+)?([A-Z0-9_]+)\s*=\s*(.*?)\s*$/.exec(raw);
+    if (m && m[1] === name) found = m[2].replace(/^(['"])(.*)\1$/, "$2");
+  }
+  return found;
+};
+
+/** `git <args>` in a folder: its exit status, or undefined when git cannot run. */
+const git = (cwd, args) => {
+  const r = spawnSync("git", args, { cwd, stdio: "ignore" });
+  return r.error ? undefined : r.status;
+};
+
+/**
+ * Where the env file's text really lives, and whether it can be written there,
+ * asked before anything is traded: a symlink is followed to its target (made
+ * if missing), so the link stays a link. Throws a usage error naming what to
+ * fix; nothing has been spent yet.
+ */
+const envTarget = (after = "") => {
+  const file = resolve(ENV_FILE);
+  let real = file;
+  if (existsSync(file)) real = realpathSync(file);
+  else {
+    let link;
+    try {
+      link = lstatSync(file).isSymbolicLink() ? readlinkSync(file) : undefined;
+    } catch {
+      link = undefined;
+    }
+    if (link !== undefined) real = resolve(dirname(file), link);
+  }
+  const dir = dirname(real);
+  if (existsSync(real) && statSync(real).isDirectory())
+    throw usage(
+      `${ENV_FILE} is a folder, not a file: pass --env <file>${after}`,
+    );
+  if (!existsSync(dir))
+    throw usage(
+      `${ENV_FILE}: its folder ${dir} does not exist; make it or pass --env <file>${after}`,
+    );
+  try {
+    accessSync(dir, fsConstants.W_OK);
+    if (existsSync(real)) accessSync(real, fsConstants.W_OK);
+  } catch {
+    throw usage(
+      `${ENV_FILE} cannot be written here (${existsSync(real) ? real : dir} is not writable); fix that or pass --env <file>${after}`,
+    );
+  }
+  return { file, real, existed: existsSync(real) };
+};
+
+/** `git <args>` in a folder: its trimmed output, or undefined when it fails or git cannot run. */
+const gitOut = (cwd, args) => {
+  const r = spawnSync("git", args, {
+    cwd,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  });
+  return r.error || r.status !== 0 ? undefined : String(r.stdout).trim();
+};
+
+/**
+ * One path kept out of git. Inside a repository: a file git already tracks is
+ * refused (the key would be committed); one git does not ignore yet is added
+ * to the .gitignore beside it. Answers what it did.
+ */
+const keepPathOutOfGit = (path) => {
+  const dir = dirname(path);
+  if (git(dir, ["ls-files", "--error-unmatch", "--", basename(path)]) === 0)
+    throw usage(
+      `${ENV_FILE} is tracked by git${path === resolve(ENV_FILE) ? "" : ` (as ${path})`}, so the key would be committed with it. Stop tracking it first (git rm --cached ${basename(path)}, then commit), or pass --env <file> outside git. Nothing was traded: the code still works`,
+    );
+  if (
+    git(dir, ["check-ignore", "-q", "--no-index", "--", basename(path)]) === 0
+  )
+    return "ignored";
+  const ignore = join(dir, ".gitignore");
+  const text = existsSync(ignore) ? readFileSync(ignore, "utf8") : "";
+  const eol = text.includes("\r\n") ? "\r\n" : "\n";
+  try {
+    writeFileSync(
+      ignore,
+      `${text}${text === "" || text.endsWith("\n") ? "" : eol}/${basename(path)}${eol}`,
+    );
+  } catch (err) {
+    throw usage(
+      `${ignore} cannot be written (${err.code ?? err.message}), and ${ENV_FILE} must be listed there before a key goes in it: fix that, or add it yourself. Nothing was traded: the code still works`,
+    );
+  }
+  return "added";
+};
+
+/**
+ * The env file kept out of git, asked before anything is traded. A symlinked
+ * env file has two names git could commit: the link's own, and its target's
+ * when the target lies in the same repository; both are kept out. Outside a
+ * repository nothing is written; when git cannot run at all, that is said, so
+ * the person checks it by hand. Answers what it did: `added` (with the names
+ * added), `ignored`, `not-a-repository` or `git-not-found`.
+ */
+const keepOutOfGit = (target) => {
+  const linkDir = dirname(target.file);
+  const inside = git(linkDir, ["rev-parse", "--is-inside-work-tree"]);
+  if (inside === undefined) return { gitignore: "git-not-found", added: [] };
+  const paths = [];
+  if (inside === 0) paths.push(target.file);
+  if (target.real !== target.file) {
+    const top = (d) =>
+      existsSync(d) ? gitOut(d, ["rev-parse", "--show-toplevel"]) : undefined;
+    const realTop = top(dirname(target.real));
+    if (realTop !== undefined && (inside !== 0 || realTop === top(linkDir)))
+      paths.push(target.real);
+  }
+  if (paths.length === 0) return { gitignore: "not-a-repository", added: [] };
+  const added = paths.filter((p) => keepPathOutOfGit(p) === "added");
+  return {
+    gitignore: added.length > 0 ? "added" : "ignored",
+    added: added.map((p) => relative(process.cwd(), p) || basename(p)),
+  };
+};
+
+/** The names of Kipory variables set in this shell, which win over the env file. */
+const shellOverrides = () =>
+  ["KIPORY_API_KEY", "KIPORY_BASE_URL", "KIPORY_PROJECT_ID"].filter(
+    (n) => process.env[n] !== undefined && process.env[n] !== "",
+  );
+
+const shellWarning = (names) =>
+  names.length === 0
+    ? undefined
+    : `${names.join(", ")} ${names.length === 1 ? "is" : "are"} set in this shell's environment and ${names.length === 1 ? "wins" : "win"} over ${ENV_FILE} for every later command: unset ${names.length === 1 ? "it" : "them"} (unset ${names.join(" ")})`;
+
+/** An http(s) address with nothing after its path, without its trailing slashes; else undefined. */
+const apiAddress = (raw) => {
+  let u;
+  try {
+    u = new URL(String(raw).trim());
+  } catch {
+    return undefined;
+  }
+  if (u.protocol !== "http:" && u.protocol !== "https:") return undefined;
+  if (
+    u.search !== "" ||
+    u.hash !== "" ||
+    u.username !== "" ||
+    u.password !== ""
+  )
+    return undefined;
+  return `${u.origin}${u.pathname.replace(/\/+$/, "")}`;
+};
+
+/**
+ * `connect --pair <CODE> --base <url>`: trade the one-time code the person's
+ * prompt holds for an owner key on their organization, and keep it in .env.
+ * Everything that could stop the write is asked first, so a code is never
+ * spent on a key that cannot be kept. The key is written, never printed. A
+ * project id from an earlier key is removed: it belongs to that key.
+ */
+const pair = async () => {
+  const code = flags.get("pair");
+  const base = flags.get("base");
+  if (typeof code !== "string" || code.trim() === "")
+    throw usage(
+      "connect --pair <CODE>: the code from the prompt, e.g. --pair 7KQM-4XPA",
+    );
+  if (typeof base !== "string" || base.trim() === "")
+    throw usage(
+      "connect --pair needs --base <url>: the api address the prompt gives",
+    );
+  const root = apiAddress(base);
+  if (root === undefined)
+    throw usage(
+      `--base ${base} is not an api address: give the http(s) address the prompt shows, e.g. --base https://api.example.com`,
+    );
+  // The characters the api takes in a key's name; anything else becomes a space.
+  const agent =
+    (typeof flags.get("agent") === "string" ? flags.get("agent") : "")
+      .replace(/[^A-Za-z0-9 ._()-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 60)
+      .trim() || "Coding agent";
+
+  const target = envTarget(". Nothing was traded: the code still works");
+  const outOfGit = keepOutOfGit(target);
+  const ignore = outOfGit.gitignore;
+  const gitMissing =
+    ignore === "git-not-found"
+      ? `git not found: check ${ENV_FILE} stays out of version control`
+      : undefined;
+
+  // `manual`: a redirect is an answer, not followed — a POST carrying the
+  // code is never re-sent to wherever a wrong address points.
+  const res = await request(`${root}/v1/agent-pairings/redeem`, {
+    method: "POST",
+    body: JSON.stringify({ code: code.trim(), agent }),
+    redirect: "manual",
+  });
+  if (res.status >= 300 && res.status < 400)
+    throw usage(
+      `${root} answered ${res.status}${res.headers.location ? ` (a redirect to ${res.headers.location})` : " (a redirect)"}: --base is not the Kipory api address; give the exact address the prompt shows. Nothing was traded: the code still works`,
+    );
+  if (res.status === 404 && res.json?.code === "ONE_TIME_CODE_INVALID")
+    throw refused(
+      'this code cannot be used: it is unknown, already used, or older than 15 minutes. Ask the person to press "Start with your agent" in the Kipory app again and give you the new prompt; never retry the same code',
+    );
+  if (res.status === 404)
+    throw usage(
+      `${root} has no pairing route (404 ${res.json?.code ?? "without a Kipory refusal"}): --base is not the Kipory api address; give the exact address the prompt shows. Nothing was traded: the code still works`,
+    );
+  const j = ok(res, "trading the code");
+  if (typeof j?.apiKey !== "string")
+    throw usage(
+      `trading the code: ${root} answered ${res.status} without a key — is --base the Kipory api address the prompt shows?`,
+    );
+
+  // The server's own address wins: it is where the key works.
+  const served = apiAddress(j.baseUrl ?? "");
+  const kept = served ?? root;
+  const day = new Date().toISOString().slice(0, 10);
+  const keyName = `${agent} · paired ${day}`;
+
+  const tmp = `${target.real}.${process.pid}.kipory.tmp`;
+  let replaced = false;
+  try {
+    const before = existsSync(target.real)
+      ? readFileSync(target.real, "utf8")
+      : "";
+    replaced = envValueIn(before, "KIPORY_API_KEY") !== undefined;
+    const after = withEnvLines(before, {
+      KIPORY_BASE_URL: kept,
+      KIPORY_API_KEY: j.apiKey,
+      KIPORY_PROJECT_ID: undefined,
+    });
+    writeFileSync(tmp, after, { mode: 0o600 });
+    chmodSync(tmp, 0o600);
+    renameSync(tmp, target.real);
+  } catch (err) {
+    rmSync(tmp, { force: true });
+    throw refused(
+      `the key was made but could not be written to ${ENV_FILE} (${err.code ?? err.message}). Ask the person to revoke it on the Keys page of the Kipory app — it is named "${keyName}" — then fix the file and ask them for a new code`,
+    );
+  }
+
+  BASE = kept;
+  KEY = j.apiKey;
+  delete dotEnv.KIPORY_PROJECT_ID;
+  grantCache = undefined;
+  const warning = shellWarning(shellOverrides());
+  const result = {
+    organization: { id: j.nodeId, name: j.organizationName },
+    envFile: ENV_FILE,
+    keyName,
+    replacedKey: replaced,
+    baseUrl: kept,
+    ...(served !== undefined && served !== root
+      ? { baseUrlFromServer: true, baseUrlGiven: root }
+      : {}),
+    gitignore: ignore,
+    ...(gitMissing ? { gitWarning: gitMissing } : {}),
+    ...(warning ? { warning } : {}),
+  };
+  if (!asJson) {
+    out(
+      `paired: an owner key on organization "${j.organizationName}" (${j.nodeId}) is in ${ENV_FILE} as KIPORY_API_KEY${replaced ? ", replacing the key that was there" : ""}, beside KIPORY_BASE_URL; it is named "${keyName}" on the Keys page${ignore === "added" ? `; ${outOfGit.added.join(" and ")} added to .gitignore` : ""}`,
+    );
+    if (gitMissing) out(`warning: ${gitMissing}`);
+    if (result.baseUrlFromServer)
+      out(
+        `note: the server names its api ${kept}, not ${root}: ${ENV_FILE} holds the server's`,
+      );
+    if (warning) out(`warning: ${warning}`);
+  }
+  return result;
+};
+
+// ── new-project ─────────────────────────────────────────────────────────────
+
+/**
+ * A slug from a name: lowercase letters, digits and single hyphens, starting
+ * with a letter. Accents fold away ("Crème brûlée" → `creme-brulee`). A name
+ * with no Latin letter or digit at all gets `project-` and six random letters,
+ * never one fixed slug that the first such name would take for everyone.
+ */
+const slugOf = (name) => {
+  let s = name
+    .normalize("NFKD")
+    .replace(/\p{M}+/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  if (s === "")
+    return `project-${Array.from({ length: 6 }, () => "abcdefghijklmnopqrstuvwxyz"[randomInt(26)]).join("")}`;
+  if (!/^[a-z]/.test(s)) s = `p-${s}`;
+  s = s.slice(0, 40).replace(/-+$/, "");
+  return s.length >= 3 ? s : `${s}-project`;
+};
+
+/** Whether a 422 from POST /v1/projects is about the slug (its message or an issue names it). */
+const aboutSlug = (j) =>
+  /\bslug\b/i.test(
+    `${j?.message ?? ""} ${JSON.stringify(j?.details?.issues ?? [])}`,
+  );
+
+/**
+ * `new-project --name <name> [--slug <slug>]`: create a project under the
+ * organization the key acts on (an owner key, as `connect --pair` writes),
+ * and write its id to the env file as KIPORY_PROJECT_ID. Never prints the key.
+ */
+const newProject = async () => {
+  const name = flags.get("name");
+  if (typeof name !== "string" || name.trim() === "")
+    throw usage('new-project --name "<name>" [--slug <slug>]');
+  const slug =
+    typeof flags.get("slug") === "string" && flags.get("slug").trim() !== ""
+      ? flags.get("slug").trim().toLowerCase()
+      : slugOf(name.trim());
+  const target = envTarget();
+  const g = ok(await api("GET", "/v1/grant"), "GET /v1/grant");
+  if (g?.node?.kind !== "organization")
+    throw usage(
+      `new-project needs a key on an organization; this key acts on ${g?.node?.kind ?? "a node"} "${g?.node?.name ?? ""}" (${g?.node?.id ?? "?"}). Pair again from the Kipory app for an organization key`,
+    );
+  const res = await api("POST", "/v1/projects", {
+    name: name.trim(),
+    slug,
+    parentNodeId: g.node.id,
+  });
+  if (res.status === 409 && res.json?.code === "PROJECT_ADDRESS_TAKEN")
+    throw refused(
+      `${refusal(res)} — choose another with --slug <slug> (3–40 lowercase letters, digits and single hyphens)`,
+    );
+  if (res.status === 422)
+    throw refused(
+      aboutSlug(res.json)
+        ? `${refusal(res)} — give --slug <slug>: 3–40 lowercase letters, digits and single hyphens, starting with a letter`
+        : refusal(res),
+    );
+  const p = ok(res, "creating the project");
+  const before = target.existed ? readFileSync(target.real, "utf8") : "";
+  const previous = envValueIn(before, "KIPORY_PROJECT_ID");
+  const tmp = `${target.real}.${process.pid}.kipory.tmp`;
+  try {
+    writeFileSync(tmp, withEnvLines(before, { KIPORY_PROJECT_ID: p.id }), {
+      mode: 0o600,
+    });
+    chmodSync(tmp, 0o600);
+    renameSync(tmp, target.real);
+  } catch (err) {
+    rmSync(tmp, { force: true });
+    throw refused(
+      `project "${p.name}" (${p.id}) was created, but ${ENV_FILE} could not be written (${err.code ?? err.message}): set KIPORY_PROJECT_ID=${p.id} in it yourself`,
+    );
+  }
+  const shell =
+    process.env.KIPORY_PROJECT_ID !== undefined &&
+    process.env.KIPORY_PROJECT_ID !== p.id
+      ? shellWarning(["KIPORY_PROJECT_ID"])
+      : undefined;
+  if (asJson)
+    return out(
+      JSON.stringify(
+        {
+          id: p.id,
+          slug: p.slug,
+          name: p.name,
+          envFile: ENV_FILE,
+          ...(previous !== undefined && previous !== p.id
+            ? { replacedProjectId: previous }
+            : {}),
+          ...(shell ? { warning: shell } : {}),
+        },
+        null,
+        2,
+      ),
+    );
+  out(
+    `project "${p.name}" (${p.id}) created at ${p.slug}; KIPORY_PROJECT_ID=${p.id} is in ${ENV_FILE}${previous !== undefined && previous !== p.id ? `, replacing ${previous}` : ""}: ./kipory connect to see it`,
+  );
+  if (shell) out(`warning: ${shell}`);
 };
 
 // ── freshness ───────────────────────────────────────────────────────────────
@@ -3068,7 +3550,7 @@ const report = async (json) => {
 
 // ── summary ─────────────────────────────────────────────────────────────────
 
-const summary = async () => {
+const summary = async (extra = {}) => {
   const g = await grant();
   const s = ok(
     await api(
@@ -3078,7 +3560,9 @@ const summary = async () => {
     "reading the summary",
   );
   if (asJson)
-    out(JSON.stringify({ host: g.host, role: g.role, ...s }, null, 2));
+    out(
+      JSON.stringify({ host: g.host, role: g.role, ...s, ...extra }, null, 2),
+    );
   else {
     out(
       `project ${g.id}  version ${s.version}  host ${g.host ?? "(none)"}${g.role ? `  role ${g.role}` : ""}`,
@@ -3219,7 +3703,8 @@ const COMMAND_FLAGS = {
   preview: ["as", "input", "apply", "fan-out-cap", "schedule"],
   summary: [],
   pull: ["plain", "defaults", "fingerprints"],
-  connect: [],
+  connect: ["pair", "base", "agent"],
+  "new-project": ["name", "slug"],
   report: [],
   docs: ["more", "full"],
   find: ["report"],
@@ -3289,6 +3774,8 @@ const main = async () => {
       return services(rest[0]);
     case "connect":
       return connect();
+    case "new-project":
+      return newProject();
     case "report":
       return report(rest[0]);
     case "summary":

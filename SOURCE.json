@@ -1,7 +1,8 @@
 {
-  "source": "0dab78ed1c8fdb25c2edbcf2e5caef494e52d441",
+  "source": "abb560690c4d93b56e413a8e7ff04d84ff2263bb",
   "since": "2026-08-21",
   "history": [
+    {"sha":"abb560690c4d","skills":"A person starts a project with their own coding agent: one prompt with a one-time code installs Kipory's agent skills and gives the agent an organization owner key nobody sees (#3867)"},
     {"sha":"0dab78ed1c8f","skills":"The planner warns of a flow's value read off each item and of a mapped list that may be one item, and the guide says how a list takes ?cursor=, how a date input is checked and when a write needs serialize (#3860)"},
     {"sha":"113fc3a58c72"},
     {"sha":"1686deb70e1c","skills":"The app wears BMS Studio's design, and the flow board is one outline whose steps open as lines in words, save for the whole page, and move, add and duplicate in place (#3848)"},
@@ -1000,7 +1001,6 @@
     {"sha":"2f1497691423"},
     {"sha":"b1b96b4ebcad"},
     {"sha":"e0e62321c968"},
-    {"sha":"a4507c06640b"},
-    {"sha":"28c5edcbc2cd"}
+    {"sha":"a4507c06640b"}
   ]
 }

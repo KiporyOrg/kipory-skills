@@ -6,6 +6,10 @@ Read this when the short sequence in `SKILL.md` is not enough: what each first c
 
 the project's **Keys** page in the operator UI → **New key**, with the role the work needs (viewer unless they pick one; previewing or testing a flow needs admin) and an expiry. The plaintext is shown once, with the project's id beside it; the id is also on the project's **Settings** page. **Never ask the human to paste the key into a file you will write, a commit, or a log line.** Read it from the environment.
 
+## A one-time code instead of a key
+
+The person may give you a prompt from the app's **Start with your agent** instead: it holds a one-time code (works once, for 15 minutes). `kipory connect --pair <CODE> --base <url> --agent "<what you are>"` trades it at `POST /v1/agent-pairings/redeem`, which takes no credential, for an `owner` key on their organization that never expires. Before trading it checks it can write `.env` and keep it out of git (inside a repository, a `.env` git tracks is refused), so a failed write never spends the code. It writes `KIPORY_BASE_URL` and `KIPORY_API_KEY` at mode 600 and prints neither the key nor any other value. An unknown, used or expired code is one 404 `ONE_TIME_CODE_INVALID`: ask for a new prompt, never retry. Any other 404 or a redirect means `--base` is not the api address. The key starts with no project: `kipory new-project --name "<name>"` creates one (`POST /v1/projects` with `parentNodeId`) and writes `KIPORY_PROJECT_ID`; when it reaches several, `connect` lists them to choose from.
+
 ## The sequence, step by step
 
 **1. Prove the deployment is there.** `GET /health` → 200 (`sha` is the build's commit, or null). Then run `node <this skill's directory>/scripts/sync.mjs` with `KIPORY_BASE_URL` and `KIPORY_API_KEY` set: it compares these skills with what the deployment serves, prints what the platform tells your project (`notices`), and says on its `document` line whether the deployment reads the document format these skills write. Where it says a layer differs, **the deployment wins**. `references/session-start.md` explains every line.

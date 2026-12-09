@@ -2,6 +2,24 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261209.120743 — 2026-12-09
+
+Synced from the Kipory monorepo at `abb560690`.
+
+Routes added: `GET /v1/agent-pairings/{id}`, `POST /v1/agent-pairings/`, `POST /v1/agent-pairings/redeem`.
+
+- changed: `README.md`
+- changed: `skills/kipory-build/references/quickstart-document.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/api/nodes-and-organizations.md`
+- changed: `skills/kipory-connect/references/api/routes-a-key-cannot-call.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/limits.md`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/turn-zero.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+
 ## 1.20261209.82209 — 2026-12-09
 
 Synced from the Kipory monorepo at `0dab78ed1`.

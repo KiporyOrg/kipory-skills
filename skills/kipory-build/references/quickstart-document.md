@@ -4,7 +4,7 @@ A bigger worked project than the primer's (`kipory-connect`): an invented fruit-
 
 ## The loop
 
-Write the document (a `.json` file, or a `.mjs` script that prints it, as most builds do), then use the `kipory` command `kipory-connect` ships: `node .claude/skills/kipory-connect/scripts/kipory.mjs <command>`, written in full in every shell call and `kipory <command>` below.
+Write the document (a `.json` file, or a `.mjs` script that prints it, as most builds do), then use the `kipory` command `kipory-connect` ships: `node <kipory-connect's folder>/scripts/kipory.mjs <command>` (`.claude/skills/kipory-connect` for a copy in the project, under `~/.claude/plugins/cache/kipory-skills/` for the Claude Code plugin), written in full in every shell call and `kipory <command>` below.
 
 ```
 kipory plan app.mjs       plan it: "plan ok <planId>", or one line per error with its path

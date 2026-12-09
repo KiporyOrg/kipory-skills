@@ -1,6 +1,6 @@
 ---
 name: kipory-connect
-description: Start here for any work on a Kipory project — the primer that holds what a build needs before its first plan, in one read - the project document's format with a complete example, the rules that keep a plan from being refused, every function in one line, the most used with each setting's shape, and the `kipory` command that ships a document and checks it as test users in single calls. Load it and, in the same turn, run its first call from the folder holding `.env`, `node .claude/skills/kipory-connect/scripts/kipory.mjs connect`. Use at the beginning of any work on a Kipory project, when the user hands over a base URL and an API key, when a call returns 401, 403 or 404 and the cause is unclear, or when you need to know which id, host or role a call wants. Every other kipory skill is a deeper reference this page points to.
+description: Start here for any work on a Kipory project — the primer that holds what a build needs before its first plan, in one read - the project document's format with a complete example, the rules that keep a plan from being refused, every function in one line, the most used with each setting's shape, and the `kipory` command that ships a document and checks it as test users in single calls. Load it and, in the same turn, run its first call from the folder holding `.env`, `node <skill folder>/scripts/kipory.mjs connect`. Use at the beginning of any work on a Kipory project, when the user hands over a base URL and an API key or a one-time code, when a call returns 401, 403 or 404 and the cause is unclear, or when you need to know which id, host or role a call wants. Every other kipory skill is a deeper reference this page points to.
 license: MIT
 ---
 
@@ -15,14 +15,15 @@ license: MIT
 
 A product's backend on Kipory is a **project**, and a project is not code: its types, tables, flows, HTTP endpoints and schedules are configuration, written as one **project document** (YAML or JSON), planned, then applied. **Plan first.** This page holds what a first document needs; open a reference only for what a refusal or a failed check names.
 
-**Two hosts.** The design API answers on the api host, with your API key; the product's endpoints on the project's host (`baseUrl` on `GET /v1/grant`) with a person's session. `.env` holds `KIPORY_BASE_URL`, `KIPORY_API_KEY` and `KIPORY_PROJECT_ID`; never print the key or keep it in a file. **The key's role** (`connect` prints it; `GET /v1/grant` `role`): `editor` authors; removing (`delete: true`, a `DELETE`) and a preview need `admin` (`DOCUMENT_DELETE_FORBIDDEN`, `403 requiredRole`).
+**Two hosts.** The design API answers on the api host, with your API key; the product's endpoints on the project's host (`baseUrl` on `GET /v1/grant`) with a person's session. `.env` holds `KIPORY_BASE_URL`, `KIPORY_API_KEY` and `KIPORY_PROJECT_ID`; never print the key or write it anywhere but `.env`. **The key's role** (`connect` prints it; `GET /v1/grant` `role`): `editor` authors; removing (`delete: true`, a `DELETE`) and a preview need `admin` (`DOCUMENT_DELETE_FORBIDDEN`, `403 requiredRole`).
 
 ## The `kipory` command
 
-`scripts/kipory.mjs` does the plumbing: write no HTTP client of your own. From the folder holding `.env`, the first call is `node .claude/skills/kipory-connect/scripts/kipory.mjs connect`; every later one is `./kipory <command>`, which it writes. Edit files with your edit tool, not `sed -i` (macOS). Below: `kipory <command>`.
+`scripts/kipory.mjs` does the plumbing: write no HTTP client of your own. From the folder holding `.env`, the first call is `node <skill folder>/scripts/kipory.mjs connect`; every later one is `./kipory <command>`, which it writes. Edit with your edit tool, not `sed -i`.
 
 ```
 kipory connect                          first call: writes ./kipory, proves the key, names host, role, a line per element, flags stale skills
+kipory connect --pair CODE --base URL   app code → .env; new-project --name N
 kipory summary                          what the project holds, again
 kipory pull                             the project now → project.kipory.yaml, with its read: edit, ship
 kipory ship app.mjs --check checks.json plan, apply when clean, then run every check: the whole loop in one call
@@ -37,7 +38,7 @@ kipory services [<slug>]                each service's account and price; a slug
 kipory docs record query cursor         the best-matching section of the deeper skills
 ```
 
-**app.mjs** prints the document as JSON; a `.json` or `.yaml` file works too. Exit 1: refused or a check failed, 2: usage; `--json` prints the raw answer. A plan counts rows; a flow step is one.
+**app.mjs** prints the document as JSON; a `.json` or `.yaml` file works too. Exit 1: refused or a check failed, 2: usage; `--json` prints the raw answer.
 
 **A plan never undoes someone else's edit unseen.** Each file is bound to its read (its `basedOn`, else its last apply's); an element changed since is `moved`, refusing the plan with each field's old and new value. Take those in (or keep yours), then run the `--seen <version>` line it prints. With no read, a file plans only on an empty project, else `422 VALIDATION_FAILED` on `basedOn`: `kipory pull` first, or the `--seen` line it prints. Limits: an element added under a taken name updates it.
 

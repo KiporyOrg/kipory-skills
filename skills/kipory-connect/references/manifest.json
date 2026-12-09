@@ -34,7 +34,7 @@
       "page": "kipory-build/references/packs/flows-and-actions.md"
     },
     "limits": {
-      "hash": "ccc91625b01d",
+      "hash": "63ca26545c89",
       "page": "kipory-connect/references/packs/limits.md"
     },
     "planning-protocol": {
@@ -765,6 +765,9 @@
     "GET /v1/activity/stream": {
       "hash": "d30f58dc217c",
       "page": "kipory-diagnose/references/api/runs.md"
+    },
+    "GET /v1/agent-pairings/{id}": {
+      "hash": "2af23a960bbe"
     },
     "GET /v1/ai-calls/": {
       "hash": "16b722ea802c",
@@ -1644,6 +1647,13 @@
     "POST /v1/_ui/admin/records/{id}/reprocess": {
       "hash": "23fc65a3aee7"
     },
+    "POST /v1/agent-pairings/": {
+      "hash": "2bae6b11306d"
+    },
+    "POST /v1/agent-pairings/redeem": {
+      "hash": "1e06d8216ffe",
+      "page": "kipory-connect/references/api/nodes-and-organizations.md"
+    },
     "POST /v1/api-endpoints/": {
       "hash": "6d48bac821f2",
       "page": "kipory-expose/references/api/api-endpoints.md"
@@ -2055,7 +2065,7 @@
   },
   "codes": {
     "refusal-codes": {
-      "hash": "1a46b29c2e64",
+      "hash": "f74907a5cef7",
       "page": "kipory-connect/references/refusal-codes.md"
     }
   }
