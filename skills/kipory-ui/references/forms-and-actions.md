@@ -226,4 +226,4 @@ A `button`, a menu entry, a row action and a form's `then` run a list of actions
 
 `confirm:` on a button or an entry asks before anything runs; its yes button carries the pressed control's label, in the danger tone for a `danger` control or a `DELETE` call. After a successful `call`, every read of the page runs again. A `call` passes every required input of its endpoint in `with:`; a stream or subscribe endpoint cannot be called: a stream is run by a `live` component (`components.md`). There is no script: nothing else runs on a page.
 
-**Refusals reach the visitor.** A `403` from an endpoint is shown as the refusal; nothing hides a control by role unless the page's own `show:` says so. A `401` mid-visit sends the visitor to sign in and back.
+**Refusals reach the visitor.** A `403` from an endpoint is shown as the refusal; nothing hides a control by role unless the page's own `show:` says so. A `401 UNAUTHORIZED` from the platform mid-visit sends the visitor to sign in and back; a flow's own refusal shows its own message.

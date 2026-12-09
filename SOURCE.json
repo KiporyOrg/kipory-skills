@@ -1,7 +1,8 @@
 {
-  "source": "abb560690c4d93b56e413a8e7ff04d84ff2263bb",
+  "source": "e82d4963adbd481971be2006012be6a7acfa2a33",
   "since": "2026-08-21",
   "history": [
+    {"sha":"e82d4963adbd","skills":"A project's public pages stay public with signed-in forms on them, and a signed-out visitor always reaches what anyone may use (#3866)"},
     {"sha":"abb560690c4d","skills":"A person starts a project with their own coding agent: one prompt with a one-time code installs Kipory's agent skills and gives the agent an organization owner key nobody sees (#3867)"},
     {"sha":"0dab78ed1c8f","skills":"The planner warns of a flow's value read off each item and of a mapped list that may be one item, and the guide says how a list takes ?cursor=, how a date input is checked and when a write needs serialize (#3860)"},
     {"sha":"113fc3a58c72"},
@@ -1000,7 +1001,6 @@
     {"sha":"df56e96b2b67"},
     {"sha":"2f1497691423"},
     {"sha":"b1b96b4ebcad"},
-    {"sha":"e0e62321c968"},
-    {"sha":"a4507c06640b"}
+    {"sha":"e0e62321c968"}
   ]
 }

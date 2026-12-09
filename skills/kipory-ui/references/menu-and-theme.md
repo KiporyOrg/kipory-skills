@@ -8,15 +8,15 @@ Each example is a whole `ui` section for the worked model (`SKILL.md`), with its
 
 Every page is drawn inside one shell: the project's name, the menu, and an account corner with the signed-in person's name, picture and sign-out. The account corner is not configurable. On a narrow screen the menu collapses and every layout stacks.
 
-| Setting  | Means                                                                                                                   |
-| -------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `name`   | the name in the shell and on the sign-in page; default: the project's name                                              |
-| `home`   | the page served at `/`, one whose path has no `{…}`; default: the first such page in the menu, else the first such page |
-| `layout` | where the menu sits: `side` (the default) or `top`                                                                      |
-| `data`   | endpoint reads made once per visit, by key; only a menu item's `show` reads them                                        |
-| `menu`   | the menu; default: every page whose path needs no id, in the order they are written                                     |
-| `theme`  | the look, below                                                                                                         |
-| `pages`  | the pages by key; absent or empty, the platform derives them (`default-ui.md`)                                          |
+| Setting  | Means                                                                                                                                                                                                                                                                                        |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`   | the name in the shell and on the sign-in page; default: the project's name                                                                                                                                                                                                                   |
+| `home`   | the page served at `/`, one whose path has no `{…}`; default: the first such page in the menu, else the first such page. When it needs sign-in, a signed-out visitor at `/` is sent to the first public page whose path has no `{…}` instead (the menu's first, else any; never a foot page) |
+| `layout` | where the menu sits: `side` (the default) or `top`                                                                                                                                                                                                                                           |
+| `data`   | endpoint reads made once per visit, by key; only a menu item's `show` reads them                                                                                                                                                                                                             |
+| `menu`   | the menu; default: every page whose path needs no id, in the order they are written                                                                                                                                                                                                          |
+| `theme`  | the look, below                                                                                                                                                                                                                                                                              |
+| `pages`  | the pages by key; absent or empty, the platform derives them (`default-ui.md`)                                                                                                                                                                                                               |
 
 With no `pages` written, `home` and `menu` name the derived pages.
 
@@ -132,6 +132,6 @@ The page itself is the platform's: warm paper, dark ink and hairline rules, in a
 | `medium` | 3px                 | 0                               |
 | `large`  | 8px                 | 6px                             |
 
-`font` picks the reading face: `sans` Instrument Sans, `serif` Source Serif 4, `rounded` Nunito, `mono` IBM Plex Mono. Figures, amounts, dates and ids are always IBM Plex Mono, and column heads, card titles and fact labels are its capitals. The fonts are served by the platform, and a page loads nothing from anyone else. There is no logo, no custom CSS and no other colour to set. The sign-in page follows the theme too.
+`font` picks the reading face: `sans` Instrument Sans, `serif` Source Serif 4, `rounded` Nunito, `mono` IBM Plex Mono. Figures, amounts, dates and ids are always IBM Plex Mono, and column heads, card titles and fact labels are its capitals. The fonts are served by the platform. The one thing a page shows from another site is an `https` picture a record names, shown from its own site (sign-in-and-sharing.md). There is no logo, no custom CSS and no other colour to set. The sign-in page follows the theme too.
 
 A colour written as `#fff` or `orange` is refused naming the setting (`UI_VALUE_INVALID`); write all six digits, in quotes, since `#` starts a YAML comment.

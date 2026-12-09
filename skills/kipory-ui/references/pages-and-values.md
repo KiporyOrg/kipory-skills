@@ -7,17 +7,17 @@ The worked model is Reading club, in `SKILL.md`. Every example here plans clean 
 
 ## A page
 
-| Setting       | Kind                    | Means                                                                                     |
-| ------------- | ----------------------- | ----------------------------------------------------------------------------------------- |
-| `path`        | text, required          | the page's address, with `{name}` parameters: `/books/{bookId}`                           |
-| `title`       | word                    | the page's title, also its title in the browser and in a link preview                     |
-| `description` | word                    | the preview text of a public page                                                         |
-| `access`      | `public` or `signed-in` | default `signed-in`; a public page needs no sign-in and reads only `auth: none` endpoints |
-| `data`        | reads by key            | endpoint reads; each answer is readable by its key                                        |
-| `state`       | values by key           | page values with their starting value; `search`, `filter` and `set` change them           |
-| `dialogs`     | dialogs by key          | `{ title, body }`, opened by an `open` action                                             |
-| `actions`     | buttons and menus       | the page's header buttons, right of its title                                             |
-| `body`        | components, required    | what the page shows, in order                                                             |
+| Setting       | Kind                    | Means                                                                                                                                                                                               |
+| ------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `path`        | text, required          | the page's address, with `{name}` parameters: `/books/{bookId}`                                                                                                                                     |
+| `title`       | word                    | the page's title, also its title in the browser and in a link preview                                                                                                                               |
+| `description` | word                    | the preview text of a public page                                                                                                                                                                   |
+| `access`      | `public` or `signed-in` | default `signed-in`; a public page needs no sign-in; its data, `live` streams and public forms' pickers read only `auth: none` endpoints; its signed-in forms and presses ask for sign-in when used |
+| `data`        | reads by key            | endpoint reads; each answer is readable by its key                                                                                                                                                  |
+| `state`       | values by key           | page values with their starting value; `search`, `filter` and `set` change them                                                                                                                     |
+| `dialogs`     | dialogs by key          | `{ title, body }`, opened by an `open` action                                                                                                                                                       |
+| `actions`     | buttons and menus       | the page's header buttons, right of its title                                                                                                                                                       |
+| `body`        | components, required    | what the page shows, in order                                                                                                                                                                       |
 
 A path starts with `/`, names each parameter once as `{name}`, and has no empty, `.` or `..` part and no trailing `/`. Two pages may not share a path once parameter names are erased: `/books/{bookId}` and `/books/{id}` are the same path. A path under `/v1`, `/health`, `/llms`, `/_next`, `/_ui`, `/mcp`, `/.well-known`, `/oauth` or `/hooks` is refused: the platform answers those.
 

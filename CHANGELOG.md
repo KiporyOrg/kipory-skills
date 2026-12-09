@@ -2,6 +2,21 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261209.130103 — 2026-12-09
+
+Synced from the Kipory monorepo at `e82d4963a`.
+
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-ui/SKILL.md`
+- changed: `skills/kipory-ui/references/checks.md`
+- changed: `skills/kipory-ui/references/default-ui.md`
+- changed: `skills/kipory-ui/references/forms-and-actions.md`
+- changed: `skills/kipory-ui/references/menu-and-theme.md`
+- changed: `skills/kipory-ui/references/pages-and-values.md`
+- changed: `skills/kipory-ui/references/sign-in-and-sharing.md`
+
 ## 1.20261209.120743 — 2026-12-09
 
 Synced from the Kipory monorepo at `abb560690`.

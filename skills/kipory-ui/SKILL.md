@@ -128,7 +128,7 @@ There are **no expressions and no `matches`** in pages: paths, templates with fi
 - **Every required input is supplied**: a `data` read and a `call` pass each in `with:`; a `form` supplies it by `with:`, a field's `value`, or a visible field. A page never sends a header input, so an endpoint that requires one is refused wherever a page names it, `with:` included (`UI_INPUT_MISSING`): give the page an endpoint without it.
 - **A `go` passes every parameter of the target's address** (`go: book` needs `with: { bookId: … }`).
 - **A page reads only GET endpoints**: a `data` read and a `pick`'s list name a GET; a write is a `call` or a `form`.
-- **A public page reads only endpoints with `auth: none`**, its pickers' lists too (`references/sign-in-and-sharing.md`).
+- **A public page reads only endpoints with `auth: none`**, its public forms' pickers too; its signed-in forms and presses ask for sign-in when used (`references/sign-in-and-sharing.md`).
 - **`home` names a page whose path has no `{…}`**: nothing fills its parameters there.
 - **Components nest at most four deep**, the page body being the first level. `path`, `query`, `state`, `row` and `result` are not names for a data key, a state key or an `as`.
 - **A subscribe or key-only (`auth: key`) endpoint is never used by a page**: not its data, a picker's list, a button's call or a form's endpoint. A visitor has no key; an endpoint people use is `auth: required`, or `none`. A streaming endpoint is drawn by a `live` component and nowhere else (`references/components.md`).
