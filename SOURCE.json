@@ -1,7 +1,10 @@
 {
-  "source": "112e1b72b750cadb953d08640598fd2a5f5cab01",
+  "source": "e291b29c4001920dc78d4d3cac648d899b1864bb",
   "since": "2026-08-22",
   "history": [
+    {"sha":"e291b29c4001","skills":"System › Tenancy reads every project's spend and says a wallet in debt is in debt; an organization's Projects is a page of its own, and its page titles wear its menu's grey (#3880)"},
+    {"sha":"6de21599de1a"},
+    {"sha":"0e769adec47b"},
     {"sha":"112e1b72b750","skills":"An organization has a page for everything it holds, a project manages its organization's share in place, and System › Tenancy is a table of every customer (#3879)"},
     {"sha":"febcaaa62ece"},
     {"sha":"266f5477f274"},
@@ -998,9 +1001,6 @@
     {"sha":"706cb257e5e2"},
     {"sha":"3cb945d5c7e3"},
     {"sha":"1617a67b4888"},
-    {"sha":"a1da6928c5e5"},
-    {"sha":"9156a20e4e41"},
-    {"sha":"6f6f372c379f"},
-    {"sha":"c8e6d4f8d938"}
+    {"sha":"a1da6928c5e5"}
   ]
 }
