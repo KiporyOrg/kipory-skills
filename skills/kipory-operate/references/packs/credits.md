@@ -15,8 +15,8 @@ These two reads are your own consumption. Prices are read elsewhere: `GET
 tokens, minute or search, and `GET /v1/nodes/{nodeId}/vendor-prices` quotes each paid fetch — a
 scrape, a search, a profile read — in credits per call or per item, with what one item is (`countedAs`: a post returned, a place
 read, a page of search results), the units a charge includes and the fewest it bills. The per-second compute rate and the held-storage rates are not listed
-anywhere a key can read: derive the compute rate from any `function-run` charge on
-`GET /v1/runs/{runId}/spend` (`credits ÷ units`).
+anywhere a key can read: derive the compute rate from a run's compute on
+`GET /v1/runs/{runId}/spend` (`compute.credits ÷ compute.ms`, credits per millisecond, on a run of a second or more).
 
 ## Two gates exist, only one of them is `status` — and only one of them binds a key
 
@@ -205,14 +205,17 @@ deliberate about which credential the question is being asked with.
 | Attribute a machine-driven charge to what caused it | `GET /v1/runs/{runId}/spend`                           |
 | Total one schedule occurrence's billed charges      | the occurrence's `creditCost` on the schedule's `runs` |
 
-`/runs/{runId}/spend` holds every charge the run made in `byStep`, one entry per step by `flowId` and
-`stepKey` — a model call a step makes on a worker included. Each entry's `charges` says what it was charged for, by kind (`function-run` is the
-compute fee, `llm-call` the model), and its `uncharged` counts the operations the platform paid
-for: ⚠️ `credits: 0` is a price only when `uncharged` is 0. `GET /v1/eval-runs/{id}/spend` answers
+`/runs/{runId}/spend` holds every charge the run made. Compute is one line for the whole run,
+`compute { credits, ms, charges }`: the time of its steps, summed and charged once per run attempt.
+Every other charge is in `byStep`, one entry per step by `flowId` and `stepKey` — a model call a
+step makes on a worker included. Each entry's `computeMs` is the step's own share of the run's
+compute time, its `charges` says what else it was charged for, by kind (`llm-call` the model), and
+its `uncharged` counts the operations the platform paid for: ⚠️ `credits: 0` is a price only when
+`uncharged` is 0. `GET /v1/eval-runs/{id}/spend` answers
 the same for an eval run.
 
-How compute is billed — per second run, waiting not billed, what a cache hit, a preview, an eval
-run and a reprocess cost — is stated once, in the `kipory-operate` skill's `references/spend.md`.
+How compute is billed — per second run, once per run, waiting not billed, what a cache hit, a
+preview, an eval run and a reprocess cost — is stated once, in the `kipory-operate` skill's `references/spend.md`.
 
 ## Mistakes already made
 
@@ -233,7 +236,7 @@ run and a reprocess cost — is stated once, in the `kipory-operate` skill's `re
 - **Expecting the tenant's charges.** This is one caller's own; breadth of grant does not widen it.
 - **Looking for the compute rate here.** Model prices are `GET /v1/nodes/{nodeId}/model-prices`
   and vendor prices `GET /v1/nodes/{nodeId}/vendor-prices`; the per-second rate is read off a
-  `function-run` charge.
+  run's `compute` on its spend.
 - **Paying for a vendor call to learn its price.** Two vendors of one function can differ several
   times over for the same read; `vendor-prices` says so before the first call. A row with
   `includedUnits` or `minimumUnits` is not a flat per-item price: work the charge out per vendor

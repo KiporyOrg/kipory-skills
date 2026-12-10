@@ -25,7 +25,7 @@ organization's, side by side.
   or organization the connection is held at, and is the only key the connection's functions send.
   Not another node's key under the same name, never Kipory's: without your key a step fails, it
   never falls through to anyone else's account. The API bills your account; Kipory charges only the
-  step's compute.
+  run's compute.
 - **OpenAPI 3.0 and 3.1, JSON or YAML.** A Swagger 2.0 document is refused ("convert it to OpenAPI
   3.0 or 3.1"). A document is at most 5 MB, measured again once read (a YAML alias is refused). A
   connection serves at most 200 operations: more is a 422 naming the count — choose fewer with

@@ -36,9 +36,9 @@ A request credential (`http_credential`, below) has only the first two tiers: th
 none, so with none stored and switched on a read fails `api-key-missing` and a `url.send` request
 is not delivered.
 
-⚠️ **This removes the vendor pass-through, not the whole cost of the run.** The flat per-run
-compute fee is charged either way — one charge per function invocation, metered in milliseconds of
-its runtime, so bringing your own key changes who the vendor invoices and does not make the run
+⚠️ **This removes the vendor pass-through, not the whole cost of the run.** The run's
+compute is charged either way — the time its steps ran, in milliseconds, summed and charged once
+per run, so bringing your own key changes who the vendor invoices and does not make the run
 free. Do not try to confirm the saving by reading your charges: the suppression is a silent absence,
 deliberately not a zero-priced line, so it is invisible in a spend breakdown either way — and
 `GET /v1/credits/events` answers `401` to an API key, which has no user to scope a statement to.
@@ -57,7 +57,7 @@ the exception and do resolve a key here: `text.rerank` (purpose `cohere`) and `t
 
 ⛔ **Your own `cohere` or `typesafe` key does not lower what the platform charges.** The call runs
 on your account, so that vendor invoices you, and the platform still charges its own model price
-for the same re-ranking or decision call, as well as the compute fee. Store one of these keys to
+for the same re-ranking or decision call, as well as the run's compute. Store one of these keys to
 use your own account's limits or terms, not to save money: you pay for the call twice.
 
 Which vendor a given function needs is part of that function's own description — confirm it against

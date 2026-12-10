@@ -312,11 +312,13 @@ person, on the project's bill.
 What each push did, per device, is `GET /v1/pushes?project={nodeId}`, kept 30 days. A started run
 whose person has left the project by the time it runs ends `NOT_A_MEMBER` and is not charged.
 
-### Compute is charged by the millisecond, not by the step
+### Compute is charged by the millisecond, once per run
 
-There is no flat charge per step. A `function-run` charge is the time the step's function ran,
-measured in milliseconds and priced per second (`units` on `GET /v1/runs/{runId}/spend` is
-milliseconds billed). So the same step costs more when its work takes longer:
+Compute is not a flat fee per step. A run's compute is the time its steps' functions ran, measured
+in milliseconds, summed over the run and charged once per run attempt, priced per second
+(the `compute` object of `GET /v1/runs/{runId}/spend` holds the milliseconds billed as `ms`,
+and each step's `computeMs` is its share). A long run is charged as it goes, every 10 s of compute or 60 s of run
+time. So the same step costs more when its work takes longer:
 
 - **What counts:** the time the function ran — for a model or vendor step, the time its job ran,
   waiting on the model's or vendor's answer included.
@@ -324,8 +326,8 @@ milliseconds billed). So the same step costs more when its work takes longer:
   block (`if`, `each`, `repeat`, `parallel`, `try`) or a `flow.invoke` step, which only runs other
   steps; a step that failed on a platform fault.
 - **What it means for a quote:** price a flow by measured `units`, never by its step count, and
-  measure on the deployment you will run on. The rate is read off any charge of a second or more:
-  `credits ÷ units × 1000` is credits per second. `kipory-operate`'s `references/spend.md` is the
+  measure on the deployment you will run on. The rate is read off any run with a second or more
+  of compute: `compute.credits ÷ compute.ms × 1000` is credits per second. `kipory-operate`'s `references/spend.md` is the
   whole statement.
 
 ### Every limit of your project, in one read

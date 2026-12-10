@@ -2,6 +2,32 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261210.41209 — 2026-12-10
+
+Synced from the Kipory monorepo at `dd503368f`.
+
+- changed: `skills/kipory-build/references/models.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/limits.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-diagnose/references/api/traces.md`
+- changed: `skills/kipory-diagnose/references/pitfalls.md`
+- changed: `skills/kipory-extract/SKILL.md`
+- changed: `skills/kipory-extract/references/document-flows.md`
+- changed: `skills/kipory-gather/references/connections.md`
+- changed: `skills/kipory-gather/references/sources.md`
+- changed: `skills/kipory-operate/references/api/spend.md`
+- changed: `skills/kipory-operate/references/packs/credits.md`
+- changed: `skills/kipory-operate/references/pitfalls.md`
+- changed: `skills/kipory-operate/references/spend-reads.md`
+- changed: `skills/kipory-operate/references/spend.md`
+- changed: `skills/kipory-operate/references/when-a-run-fails.md`
+- changed: `skills/kipory-prove/references/api/evals.md`
+- changed: `skills/kipory-prove/references/pitfalls.md`
+- changed: `skills/kipory-retrieve/references/pitfalls.md`
+- changed: `skills/kipory-secrets/SKILL.md`
+- changed: `skills/kipory-secrets/references/packs/secrets.md`
+
 ## 1.20261210.33326 — 2026-12-10
 
 Synced from the Kipory monorepo at `90bb05241`.

@@ -89,7 +89,7 @@ Each item of `steps`:
 | `runs` | `object[]` | yes | The step in each of `runs`, in the same order. |
 | `typicalMs` | `integer \| null` | yes | The median of the step's times over the runs that timed it; null when none did. |
 | `longestMs` | `integer \| null` | yes | The longest of those times; null when none. |
-| `creditsPerRun` | `integer \| null` | yes | The step's mean charge over the runs it ran or failed in, in credits (micro-USD); null when no charge was recorded for it in any run (nothing measured, not free). |
+| `creditsPerRun` | `integer \| null` | yes | The step's mean charge beyond the run's compute over the runs it ran or failed in, in credits (micro-USD); null when no such charge was recorded for it in any run (a step that only took time, or nothing measured). |
 | `lastValue` | `object \| null` | yes | The step's newest value among the flow's 10 newest traces. Traces are sampled and expire (7 days by default), so null does not mean it never ran. |
 
 ### `GET /v1/flows/{id}/traces`

@@ -85,7 +85,7 @@ minutes and cannot go behind a synchronous endpoint; `kipory-expose` covers the 
 streaming shapes, and `kipory-operate` covers running it on a schedule instead.
 
 The transcript is cached on the file, the model and the language together, so a re-run makes no
-model call — the step still pays its compute fee — and a changed language hint is a fresh bill.
+model call — the step still adds its compute time — and a changed language hint is a fresh bill.
 
 ## Where these attach
 
@@ -108,14 +108,14 @@ Reach past that only when the route does not fit:
 
 ## Costs worth knowing before you build
 
-| Step                                    | What it costs                                                           |
-| --------------------------------------- | ----------------------------------------------------------------------- |
-| every step that runs                    | its compute fee: the time it ran, to the millisecond (`kipory-operate`) |
-| `pdf.parse`, `*.metadata`, `file.stats` | compute only — no model, no vendor                                      |
-| `file.stats`                            | plus a full read of the object, because it hashes the bytes             |
-| `pdf.screenshot`, `image.resize`        | compute, then whatever the model that reads the image costs             |
-| `audio.transcribe`                      | a model call sized by the recording's length                            |
-| `text.match`, `text.detect-language`    | deterministic — no model call at all                                    |
+| Step                                    | What it costs                                                                                        |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| every step that runs                    | its compute: the time it ran, to the millisecond, in the run's one compute charge (`kipory-operate`) |
+| `pdf.parse`, `*.metadata`, `file.stats` | compute only — no model, no vendor                                                                   |
+| `file.stats`                            | plus a full read of the object, because it hashes the bytes                                          |
+| `pdf.screenshot`, `image.resize`        | compute, then whatever the model that reads the image costs                                          |
+| `audio.transcribe`                      | a model call sized by the recording's length                                                         |
+| `text.match`, `text.detect-language`    | deterministic — no model call at all                                                                 |
 
 The deterministic functions are the ones to reach for first. A regex that finds invoice numbers
 costs only its step fee — no model, no vendor — and is repeatable and never hallucinates; asking a

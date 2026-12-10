@@ -27,7 +27,7 @@ vision model read it — which is the whole reason `pdf.screenshot` exists.
   `file.download-url` the exception, which is inline because signing a link calls nothing. How
   many attempts each makes is on its function page (the PDF, metadata and stats functions make one).
   The cache has **no expiry by default**: the same file and settings return the previous result
-  indefinitely, with no model or vendor call — the step still pays its compute fee
+  indefinitely, with no model or vendor call — the step still adds its compute time
   (`kipory-operate`). Set the step's `reuseResultsForMinutes` to bound it; `0` always runs fresh.
   An eval run of a suite with `subjectUncached: true` (the default) looks nothing up and still
   stores its result (`kipory-prove`).
