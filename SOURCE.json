@@ -1,7 +1,8 @@
 {
-  "source": "c0a4983bee9b58ab61eee39c880d3f101340e14e",
+  "source": "90bb0524113df7959f1797cef82ead29f7215c0f",
   "since": "2026-08-22",
   "history": [
+    {"sha":"90bb0524113d","skills":"A PDF can only fail its own step: pdf.parse and pdf.screenshot read files in a no-network sidecar, each in a pdf.js process with its own 1 GB and 120 s (#3874)"},
     {"sha":"c0a4983bee9b","skills":"An agent's function lookup answers the step it is writing, and the primer states what the engine does where the catalog A/B builds tripped (#3873)"},
     {"sha":"a9f4b99afd10","skills":"The console shows a project's web UI in a new Site section: its pages and their parts, its look, and who can sign up (#3875)"},
     {"sha":"1de2f1f7258d"},
@@ -1000,7 +1001,6 @@
     {"sha":"0822336d7752"},
     {"sha":"3e979f4b095d"},
     {"sha":"7f88af984940"},
-    {"sha":"7a2431b6e0b4"},
-    {"sha":"62585aec13de"}
+    {"sha":"7a2431b6e0b4"}
   ]
 }

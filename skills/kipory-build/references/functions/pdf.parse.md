@@ -11,7 +11,7 @@ A scan has no text, so its text is empty. A locked file is flagged, and non-PDFs
 - **I/O:** `file` → `kipory.PdfDocument`
 - **Also found as:** read a pdf, pdf text, parse pdf, pdf to text
 - **Reads:** One PDF file. A non-PDF mime fails rather than being guessed at — route them elsewhere upstream. _(shape hint: `file`)_
-- **Emits:** A `kipory.PdfDocument`. Empty text: with `pageCount`, a scan; with `isEncrypted`, locked; with neither, unreadable or missing — warns `PDF_PARSE_FAILED`, uncached. No file named: empty, no warning.
+- **Emits:** A `kipory.PdfDocument`. Empty text: with `pageCount`, a scan; with `isEncrypted`, locked; with neither, unreadable, missing or past its limits — warns `PDF_PARSE_FAILED`, uncached. No file named: empty, no warning.
 - **Softens these failures:** `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `file`
 - **Queue:** 1 attempt, no backoff; waits up to 3 min; cache no expiry — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh)

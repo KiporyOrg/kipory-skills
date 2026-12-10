@@ -2,6 +2,15 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261210.33326 — 2026-12-10
+
+Synced from the Kipory monorepo at `90bb05241`.
+
+- changed: `skills/kipory-build/references/functions/pdf.parse.md`
+- changed: `skills/kipory-build/references/functions/pdf.screenshot.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/versions.md`
+
 ## 1.20261210.23023 — 2026-12-10
 
 Synced from the Kipory monorepo at `c0a4983be`.

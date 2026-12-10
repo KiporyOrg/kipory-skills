@@ -11,7 +11,7 @@ Check the file's type first, so files that are not PDFs are skipped.
 - **Not undone when a run fails:** `file` — The file's bytes are stored while the step runs. A later attempt of the run stores them again under its own key; a file no record keeps is removed by the platform later. Doing it twice is not harmless; a failed run lists it in `closing.unstagedEffects`.
 - **I/O:** `file` → `file`
 - **Also found as:** screenshot, pdf to image, pdf page image, pdf preview
-- **Reads:** One PDF file; anything else fails. A PDF hiding an image over 50 million pixels fails too; a larger image shown openly is left off, with a warning. _(shape hint: `file`)_
+- **Reads:** One PDF file. Fails if a page needs over 1 GB or 2 minutes, or hides an image over 50 million pixels; a bigger open one is left off, warned. _(shape hint: `file`)_
 - **Emits:** A file holding the rendered page. A retry on the same item reuses the previous render. An empty input gives an empty file back.
 - **Softens these failures:** `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `file`
