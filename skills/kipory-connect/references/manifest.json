@@ -100,7 +100,7 @@
       "page": "kipory-build/references/functions/audio.transcribe.md"
     },
     "email.send": {
-      "hash": "d040605b6248",
+      "hash": "0e157eeec5fb",
       "page": "kipory-build/references/functions/email.send.md"
     },
     "event.emit": {
@@ -308,7 +308,7 @@
       "page": "kipory-build/references/functions/record.merge.md"
     },
     "record.query": {
-      "hash": "c69e0932abfe",
+      "hash": "8adb8de285d1",
       "page": "kipory-build/references/functions/record.query.md"
     },
     "record.read": {

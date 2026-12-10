@@ -27,7 +27,7 @@ Exact clauses narrow first; `semantic` ranks by meaning, over every table in `ta
 | `cursor` | union | no | — | A prior answer's cursor; empty for the first page. ⚠️ Bound to another read's `nextCursor` after its last page, it answers an empty page; otherwise it reads page one. |
 | `userId` | union | no | — | The person whose records to query; empty means the signed-in user. ⚠️ An empty value fails the step; left out in a run with no person, it reads every person's records. |
 | `fields` | string[] | no | `[]` | Which fields each row carries; empty means all of them. ⚠️ An over-size answer fails the step; with `tables`, each row carries its own table's named fields. |
-| `pages` | object | no | — | Read every page of an exact question, from `cursor` if set. ⚠️ Only an exact question reads every page; records left after the last page fail the step unless `onMore` is "stop". |
+| `pages` | object | no | — | Read every page from `cursor`; `max` over 50 needs a raised limit. ⚠️ Only an exact question reads every page; records left after the last page fail the step unless `onMore` is "stop". |
 | `linked` | object | no | — | Linked records each record carries, under `linked.<name>`. |
 | `statuses` | string[] of `PENDING` \| `PROCESSING` \| `READY` \| `FAILED` \| `DELETING` \| `MERGED`, at least 1 item | no | — | Keep only records with these statuses; omit it for every status. |
 | `createdAfter` | string | no | — | Keep only records created at or after this fixed ISO-8601 date. |

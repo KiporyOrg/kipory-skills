@@ -195,7 +195,7 @@ _Call another flow, start more runs, tell the client, check the caller. Branchin
 _Reach a person or a system. Nothing leaves until the run is saved._
 
 - **Message a person** — An email or a phone notification
-  - [`email.send`](email.send.md) — Send an email · `inline` · `recipient, subject, body` → `string`
+  - [`email.send`](email.send.md) — Send an email · `inline` · `to, subject, text` → `string`
   - [`push.send`](push.send.md) — Send a push notification · `inline` · `people and text` → `kipory.PushSendResult`
 - [`url.send`](url.send.md) — Send a request · `inline` · `string` → `boolean`
 

@@ -55,6 +55,10 @@
 //                              lowest price, its functions and whether this project can use
 //                              it now; with a slug, its functions, each with what it needs
 //   docs <words…>              the best-matching section of these skills
+//   docs <function key> [words] [--full]
+//                              the function's card: what it reads in `with`, its settings and
+//                              a worked `with`; words add the reference lines naming them
+//                              and the other skills' sections, --full prints the reference
 //
 // <doc> is a .json or .yaml file, or a .mjs/.js file whose standard output is
 // the document (a generator); <spec> is a .json file or a generator of one
@@ -3602,12 +3606,150 @@ const sectionsOf = (file) => {
   return sections.map((s) => ({ ...s, file, text: s.lines.join("\n") }));
 };
 
-const docs = (query) => {
-  if (query.length === 0) throw usage("docs <words…>, e.g. docs refuse 409");
-  // A quoted phrase arrives as one argument: its words count one by one.
-  const terms = query
-    .flatMap((w) => w.toLowerCase().split(/\s+/))
-    .filter((w) => w.length > 1);
+// `docs <function key>`: the function's settings first — its title and summary, the Config table, and one worked
+// `with` — so the one call a step needs answers it. Anything else is a text search over these skills.
+const functionFile = (key) =>
+  join(SKILLS, "kipory-build", "references", "functions", `${key}.md`);
+
+const functionCard = (key) => {
+  const file = functionFile(key);
+  if (!/^[a-z][a-z0-9-]*(\.[a-z0-9-]+)+$/.test(key) || !existsSync(file))
+    return null;
+  const raw = readFileSync(file, "utf8");
+  const sections = sectionsOf(file);
+  const head = sections.find((s) => s.heading.startsWith("`"));
+  const config = sections.find((s) => s.heading === "Config");
+  const lines = (head?.text ?? "").split("\n");
+  const title = lines.find((l) => l.startsWith("# ")) ?? `# ${key}`;
+  const summary = lines.filter(
+    (l) =>
+      l.trim() &&
+      !l.startsWith("#") &&
+      !l.startsWith("- **") &&
+      !l.startsWith("<!--"),
+  );
+  const keep = lines.filter((l) =>
+    /^- \*\*(I\/O|Emits|Softens these failures|External dependency):/.test(l),
+  );
+  // The values the step reads go in `with` beside its settings; the Config table does not list them.
+  const inputs = [
+    ...(
+      lines.find((l) => l.startsWith("- **Inputs (`with`):**")) ?? ""
+    ).matchAll(/`([^`]+)`/g),
+  ]
+    .map((m) => m[1])
+    .filter((n) => n !== "with");
+  const reads = (lines.find((l) => l.startsWith("- **Reads:**")) ?? "")
+    .replace(/^- \*\*Reads:\*\*\s*/, "")
+    .replace(/\s*_\(shape hint:[^)]*\)_/, "");
+  const whole = raw.match(/^## Config\n[\s\S]*?(?=^## )/m);
+  const quiet = quietConfig(
+    (whole?.[0] ?? config?.text ?? "(no settings)").trimEnd(),
+  );
+  const parts = [title, "", summary.slice(0, 2).join(" ")];
+  if (inputs.length)
+    parts.push(
+      "",
+      `- **Reads (in \`with\`):** ${inputs.map((n) => `\`${n}\``).join(", ")}${reads ? ` — ${reads}` : ""}`,
+    );
+  parts.push(...keep, "", quiet.md);
+  // A path placeholder that is a real path: a bare string in `with` is read as one.
+  const placeholder = (n) => `input.${n}`;
+  const example = raw.match(
+    /Step settings \(`with`\):\s*\n+```[a-z]*\n([\s\S]*?)```/,
+  );
+  let body = null;
+  if (example) {
+    body = example[1].trimEnd();
+    try {
+      const w = JSON.parse(body);
+      if (w && typeof w === "object" && !Array.isArray(w)) {
+        for (const n of inputs) if (!(n in w)) w[n] = placeholder(n);
+        body = JSON.stringify(
+          Object.fromEntries([
+            ...inputs.map((n) => [n, w[n]]),
+            ...Object.entries(w).filter(([k]) => !inputs.includes(k)),
+          ]),
+          null,
+          2,
+        );
+      }
+    } catch {
+      if (inputs.length)
+        body += `\n// plus the input${inputs.length > 1 ? "s" : ""} ${inputs.join(", ")}`;
+    }
+  } else if (inputs.length) {
+    body = JSON.stringify(
+      Object.fromEntries(inputs.map((n) => [n, placeholder(n)])),
+      null,
+      2,
+    );
+  }
+  if (body !== null)
+    parts.push(
+      "",
+      example
+        ? "Worked `with`:"
+        : "Smallest `with` (the input from a path; settings from the table go beside it):",
+      "```json",
+      body,
+      "```",
+    );
+  parts.push(
+    "",
+    `more examples: ${relative(SKILLS, file)} (or docs ${key} --full)`,
+  );
+  return { card: parts.join("\n"), file, raw, valueNames: quiet.names };
+};
+
+// A setting that takes a value (a path, `{ literal }` or `{ expr }`) prints as one word, not 15 lines of alternatives.
+const VALUE_WORD = "value";
+const valueRow = (md, names) => {
+  for (const n of names)
+    md = md.replace(
+      new RegExp(`^(\\| \`${n}\` \\| )union(\\[\\])?`, "gm"),
+      `$1${VALUE_WORD}$2`,
+    );
+  return md;
+};
+const quietConfig = (md) => {
+  const names = new Set();
+  const table = "(?:\\|[^\\n]*\\n?)+";
+  // Only scalar alternatives: `string`, `number`, `boolean`, `integer`, each perhaps with a bound.
+  const alts = "(?:- `(?:string|number|boolean|integer)`[^\\n]*\\n)+";
+  const oneOf = "(?:one of|each item is one of)";
+  // "### `x` — one of" (or "each item is one of") with only the value alternatives
+  md = md.replace(
+    new RegExp(
+      `^### \`([^\`]+)\` — ${oneOf}\\n\\n${alts}\\n\\*\\*An object with \`literal\`\\*\\*\\n\\n${table}\\n\\*\\*An object with \`expr\`\\*\\*\\n\\n${table}\\n?`,
+      "gm",
+    ),
+    (_, n) => (names.add(n), ""),
+  );
+  // "`a` › `x` — one of:" inside an item's shape, under any parent path
+  md = md.replace(
+    new RegExp(
+      `^((?:[^\\n]*› )?\`([^\`]+)\`) — ${oneOf}:\\n\\n${alts}- an object with \`literal\` — the table below\\n- an object with \`expr\` — the table below\\n\\n\\*\\*[^\\n]*› an object with \`literal\`\\*\\*\\n\\n${table}\\n\\*\\*[^\\n]*› an object with \`expr\`\\*\\*\\n\\n${table}\\n?`,
+      "gm",
+    ),
+    (_, _path, n) => (names.add(n), ""),
+  );
+  // A name still drawn as a union elsewhere (one not made only of values) keeps its word there.
+  for (const n of [...names])
+    if (new RegExp(`\`${n}\` — (?:one of|each item is one of)`).test(md))
+      names.delete(n);
+  md = valueRow(md, names);
+  md = md.replace(/\n{3,}/g, "\n\n").trimEnd();
+  if (names.size)
+    md += `\n\n\`${VALUE_WORD}\` = a path (\`input.x\`, \`step.field\`), \`{ "literal": … }\` or \`{ "expr": "…" }\`.`;
+  // A setting typed `string` (perhaps bounded), not the `expr` member of an `{ expr }` alternative.
+  if (/^\| `(?!expr`)[^`]+` \| string(?:,| \|)/m.test(md))
+    md += `${names.size ? " " : "\n\n"}A \`string\` setting is fixed text written in the document: not read from a path, not an \`{ expr }\`.`;
+  return { md, names };
+};
+
+// The sections of these skills that best match the words, best first.
+const searchSkills = (terms) => {
   const scored = [];
   for (const file of markdownFiles(SKILLS)) {
     for (const s of sectionsOf(file)) {
@@ -3632,13 +3774,79 @@ const docs = (query) => {
       scored.push({ ...s, score });
     }
   }
-  scored.sort((a, b) => b.score - a.score);
+  return scored.sort((a, b) => b.score - a.score);
+};
+
+const moreLines = (sections, n) =>
+  sections
+    .slice(0, n)
+    .map(
+      (s) =>
+        `  ${relative(SKILLS, s.file)}#${s.heading} (${(s.text.length / 1024).toFixed(1)} KB)`,
+    );
+
+const docs = (query) => {
+  if (query.length === 0) throw usage("docs <words…>, e.g. docs refuse 409");
+  const more = Number(flags.get("more") ?? 5);
+  // A quoted phrase arrives as one argument: its words count one by one.
+  const terms = query
+    .flatMap((w) => w.toLowerCase().split(/\s+/))
+    .filter((w) => w.length > 1);
+  // The key is the first word as typed: `docs x url.send` searches, it does not open url.send's card.
+  const tokens = query.flatMap((w) => w.split(/\s+/)).filter(Boolean);
+  const found = asJson ? null : functionCard((tokens[0] ?? "").toLowerCase());
+  if (found) {
+    if (flags.get("full") === true) return out(found.raw);
+    // `docs record.count createdAfter`: the card, then the reference's lines naming the most of the other words,
+    // then the sections of the other skills that match them.
+    const words = tokens.slice(1).filter((w) => w.length > 1);
+    if (words.length === 0) return out(found.card);
+    // "the cursor": a short word ("the", "of") matches nearly every line, so it counts only alone.
+    const long = words.filter((w) => w.length > 3);
+    const named = long.length ? long : words;
+    const lower = named.map((w) => w.toLowerCase());
+    const hits = found.raw
+      .split("\n")
+      .map((l, i) => ({
+        l,
+        i,
+        n: lower.filter((w) => l.toLowerCase().includes(w)).length,
+      }))
+      .filter(
+        ({ l, n }) =>
+          n > 0 &&
+          l.trim() &&
+          !l.startsWith("<!--") &&
+          // the card folded these into `value`: their alternatives' lines say nothing more
+          !/^### `[^`]+` — (?:one of|each item is one of)$/.test(l) &&
+          !/^\| `(?:literal|expr)` \|/.test(l),
+      );
+    const best = hits
+      .sort((a, b) => b.n - a.n || a.i - b.i)
+      .slice(0, 12)
+      .sort((a, b) => a.i - b.i)
+      .map(({ l }) => valueRow(l, found.valueNames));
+    out(found.card);
+    out(
+      best.length
+        ? `\nLines naming ${named.join(", ")}:\n${best.join("\n")}`
+        : `\nNo line of ${relative(SKILLS, found.file)} names ${named.join(", ")}.`,
+    );
+    const elsewhere = searchSkills(lower).filter(
+      (s) =>
+        s.file !== found.file &&
+        !/— (?:one of|each item is one of)$/.test(s.heading),
+    );
+    if (elsewhere.length && more > 0)
+      out(`more:\n${moreLines(elsewhere, more).join("\n")}`);
+    return;
+  }
+  const scored = searchSkills(terms);
   if (scored.length === 0) {
     out(`nothing in these skills matches: ${query.join(" ")}`);
     throw refused("");
   }
   const [best, ...rest] = scored;
-  const more = Number(flags.get("more") ?? 5);
   if (asJson) {
     out(
       JSON.stringify(
@@ -3659,13 +3867,7 @@ const docs = (query) => {
       ? best.text
       : cut(best.text, DOCS_CUT, "--full for all"),
   );
-  if (rest.length > 0) {
-    out("more:");
-    for (const s of rest.slice(0, more))
-      out(
-        `  ${relative(SKILLS, s.file)}#${s.heading} (${(s.text.length / 1024).toFixed(1)} KB)`,
-      );
-  }
+  if (rest.length > 0) out(`more:\n${moreLines(rest, more).join("\n")}`);
 };
 
 // ── main ────────────────────────────────────────────────────────────────────

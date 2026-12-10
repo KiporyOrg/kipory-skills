@@ -44,7 +44,7 @@ kipory docs record query cursor         the best-matching section of the deeper 
 
 ## Check: prove it as people, in one call
 
-A check file lists requests to the project's host as test users, in order, with what each should answer. Test users are made once and remembered in `.kipory/` (20 a project; the refusal says how to raise it).
+A check file lists requests to the project's host as test users, in order, with what each should answer. Test users are made once and remembered in `.kipory/` (20 a project).
 
 <!-- prettier-ignore -->
 ```json
@@ -101,7 +101,7 @@ tables:
     owner: user                   # every row is its creator's; others read it as missing
     type: Note
     uses:
-      filter: [dueOn]             # filter: may be queried, ordered, compared; key: unique
+      filter: [dueOn]             # queried, ordered, compared; `key: slug` (one field, no list) is unique
     queries:
       mine: { description: The caller's notes., pageSize: { default: 50, max: 50 } }
     selections: { card: { properties: { title: title, status: state, dueOn: dueOn } } }
@@ -117,8 +117,8 @@ flows:
         with:
           table: note
           fields:
-            title: title                          # a bare string is a path to a value
-            state: { literal: open }              # text is a literal
+            title: title
+            state: { literal: open }
             dueOn: { path: dueOn, optional: true } # an optional input is read with its tolerance
       - key: done
         return: { noteId: save.recordId }
@@ -186,7 +186,7 @@ flows:
               - test: { eq: [item.state, { literal: open }] }
                 steps:
                   - key: brief
-                    try:                     # a failed step runs `catch` instead
+                    try:
                       steps:
                         - key: draft
                           function: text.generate
@@ -219,7 +219,7 @@ flows:
         return: { closed: { expr: "$default($sum(perNote.closed), 0)" } }
 endpoints:
   create-note: { POST: /v1/app/notes, status: 201, flow: create-note }   # no inputs: bound by name
-  get-note: { GET: "/v1/app/notes/{id}", flow: get-note, inputs: { noteId: { from: path.id } }, answer: { select: note.card } }   # a name differs
+  get-note: { GET: "/v1/app/notes/{id}", flow: get-note, inputs: { noteId: { from: path.id } }, answer: { select: note.card } }
   list-notes: { GET: /v1/app/notes, flow: list-notes }
   close-overdue:
     POST: /v1/app/notes/close-overdue
@@ -248,10 +248,10 @@ schedules:
 - **Endpoint inputs.** Leave `inputs` out and each flow input binds by its name: a `{part}` of the path, else the query on GET and DELETE, the body on POST and PATCH (one added later too, unless `internal: true`); an object or list never comes from the query. State `inputs` for another name or source, each `{ from: … }`: `path.<p>`, `query.<p>` (declared in `params`), `header.<name>` (lower case, an optional text input), `rawBody` (the exact text, for `request.verify-signature`), `patch`, `body`. Stated, an unlisted input is not bound. An input's type is `string`, `number`, `boolean`, `object`, `file`, `probability`, a library type (`kipory.RecordRead`) or a type of yours: `title: Title`, `dueOn: string?` (optional), `tags: string[]` (a list); long form `{ type, list, optional, internal, title, description }`; there is no `integer`. A file sent as base64 becomes one through `file.from-base64`, input a plain path, never `{ expr }`.
 - **An input's limits go on its type.** `minLength`, `maxLength`, `minimum`, `maximum`, `pattern`, `enum` and `format: date-time` on the type an input names (`Title`; never beside it) are checked at the endpoint before any step runs: `422 VALIDATION_FAILED`, `details.reason` `FLOW_INPUT_INVALID`. Write no step that only checks an input. A start by another flow, a schedule or a trigger checks only a non-empty rule (`minLength: 1`).
 - **An argument** is exactly one of: a path (`title`, `rows.records`), `{ literal: … }`, `{ expr: "<JSONata>" }`, `{ path: x, optional: true }`, `{ path: x, default: … }`. Never mix their keys: a default for an expression goes inside it, `{ expr: "$default(limit, 20)" }`. A setting that names a thing (`table`, `query`, `flow`) is a plain value. A test is one of `has`, `filled`, `eq`, `in`, `gt`, `gte`, `lt`, `lte`, `before`, `after`, `startsWith`, `contains`, `matches`, `expr`, combined with `and`, `or`, `not`. An expression reads `runInfo.now`, `runInfo.nonce`, and `userInfo.userId` (the caller); `$now()` and `$random()` are refused.
-- **An endpoint answers its flow's outputs by name**; `responseBody: note` answers one bare, `redirect: { location: url }` a redirect, and **an answer of records is a selection, never a `value.transform`**: `answer: { select: note.card }` (`get-note`) answers one record (by id, or after a write) in the contract's names, `status`/`createdAt` from your fields, `{ field, values }` for an enum, a `default`; `list: true` answers a returned `record.query` page as `{ items, nextCursor }` (`endpoint-answers.md`).
+- **An endpoint answers its flow's outputs by name**; `responseBody: note` answers one bare, `redirect: { location: url }` a redirect, and **an answer of records is a selection, never a `value.transform`**: `answer: { select: note.card }` (`get-note`) answers one record (by id, or after a write) in the contract's names, `status`/`createdAt` from your fields, `{ field, values }` for an enum, a `default`; `list: true` answers a returned `record.query` page as `{ items, nextCursor }` (`kipory-build/references/endpoint-answers.md`).
 - **A list over HTTP is a named query**: written under its table (`tables.note.queries.mine`) and read by one `record.query` step with `query: note.mine`; the flow declares `<step>After`, `<step>Before`, `<step>Limit`; the endpoint answers `{ items, nextCursor }` and pages by `?after=`; a contract's `?cursor=` goes in `params`, bound `notesAfter: { from: query.cursor }` + `answer: { select: note.card, list: true }`. A query orders by `created`, or by a field with a `filter` use (a text one needs `maxLength` ≤ 500). Any other list a caller pages is a `record.query` with clauses in place (`limit: { path: limit, default: 50 }`); `order: { by: created, direction: asc }` is oldest first (newest is the default), `{ by: updated }` last changed first; `createdAt` is never a `by: field`.
 - **People's data** lives on `owner: user` tables, no owner field or check: a person's run sees their rows, a run for nobody (schedule, trigger, public endpoint) all. Sharing is `sharing: true` on the table plus `record.grant`. On `owner: project` identical data is one record (two equal transfers at once share one id): give a row that may repeat a field telling it apart, `ref: { expr: "runInfo.nonce" }`. A once-only row uses `key`, next.
-- **Once, by the platform**: a field with the `key` use, then `record.create` with `onKeyTaken: skip` answers `keyTaken: true`, not a second row. A counter is `record.update` with `add: { views: { literal: 1 } }`. Calls at once apply in turn (a refused save, or a create a racing call beat, runs again): add no retry; under heavy load a check-then-write needs `serialize`; a `record.count` quota holds; on `keyTaken`, answer that `recordId` (a replay succeeds, not a 409). Unique across people: `{ "kind": "key", "scope": "project" }`.
+- **Once, by the platform**: a field with the `key` use, then `record.create` with `onKeyTaken: skip` answers `keyTaken: true`, not a second row. A counter is `record.update` with `add: { views: { literal: 1 } }`, no `ifChangedMeanwhile`. Calls at once apply in turn (a refused save, or a create a racing call beat, runs again): add no retry; under heavy load a check-then-write needs `serialize`; a `record.count` quota holds; on `keyTaken`, answer that `recordId` (a replay succeeds, not a 409). Unique across people: `key: { field: handle, scope: project }`.
 - **`null` at an endpoint.** An answer carries every field its declared type marks optional, `null` when it has no value — type a record output with its table's type (`link: Link`), never `object`. An optional input sent as `null` means not sent. To clear vs keep on an update, bind one object input `{"from": "patch"}` (its type's fields all optional) and pass it to `record.update` as `data`: a field sent `null` is removed, one left out is kept; `$exists(changes.x)` is true when `x` was sent. In a flow, clear a field with `{literal: null}` in `record.update`'s `fields` (a merge removes it; under `mode: replace`, leave it out).
 - **CSV**: a `text.csv` step's text as a required output named in `responseBody`, `responseType: "text/csv"`; errors stay JSON.
 - **A daily job runs as nobody**: `expire-notices` sees every row, people's too (`clauses: []`: all). A start for everyone (`flow.start-per-person`, `people: { kind: project }`) starts real people only and answers `testUsersLeftOut` (`kipory docs testUsersInStarts` lets them in while you test).
@@ -270,8 +270,8 @@ schedules:
 8. **Expressions**: wrap a list one builds in `$list(…)` (one comes back bare, none as nothing); in `x[…]` or after `x.` a bare name is the item's, the flow's is `$$.name`; `x != "v"` is false when `x` is missing, so write `$not(x = "v")`; a yes/no pattern test is `$contains(s, /re/)`, not `$match`; read a `cursor` from the previous page's `nextCursor` or an input, never a value step.
 9. **Keys**: step, table and input keys are camelCase, and no two steps of a flow share a key at any depth (`STEP_KEY_TAKEN`); flow and relation keys are kebab-case; type keys are PascalCase, no dot. Record fields never use `id`, `status`, `createdAt`, `updatedAt`, `processing` or `statusError`.
 10. **Blocks nest at most 4 deep** (move the inside to a called flow); `repeat.max` is at most 50; a schedule's `failurePolicy` is `pause` or `keep-running`. A credential goes in `url.send`'s or `url.fetch`'s `secret`, never in `headers`.
-11. **Endpoints**: GET, POST, PATCH or DELETE (no PUT); a path starts `/v1/<a word of yours>/` (`/v1/app/boxes`; `/v1/boxes` is a platform route); a parameter is `{ in: path }` or `{ in: query }`, and a stated `inputs` reads only declared ones (`ENDPOINT_INPUT_UNSATISFIED`); `status` is 200, 201, 202, 204 or 206. `auth: team`: its organization or a key; `none`: public, unlimited unless `project.credits.publicEndpointsLimit` sets credits a day (`1000000` = $1); if its flow calls a model or vendor, the plan warns its worst day.
-12. **Changing a flow or type an endpoint or tool serves**: a safe change applies unasked; a break needs an admin to name every breaking row (the 409's fix names them) in the top-level `acceptBreaks` (an editor key: `CONTRACT_BREAK_FORBIDDEN`).
+11. **Endpoints**: GET, POST, PATCH or DELETE (no PUT); a path starts `/v1/<a word of yours>/` (`/v1/app/boxes`, not `/v1/boxes`); a parameter is `{ in: path }` or `{ in: query }`, and a stated `inputs` reads only declared ones (`ENDPOINT_INPUT_UNSATISFIED`); `status`: 200, 201, 202, 204 or 206. `auth: team`: its organization or a key; `none`: public: 60 calls/min in all, 60 an address; `publicRpm` (to 600) sets the total, an address up to 120; spend unlimited unless `project.credits.publicEndpointsLimit: { credits, per: day }` caps it (`1000000` = $1); if its flow calls a model or vendor, the plan warns its worst day.
+12. **Changing a flow or type an endpoint or tool serves**: a safe change applies unasked; a break needs an admin to name every breaking row (the 409's fix names them) in the top-level `acceptBreaks: { endpoints: [list-notes], tables: [note] }` (an editor key: `CONTRACT_BREAK_FORBIDDEN`).
 
 **A refused plan** prints one line per error with its path and, mostly, a `fix:`: apply each error's first fix in one edit, then ship again. Only `error` refuses, but read every warning: `JSONATA_ITEM_FIELD_NAMED_LIKE_SLOT` is a wrong read. `kipory docs <CODE>` explains any code.
 
@@ -301,7 +301,11 @@ schedules:
 - **Reshape a value** — One expression (transform), one expression per field (build), or join lists
   - list.concat — Join into one list · inputs* strategy → a list of the first input's element type
   - value.build — Build a value field by field · fields* examples → object
-  - value.transform — Reshape values · expression* examples → object
+  - value.transform — Reshape values → object
+    - `expression*: string` — The expression to run; a name at its top is a slot.
+    - `examples: [{input*: object, output*: any, note: string} or {input*: object, absent*: boolean, note: string}]` — Made-up inputs and the outputs each save must still give.
+    - gives: An object, a list or text; a flow output carrying a list is `list: true`. When it gives nothing, nothing is stored and later steps see it missing.
+    - e.g. `with: {"expression":"$zip(ytHashtags, ytUrls).{\"tag\": $[0], \"url\": $[1]}","examples":[{"input":{"ytHashtags":["#a","#b"],"ytUrls":["u1","u2"]},"output":[{"tag":"#a","url":"u1"},{"tag":"#b","url":"u2"}]}]}`
 - text.interpolate — Fill a template · template* → string
 - **Work on text** — Split, match a pattern, detect the language, make safe for a prompt, make CSV
   - text.chunk — Split text into chunks · text* encoding chunkTokens overlapTokens maxChunks → string[]
@@ -391,7 +395,7 @@ schedules:
     - `cursor: value` — A prior answer's cursor; empty for the first page.
     - `userId: value` — The person whose records to query; empty means the signed-in user.
     - `fields: string[]` — Which fields each row carries; empty means all of them.
-    - `pages: {max*: integer 1–500, onMore: fail|stop = fail}` — Read every page of an exact question, from `cursor` if set.
+    - `pages: {max*: integer 1–500, onMore: fail|stop = fail}` — Read every page from `cursor`; `max` over 50 needs a raised limit.
     - `linked: {‹name›: {relation*: string, direction: outgoing|incoming = outgoing, peerTable: string, fields: string[], include: {…}, limit: integer 1–100, sortField: string, order: desc|asc, onMore: fail|stop, when: value, linked: {‹name›: {…}}}}` — Linked records each record carries, under `linked.<name>`.
     - `statuses: [PENDING|PROCESSING|READY|FAILED|DELETING|MERGED] ≥1 item` — Keep only records with these statuses; omit it for every status.
     - `createdAfter: string` — Keep only records created at or after this fixed ISO-8601 date.
@@ -415,7 +419,17 @@ schedules:
     - gives: A `kipory.RecordRead` per record, its fields flattened to the top level, in the order asked and deduplicated; unresolved ids drop, and a merged id reads its survivor.
     - e.g. `with: {"ids":"candidates","table":"item"}`
 - **Count and total** — Count, sum, average, group by
-  - record.aggregate — Total records · table* measures* clauses groupBy order limit timeZone userId → kipory.RecordAggregate
+  - record.aggregate — Total records → kipory.RecordAggregate
+    - `table*: string` — The table whose records to total.
+    - `measures*: object` — Named totals: count, countDistinct, sum, avg, min or max of a field.
+    - `clauses: [{kind*: field, field*: string, op*: eq|lt|lte|gt|gte|in|not-in|contains, value*: value} or {kind*: term, vocabulary*: string, slug*: value} or {kind*: link, relation*: string, direction: outgoing|incoming|either, where: [{…}] 1–16 items, count: {…}, peer: [{kind: field, …} or {kind: term, …} or {kind: semantic, …}] 1–16 items} or {kind*: stream, field*: string, window: {…}, where: [{…}] 1–16 items, count: {…} or exists or none} or {kind*: semantic, field: string, text: value, likeRecordId: value, likeTable: string, topK: integer 1–200, minScore: number -1–1, passage: boolean} or {kind*: any, of*: [{kind: field, …} or {kind: term, …} or {kind: link, …} or {kind: stream, …}] 2–8 items}] ≤16 items` — Which records to total, as `record.query` asks; none totals them all.
+    - `groupBy: [{field*: string, bucket: day|week|month, as: string} or {created*: day|week|month, as: string} or {vocabulary*: string, as: string} or {status*: boolean, as: string}] ≤2 items` — Up to two keys: a field, a date period, terms or status.
+    - `order: {by*: string, direction: asc|desc = asc}` — Order groups by a key or a measure; group keys by default.
+    - `limit: integer 1–1000 = 100` — How many groups come back at most: 1 to 1000.
+    - `timeZone: string = UTC` — The time zone days, weeks and months are cut in.
+    - `userId: value` — The person whose records to total; empty means the signed-in user.
+    - gives: A `kipory.RecordAggregate`: a row per group with its keys and totals. A count or sum of nothing is `0`; an average, minimum or maximum of nothing is left out.
+    - e.g. `with: {"table":"loan","clauses":[{"kind":"field","field":"decision","op":"eq","value":"review.decision"}],"measures":{"loans":{"count":true},"principal":{"sum":"amount"},"largest":{"max":"amount"}}}`
   - record.count — Count records · table* userId statuses linkFilters createdAfter createdBefore vocabularyFilter fieldFilters → number
 - **Change records** — Create, update, delete, add history events, merge a duplicate
   - record.append — Add events to a record · table* field* recordId* event* userId eventId → string

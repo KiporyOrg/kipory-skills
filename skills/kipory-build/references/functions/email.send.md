@@ -4,13 +4,13 @@
 
 Send one email to one person.
 
-Recipient, subject and body come from the run or are fixed. It sends after the run saves; previews never send.
+`to`, `subject` and `text` come from the run or are fixed. It sends after the run saves; previews never send.
 
 - **Group:** send · **Phase:** `inline` · **Effect class:** `idempotent-side-effect`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `may-repeat` — Each run stages its own message, so a new run of the same input sends it again.
-- **I/O:** `recipient, subject, body` → `string`
+- **I/O:** `to, subject, text` → `string`
 - **Also found as:** mail, notify by email, email someone, send message, newsletter
-- **Reads:** The recipient (any address), subject and body, each a slot path, fixed value or expression, and optionally one of the project's named senders. _(shape hint: `recipient, subject, body`)_
+- **Reads:** `to` (any address), `subject` and `text` (plus an optional `html`), each a slot path, fixed value or expression, and optionally one of the project's named senders. _(shape hint: `to, subject, text`)_
 - **Emits:** The message's id — not a receipt: it leaves only if the run finishes and saves. Past the project's daily mail cap the step fails (`project-mail-cap-reached`).
 - **External dependency:** Kipory mail — Delivered by Kipory's own mail service from the sending address; no key of the project's own.
 
