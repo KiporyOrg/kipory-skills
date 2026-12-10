@@ -1,7 +1,11 @@
 {
-  "source": "dd503368ffc03e261703fe8c9146cdaa10442904",
+  "source": "112e1b72b750cadb953d08640598fd2a5f5cab01",
   "since": "2026-08-22",
   "history": [
+    {"sha":"112e1b72b750","skills":"An organization has a page for everything it holds, a project manages its organization's share in place, and System › Tenancy is a table of every customer (#3879)"},
+    {"sha":"febcaaa62ece"},
+    {"sha":"266f5477f274"},
+    {"sha":"441fdef3c6e5"},
     {"sha":"dd503368ffc0","skills":"A run's compute is one charge per run attempt and run spend says each step's time, staff reads run on their own pool, and the vendor page reads the hourly tally (454) (#3872)"},
     {"sha":"90bb0524113d","skills":"A PDF can only fail its own step: pdf.parse and pdf.screenshot read files in a no-network sidecar, each in a pdf.js process with its own 1 GB and 120 s (#3874)"},
     {"sha":"c0a4983bee9b","skills":"An agent's function lookup answers the step it is writing, and the primer states what the engine does where the catalog A/B builds tripped (#3873)"},
@@ -997,10 +1001,6 @@
     {"sha":"a1da6928c5e5"},
     {"sha":"9156a20e4e41"},
     {"sha":"6f6f372c379f"},
-    {"sha":"c8e6d4f8d938"},
-    {"sha":"6147bba61d78"},
-    {"sha":"0822336d7752"},
-    {"sha":"3e979f4b095d"},
-    {"sha":"7f88af984940"}
+    {"sha":"c8e6d4f8d938"}
   ]
 }
