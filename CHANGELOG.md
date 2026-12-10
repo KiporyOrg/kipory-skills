@@ -2,6 +2,17 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261210.11149 — 2026-12-10
+
+Synced from the Kipory monorepo at `a9f4b99af`.
+
+Routes added: `GET /v1/projects/{nodeId}/ui`.
+
+- changed: `skills/kipory-build/references/api/project-document.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-ui/SKILL.md`
+
 ## 1.20261209.173413 — 2026-12-09
 
 Synced from the Kipory monorepo at `01332b5a5`.

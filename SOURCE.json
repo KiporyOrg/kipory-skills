@@ -1,7 +1,10 @@
 {
-  "source": "01332b5a5b7e15e46c77569a36d0b2a19cd628d6",
+  "source": "a9f4b99afd104c3ddc029c50eb198620569e78df",
   "since": "2026-08-22",
   "history": [
+    {"sha":"a9f4b99afd10","skills":"The console shows a project's web UI in a new Site section: its pages and their parts, its look, and who can sign up (#3875)"},
+    {"sha":"1de2f1f7258d"},
+    {"sha":"3ff9ef117fe3"},
     {"sha":"01332b5a5b7e","skills":"The operator app's chrome is reworked: CONSOLE in the rail, your credits left in its foot, Settings and the System menu get their own menus, the endpoint page says each fact once, and staff with their own seat can dismiss a notice (#3869)"},
     {"sha":"4962cc58489a"},
     {"sha":"e82d4963adbd","skills":"A project's public pages stay public with signed-in forms on them, and a signed-out visitor always reaches what anyone may use (#3866)"},
@@ -998,9 +1001,6 @@
     {"sha":"7f88af984940"},
     {"sha":"7a2431b6e0b4"},
     {"sha":"62585aec13de"},
-    {"sha":"2937af221e05"},
-    {"sha":"4c82f5d84be5"},
-    {"sha":"df56e96b2b67"},
-    {"sha":"2f1497691423"}
+    {"sha":"2937af221e05"}
   ]
 }

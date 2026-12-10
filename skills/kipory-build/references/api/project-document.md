@@ -18,6 +18,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `GET` | [`/v1/projects/{nodeId}/document/plans/{planId}`](#get-v1-projects-nodeid-document-plans-planid) |  |
 | `GET` | [`/v1/projects/{nodeId}/document/summary`](#get-v1-projects-nodeid-document-summary) |  |
 | `GET` | [`/v1/projects/{nodeId}/requires`](#get-v1-projects-nodeid-requires) |  |
+| `GET` | [`/v1/projects/{nodeId}/ui`](#get-v1-projects-nodeid-ui) |  |
 
 ### `GET /v1/project-document/example`
 
@@ -636,3 +637,23 @@ Each item of `emailAddresses`:
 | `address` | `string \| null` | yes | The address the project's senders bind it to — or null when no sender of that name is set. |
 | `present` | `boolean \| null` | yes | Whether the project may send as that address (this project or an organization above it owns it and has it switched on); null when that could not be read. |
 | `usedBy` | `object[]` | yes | The steps that send as it. |
+
+### `GET /v1/projects/{nodeId}/ui`
+
+The project's web UI as its host serves it, for anyone with view access to the project: the pages for its users (written, or derived from its endpoints) and the team's pages at /admin (written, or derived from its tables and team endpoints), broken pages marked `{path, broken: true}`, each half with its menu; the look both halves wear; and the method, path and audience of every endpoint the pages name. `state: off` when the project has no web UI. Read-only: to change the pages, plan a document with a `ui` section (`GET /v1/projects/{nodeId}/document?section=ui` reads it as written). What visitors themselves read is `GET /v1/_ui` on the project's own host.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `nodeId` | `string` | yes | Node id of the project. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `state` | `"on" \| "off"` | yes | off: the project has no web UI (no `ui` section). |
+| `look` | `object \| null` | yes | The name, menu side and theme both halves wear; null when the UI is off. Kept when the users' pages are off. |
+| `users` | `object \| null` | yes | The pages for the project's users as served, written or derived; null when the UI or its users' half is off. |
+| `admin` | `object \| null` | yes | The team's pages at /admin as served, written or derived; null when the UI or its management half is off. |
+| `endpoints` | `object` | yes | Every endpoint either half names, by key: in its pages or in the section's shared reads. |

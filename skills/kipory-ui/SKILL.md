@@ -91,7 +91,7 @@ The search box writes into the page state `q`; the `books` read passes it to `li
 
 ## How to work
 
-1. **Start from the derived pages.** Ship `ui: {}`, then read what the platform derives: `kipory call - GET /v1/_ui --out ui.json` (the project host, no sign-in). Its `ui` holds `derived: true`, `menu` and `pages`, already in the form the section takes. Copy `pages` and `menu` into the document, leave `derived` out, and edit. `references/default-ui.md` says how the platform groups endpoints and how to name them so it groups well.
+1. **Start from the derived pages.** Ship `ui: {}`, then read what the platform derives: `kipory call - GET /v1/_ui --out ui.json` (the project host, no sign-in). Its `ui` holds `derived: true`, `menu` and `pages`, already in the form the section takes. Copy `pages` and `menu` into the document, leave `derived` out, and edit. `references/default-ui.md` says how the platform groups endpoints and how to name them so it groups well. `GET /v1/projects/{nodeId}/ui`, with your key, answers both halves as served (the users' pages and the team's at `/admin`, broken ones marked) and the endpoints they name.
 2. **Plan.** The plan checks every page against the endpoints as that plan would leave them: each endpoint, input, answer field, page, dialog, state key, component and setting must exist. A refusal names the page, the place inside it, and often the near name you meant (`references/checks.md`).
 3. **Prove it.** Add a check that the page is drawn: `{ "as": "-", "GET": "/v1/_ui", "expect": { "has": ["ui.pages.book.body"] } }`. A page the platform cannot draw is served as `{ path, broken: true }` and has no `body`. Then open the host in a browser and use the forms as a person would.
 
@@ -121,6 +121,8 @@ A data value takes the document's argument forms: a path, `{ literal: … }`, `{
 A form field's `label` and `help` are plain text, with no fill-ins. A data key, a state key and an `as` are identifiers: letters, digits and `_`.
 
 There are **no expressions and no `matches`** in pages: paths, templates with filters, conditions and formats are the whole language. `references/pages-and-values.md` has templates, filters, conditions and formats in full.
+
+A person may paste a request copied from the operator app's Site section, which shows every page and its parts read-only. It names the page by title and address, and the part by its kind, its words and its place ("the list “Covered by” (part 8 of 13)"); find that part in the page's `body`, top to bottom, nested parts counted where they sit.
 
 ## Rules that keep the plan clean
 
