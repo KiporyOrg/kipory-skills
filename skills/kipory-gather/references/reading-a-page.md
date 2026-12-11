@@ -4,7 +4,7 @@ Read this before choosing how a flow reads a URL: the four ways to read a page, 
 
 ## Choosing between the four ways to read a page
 
-- **`url.fetch`** when the URL returns data — an API, a JSON or RSS feed, a text file. It renders nothing
+- **`url.fetch`** when the URL returns data — an API, an RSS or Atom feed (`responseAs: feed`), a text file. It renders nothing
   and re-encodes nothing. No vendor. A plain GET needs no config; an API that needs more takes
   `query`, `headers`, a POST `body` and a stored key named in `secret` (the `kipory-secrets`
   skill says how to store one). Set `responseAs` to `json` to address an object's fields, or to `json-list` for an API that returns

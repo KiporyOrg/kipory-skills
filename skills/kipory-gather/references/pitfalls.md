@@ -147,10 +147,11 @@ Each bullet is a trap met while bringing data in from outside: what happens, and
   `http` or `https` and a storage failure still fail the step; a `try` around it survives those
   too, with `error` in its `catch`. Put the steps that read the picture inside an `if` that tests
   `{has: …}` on it.
-- **There is no feed reader, and no upsert.** An RSS or Atom feed is `url.fetch` with its own
-  period, a regex cut into items and an `each` that looks each item up by its link, then creates
-  or updates it — a `key` use on the link does not make a re-poll update the item, it makes a
-  changed item fail the run. `references/recipes.md` (Reading an RSS or Atom feed) has the steps.
+- **A feed is `url.fetch` with `responseAs: feed`, and there is no upsert.** It gives a
+  `kipory.Feed` and fails on anything that is not one; an `each` looks each item up by its link,
+  then creates or updates it — a `key` use on the link does not make a re-poll update the item, it
+  makes a changed item fail the run. `references/recipes.md` (Reading an RSS or Atom feed) has the
+  steps.
 - **A vendor bills you even though the platform queued the call.** Apify actor runs are billed and
   queued by Apify. The step's own compute time is charged on top, and bringing
   your own key removes the vendor pass-through but not that charge.
@@ -195,8 +196,8 @@ Each bullet is a trap met while bringing data in from outside: what happens, and
   `web.search` stores nothing and warns `NO_RESULTS` when a search found nothing. `web.rankings` treats an
   empty ranking as a **source failure** and refuses to cache it, because a country with no popular
   websites does not exist. `location.resolve` answers nothing when no place is known at the point
-  but **throws** when the lookup itself failed. `url.fetch` returns empty on a site's 5xx and fails
-  the step on any other non-2xx. Read each one's contract before you branch on empty.
+  but **throws** when the lookup itself failed. `url.fetch` returns empty on a site's 5xx (under
+  `responseAs: feed` it fails) and fails the step on any other non-2xx. Read each one's contract before you branch on empty.
 - **Every field on a scraped or looked-up object is optional.** `web.traffic` nulls every metric for
   a site too small to profile; `youtube.video` returns only the parts you asked for and any of them
   may be absent; `url.metadata` leaves unset whatever the page never declared. A flow that assumes a

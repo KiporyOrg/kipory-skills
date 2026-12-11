@@ -9,9 +9,9 @@ Reads JSON, plain text or an XML feed. A 4xx answer fails the step; its failure 
 - **Group:** web · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
 - **I/O:** `string` → `string`
-- **Also found as:** http, api call, json, rest api, get request, download text
+- **Also found as:** http, api call, json, rest api, get request, download text, rss feed, atom feed
 - **Reads:** One `http` or `https` URL; another scheme, or a private or unresolvable address, is a blocked request. The answer is reused for a day; to poll, set `reuseResultsForMinutes: 0`. _(shape hint: `string`)_
-- **Emits:** The body as text, or parsed: an object under `json`, a list of objects under `json-list`. Empty, with a warning, on no URL or a 5xx; a 4xx fails.
+- **Emits:** The body as text, an object (`json`), a list (`json-list`) or a `kipory.Feed` (`feed`). Empty with a warning on no URL or a 5xx; a 4xx fails (`feed`: any error).
 - **Softens these failures:** `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `url`
 - **External dependency:** the open web — Fetches whatever the URL points at, through the SSRF guard. No vendor — the site itself is the dependency. A service that needs a key takes a stored request credential, named in `secret`.
@@ -34,7 +34,8 @@ Reads JSON, plain text or an XML feed. A 4xx answer fails the step; its failure 
 | `contentType` | string, at most 128 characters | no | — | The content type of a `text` body. |
 | `secret` | string, at most 128 characters | no | — | The name of a stored request credential to send. ⚠️ Sent only over `https`; if the credential lists hosts, any other host fails. |
 | `userAgent` | `kipory` \| `browser` | no | `"kipory"` when unset | `kipory`, the default, or `browser` for a site refusing Kipory's reader. |
-| `responseAs` | `text` \| `json` \| `json-list` | no | `"text"` when unset | `text` (default), `json` for an object, or `json-list` for a list. ⚠️ Under `json` a list arrives under `value`; `json-list` fails on anything but a list of objects. |
+| `responseAs` | `text` \| `json` \| `json-list` \| `feed` | no | `"text"` when unset | `text` (default), `json` (object), `json-list` (list) or `feed` (RSS or Atom). ⚠️ Under `json` a list arrives under `value`; `json-list` and `feed` fail on any other answer, and `feed` on a 5xx. |
+| `maxItems` | integer, 1 to 300 | no | `100` when unset | Under `feed`, how many items to keep, in the feed's order. ⚠️ 100 unless set; a feed value over the run's value cap fails the step. |
 
 ### `body` — one of
 

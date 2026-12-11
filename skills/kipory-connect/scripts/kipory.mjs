@@ -2340,6 +2340,107 @@ const judge = (expect, answers) => {
   return misses;
 };
 
+/**
+ * Where an answer has settled against what was expected: the expected body
+ * (or an `includes` item) names a `status` that is not `failed`, and the
+ * answer's own status there is `failed`. Asking again cannot change it, so
+ * `eventually` stops: a record whose processing failed does not become ready.
+ * Returns the path, the status, and what the answer says went wrong beside
+ * it: a platform route's `statusError`, or a flow's row's
+ * `processing.lastFailureClass` (a row a flow reads says `FAILED`, in
+ * capitals, and carries no `statusError`).
+ */
+const FAILED_STATUS = /^failed$/i;
+/** A record as an answer carries one: its processing facts beside its status (a vendor's own `status` is not one). */
+const isRecord = (o) =>
+  "statusError" in o ||
+  (typeof o.processing === "object" && o.processing !== null);
+const isPlain = (v) =>
+  v === null || ["string", "number", "boolean"].includes(typeof v);
+const settledAt = (want, got, path = "") => {
+  if (!want || typeof want !== "object" || !got || typeof got !== "object")
+    return undefined;
+  const status = want.status;
+  if (
+    !Array.isArray(want) &&
+    typeof status === "string" &&
+    !FAILED_STATUS.test(status) &&
+    typeof got.status === "string" &&
+    FAILED_STATUS.test(got.status) &&
+    isRecord(got) &&
+    // The record asked about: every other plain field named beside its status matches.
+    Object.entries(want).every(
+      ([k, v]) => k === "status" || !isPlain(v) || got[k] === v,
+    )
+  )
+    return {
+      path: path ? `${path}.status` : "status",
+      status: got.status,
+      ...(got.statusError ? { statusError: got.statusError } : {}),
+      ...(got.processing?.lastFailureClass
+        ? { failureClass: got.processing.lastFailureClass }
+        : {}),
+    };
+  for (const [k, v] of Object.entries(want)) {
+    // A string `status` is this object's own, judged above; an object under
+    // that name may hold a record of its own.
+    if (k === "status" && typeof v === "string") continue;
+    const p = Array.isArray(want) ? `${path}[${k}]` : path ? `${path}.${k}` : k;
+    const deeper = settledAt(v, got[k], p);
+    if (deeper) return deeper;
+  }
+  return undefined;
+};
+
+/** `want` with every `status` it names left out: what else picks an `includes` item. */
+const withoutStatus = (want) =>
+  !want || typeof want !== "object"
+    ? want
+    : Array.isArray(want)
+      ? want.map(withoutStatus)
+      : Object.fromEntries(
+          Object.entries(want)
+            .filter(([k, v]) => !(k === "status" && typeof v === "string"))
+            .map(([k, v]) => [k, withoutStatus(v)]),
+        );
+
+/**
+ * The first place one answer has settled against `expect`, or undefined. An
+ * `includes` that already holds, or that some item could still come to hold,
+ * never stops it: only when every item matching the rest of `like` has
+ * failed (test users' earlier writes persist, so an old failed row may match
+ * too).
+ */
+const settled = (e, a) => {
+  if (!a?.json || typeof a.json !== "object") return undefined;
+  if (e.body !== undefined) {
+    const s = settledAt(e.body, a.json);
+    if (s) return s;
+  }
+  for (const [p, like] of Object.entries(e.includes ?? {})) {
+    const list = valueAt(a.json, p);
+    if (!Array.isArray(list)) continue;
+    if (list.some((item) => differs(like, item, "") === undefined)) continue;
+    const rest = withoutStatus(like);
+    const hits = list.flatMap((item, i) =>
+      differs(rest, item, "") === undefined
+        ? [settledAt(like, item, `${p}[${i}]`)]
+        : [],
+    );
+    if (hits.length > 0 && hits.every((h) => h !== undefined)) return hits[0];
+  }
+  return undefined;
+};
+
+/** How long a wait ran: whole seconds past ten, tenths below. */
+const secs = (ms) => {
+  const tenths = Math.round(ms / 100);
+  return tenths >= 100 ? `${Math.round(ms / 1000)}` : (tenths / 10).toFixed(1);
+};
+
+/** A note while `eventually` polls, to stderr every 30 s: a call cut off or backgrounded shows where it was. */
+const PROGRESS_EVERY = 30_000;
+
 /** One item: sent (n times at once, or every page), judged, polled while `eventually` lasts. */
 const runItem = async (base, item, vars, n) => {
   const { method, path } = requestOf(item, "");
@@ -2352,11 +2453,13 @@ const runItem = async (base, item, vars, n) => {
   const label = item.name ?? `${item.as} ${method} ${shown}`;
   const deadline = Date.now() + (item.eventually ?? 0);
   const started = Date.now();
+  let noted = started;
   for (let tries = 1; ; tries++) {
     let answers = [];
     let misses;
     let final = false;
     let needs;
+    let stopped;
     // One time for this try: what a request carries and what it expects agree.
     const timestamp = secondsNow();
     try {
@@ -2375,7 +2478,23 @@ const runItem = async (base, item, vars, n) => {
           return { ...walked.res, json, text: JSON.stringify(json) };
         }),
       );
-      misses = judge(fill(item.expect, { ...vars, i: 0, timestamp }), answers);
+      const expect = fill(item.expect, { ...vars, i: 0, timestamp });
+      misses = judge(expect, answers);
+      // Polling stops on a status that cannot become the one expected.
+      // Only an answer with the expected HTTP status: a 502 whose body says
+      // "failed" may answer otherwise on the next try.
+      const rule =
+        expect?.status ?? (expect?.statuses === undefined ? "2xx" : undefined);
+      if (
+        misses.length > 0 &&
+        item.eventually &&
+        answers.length === 1 &&
+        rule !== undefined &&
+        statusMatches(rule, answers[0].status)
+      ) {
+        stopped = settled(expect ?? {}, answers[0]);
+        if (stopped) final = true;
+      }
     } catch (err) {
       if (!(err instanceof Miss)) throw err;
       // A miss found while asking (a list that is not one yet) is asked
@@ -2387,6 +2506,15 @@ const runItem = async (base, item, vars, n) => {
       if (err instanceof Unsaved && err.needs) needs = err.needs;
     }
     if (misses.length === 0 || final || Date.now() >= deadline) {
+      const ms = Date.now() - started;
+      if (stopped)
+        misses.push(
+          `stopped after ${tries} ${tries === 1 ? "try" : "tries"} (${secs(ms)} s): ${stopped.path} is ${show(stopped.status)}: the record failed${stopped.statusError ? ` — statusError: ${show(stopped.statusError)}` : ""}${stopped.failureClass ? ` — failure class: ${show(stopped.failureClass)}` : ""}`,
+        );
+      else if (misses.length > 0 && item.eventually && !final)
+        misses.push(
+          `still missing after ${tries} ${tries === 1 ? "try" : "tries"} (${secs(ms)} s)`,
+        );
       // Saved from the first answer that succeeded: with `times`, the
       // winner of a race, not whichever answer came back first.
       const source =
@@ -2412,14 +2540,42 @@ const runItem = async (base, item, vars, n) => {
         saves,
         tries,
         ms: Date.now() - started,
+        ...(stopped ? { stopped } : {}),
       };
+    }
+    if (Date.now() - noted >= PROGRESS_EVERY) {
+      noted = Date.now();
+      process.stderr.write(
+        `check: ${n} ${label} still waiting (${secs(noted - started)} s of ${secs(item.eventually)} s, ${tries} tries)\n`,
+      );
     }
     await sleep(1000);
   }
 };
 
+/**
+ * The longest a checks file can spend waiting: every `wait`, and each
+ * request's (or parallel group's longest) `eventually`, end to end.
+ */
+const worstWait = (items) =>
+  items.reduce(
+    (sum, it) =>
+      sum +
+      (it.wait ??
+        Math.max(0, ...(it.parallel ?? [it]).map((x) => x.eventually ?? 0))),
+    0,
+  );
+
+/** Past this, a check may outlast the agent's own command (Claude Code's Bash call ends at 120 s). */
+const LONG_WAIT = 100_000;
+
 const check = async (items) => {
   const started = Date.now();
+  const waiting = worstWait(items);
+  if (waiting > LONG_WAIT)
+    process.stderr.write(
+      `check: up to ${secs(waiting)} s of waiting; an agent's command may end at 120 s — shorten the waits or split the file\n`,
+    );
   const base = await host();
   usersProject = await projectId();
   const everyone = new Set();

@@ -133,7 +133,7 @@ Each of these is a trap with its explanation and remedy in [references/pitfalls.
 - The vendors serving `x.posts` bill differently: compare them for your poll size.
 - A screenshot is the full page, and a long page is a very large image.
 - To carry on past a screenshot that fails, set `failureMode: "soft"` or wrap it in `try`.
-- There is no feed reader, and no upsert.
+- A feed: `responseAs: feed`. No upsert.
 - A vendor bills you even though the platform queued the call.
 - Falling through to the platform's key is silent and it succeeds.
 - A site that answers 403 to Kipory may answer a browser.

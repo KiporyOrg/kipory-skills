@@ -98,7 +98,11 @@ What starts each one:
   `searchable` is derived — queues a reindex, and when what the search indexes moved, a re-embed
   of every stored record, which bills. A plan's `consequences` tell the two apart.
 - **Changing a table's `filter` uses** queues the restamp. Filters answer from the previous
-  declaration until it finishes — `GET /v1/tables/{id}?expand=restamp` says whether it has.
+  declaration until it finishes — `GET /v1/tables/{id}?expand=restamp` says whether it has. On a
+  table of at most 10,000 records a step reading a field the change adds plans at once and, run
+  before the restamp ends, waits for it (usually about a second, at most 20 s, then refused as before);
+  past 10,000 it is refused until it ends. A restamp that failed is retried later: until then its new
+  fields are refused.
 - **Editing a processing flow re-runs nothing.** Stored records keep what the old steps wrote
   until each is reprocessed.
 

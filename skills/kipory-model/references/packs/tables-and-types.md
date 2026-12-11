@@ -507,7 +507,11 @@ Things to know before you declare one:
   the filter you just turned on answers correctly for records that already existed, instead of only
   for ones written afterwards. Until it completes, filters answer from the **previous** declaration
   — a coherent window, never a mix of old and new columns — and a crash cannot lose the obligation:
-  it is retried at startup and by any later save of the table.
+  it is retried at startup and by any later save of the table. On a table of at most 10,000
+  records, a step reading a field the change adds plans at once, and a run that reaches it before
+  the restamp ends waits for it (usually about a second, at most 20 s, then refused as before; a restamp
+  that failed is not waited for); past 10,000 records the step is
+  refused until the restamp ends, which can take minutes.
 - **On a searchable table, changing this list spends no credits — but it does rewrite every
   point.** A `filter` field travels on each stored vector, so adding or dropping one changes what
   every record's points carry: the background reconcile rewrites each record's payload in place,

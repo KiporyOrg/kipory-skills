@@ -114,15 +114,12 @@ default and 7 days at most), or
 `GET /v1/files/{id}/download-url` over the API (15 minutes for a project's file read with a key).
 Anything a browser should render is the client's to build from the JSON.
 
-<!-- absent: no-feed-handler -->
-
-**There is no feed reader.** No function parses RSS or Atom. The route is two steps: `url.fetch`
-returns the feed as text, and a `text.match` step pulls the items out with a regular expression
-(a `value.transform` expression with `$match` does the same). Identify each item by its link
-rather than by the feed's own item id, which is not always stable between fetches. A `key` use on
-the link field does not make a re-poll update the item: an item whose data changed under a held
-key is refused `RECORD_NATURAL_KEY_TAKEN` and the whole run writes nothing. There is no upsert
-function — look the link up first, then create or update.
+**A feed poll has no upsert.** A feed is read by `url.fetch` with `responseAs: feed`, which gives
+a `kipory.Feed` and fails on anything that is not one. Identify each item by its link rather than
+by the feed's own item id, which is not always stable between fetches. A `key` use on the link
+field does not make a re-poll update the item: an item whose data changed under a held key is
+refused `RECORD_NATURAL_KEY_TAKEN` and the whole run writes nothing. There is no upsert function —
+look the link up first, then create or update.
 
 ### How much a run carries, and what happens at the edge
 

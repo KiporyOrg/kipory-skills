@@ -65,82 +65,73 @@ refusal (`kipory-build`'s `references/endpoint-answers.md`, endpoint answers and
 
 ## Reading an RSS or Atom feed
 
-No function parses a feed. <!-- absent-function: feed.* --> The working shape is a fetch, a regex
-cut and an `each`; each value looks its item up, then creates or updates it:
+`url.fetch` with `responseAs: feed` reads RSS 2.0, RSS 1.0 and Atom into one `kipory.Feed`:
+`{ format, title, link, items: [{ id, title, link, publishedAt, summary }] }`, each field left out
+when the feed does not say it. An `each` over its items looks each one up, then creates or updates
+it, writing the fields by name (an item's `id` is the feed's, and `id` is a record's own):
 
 ```yaml
 - key: fetch
   function: url.fetch
-  with: { url: feedUrl }
+  with: { url: feedUrl, responseAs: feed }
   reuseResultsForMinutes: 0
-- key: feed
-  if:
-    - test: { filled: fetch }
-      steps:
-        - key: blocks
-          function: text.match
-          with: { text: fetch, pattern: "<item[\\s\\S]*?</item>", flags: [i] }
-        - key: perItem
-          each: blocks
-          as: block
+- key: perItem
+  each: { path: fetch.items, optional: true } # a blank address answers nothing
+  as: item
+  steps:
+    - key: post
+      function: value.transform
+      with:
+        expression: >-
+          { "title": item.title, "link": item.link,
+            "publishedAt": item.publishedAt, "summary": item.summary }
+    - key: store
+      if:
+        - test: { filled: item.link }
           steps:
-            - key: item
-              function: value.transform
+            - key: found
+              function: record.query
               with:
-                expression: >-
-                  { "title": $trim($match(block, /<title>([\s\S]*?)<\/title>/)[0].groups[0]),
-                    "link": $trim($match(block, /<link>([\s\S]*?)<\/link>/)[0].groups[0]) }
-            - key: store
+                table: post
+                limit: 1
+                clauses:
+                  [{ kind: field, field: link, op: eq, value: item.link }]
+            - key: write
               if:
-                - test: { filled: item.link }
+                - test: { filled: found.records }
                   steps:
-                    - key: found
-                      function: record.query
+                    - key: update
+                      function: record.update
                       with:
-                        table: post
-                        limit: 1
-                        clauses:
-                          [
-                            {
-                              kind: field,
-                              field: link,
-                              op: eq,
-                              value: item.link,
-                            },
-                          ]
-                    - key: write
-                      if:
-                        - test: { filled: found.records }
-                          steps:
-                            - key: update
-                              function: record.update
-                              with:
-                                {
-                                  recordId: { expr: "found.records[0].id" },
-                                  data: item,
-                                }
-                      else:
-                        steps:
-                          - key: create
-                            function: record.create
-                            with: { table: post, data: item }
+                        {
+                          recordId: { expr: "found.records[0].id" },
+                          data: post,
+                        }
+              else:
+                steps:
+                  - key: create
+                    function: record.create
+                    with: { table: post, data: post }
 ```
 
-- **`url.fetch` returns the feed as one string**, whatever content type the server names, so
-  `text.match` reads the XML as text. Leave `responseAs` unset: `json` on XML fails the step.
-- **Two size limits.** A body over the step's `maxBytes` (5,000,000 by default) fails the step. A
-  body under it but over the value cap (500,000 characters unless the deployment set another) is
-  cut to fit and ends in `[TRUNCATED]`, with only a `slot-truncated` warning on the run — so a
-  large feed loses its last items, and the cut can land inside one.
+- **A body that is not a feed fails the step** (`invalid-response`, saying why: not well-formed
+  XML with its line and column, an HTML page, an empty body), and so does a 5xx from the site — a
+  feed that could not be read is never an empty feed. To record it on the source, put the fetch in
+  a `try` and write `error.message` in its `catch` (a `lastError` field, say). A 4xx fails it too,
+  with `httpStatus` on the failure.
+- **`publishedAt` is ISO 8601** (a time with no zone is UTC), or left out when the feed's date is
+  not ISO 8601 or RFC 822; `summary` is plain text, markup removed, at most 1,000 characters; a
+  `link` is an absolute `http(s)` address (a relative one resolved against the feed's, a permalink
+  `guid` standing in for a missing one). The item's `id` is the feed's `guid` or Atom `id`.
+- **Two size limits.** A body over the step's `maxBytes` (5,000,000 by default) fails the step. The
+  feed keeps its first `maxItems` items (100 unless set, at most 300); a feed value over the run's
+  value cap (500,000 characters unless the deployment set another) fails the step, so a feed of
+  long summaries keeps fewer items.
 - **A feed server that wants its own `Accept`.** `url.fetch` asks for JSON, XML and text, which a
   feed server accepts. For one that wants a different value, set `with.headers` to
   `{ "Accept": "…" }`; a header the step names replaces the default.
 - **Set the fetch step's own cache.** `url.fetch` reuses an answer for 24 hours by default, so a
-  poll that leaves `reuseResultsForMinutes` alone reads the same XML all day.
-- **The cut is by tag.** RSS wraps an item in `<item>`, Atom in `<entry>` — use
-  `<entry[\\s\\S]*?</entry>` there. `text.match` returns every match as a list of strings.
-- **Read a field with `$match`**, as in `item`. The link is `<link>…</link>` in RSS and the `href`
-  attribute of `<link …/>` in Atom. Strip `<![CDATA[` … `]]>` where the feed uses it.
+  poll that leaves `reuseResultsForMinutes` alone reads the same feed all day.
 - **Look the link up before you write.** There is no upsert function, and a `key` use does not turn
   a create into an update. <!-- absent-function: record.upsert --> What `record.create` alone does with an item an earlier poll wrote:
   - **Unchanged item, project-wide table**: the record's id comes from its data, so
@@ -150,8 +141,7 @@ cut and an `each`; each value looks its item up, then creates or updates it:
     refused `RECORD_NATURAL_KEY_TAKEN`, and the whole poll writes nothing.
   - So match on the link first, as `found` does. Give the link field a `filter` use
     (`kipory-model`) so `found` can filter on it. `record.update` merges the new fields over the
-    stored ones. The `store` test skips an item with no link, and an item `value.transform` gave
-    nothing for.
+    stored ones. The `store` test skips an item with no link.
   - A `key` use beside the `filter` use (`"uses": ["key", "filter"]`) is a backstop that
     refuses a second record under one link; it is never the update.
   - Store the items in a project-wide table. A scheduled poll has no end user, so a
@@ -161,4 +151,6 @@ cut and an `each`; each value looks its item up, then creates or updates it:
   `kipory-build`'s `references/endpoint-answers.md` (§8, natural-key collisions) has the
   refusal's details.
 
-- **A feed is untrusted text** like any fetched page: `text.sanitize` it before a model reads it.
+- **A feed is untrusted text** like any fetched page: `text.sanitize` a `summary` or `title` before
+  a model reads it, and escape them before a page shows them as HTML (an escaped `<script>` in a
+  feed is text, which stays text).

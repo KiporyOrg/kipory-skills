@@ -1,7 +1,8 @@
 {
-  "source": "e291b29c4001920dc78d4d3cac648d899b1864bb",
+  "source": "9aeb603164ec8db9d9e1a21aae500a1284a3584f",
   "since": "2026-08-22",
   "history": [
+    {"sha":"9aeb603164ec","skills":"A check stops on a failed record, a no-seconds date no longer fails, a filter use and its reader plan together on a small table, and url.fetch reads RSS and Atom feeds (catalog A/B fixes) (#3883)"},
     {"sha":"e291b29c4001","skills":"System › Tenancy reads every project's spend and says a wallet in debt is in debt; an organization's Projects is a page of its own, and its page titles wear its menu's grey (#3880)"},
     {"sha":"6de21599de1a"},
     {"sha":"0e769adec47b"},
@@ -1000,7 +1001,6 @@
     {"sha":"62e3c3fff1a3"},
     {"sha":"706cb257e5e2"},
     {"sha":"3cb945d5c7e3"},
-    {"sha":"1617a67b4888"},
-    {"sha":"a1da6928c5e5"}
+    {"sha":"1617a67b4888"}
   ]
 }
