@@ -128,8 +128,10 @@ That exemption is the point. The one call a suspended or over-cap customer needs
 them so — gating it would lock them out of the explanation. So a `402` elsewhere and a `200` here
 is the expected pairing, not a contradiction.
 
-No call adds credits. When the wallet refuses, tell the human which wallet needs credit —
-the `name` and `nodeId` of `payer` on the balance — from the deployment's operator.
+No call a key makes adds credits. An organization's admin buys credit packs and plans on its
+Billing page; a refusal names it as `details.billingPath`. When the wallet refuses, tell the
+human which wallet needs credit — the `name` and `nodeId` of `payer` on the balance — and hand
+them that page.
 
 <!-- key-unreachable-ok: GET /v1/credits/events — this pack documents WHY a key is refused there and routes machine callers elsewhere; it is never prescribed to a key holder -->
 

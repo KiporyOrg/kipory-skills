@@ -258,7 +258,7 @@ Each item of `diagnostics`:
 
 ### `POST /v1/projects`
 
-Create a project under an organization, empty or from a template, in one transaction. The answer's `id` is the project's id everywhere: `{nodeId}` under `/v1/projects/`, `?project=` on lists, `project` in create bodies. Check the slug first with `GET /v1/projects/address-availability`.
+Create a project under an organization, empty or from a template, in one transaction. The answer's `id` is the project's id everywhere: `{nodeId}` under `/v1/projects/`, `?project=` on lists, `project` in create bodies. Check the slug first with `GET /v1/projects/address-availability`. Past the plan's projects it answers 402 `PLAN_LIMIT_REACHED` with the limit and the count.
 
 **Request body**
 
@@ -775,7 +775,7 @@ Each item of `subjects`:
 
 ### `POST /v1/projects/{nodeId}/restore`
 
-Bring a retired project back before its `purgeAfter`: its node, keys, schedules and sources come back as they were. Retire with `DELETE /v1/projects/{nodeId}`.
+Bring a retired project back before its `purgeAfter`: its node, keys, schedules and sources come back as they were. A retired project does not count against the organization's plan, so a plan already at its limit on projects refuses the restore (`402 PLAN_LIMIT_REACHED`). Retire with `DELETE /v1/projects/{nodeId}`.
 
 **Path parameters**
 

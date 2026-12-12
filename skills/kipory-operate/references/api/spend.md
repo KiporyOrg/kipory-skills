@@ -14,6 +14,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `GET` | [`/v1/ai-calls/{id}`](#get-v1-ai-calls-id) |  |
 | `GET` | [`/v1/ai-calls/rollup`](#get-v1-ai-calls-rollup) |  |
 | `GET` | [`/v1/credits/balance`](#get-v1-credits-balance) |  |
+| `GET` | [`/v1/organizations/{nodeId}/billing`](#get-v1-organizations-nodeid-billing) |  |
 | `GET` | [`/v1/organizations/{nodeId}/ledger`](#get-v1-organizations-nodeid-ledger) |  |
 | `GET` | [`/v1/organizations/{nodeId}/quota`](#get-v1-organizations-nodeid-quota) |  |
 | `GET` | [`/v1/organizations/{nodeId}/usage`](#get-v1-organizations-nodeid-usage) |  |
@@ -220,6 +221,56 @@ Your own standing: the balance of the wallet that pays for you (`active`, `over-
 | `userLimit` | `object \| null` | yes | The limit on what YOU personally may spend per window, as the project's settings name it (`userLimit`), or null when the project sets none. ⚠️ NOT a second balance: it limits your share of the wallet above, and both gates must pass independently. |
 | `userSpend` | `object` | yes | What you have spent against that limit, in the window it counts. |
 
+### `GET /v1/organizations/{nodeId}/billing`
+
+The organization's balance, what it can buy, and the credits its payments moved (purchases, plan credits, expiries, refunds), newest first, walked on `after`/`before`. Requires membership of the organization. What was spent is `GET /v1/organizations/{nodeId}/usage`; every wallet movement, usage included, is `GET /v1/organizations/{nodeId}/ledger`; to buy, `POST /v1/organizations/{nodeId}/billing/checkout`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `nodeId` | `string` | yes | The organization's node id — the same id `/v1/nodes/{nodeId}` takes. |
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `after` | `string` | no | The page of OLDER movements than this one — pass back the `nextCursor` you were given. Omit for the newest page. |
+| `before` | `string` | no | The page of NEWER movements than this one — pass back the `prevCursor` you were given. Refused together with `after`. |
+| `limit` | `integer` | no | How many movements per page, 1–100; 25 when omitted. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `balance` | `string \| null` | yes | The wallet's balance now; null when the organization holds no wallet of its own. |
+| `plan` | `object` | yes | The organization's plan and this period's plan credits. |
+| `paymentsAvailable` | `boolean` | yes | Whether payments can be taken in this environment now; false hides buying. |
+| `offers` | `object[]` | yes | What can be bought now, packs first. |
+| `movements` | `object[]` | yes | Credits in and out of the wallet from purchases, plan credits (the Free plan's monthly credits included), their expiry and refunds, newest first, whichever direction the page was walked. Usage is not listed here. |
+| `paging` | `null` | yes | Always `null`: walk by the cursors. |
+| `nextCursor` | `string \| null` | yes | Pass back as `after` for the NEXT page along the list's own ordering. NULL means there is nothing further — a short page on its own does not mean the end. |
+| `prevCursor` | `string \| null` | yes | Pass back as `before` for the page BEFORE this one. NULL means this is the first page. |
+
+Each item of `offers`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | `string` | yes | What to name in a checkout: the offer's key. |
+| `name` | `string` | yes | The offer's name, as customers see it. |
+| `kind` | `"pack" \| "plan"` | yes | `pack`: credits once. `plan`: credits every month. |
+| `credits` | `string` | yes | Credits a purchase adds (a pack), or each month's credits (a plan). |
+
+Each item of `movements`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The movement's id. |
+| `at` | `string` | yes | When the credits moved. |
+| `kind` | `"purchase" \| "plan" \| "expiry" \| "refund"` | yes | `purchase`: a pack bought. `plan`: a plan's credits for a period, the Free plan's monthly credits included. `expiry`: plan credits unused when their period ended, taken back. `refund`: credits taken back for a refunded payment. |
+| `credits` | `string` | yes | Signed: positive when credits were added, negative when taken back. |
+| `label` | `string` | yes | What it was: the offer's name, or what was taken back. |
+
 ### `GET /v1/organizations/{nodeId}/ledger`
 
 The organization wallet's ledger — every credit movement (usage debits, grants, adjustments) and configuration change, newest first, walked on `after`/`before`. Requires **ADMIN**. What the charges were for is `GET /v1/organizations/{nodeId}/usage`; the per-charge statement is `GET /v1/projects/{nodeId}/usage/events`.
@@ -252,12 +303,12 @@ Each item of `entries`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `kind` | `"movement"` | yes | Credits moved: a charge, a grant, an adjustment or a transfer. |
+| `kind` | `"movement"` | yes | Credits moved: a charge, a grant, an adjustment, a transfer, a purchase, plan credits, or plan credits taken back unused. |
 | `at` | `string` | yes | When the credits moved. |
-| `id` | `string` | yes | The entry's id: the charge's (or its waiver's) id for a `usage-debit`, the ledger row's id for a grant or an adjustment. |
+| `id` | `string` | yes | The entry's id: the charge's (or its waiver's) id for a `usage-debit`, the movement's own id for every other type. |
 | `amount` | `integer` | no | Signed credits: negative for a debit, positive for a grant, an adjustment that returned credits, or a `usage-debit` the platform gave back (a waiver: work it lost, ran twice or broke is not charged). |
-| `type` | `"usage-debit" \| "grant" \| "adjustment" \| "transfer"` | yes | `usage-debit` is metered work; `grant` and `adjustment` are operator movements; `transfer` is credits moved to or from another wallet — a grant to a member's wallet, or what came back from one. |
-| `causeRef` | `string` | no | What caused the movement — the charge's id for a `usage-debit` (for a waiver, the charge it gave back), or an operator movement's own reference. |
+| `type` | `"usage-debit" \| "grant" \| "adjustment" \| "transfer" \| "topup" \| "plan-grant" \| "expiry"` | yes | `usage-debit` is metered work; `grant` and `adjustment` are operator movements, and an `adjustment` also takes back a refunded payment's credits; `transfer` is credits moved to or from another wallet — a grant to a member's wallet, or what came back from one; `topup` is a credit pack bought; `plan-grant` is a plan's credits for a period, the Free plan's monthly credits included; `expiry` takes back plan credits left unused when their period ended. |
+| `causeRef` | `string` | no | What caused the movement — the charge's id for a `usage-debit` (for a waiver, the charge it gave back); the payment provider's order for a `topup` or a paid plan's `plan-grant`, and the refunded order for a refund's `adjustment`; the person and the month for the Free plan's monthly `plan-grant`; the plan period that ended for an `expiry`; or an operator movement's own reference. |
 | `counterparty` | `object \| null` | no | The other wallet of a `transfer`: where the credits went (a negative amount) or came from (a positive one). Null on every other movement. |
 | `actor` | `string` | no | Who changed it — `user:<id>`, an operator email, or `system:<slug>`. |
 | `actorPerson` | `object \| null` | no | The person a `user:<id>` actor names, as their account reads now — usually a Kipory operator. Null for an email or `system:<slug>` actor, and for a person whose account is gone. |
@@ -436,7 +487,7 @@ Each item of `limits`:
 | `unit` | `string` | yes | What is counted: `requests`, `messages`, `bytes`, `days`, `per-thousand-runs`, … |
 | `period` | `object` | yes | The span the limit is counted over. |
 | `scope` | `"key" \| "person" \| "address" \| "project" \| "organization" \| "endpoint" \| "run" \| "step" \| "process" \| "installation"` | yes | What one count is kept for. `process` means each api process counts on its own; the number is not multiplied by how many there are. |
-| `atLimit` | `"refused" \| "waits" \| "cut" \| "dropped" \| "deleted"` | yes | `refused` — the call or step fails; `waits` — it waits its turn; `cut` — the excess is cut off; `dropped` — the excess is dropped; `deleted` — the thing kept is deleted. |
+| `atLimit` | `"refused" \| "waits" \| "cut" \| "dropped" \| "deleted" \| "needs-plan"` | yes | `refused` — the call or step fails; `waits` — it waits its turn; `cut` — the excess is cut off; `dropped` — the excess is dropped; `deleted` — the thing kept is deleted; `needs-plan` — nothing is refused: what is created past it starts on no plan until one is bought for it. |
 | `refusal` | `string` | no | The error code or run reason a refusal at this limit carries. |
 | `valueNote` | `string` | no | Said beside the number where the number alone misleads. |
 | `applied` | `integer \| null` | yes | The number in force; null is no limit. |

@@ -104,6 +104,11 @@ Seating a person is a human act: a credential that could invite someone could bu
 - `GET /v1/nodes/{…}/invites`
 - `POST /v1/nodes/{…}/invites`
 
+Buying credits or a plan, and managing the plan, is done by an admin signed in to the Kipory app, on the organization's Billing page. Read what was bought on `GET /v1/organizations/{nodeId}/billing`.
+
+- `POST /v1/organizations/{…}/billing/checkout`
+- `POST /v1/organizations/{…}/billing/portal`
+
 Suspending a member or erasing their account is a human act, refused to a key for the same reason as invites.
 
 - `POST /v1/projects/{…}/members/{…}/account-deletion`

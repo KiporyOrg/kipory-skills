@@ -1,7 +1,10 @@
 {
-  "source": "9aeb603164ec8db9d9e1a21aae500a1284a3584f",
+  "source": "968d4d64b44a94fd643d553c25d8ca8d594a8f6c",
   "since": "2026-08-22",
   "history": [
+    {"sha":"968d4d64b44a","skills":"Kipory takes payments through Polar: an organization buys credit packs and monthly plans, plan credits expire at period end, and a plan limits its organizations and projects (452, PR 1) (#3884)"},
+    {"sha":"0b4d38e8e2cd"},
+    {"sha":"d322c3c37873"},
     {"sha":"9aeb603164ec","skills":"A check stops on a failed record, a no-seconds date no longer fails, a filter use and its reader plan together on a small table, and url.fetch reads RSS and Atom feeds (catalog A/B fixes) (#3883)"},
     {"sha":"e291b29c4001","skills":"System › Tenancy reads every project's spend and says a wallet in debt is in debt; an organization's Projects is a page of its own, and its page titles wear its menu's grey (#3880)"},
     {"sha":"6de21599de1a"},
@@ -998,9 +1001,6 @@
     {"sha":"66227f135289"},
     {"sha":"a304db185886"},
     {"sha":"26c7c7242d31"},
-    {"sha":"62e3c3fff1a3"},
-    {"sha":"706cb257e5e2"},
-    {"sha":"3cb945d5c7e3"},
-    {"sha":"1617a67b4888"}
+    {"sha":"62e3c3fff1a3"}
   ]
 }

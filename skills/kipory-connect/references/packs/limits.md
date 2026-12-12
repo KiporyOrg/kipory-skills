@@ -327,6 +327,20 @@ time. So the same step costs more when its work takes longer:
   of compute: `compute.credits ÷ compute.ms × 1000` is credits per second. `kipory-operate`'s `references/spend.md` is the
   whole statement.
 
+### How many organizations and projects a plan allows
+
+Two limits count over your whole customer — the top-level organization and everything nested in
+it — and your plan sets them (`settable: "plan"`), unless Kipory set another for you:
+
+| Limit                          | Key                     |
+| ------------------------------ | ----------------------- |
+| Organizations a customer holds | `account.organizations` |
+| Projects a customer holds      | `account.projects`      |
+
+Creating one more past either is refused 402 `PLAN_LIMIT_REACHED`; nothing already made is paused
+or deleted. A bigger plan raises them. A person's first organization starts on the Free plan;
+another they start begins on no plan (`needs-plan`) until a plan is bought for it.
+
 ### Every limit of your project, in one read
 
 `GET /v1/projects/{nodeId}/limits` answers every limit the project meets: `applied` is the number
