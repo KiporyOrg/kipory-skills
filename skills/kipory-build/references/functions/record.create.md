@@ -4,7 +4,7 @@
 
 Create a new record of the type you choose.
 
-With a processing flow, the record is not queued: follow with Queue for processing, or the stuck-records check fails it.
+With a processing flow, the record is processed after the run; `process: later` holds it for Queue for processing.
 
 - **Group:** records · **Phase:** `inline` · **Effect class:** `record-mutation`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `may-repeat` — A record owned by a user is keyed on the run's idempotency key, so a new run creates a second one unless its caller sends the same Idempotency-Key; a record the project owns converges.
@@ -23,6 +23,7 @@ With a processing flow, the record is not queued: follow with Queue for processi
 | `fields` | object | no | — | The new record's fields, each a slot path, fixed value or expression. |
 | `fileIds` | union | no | — | The uploaded file ids to attach to the new record. ⚠️ Each file must be the record owner's or the project's, fully uploaded, and attached nowhere else. |
 | `onKeyTaken` | `refuse` \| `skip` | no | — | What to do when another record already holds the natural key. ⚠️ With `skip`, a key another record holds adds nothing and answers `keyTaken`; two payloads claiming one key fail. |
+| `process` | `now` \| `later` | no | — | `now` (default) queues the record when the run ends; `later` holds it. ⚠️ A held record waits until a Queue for processing step or a reprocess queues it. |
 
 ### `userId` — one of
 
@@ -84,7 +85,7 @@ Creates one record of a chosen type and hands back its id, so the next step can 
 
 #### A new record
 
-The record is created and its id comes back. A type with no processing flow is ready at once.
+The record is created and its id comes back; with a processing flow, it is processed after the run.
 
 Reads `object` → emits `kipory.RecordCreate` · 1 in → 1 out
 

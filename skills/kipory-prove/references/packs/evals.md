@@ -434,8 +434,9 @@ fingerprint and makes the next delta incomparable.
 
 ⭐ **`applyWrites: false` makes every case a dry run.** Every step runs — every model call, the
 same credits — and the records and terms the flow would have written are discarded when the case
-ends, on both arms of a bracketed run. An `record.enqueue-process` handoff is discarded with the
-writes, so the record's processing flow does not run. Scorer flows are not covered: a scorer that
+ends, on both arms of a bracketed run. A processing handoff is discarded with the writes — a
+`record.enqueue-process` step's, and the one a `record.create` stages for a record of a table with a
+processing flow — so the record's processing flow does not run. Scorer flows are not covered: a scorer that
 writes still applies. Each run keeps the answer it started under as
 `measurementConditions.writesApplied` (`null` on a run recorded before it was kept), so a later edit of
 the suite does not change what an earlier run says it left behind.
@@ -456,8 +457,9 @@ message id, each with a `PREVIEWED_NOT_SENT` warning, and a check a live
 run would fail still fails the case — and an
 emitted `record`, `user` or `project` event is checked and then dropped: it is never recorded or
 published, so no trigger starts. In an applying suite, records and terms are not isolated, and
-neither is a processing handoff: a `record.enqueue-process` step runs the record's processing flow
-live once the case applies, and that flow's events publish and its mail is sent. An eval run's model calls are
+neither is a processing handoff: a `record.enqueue-process` step, and a `record.create` on a table
+with a processing flow (unless it says `process: "later"`), runs the record's processing flow live
+once the case applies, and that flow's events publish and its mail is sent. An eval run's model calls are
 `origin: test` in the AI-call list; the run's own `credits` is the per-suite figure. Re-running an applying suite over a mutating flow is not a safe idempotent act:
 set `applyWrites: false`, measure a flow that does not write, or accept that each run changes the
 baseline.

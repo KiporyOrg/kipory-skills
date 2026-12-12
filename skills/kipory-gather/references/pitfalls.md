@@ -65,12 +65,14 @@ Each bullet is a trap met while bringing data in from outside: what happens, and
   compute for the milliseconds it ran (`kipory-operate` has the billing detail). So a flow that re-runs is
   cheap, and a source that changed inside the window is one your flow cannot see. The windows differ by an order of magnitude across
   this table: rankings hold for a month, trending for six hours.
-- **"Nothing found" is saved like any answer.** A failed
-  call is never saved, but a call that finished with nothing is: `web.search`, `place.details` by
-  id, the ad libraries and the social reads keep an empty answer for the function's window, and the
-  next run is handed it as a hit. `web.search` and `place.details` repeat the `NO_RESULTS` warning
-  the first run had, so its `step-warned` row is there again beside `cacheHit: true`; an ad library
-  or a social read returns an empty list and warns nothing, the first time or on a hit. For an ad library "none" is usually
+- **"Nothing found" is saved, for an hour at most.** A failed call is never saved (an answer
+  Kipory could not read fails with `FETCH_FAILED` and is not saved either), but a call that
+  finished with nothing is: `web.search`, `place.details` by id, the ad libraries and the social
+  reads keep an empty answer for the function's window or one hour, whichever is shorter, and the
+  next run inside it is handed it as a hit. An empty list says so in a `NO_RESULTS` note — a note,
+  so the run still ends `succeeded` — and a read of one thing that found nothing warns `NOT_FOUND`
+  (or `RESTRICTED` for a private one), naming the service that said so. A hit repeats what the
+  first run said, so its row is there again beside `cacheHit: true`. For an ad library "none" is usually
   true. For `web.search` it is also what a blocked or broken results page looks like, and the two
   cannot be told apart — the same query can return ten results an hour later. A flow that would
   store "this business is not on the web" from one empty search sets a short
@@ -118,7 +120,7 @@ Each bullet is a trap met while bringing data in from outside: what happens, and
   and leave `vendor.switch` at `never` if a failure there should not be answered — and billed —
   by another vendor.
 - **By default a step tries ONE provider; every provider it tries is charged, at its own price — a
-  try that finds nothing only when that provider bills an empty result, and an error never.** A step that sets `vendor.switch` (other than `never`) may
+  try that finds nothing only when that provider bills an empty result, and an error never, save an answer the provider billed that Kipory could not read.** A step that sets `vendor.switch` (other than `never`) may
   move on: when the function's card shows a `range`, Kipory then tries its providers in order
   until one answers, up to `range.tries`, and each try is a charge of its own. `GET /v1/runs/{runId}/spend` lists a step's charges
   per vendor, `misses` counting the tries that answered nothing usable. To pay for one try only,

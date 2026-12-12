@@ -19,7 +19,7 @@ Takes a channel link, handle or id. Each part you fetch costs one unit of the da
 - **Credential:** resolved from the secrets vault as type `api_key`, purpose `youtube` (vendor: YouTube Data API); falls through to the platform's own key when no node holds one.
 - **Charged as:** `youtube/channel` (not charged). An action makes no vendor charge; it is charged its compute only.
 - **Rate limit:** 60 per min in bucket `youtube`, counted per project — shared with `youtube.trending`, `youtube.video`
-- **Queue:** 2 attempts, exponential from 2 s; waits up to 1 min; cache 7 days — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh)
+- **Queue:** 2 attempts, exponential from 2 s; waits up to 1 min; cache 7 days — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh); an answer that brought nothing (empty, not found, private) is kept 1 hour at most, and one Kipory could not read is never kept
 
 ## Config
 

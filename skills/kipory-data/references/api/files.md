@@ -166,7 +166,7 @@ A signed URL for one file's bytes. Your own file: a URL that does not expire, fo
 
 ### `GET /v1/files/raw/{token}`
 
-Resolve a signed file URL: a 302 to a short-lived storage URL for the bytes. The token IS the credential — no sign-in, no key — which is what lets a page embed it in `<img src>`. Minted by `GET /v1/files/{id}/download-url` and by flows; 410 once it has expired, 403 when its signature does not verify.
+Resolve a signed file URL: a 302 to a short-lived storage URL for the bytes. The token IS the credential — no sign-in, no key — which is what lets a page embed it in `<img src>`. Minted by `GET /v1/files/{id}/download-url` and by flows; 410 `EXPIRED` once it has expired, 410 `FILE_REMOVED` once the run's working file it names was removed (such a file is kept 7 days after it was made unless kept for good), 404 when its file is otherwise gone, 403 when its signature does not verify.
 
 **Path parameters**
 

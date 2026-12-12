@@ -380,7 +380,7 @@ schedules:
   - file.from-base64 — Save base64 content as a file · content* name contentType maxBytes allowedMimePatterns → file
   - image.resize — Resize an image · image* maxWidth maxHeight fit format quality autoOrient maxInputBytes maxInputPixels → file
   - pdf.screenshot — Save a PDF page as an image · file* page format jpegQuality viewportScale maxInputBytes maxOutputBytes → file
-- file.download-url — Create a download link · file* neverExpires ttlSeconds → string
+- file.download-url — Create a download link · file* neverExpires ttlSeconds keep → string
 
 **Records** (`records`) — Read and change the project's records: their fields, links and shares. Tagging one with terms is in Vocabularies.
 
@@ -440,6 +440,7 @@ schedules:
     - `fields: object` — The new record's fields, each a slot path, fixed value or expression.
     - `fileIds: value` — The uploaded file ids to attach to the new record.
     - `onKeyTaken: refuse|skip` — What to do when another record already holds the natural key. ⚠ With `skip`, a key another record holds adds nothing and answers `keyTaken`; two payloads claiming one key fail.
+    - `process: now|later` — `now` (default) queues the record when the run ends; `later` holds it. ⚠ A held record waits until a Queue for processing step or a reprocess queues it.
     - gives: A `kipory.RecordCreate`: the new record's id, reused on a retry under the same key. With `userId` or `skip`, a `kipory.RecordCreateForPerson`, whose id may be absent.
     - e.g. `with: {"table":"item","data":"submission"}`
   - record.delete — Delete records · ids* userId → boolean

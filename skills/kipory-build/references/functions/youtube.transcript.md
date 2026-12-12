@@ -20,7 +20,7 @@ Takes an 11-character video id, not a link. Reads automatic and manual captions.
 - **Vendor settings:** a step may name its vendor in `vendor.use` (`supadata`, the default; `scrapecreators`) and say when it may move to the other in `vendor.switch` (`never`, the default; `when-kipory-account-fails`; `when-vendor-fails`) — `action-fields.md` §1. `onTransient` is refused here: this function's vendors are not routed by the platform.
 - **Charged as:** with `vendor.use: "supadata"` (the default): `supadata/transcript` per call · with `vendor.use: "scrapecreators"`: `scrapecreators/credit` per item — one of the vendor's own credits, as each response reports them — an answer served from the vendor's cache takes none; a request takes 1, and an action makes one request. Each is a row of `GET /v1/nodes/{nodeId}/vendor-prices`, which gives its price in credits and any included units or floor; an action spending a stored vendor key is not charged it. An action its `vendor.switch` moved to another vendor is charged that vendor's rows, not its chosen one's.
 - **Rate limit:** 30 per min in bucket `supadata`, counted per project
-- **Queue:** 2 attempts, exponential from 2 s; waits up to 2 min; cache 1 day — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh)
+- **Queue:** 2 attempts, exponential from 2 s; waits up to 2 min; cache 1 day — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh); an answer that brought nothing (empty, not found, private) is kept 1 hour at most, and one Kipory could not read is never kept
 
 ## Config
 

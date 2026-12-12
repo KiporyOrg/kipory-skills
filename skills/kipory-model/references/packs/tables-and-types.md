@@ -1319,21 +1319,21 @@ vocabulary's (which also carries `assignedTerms`); anything else in the query is
   copies. A natural key no future record could supply is a refused `key` use, so it arrives as a
   `uses` issue. Both expansions are item-route only.
 
-- **Records created and never queued.** A record of a table that binds a processing flow is born
-  `PENDING`, and `record.create` does not queue it — only a `record.enqueue-process` step does. A
-  flow that creates the record without one leaves it waiting with no run coming, and the flow's own
-  run still reads as succeeded. `GET /v1/tables/{id}?expand=processingGaps` names every flow
-  of the project with an enabled `record.create` of this table and no enabled
-  `record.enqueue-process` step (`code: "RECORD_CREATED_NOT_QUEUED"`, the flow, the create step
-  and a sentence saying what to add); always empty for a table with no processing flow. Item-route
-  only. A record already stranded this way is processed with
-  `POST /v1/records/{id}/reprocess`, which accepts a `pending` record only when
-  no processing job is waiting or running for it — the record read's `pendingRun` says which.
-  A reprocess is charged like a first processing and answers no step from a cached result.
+- **The table decides whether a new record is processed; a step may hold it.** A record of a
+  table that binds a processing flow is born `PENDING` and queued for processing when the run
+  that created it ends (`record.create`), or at once (`POST /v1/records`, a bulk create). A run
+  that fails queues nothing. A step or call that says `process: "later"` creates the record
+  held instead: `pending`, nothing queued, and the record read's `pendingRun` says `held`; the
+  stuck-records check never fails it. A later `record.enqueue-process` step, or
+  `POST /v1/records/{id}/reprocess`, queues it and ends the hold. A reprocess accepts a `pending`
+  record only when no processing job is waiting or running for it — `pendingRun` says which.
+  A reprocess is charged like a first processing and answers no step from a cached result. A
+  `record.enqueue-process` step right after a plain create is not needed; it is harmless (the
+  second handoff finds the record already claimed).
 - **How many records wait and run now.** `GET /v1/tables/{id}?expand=processing` answers
   `processing: { pending, running }` — the table's records still pending (queued, waiting for the
-  platform to start them again, or created and never queued — `expand=processingGaps` names the
-  flows that do that) and those being processed now. Records are processed on the platform's shared
+  platform to start them again, or created held with `process: "later"`) and those being
+  processed now. Records are processed on the platform's shared
   worker slots, so how many run at once rises and falls with the load on them; each record run's
   `queued` (on `GET /v1/runs/{runId}`) says how long it waited and what held it. Item-route only.
 - **Records that break their own type.** A field the table's type marks required that some stored records have

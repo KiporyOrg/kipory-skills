@@ -46,8 +46,9 @@ apply.
 by the project's design-time ceiling (`402 DESIGN_SPEND_CAP_EXCEEDED`), which the balance does not
 show: read `designSpend` on `GET /v1/projects/{nodeId}/settings` for what the current window has
 consumed, and `designLimit: { credits, per }` beside it for the ceiling. A
-record that a `record.enqueue-process` step of a preview or an eval run hands to its processing
-flow counts toward the same ceiling.
+record that a preview or an eval run hands to its processing flow counts toward the same ceiling:
+one a `record.enqueue-process` step queues, and one a `record.create` makes on a table with a
+processing flow (unless the step says `process: "later"`).
 
 ⚠️ **The wallet may not be the project's.** A project without a wallet of its own draws on the
 nearest wallet above it, so a new project can open with a balance that is not zero, shared with

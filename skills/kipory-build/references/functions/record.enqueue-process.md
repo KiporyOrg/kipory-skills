@@ -4,7 +4,7 @@
 
 Send an existing record back through its processing flow.
 
-A ready or failed record is set pending and processed again. One being processed or deleted is not queued: false.
+A ready, failed or held record is queued for processing. One being processed or deleted is not queued: false.
 
 - **Group:** records · **Phase:** `inline` · **Effect class:** `idempotent-side-effect`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `may-repeat` — Each call sets the record pending and pushes a new processing job, so every new run processes the record again.

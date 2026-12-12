@@ -306,6 +306,7 @@ Write one record by hand into a project, judged by its type's declared shape exa
 | `userId` | `string \| null` | no | Who owns the record. REQUIRED for a person-owned (`user`) type and refused for a project-owned (`project`, pool) one. Must be an active end user of this project. |
 | `requestId` | `string` | no | A UUID you make, for idempotency on a person-owned (`user`) write: two sends carrying one id converge on one record instead of two. A pool record needs none — an identical payload converges on one record. Omitted, every send is a new record. |
 | `onKeyTaken` | `"refuse" \| "update"` | no | What to do when another record of this type already holds the natural key `data` carries. `refuse` (default): 409 `RECORD_NATURAL_KEY_TAKEN`. `update`: replace that record's `data` whole — an upsert; the record keeps its id, is re-indexed and does NOT re-run its flow (like `PATCH /v1/records/{id}`). A person-owned type matches within the owner named by `userId`. Refused 422 `RECORD_NATURAL_KEY_NOT_DECLARED` for a type that declares no natural key, and 409 `RECORD_ID_TAKEN` when no record holds the key but this `data`'s id belongs to a record since edited to carry another one. |
+| `process` | `"now" \| "later"` | no | On a table with a processing flow: `now` (default) queues the new record for processing; `later` creates it held, `pending` with nothing queued, until `POST /v1/records/{id}/reprocess` or a flow's Queue for processing step queues it. Ignored on a table with no processing flow, and on a record that was already there. |
 
 **Response `201`**
 
@@ -317,7 +318,7 @@ Write one record by hand into a project, judged by its type's declared shape exa
 | `userId` | `string \| null` | yes | The owner, or null for a pool record. |
 | `status` | `"pending" \| "processing" \| "ready" \| "failed" \| "deleting" \| "merged"` | yes | The record's status as it stands. With `outcome: "created"` that is where the type starts a record: one that binds a processing flow is born pending and handed to the queue; one that binds none is ready the moment it is written and is never enqueued, or `processing` until search can find it when its table has search. With `outcome: "existed"` it is the CURRENT status of the record this request converged onto, which may be anywhere in its lifecycle. |
 | `outcome` | `"created" \| "existed" \| "updated"` | yes | `existed` means the derived id was already present — a converging resend, reported as the success it is; nothing was overwritten. `updated` answers only `onKeyTaken: "update"`: another record held the natural key, and its `data` was replaced by this one's — `id` is that record's. |
-| `queued` | `boolean` | yes | Whether processing was handed off. False for a flow-less type (there is nothing to run), false for a converging resend onto a record that is already past pending, and false for an upsert that updated (an update re-indexes, it does not re-run). |
+| `queued` | `boolean` | yes | Whether processing was handed off. False for a flow-less type (there is nothing to run), false for a converging resend onto a record that is already past pending or held, false for a record created with `process: "later"` (it is held until queued), and false for an upsert that updated (an update re-indexes, it does not re-run). |
 
 ### `GET /v1/records/{id}`
 
@@ -343,7 +344,7 @@ One record, whole: its `data`, what its flow derived, its terms, files and links
 | `project` | `string` | yes | The project the record belongs to — its node id, the value `project` takes on `GET /v1/records`. `/v1/records/{id}` names no project, so a client that opened the id under one checks it here. |
 | `record` | `object` | yes | The record itself — its identity, its declared fields in the type's own order, its terms, its files and where it stands in the index. |
 | `contract` | `object \| null` | yes | What the record's TYPE declares, which the record cannot say about itself. Null when the type is gone from under the record. |
-| `pendingRun` | `"queued" \| "unqueued" \| "unreadable" \| null` | yes | For a `pending` record whose type binds a processing flow, whether a run is coming: `queued` when a processing job is waiting or running for it; `unqueued` when none is, so nothing will process it until someone asks (`POST .../reprocess` accepts it); `unreadable` when the queue could not be read. Null for any other record. |
+| `pendingRun` | `"queued" \| "held" \| "unqueued" \| "unreadable" \| null` | yes | For a `pending` record whose type binds a processing flow, whether a run is coming: `queued` when a processing job is waiting or running for it; `held` when it was created with `process: "later"` and waits, as asked, for a Queue for processing step or `POST .../reprocess`; `unqueued` when nothing is queued and it was not held, so nothing will process it until someone asks (`POST .../reprocess` accepts it); `unreadable` when the queue could not be read. Null for any other record. |
 
 ### `PATCH /v1/records/{id}`
 

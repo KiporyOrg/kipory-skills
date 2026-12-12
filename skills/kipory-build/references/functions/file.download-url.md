@@ -4,14 +4,14 @@
 
 Make a link anyone can use to download a file.
 
-Anything can read the link, such as a browser or a model. It never expires unless you set a lifetime.
+Anything can read the link. It never expires, unless you set a lifetime or it links a run's working file.
 
 - **Group:** files · **Phase:** `inline` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
 - **I/O:** `file` → `string`
 - **Also found as:** share file, file link, signed url, public link
 - **Reads:** One file. Any kind — nothing is opened, inspected or transformed; only a link to it is signed. _(shape hint: `file`)_
-- **Emits:** A signed link, non-expiring by default; it works for as long as the file exists. Bind its lifetime with the fields below. An empty string when there is no file.
+- **Emits:** A signed link, non-expiring by default; a link to a run's working file ends with it, 7 days on, unless kept. An empty string when there is no file.
 - **Inputs (`with`):** `file`
 - **External dependency:** S3 / MinIO — Nothing is called — the link is signed locally and grants read access to the object's bytes for as long as it lives. S3-compatible rather than S3: the deployment runs MinIO on its own box.
 
@@ -19,8 +19,9 @@ Anything can read the link, such as a browser or a model. It never expires unles
 
 | Field | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `neverExpires` | boolean | no | `true` | When on, the link never expires; turn off to set a lifetime. ⚠️ Files from endpoint, schedule or trigger runs may be removed after 7 days; give their links 7 days or less. |
+| `neverExpires` | boolean | no | `true` | When on, the link never expires; turn off to set a lifetime. ⚠️ A run's working file and its link end 7 days after the file was made, unless kept. |
 | `ttlSeconds` | integer, more than 0, at most 604800, in seconds | no | `300` | Link lifetime in seconds when it expires; at most 7 days. |
+| `keep` | boolean | no | `false` | Keep this run's working file for good in the project's files. ⚠️ A kept file stays in the project's files until someone deletes it, and is charged as held storage. |
 
 ## Worked example
 

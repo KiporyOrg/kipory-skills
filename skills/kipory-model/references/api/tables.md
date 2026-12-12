@@ -29,7 +29,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 
 ### `GET /v1/tables`
 
-List a project's tables, live and by id, with any `expand` sections that are cheap per row. The per-table scans (`embedding`, `vectorProgress`, `diagnostics`, `processingGaps`, `shape`) are refused here — ask `GET /v1/tables/{id}`. `GET /v1/bootstrap` carries every table in one snapshot with the rest of the project's configuration, and `GET /v1/projects/{nodeId}/document` carries them by key, in the form a document write takes back.
+List a project's tables, live and by id, with any `expand` sections that are cheap per row. The per-table scans (`embedding`, `vectorProgress`, `diagnostics`, `shape`) are refused here — ask `GET /v1/tables/{id}`. `GET /v1/bootstrap` carries every table in one snapshot with the rest of the project's configuration, and `GET /v1/projects/{nodeId}/document` carries them by key, in the form a document write takes back.
 
 **Query**
 
@@ -87,7 +87,6 @@ Each item of `tables`:
 | `embedding` | `object` | no | Present when `expand=embedding` was requested. |
 | `vectorProgress` | `object` | no | Present when `expand=vectorProgress` was requested. |
 | `diagnostics` | `object[]` | no | Stored declarations this table's current contract no longer supports, found by running the checks a save runs against what is stored now. Present when `expand=diagnostics` was requested on `GET /v1/tables/{id}`; an empty array means every declaration still holds. The `records` findings (records missing a required field) are left out when reading the records did not finish in time. |
-| `processingGaps` | `object[]` | no | The flows of this project that create records of this table without queuing them for processing, so the records wait PENDING with no run coming. Present when `expand=processingGaps` was requested on `GET /v1/tables/{id}`; always empty for a table that binds no processing flow. |
 | `processing` | `object` | no | How many of this table's records wait for processing and how many are being processed now. Records are processed on the platform's shared worker slots, so how many run at once rises and falls with the load on them; a run's `queued` says what each one waited for. Present when `expand=processing` was requested on `GET /v1/tables/{id}`. |
 | `computedState` | `object` | no | How the table's computed fields are kept. Present when `expand=computedState` was requested on `GET /v1/tables/{id}`. |
 | `migration` | `object` | no | Present when `expand=migration` was requested. |
@@ -235,7 +234,6 @@ Each item of `renames`:
 | `embedding` | `object` | no | Present when `expand=embedding` was requested. |
 | `vectorProgress` | `object` | no | Present when `expand=vectorProgress` was requested. |
 | `diagnostics` | `object[]` | no | Stored declarations this table's current contract no longer supports, found by running the checks a save runs against what is stored now. Present when `expand=diagnostics` was requested on `GET /v1/tables/{id}`; an empty array means every declaration still holds. The `records` findings (records missing a required field) are left out when reading the records did not finish in time. |
-| `processingGaps` | `object[]` | no | The flows of this project that create records of this table without queuing them for processing, so the records wait PENDING with no run coming. Present when `expand=processingGaps` was requested on `GET /v1/tables/{id}`; always empty for a table that binds no processing flow. |
 | `processing` | `object` | no | How many of this table's records wait for processing and how many are being processed now. Records are processed on the platform's shared worker slots, so how many run at once rises and falls with the load on them; a run's `queued` says what each one waited for. Present when `expand=processing` was requested on `GET /v1/tables/{id}`. |
 | `computedState` | `object` | no | How the table's computed fields are kept. Present when `expand=computedState` was requested on `GET /v1/tables/{id}`. |
 | `migration` | `object` | no | Present when `expand=migration` was requested. |
@@ -311,15 +309,6 @@ Each item of `diagnostics`:
 | `field` | `object \| null` | yes | The contract field the issue is about, as the declaration names it — which may be a field the contract no longer has. Null when the issue is not about one field. |
 | `count` | `integer` | no | For `records`: how many of the table's stored records have no value for `field`. Absent for a declaration's issue. |
 
-Each item of `processingGaps`:
-
-| Field | Type | Required | Meaning |
-| --- | --- | --- | --- |
-| `code` | `"RECORD_CREATED_NOT_QUEUED"` | yes | Always `RECORD_CREATED_NOT_QUEUED`: the flow creates records of this table and has no step that queues them for processing. |
-| `message` | `string` | yes | The platform's own sentence, with the way forward. |
-| `flow` | `object` | yes | The flow that creates the records. |
-| `stepKey` | `string` | yes | The key of the flow's step that creates them. |
-
 Each item of `warnings`:
 
 | Field | Type | Required | Meaning |
@@ -384,7 +373,7 @@ Read one table by id, with any `expand` sections — the derived contract, the p
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `expand` | `string` | no | Optional expansions, comma-separated. One or more of: flowLabels, outputDefinition, contract, shape, vocabularies, uses, restamp, migration, embedding, vectorProgress, diagnostics, processingGaps, processing, computedState, references. Each adds a computed field to the response and may cost extra queries, so ask only for what you will read. |
+| `expand` | `string` | no | Optional expansions, comma-separated. One or more of: flowLabels, outputDefinition, contract, shape, vocabularies, uses, restamp, migration, embedding, vectorProgress, diagnostics, processing, computedState, references. Each adds a computed field to the response and may cost extra queries, so ask only for what you will read. |
 
 **Response `200`**
 
@@ -428,7 +417,6 @@ Read one table by id, with any `expand` sections — the derived contract, the p
 | `embedding` | `object` | no | Present when `expand=embedding` was requested. |
 | `vectorProgress` | `object` | no | Present when `expand=vectorProgress` was requested. |
 | `diagnostics` | `object[]` | no | Stored declarations this table's current contract no longer supports, found by running the checks a save runs against what is stored now. Present when `expand=diagnostics` was requested on `GET /v1/tables/{id}`; an empty array means every declaration still holds. The `records` findings (records missing a required field) are left out when reading the records did not finish in time. |
-| `processingGaps` | `object[]` | no | The flows of this project that create records of this table without queuing them for processing, so the records wait PENDING with no run coming. Present when `expand=processingGaps` was requested on `GET /v1/tables/{id}`; always empty for a table that binds no processing flow. |
 | `processing` | `object` | no | How many of this table's records wait for processing and how many are being processed now. Records are processed on the platform's shared worker slots, so how many run at once rises and falls with the load on them; a run's `queued` says what each one waited for. Present when `expand=processing` was requested on `GET /v1/tables/{id}`. |
 | `computedState` | `object` | no | How the table's computed fields are kept. Present when `expand=computedState` was requested on `GET /v1/tables/{id}`. |
 | `migration` | `object` | no | Present when `expand=migration` was requested. |
@@ -497,15 +485,6 @@ Each item of `diagnostics`:
 | `message` | `string` | yes | The platform's own sentence for the issue. For `uses` it is followed by the remedy the save gives. |
 | `field` | `object \| null` | yes | The contract field the issue is about, as the declaration names it — which may be a field the contract no longer has. Null when the issue is not about one field. |
 | `count` | `integer` | no | For `records`: how many of the table's stored records have no value for `field`. Absent for a declaration's issue. |
-
-Each item of `processingGaps`:
-
-| Field | Type | Required | Meaning |
-| --- | --- | --- | --- |
-| `code` | `"RECORD_CREATED_NOT_QUEUED"` | yes | Always `RECORD_CREATED_NOT_QUEUED`: the flow creates records of this table and has no step that queues them for processing. |
-| `message` | `string` | yes | The platform's own sentence, with the way forward. |
-| `flow` | `object` | yes | The flow that creates the records. |
-| `stepKey` | `string` | yes | The key of the flow's step that creates them. |
 
 ### `PATCH /v1/tables/{id}`
 
@@ -584,7 +563,6 @@ Shape 1, with `id`, `dataTypeId`, `dataTypeKey`, `project`, `key`, `description`
 | `embedding` | `object` | no | Present when `expand=embedding` was requested. |
 | `vectorProgress` | `object` | no | Present when `expand=vectorProgress` was requested. |
 | `diagnostics` | `object[]` | no | Stored declarations this table's current contract no longer supports, found by running the checks a save runs against what is stored now. Present when `expand=diagnostics` was requested on `GET /v1/tables/{id}`; an empty array means every declaration still holds. The `records` findings (records missing a required field) are left out when reading the records did not finish in time. |
-| `processingGaps` | `object[]` | no | The flows of this project that create records of this table without queuing them for processing, so the records wait PENDING with no run coming. Present when `expand=processingGaps` was requested on `GET /v1/tables/{id}`; always empty for a table that binds no processing flow. |
 | `processing` | `object` | no | How many of this table's records wait for processing and how many are being processed now. Records are processed on the platform's shared worker slots, so how many run at once rises and falls with the load on them; a run's `queued` says what each one waited for. Present when `expand=processing` was requested on `GET /v1/tables/{id}`. |
 | `computedState` | `object` | no | How the table's computed fields are kept. Present when `expand=computedState` was requested on `GET /v1/tables/{id}`. |
 | `migration` | `object` | no | Present when `expand=migration` was requested. |
@@ -659,15 +637,6 @@ Each item of `diagnostics`:
 | `message` | `string` | yes | The platform's own sentence for the issue. For `uses` it is followed by the remedy the save gives. |
 | `field` | `object \| null` | yes | The contract field the issue is about, as the declaration names it — which may be a field the contract no longer has. Null when the issue is not about one field. |
 | `count` | `integer` | no | For `records`: how many of the table's stored records have no value for `field`. Absent for a declaration's issue. |
-
-Each item of `processingGaps`:
-
-| Field | Type | Required | Meaning |
-| --- | --- | --- | --- |
-| `code` | `"RECORD_CREATED_NOT_QUEUED"` | yes | Always `RECORD_CREATED_NOT_QUEUED`: the flow creates records of this table and has no step that queues them for processing. |
-| `message` | `string` | yes | The platform's own sentence, with the way forward. |
-| `flow` | `object` | yes | The flow that creates the records. |
-| `stepKey` | `string` | yes | The key of the flow's step that creates them. |
 
 Each item of `warnings`:
 

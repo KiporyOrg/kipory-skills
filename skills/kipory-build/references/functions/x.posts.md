@@ -20,7 +20,7 @@ A video's link is its largest file; a smaller one among its variants may fit a s
 - **Vendor settings:** a step may name one vendor from `servedBy` in `vendor.use` (absent: the order `servedBy` lists), say when it may move to the next in `vendor.switch` (`never`, the default; `when-kipory-account-fails`; `when-vendor-fails`), and set `onTransient` (`fail`, the default, or `retry-later`) — `action-fields.md` §1. A vendor that cannot keep the step's settings is refused at save with `VENDOR_DOES_NOT_COVER`.
 - **Charged as:** the operations of the vendor that served the action's run, each a row of `GET /v1/nodes/{nodeId}/vendor-prices`, which gives its price in credits and any included units or floor; `servedBy` on `GET /v1/functions/x.posts` lists the vendors serving this function, and a run's action detail names the one that served it in its own `servedBy`. An action spending a stored vendor key is not charged it.
 - **Rate limit:** each serving vendor's own allowance, counted per project and shared with every function that reaches the same vendor.
-- **Queue:** 3 attempts, exponential from 2 s; waits up to 5 min; cache 1 day — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh)
+- **Queue:** 3 attempts, exponential from 2 s; waits up to 5 min; cache 1 day — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh); an answer that brought nothing (empty, not found, private) is kept 1 hour at most, and one Kipory could not read is never kept
 
 ## Config
 

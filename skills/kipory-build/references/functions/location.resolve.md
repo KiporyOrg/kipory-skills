@@ -16,7 +16,7 @@ A point it cannot place comes back empty. Answers are cached, so repeats are fre
 - **Inputs (`with`):** `location`
 - **External dependency:** OpenStreetMap — Reverse-geocodes through Nominatim, the public OpenStreetMap endpoint: free, no key, one request a second per environment (best effort: while the limiter is down, requests go through). Answers are cached per coordinate, so repeats cost nothing. Place data © OpenStreetMap contributors, under the ODbL: credit it where you show it.
 - **Rate limit:** 60 per min in bucket `location.resolve`, counted per project
-- **Queue:** 2 attempts, exponential from 5 s; waits up to 1 min; cache 7 days — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh)
+- **Queue:** 2 attempts, exponential from 5 s; waits up to 1 min; cache 7 days — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh); an answer that brought nothing (empty, not found, private) is kept 1 hour at most, and one Kipory could not read is never kept
 
 ## Config
 

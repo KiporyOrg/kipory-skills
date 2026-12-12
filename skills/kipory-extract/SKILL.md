@@ -106,20 +106,28 @@ none — the platform chunks a `search` field itself (`kipory-model`).
   object's bytes for as long as it lives, and nothing is called to create it — the link is signed
   locally, so it exists the moment the step runs. Bind its lifetime — `neverExpires: false`, and
   `ttlSeconds` (5 minutes when unset, 7 days at most) — whenever the link leaves your own system.
+  A link to a run's working file is the exception: it ends with the file (below).
 - **A file a step produces outside a record's processing flow is a working file.** In a run an
   endpoint, a schedule or a trigger started, `url.screenshot`, `url.fetch-as-file`, `pdf.screenshot`
   and `image.resize` hand their file to the steps after them, and the file is removed when the run
   ends. The step that produced it then carries an `step-warned` row in the run's timeline
   (`detail.kind: "file-not-kept"`); it is a statement, not a failure. The one way to take the file
-  out of the run is a `file.download-url` step in the same run: a file a link was made to stays for
-  at least 7 days from the moment it was produced and is then removed on a daily pass, whatever the
-  link's own lifetime. The step's default link never expires, so on such a file the default link is
-  the one that breaks: set `neverExpires: false` and a `ttlSeconds` of 7 days or less. To remove the
-  file sooner, find its id in `GET /v1/files?project=<node>` and `DELETE /v1/files/{id}`. A record
-  write (`fileIds`) does not take it: it is a flow's output, not an input. The file belongs to the signed-in person the run acts for, and to
-  the project when there is none (an API key, a public endpoint, a schedule, a trigger). A failed
-  run keeps none of its files. To keep a file for good, produce it in a table's processing
-  flow: it stays with the record. A preview's files live 7 days.
+  out of the run is a `file.download-url` step in the same run, and it decides how long:
+  - **By default the file stays 7 days** from the moment it was produced, then a daily pass removes
+    it. Its link ends with it, `neverExpires` or not, and once the file is gone the link answers
+    410 `FILE_REMOVED`. The producing step carries a `step-warned` note
+    (`detail.kind: "file-link-ends"`) with the date, and a plan warns of it first
+    (`RUN_FILE_LINK_ENDS`).
+  - **`keep: true` keeps it for good** in the project's files (`GET /v1/files?project=<node>`),
+    charged as held storage until you `DELETE /v1/files/{id}`. Its link then never expires unless
+    you set a lifetime.
+
+  A record write (`fileIds`) does not take a working file: it is a flow's output, not an input. The
+  file belongs to the signed-in person the run acts for, and to the project when there is none (an
+  API key, a public endpoint, a schedule, a trigger). A failed run keeps none of its files, kept or
+  not. To keep a file with a record, produce it in that table's processing flow: it stays with the
+  record. A preview's files live 7 days.
+
 - **Copy a stored file with `file.copy`, never by downloading its link.** `url.fetch-as-file` refuses
   the platform's own `/v1/files/raw/…` links (the API's address is private, so the SSRF guard blocks
   it). `file.copy` takes the file reference itself, reads the bytes from storage and saves them as a new
