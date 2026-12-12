@@ -50,6 +50,7 @@ Each item of `types`:
 | `description` | `string \| null` | yes | The note recorded against this type, or null. |
 | `declaredBy` | `string \| null` | yes | For a library type, the function that declares it — e.g. `audio.metadata`. Null on every other tier: nothing else here is declared by a function. |
 | `profileEligible` | `boolean` | yes | Whether this type can be used as the project's end-user profile. Decided by the server — do not re-derive it. Always false for tiers you did not author. |
+| `profileRefusal` | `object \| null` | yes | Why this type cannot be the project's end-user profile; null when `profileEligible` is true, and on tiers you did not author. |
 | `tableEligible` | `boolean` | yes | Whether this type can be used as a table's data shape. Decided by the server — do not re-derive it. Always false for tiers you did not author. |
 | `vocabularyExtractable` | `boolean` | yes | Whether a `$vocabulary` marker on one of this type's fields would be read: true when a `text.generate` step in this project answers with exactly this type, so its markers become that step's vocabulary extraction. False when no such step does — a marker there saves and extracts nothing — and always false for tiers you did not author. Decided by the server; do not re-derive it. |
 | `usedAsProfile` | `boolean` | yes | Whether this project uses this type as its end-user profile. |
@@ -477,6 +478,7 @@ Each item of `types`:
 | `description` | `string \| null` | yes | The note recorded against this type, or null. |
 | `declaredBy` | `string \| null` | yes | For a library type, the function that declares it — e.g. `audio.metadata`. Null on every other tier: nothing else here is declared by a function. |
 | `profileEligible` | `boolean` | yes | Whether this type can be used as the project's end-user profile. Decided by the server — do not re-derive it. Always false for tiers you did not author. |
+| `profileRefusal` | `object \| null` | yes | Why this type cannot be the project's end-user profile; null when `profileEligible` is true, and on tiers you did not author. |
 | `tableEligible` | `boolean` | yes | Whether this type can be used as a table's data shape. Decided by the server — do not re-derive it. Always false for tiers you did not author. |
 | `vocabularyExtractable` | `boolean` | yes | Whether a `$vocabulary` marker on one of this type's fields would be read: true when a `text.generate` step in this project answers with exactly this type, so its markers become that step's vocabulary extraction. False when no such step does — a marker there saves and extracts nothing — and always false for tiers you did not author. Decided by the server; do not re-derive it. |
 | `usedAsProfile` | `boolean` | yes | Whether this project uses this type as its end-user profile. |

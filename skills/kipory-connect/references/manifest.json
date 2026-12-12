@@ -74,7 +74,7 @@
       "page": "kipory-channels/references/packs/sources.md"
     },
     "tables-and-types": {
-      "hash": "be2a3652e142",
+      "hash": "daf5bce1eb85",
       "page": "kipory-model/references/packs/tables-and-types.md"
     },
     "templates": {
@@ -683,7 +683,7 @@
       "page": "kipory-expose/references/api/end-users.md"
     },
     "DELETE /v1/projects/{nodeId}/profile-schema": {
-      "hash": "8c59c5b683e9",
+      "hash": "9a17884f44b1",
       "page": "kipory-expose/references/api/end-users.md"
     },
     "DELETE /v1/records/{id}": {
@@ -810,7 +810,7 @@
       "hash": "b7bb5254795b"
     },
     "GET /v1/bootstrap/": {
-      "hash": "7f02e5295bdc",
+      "hash": "e4719281780c",
       "page": "kipory-connect/references/api/bootstrap.md"
     },
     "GET /v1/bootstrap/stream": {
@@ -1261,7 +1261,7 @@
       "page": "kipory-expose/references/api/end-users.md"
     },
     "GET /v1/projects/{nodeId}/profile-schema": {
-      "hash": "29d1987e2f2b",
+      "hash": "b7eac7827d7d",
       "page": "kipory-expose/references/api/end-users.md"
     },
     "GET /v1/projects/{nodeId}/references": {
@@ -1489,7 +1489,7 @@
       "page": "kipory-operate/references/api/triggers.md"
     },
     "GET /v1/types/": {
-      "hash": "f8fbc9469d91",
+      "hash": "4c609b7b6a2d",
       "page": "kipory-model/references/api/types.md"
     },
     "GET /v1/types/{id}": {
@@ -1886,7 +1886,7 @@
       "page": "kipory-expose/references/api/end-users.md"
     },
     "POST /v1/projects/{nodeId}/profile-schema/starter": {
-      "hash": "1af02d1506aa",
+      "hash": "462098653d7a",
       "page": "kipory-expose/references/api/end-users.md"
     },
     "POST /v1/projects/{nodeId}/purge": {
@@ -2014,7 +2014,7 @@
       "page": "kipory-model/references/api/types.md"
     },
     "POST /v1/types/seed": {
-      "hash": "2f1367247321",
+      "hash": "2ca925cc9744",
       "page": "kipory-model/references/api/types.md"
     },
     "POST /v1/vocabularies/": {
@@ -2069,7 +2069,7 @@
       "hash": "1453cda0fb44"
     },
     "PUT /v1/projects/{nodeId}/profile-schema": {
-      "hash": "994e95f9d229",
+      "hash": "794774840a00",
       "page": "kipory-expose/references/api/end-users.md"
     },
     "PUT /v1/records/{id}/vocabularies/{vocabularyKey}": {

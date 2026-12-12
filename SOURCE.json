@@ -1,7 +1,9 @@
 {
-  "source": "968d4d64b44a94fd643d553c25d8ca8d594a8f6c",
+  "source": "e0e09b49b24543871c7b2b41aa4bea5b52c82083",
   "since": "2026-08-22",
   "history": [
+    {"sha":"e0e09b49b245","skills":"A project's profile has its own page under People: its fields edited in place in one table, each field's start drawn from the platform's seed, and the first time one button (#3890)"},
+    {"sha":"c9d8e490b6f2"},
     {"sha":"968d4d64b44a","skills":"Kipory takes payments through Polar: an organization buys credit packs and monthly plans, plan credits expire at period end, and a plan limits its organizations and projects (452, PR 1) (#3884)"},
     {"sha":"0b4d38e8e2cd"},
     {"sha":"d322c3c37873"},
@@ -999,8 +1001,6 @@
     {"sha":"55a27209aa58"},
     {"sha":"5f6b201cb903"},
     {"sha":"66227f135289"},
-    {"sha":"a304db185886"},
-    {"sha":"26c7c7242d31"},
-    {"sha":"62e3c3fff1a3"}
+    {"sha":"a304db185886"}
   ]
 }

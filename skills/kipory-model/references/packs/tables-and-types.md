@@ -127,6 +127,11 @@ underscore.
 Every type read therefore carries **`tableEligible`** — the
 server's verdict, from the same gates the save runs. There is a sibling flag,
 `profileEligible`, answering the same kind of question for the end-user profile.
+When it is false, **`profileRefusal`** says why: `NOT_AN_OBJECT`, `DOES_NOT_COMPILE`, or
+`DEFAULTS_DO_NOT_FIT` with `fields` naming each top-level field a new member's profile
+would fail on (required with no default, or a default that does not fit; a failure inside
+an object field names that field). It is null when
+the type is eligible, and on tiers you did not author.
 
 A third, **`vocabularyExtractable`**, answers a question the save never asks: would a
 `$vocabulary` marker on one of this type's fields be READ? Only where a
