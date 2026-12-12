@@ -1,7 +1,8 @@
 {
-  "source": "9b392d8a59971fd4511269318768a152871b1337",
+  "source": "a186da3965b1234b4081f14968a28e192ec2c1ad",
   "since": "2026-08-22",
   "history": [
+    {"sha":"a186da3965b1","skills":"A plan warns when an endpoint answers one record wrapped in its output's name, a path-parameter rename's refusal names the cheap fix, and the primer's example answers createdAt under a named path parameter (#3892)"},
     {"sha":"9b392d8a5997","skills":"FeedThat's three reports are fixed: a run's file link ends with its file, a created record is processed, and an unreadable vendor answer is read as one (#3891)"},
     {"sha":"f9466cec86b8"},
     {"sha":"e0e09b49b245","skills":"A project's profile has its own page under People: its fields edited in place in one table, each field's start drawn from the platform's seed, and the first time one button (#3890)"},
@@ -1000,7 +1001,6 @@
     {"sha":"e41e047ab056"},
     {"sha":"a8873e9f107a"},
     {"sha":"22fa4e7fbe74"},
-    {"sha":"55a27209aa58"},
-    {"sha":"5f6b201cb903"}
+    {"sha":"55a27209aa58"}
   ]
 }

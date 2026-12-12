@@ -2554,27 +2554,41 @@ const runItem = async (base, item, vars, n) => {
 };
 
 /**
- * The longest a checks file can spend waiting: every `wait`, and each
- * request's (or parallel group's longest) `eventually`, end to end.
+ * What a checks file spends waiting: `sure`, every `wait`, which always runs
+ * to its end; `bound`, that plus each request's (or parallel group's longest)
+ * `eventually`, which stops at its first matching answer and usually takes
+ * seconds. Warning on the bound told a knowledge-base build "up to 300 s"
+ * for checks that took 7–30 s, five times (2026-12-11 sweep).
  */
-const worstWait = (items) =>
-  items.reduce(
-    (sum, it) =>
-      sum +
-      (it.wait ??
-        Math.max(0, ...(it.parallel ?? [it]).map((x) => x.eventually ?? 0))),
-    0,
-  );
+const waitsOf = (items) => {
+  let sure = 0;
+  let bound = 0;
+  for (const it of items) {
+    if (it.wait !== undefined) {
+      sure += it.wait;
+      bound += it.wait;
+    } else
+      bound += Math.max(
+        0,
+        ...(it.parallel ?? [it]).map((x) => x.eventually ?? 0),
+      );
+  }
+  return { sure, bound };
+};
 
 /** Past this, a check may outlast the agent's own command (Claude Code's Bash call ends at 120 s). */
 const LONG_WAIT = 100_000;
 
 const check = async (items) => {
   const started = Date.now();
-  const waiting = worstWait(items);
-  if (waiting > LONG_WAIT)
+  const { sure, bound } = waitsOf(items);
+  if (sure > LONG_WAIT)
     process.stderr.write(
-      `check: up to ${secs(waiting)} s of waiting; an agent's command may end at 120 s — shorten the waits or split the file\n`,
+      `check: its \`wait\`s take ${secs(sure)} s; an agent's command may end at 120 s — shorten the waits or split the file\n`,
+    );
+  else if (bound > LONG_WAIT)
+    process.stderr.write(
+      `check: if every \`eventually\` ran to its limit it would wait ${secs(bound)} s (each stops at its first match, usually in seconds); an agent's command may end at 120 s\n`,
     );
   const base = await host();
   usersProject = await projectId();
