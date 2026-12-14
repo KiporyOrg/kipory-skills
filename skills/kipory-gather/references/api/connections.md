@@ -401,7 +401,7 @@ Where a connection's sign-in server sends the person back. A person's own accoun
 
 ### `GET /v1/oauth/callback/{family}`
 
-Where a sign-in family's provider sends the browser back (one address per family, the one to register in your own app). A person's sign-in continues on the project's own host, where their session is checked before anything is redeemed; an admin's sign-in of the project's or organization's account is kept here, then the browser lands on the app with `?signed-in=1` or `?error=<code>`: `expired`, `wrong-server`, `other-user`, `not-admin`, `access-denied`, `token-refused`, `no-refresh`, `identity-failed`, `capture-failed`, `save-failed`, `server-error`, `sign-in-switched-off`. Not called by an agent.
+Where a sign-in family's provider sends the browser back (one address per family, the one to register in your own app). A person's sign-in continues on the project's own host, where their session is checked before anything is redeemed; an admin's sign-in of the project's or organization's account is kept here, then the browser lands on the app with `?signed-in=1` or `?error=<code>`: `expired`, `wrong-server`, `other-user`, `not-admin`, `access-denied`, `token-refused`, `no-refresh`, `identity-failed`, `capture-failed`, `save-failed`, `server-error`, `sign-in-switched-off`, `other-account` (a pinned sign-in came back as another account, which the fragment names; nothing was kept). Not called by an agent.
 
 **Path parameters**
 

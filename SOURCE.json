@@ -1,7 +1,13 @@
 {
-  "source": "a186da3965b1234b4081f14968a28e192ec2c1ad",
+  "source": "4b6e5de22ef4c24e73576007e026dafa72ffd5f6",
   "since": "2026-08-22",
   "history": [
+    {"sha":"4b6e5de22ef4","skills":"A service's pack alone decides who pays, held at store and at run, and Kipory can keep a test account at every kind of service: per-account, two-part key, or signed in (#3898)"},
+    {"sha":"70627dfb1a4d"},
+    {"sha":"597530bfd7b6"},
+    {"sha":"4f464fe59871"},
+    {"sha":"25bff9784bc8"},
+    {"sha":"1f2621f76811"},
     {"sha":"a186da3965b1","skills":"A plan warns when an endpoint answers one record wrapped in its output's name, a path-parameter rename's refusal names the cheap fix, and the primer's example answers createdAt under a named path parameter (#3892)"},
     {"sha":"9b392d8a5997","skills":"FeedThat's three reports are fixed: a run's file link ends with its file, a created record is processed, and an unreadable vendor answer is read as one (#3891)"},
     {"sha":"f9466cec86b8"},
@@ -995,12 +1001,6 @@
     {"sha":"3d1e9e140339"},
     {"sha":"139f5a235a38"},
     {"sha":"24fbf12c70d0"},
-    {"sha":"2bdd708ceac5"},
-    {"sha":"682898f8cd56"},
-    {"sha":"b4e08e3aebd3"},
-    {"sha":"e41e047ab056"},
-    {"sha":"a8873e9f107a"},
-    {"sha":"22fa4e7fbe74"},
-    {"sha":"55a27209aa58"}
+    {"sha":"2bdd708ceac5"}
   ]
 }
