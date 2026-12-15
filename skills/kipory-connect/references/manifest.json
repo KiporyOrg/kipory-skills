@@ -1075,11 +1075,11 @@
       "page": "kipory-gather/references/api/services.md"
     },
     "GET /v1/nodes/{nodeId}/connections": {
-      "hash": "7fa19f586726",
+      "hash": "0b75ee2520bb",
       "page": "kipory-gather/references/api/connections.md"
     },
     "GET /v1/nodes/{nodeId}/connections/{slug}": {
-      "hash": "a47ad199388f",
+      "hash": "e334e3eeb045",
       "page": "kipory-gather/references/api/connections.md"
     },
     "GET /v1/nodes/{nodeId}/effective-role": {
@@ -1576,15 +1576,15 @@
       "hash": "c906c11eaeea"
     },
     "PATCH /v1/nodes/{nodeId}/connections/{slug}": {
-      "hash": "54c7543e7c38",
+      "hash": "e0c64386786e",
       "page": "kipory-gather/references/api/connections.md"
     },
     "PATCH /v1/nodes/{nodeId}/connections/{slug}/abilities/{operation}": {
-      "hash": "47703cc85f82",
+      "hash": "f95a094d5cad",
       "page": "kipory-gather/references/api/connections.md"
     },
     "PATCH /v1/nodes/{nodeId}/connections/{slug}/daily-tests": {
-      "hash": "5e69c6792323",
+      "hash": "2cbcc38d68ca",
       "page": "kipory-gather/references/api/connections.md"
     },
     "PATCH /v1/nodes/{nodeId}/members/{userId}": {
@@ -1807,7 +1807,11 @@
       "page": "kipory-gather/references/api/services.md"
     },
     "POST /v1/nodes/{nodeId}/connections": {
-      "hash": "f87d7ce222da",
+      "hash": "61bb342e52b0",
+      "page": "kipory-gather/references/api/connections.md"
+    },
+    "POST /v1/nodes/{nodeId}/connections/{slug}/abilities/{operation}/calls": {
+      "hash": "1b11543b9ef0",
       "page": "kipory-gather/references/api/connections.md"
     },
     "POST /v1/nodes/{nodeId}/connections/{slug}/authorizations": {
@@ -1819,7 +1823,7 @@
       "page": "kipory-gather/references/api/connections.md"
     },
     "POST /v1/nodes/{nodeId}/connections/{slug}/refresh": {
-      "hash": "8e2c8c05f3d1",
+      "hash": "211718010507",
       "page": "kipory-gather/references/api/connections.md"
     },
     "POST /v1/nodes/{nodeId}/invites": {
@@ -2083,7 +2087,7 @@
   },
   "codes": {
     "refusal-codes": {
-      "hash": "6f9efcf22a9f",
+      "hash": "ebb02e0956d4",
       "page": "kipory-connect/references/refusal-codes.md"
     }
   }

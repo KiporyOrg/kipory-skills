@@ -8,8 +8,8 @@ Every page under `references/api/`, `references/functions/` and `references/pack
 | --- | --- | --- |
 | packs | `18bf8e02e9ea` | `version` on `GET /v1/capability-packs` |
 | functions | `cc0effe45802cead34909d477a8564ec8f4125b0e8c0cf24b28733457706e3f2` | `version` on `GET /v1/functions` |
-| api | `7b2441410a9d` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
-| codes | `6f9efcf22a9f` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |
+| api | `d125ae6d7c35` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
+| codes | `ebb02e0956d4` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |
 
 Function pages: 116 customer functions, key set `d483db525bf3`; platform-only, listed live and not documented: `description.brief`, `description.plan`, `description.write`, `term.threshold-gate`.
 

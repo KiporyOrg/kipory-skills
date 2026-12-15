@@ -1,7 +1,10 @@
 {
-  "source": "4b6e5de22ef4c24e73576007e026dafa72ffd5f6",
+  "source": "44328ef5a443cb22ae8e3c70eeebb6a7bc49ce1a",
   "since": "2026-08-22",
   "history": [
+    {"sha":"44328ef5a443","skills":"Any service connects, even one past 200 operations, and its page says which functions flows can use, lets you change what each does, and tries one (#3886)"},
+    {"sha":"b5deee14db0f"},
+    {"sha":"4d1e1f62185d"},
     {"sha":"4b6e5de22ef4","skills":"A service's pack alone decides who pays, held at store and at run, and Kipory can keep a test account at every kind of service: per-account, two-part key, or signed in (#3898)"},
     {"sha":"70627dfb1a4d"},
     {"sha":"597530bfd7b6"},
@@ -998,9 +1001,6 @@
     {"sha":"6a8819b9c418"},
     {"sha":"841abb7c8fc5"},
     {"sha":"51a9b47c2948"},
-    {"sha":"3d1e9e140339"},
-    {"sha":"139f5a235a38"},
-    {"sha":"24fbf12c70d0"},
-    {"sha":"2bdd708ceac5"}
+    {"sha":"3d1e9e140339"}
   ]
 }

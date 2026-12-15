@@ -2,6 +2,20 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261215.111601 — 2026-12-15
+
+Synced from the Kipory monorepo at `44328ef5a`.
+
+Routes added: `POST /v1/nodes/{nodeId}/connections/{slug}/abilities/{operation}/calls`.
+
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-gather/references/api/connections.md`
+- changed: `skills/kipory-gather/references/connections-sign-in.md`
+- added: `skills/kipory-gather/references/connections-testing.md`
+- changed: `skills/kipory-gather/references/connections.md`
+
 ## 1.20261214.232855 — 2026-12-14
 
 Synced from the Kipory monorepo at `4b6e5de22`.

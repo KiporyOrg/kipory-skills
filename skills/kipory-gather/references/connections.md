@@ -28,9 +28,9 @@ organization's, side by side.
   run's compute.
 - **OpenAPI 3.0 and 3.1, JSON or YAML.** A Swagger 2.0 document is refused ("convert it to OpenAPI
   3.0 or 3.1"). A document is at most 5 MB, measured again once read (a YAML alias is refused). A
-  connection serves at most 200 operations: more is a 422 naming the count — choose fewer with
-  `operations`, or narrow the document with `include` (`{ "tags": […] }` or `{ "paths": […] }`, kept
-  on the connection and used on every later read). An organization holds at most 20 connections,
+  connection serves at most 200 operations (naming more is a 422); one offering more, none named,
+  serves none: choose with `PATCH` `operations`, or narrow with `include` (`{ "tags": […] }` or
+  `{ "paths": […] }`, kept for every later read). An organization holds at most 20 connections,
   counting its projects' own, and all of them together — its own and its projects' — make at most
   600 requests a minute (each connection 60) — the test calls too: one over the minute's share waits up to 10
   seconds, then fails as its test.
@@ -66,6 +66,9 @@ POST /v1/nodes/{nodeId}/connections
   one is held, so a project never sees two functions of one name.
 - **Preview first.** `validateOnly: true` reads the document and answers each operation — served or
   not, and why — the hosts and the types it would carry, with no call made and nothing written.
+  Leave `credential` out of a preview to learn how the source asks to be signed in to: `signsIn.kind`
+  is `none`, `oauth2`, `api-key`, `bearer`, `basic`, or `unnamed` when Kipory cannot tell. A name you
+  cannot use is said in `nameRefused`, and the preview still answers 200.
 - **The credential** is `api-key` (where it goes is read from the document's security scheme, or
   give `in: "header" | "query"` and `name`), `bearer` (`token`) or `basic` (`username`,
   `password`). It is never shown again.
@@ -82,6 +85,8 @@ POST /v1/nodes/{nodeId}/connections
   `GET /logout`, say) or MCP tools marked read-only that in fact send. Each is served as a send:
   never called by a test, sent once per run after the run is saved (its operation says
   `markedSend: true`). An operation is named in `reads` or `sends`, not both.
+- **Both can change later:** `PATCH …/connections/{slug}` with `reads` or `sends` (below, "Change and
+  remove").
 - **A function that sends is never called at connect.** Its test is its shape alone — its request
   is checked, nothing is sent to your API — and it is shown when that passes. A shape check is no
   test of your key: when every operation you choose sends, or no read's test could be sent for
@@ -148,25 +153,10 @@ A reading function keeps no answer to reuse: every step calls your API again, ev
 input a minute later. A step may not set `reuseResultsForMinutes` on one (refused with
 `RUN_REUSE_NOT_SUPPORTED`); its catalog entry says so (`run.savesResults: false`).
 
-## How its calls are going
+## Try, test and watch its functions
 
-`GET /v1/nodes/{nodeId}/connections/{slug}` answers `health`: per function, its latest test
-(`lastTest`: `passed`, `changed`, `failed` or `skipped`, `daily: true` for a daily test, `false`
-for the test made when the function was added or its source changed; `withValues: true` when a
-person's passing test from its page used values they gave; `null` when no call ever
-tested it, as for a send) and how its calls in the last 24 hours ended, across every project it
-serves: `answered` (the API answered, with data or with nothing) and `failed` (every
-other end — refused, not found, rate limited, an error, no answer). Counts are requests, so a
-list read that pages counts each page. The connection's page shows the same.
-
-**A function that keeps failing in use is hidden.** Once a day, with the drift check (below),
-each shown function whose real calls over the last 7 days number at least 20, of which 95% or more
-failed, is hidden: steps already using it keep running, no new step may. Its operation carries
-`failingHidden` (`at`, `failed`, `total`) and a `reason`, and the project or organization holding
-the connection gets the alert "Failing connected functions hidden"
-(`connection-functions-hidden`). Fix the cause, then test it from its page
-(`PATCH …/abilities/{operation}` with `"status": "shown"`): a passing test shows it again. This
-reads only the calls already made: nothing is called or spent.
+Calling a function once without a flow, how its calls have gone, why one that keeps failing is
+hidden, and daily tests are in `references/connections-testing.md`.
 
 ## Sends
 
@@ -219,7 +209,7 @@ Only a function the connection serves can drift it: a change to an operation it 
 shown on that operation and raises nothing. Read the result on `GET …/connections/{slug}`
 (`status`, `driftCheckedAt`, `driftNotCheckedSince`, each operation's `drift`).
 `POST /v1/nodes/{nodeId}/connections/{slug}/checks` runs the check now (202) — the drift
-comparison and the hiding of functions that keep failing ("How its calls are going").
+comparison and the hiding of functions that keep failing (`references/connections-testing.md`).
 
 The drift comparison only reports: the connection keeps serving what it was connected with. To take the API
 as it is now, **refresh** it:
@@ -311,15 +301,6 @@ client's own id and secret — connects with `"credential": { "kind": "oauth2", 
 what a person does, which app Kipory signs in as, and the statuses a sign-in can reach are in
 `references/connections-sign-in.md`.
 
-## Daily tests, if you want them
-
-`PATCH /v1/nodes/{nodeId}/connections/{slug}/daily-tests` `{ "enabled": true, "version": … }` calls each reading
-function once a day, on your key, with the source's examples and defaults — your `testInput` over
-them when you showed it with one — (or `input` per operation), and
-records whether the answer still has its shape. Off until you turn it on: each test is a real
-request your API's account pays for. A function that sends is never tested. Beside a new shape,
-the old function keeps the tests it had; the new one is tested on the new shape.
-
 ## Change and remove
 
 `PATCH …/connections/{slug}` with `operations` serves exactly that list from now on (one left out
@@ -327,7 +308,15 @@ retires its function; 409 while a step in a project it serves still uses it) —
 document as it was last read: one new since is a 422 asking you to refresh first. With a new
 `credential` it tests the functions on it before keeping it — at most five reads, as at
 connect; a shown function whose test fails
-keeps serving, and the answer says so. `DELETE …/connections/{slug}`
+keeps serving, and the answer says so.
+
+`reads` and `sends`, in a request of their own, mark operations as a connect does: each list replaces
+the one before it (leave one out and it stays). A function that starts to read or starts to send gets
+a new version, because a read answers your API's answer and a send answers `true`; so it is a 409
+while a step uses it. One turned into a read may be test-called, and a failed test is a 424 with
+nothing changed; one turned into a send is never called, and its daily tests stop.
+
+`DELETE …/connections/{slug}`
 retires every function and removes the key (409 naming the steps that still use it). A 409 like
 this lists, per function, its `steps`, `flowCount` and up to ten `flows` (`id`, `label`,
 `project`) in `details.dependents`: change those flows' steps first. The slug is
