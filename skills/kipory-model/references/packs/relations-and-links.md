@@ -929,7 +929,7 @@ Do not promise these:
   link expires rather than vanishing.
 - **No peer clause on the link read.** A `where` here names a property stamped on the LINK; it
   cannot reach into the peer record's own declared fields. That question is a query: the `link`
-  clause of a query takes a `peer` list of `field`, `term` and at most one `semantic` clause on the
+  clause of a query takes a `peer` list of `field`, `term` and at most one `search` clause on the
   record at the far end, one hop — see the query section of
   Tables & types (capability pack `tables-and-types` — `GET /v1/capability-packs/tables-and-types`). OR across clauses is a query's `any`
   alone: a link read's `where`, a linked read and a named query take none.

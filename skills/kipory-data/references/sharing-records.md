@@ -77,7 +77,7 @@ schedule, a trigger) may share with any team of the project.
 ## What a read tells you
 
 Every read of a sharing table as a person — `record.read`, `record.query`,
-`record.aggregate` and `record.count`, linked reads, a search (a `record.query` semantic clause), and a
+`record.aggregate` and `record.count`, linked reads, a search (a `record.query` `search` clause), and a
 query endpoint called by that person — answers their own records and every record shared with them or with a team they are a
 member of. Each record `record.read`, `record.query` (its search hits included), a linked read or
 a query without a selection answers them carries (a query with a selection answers its selection's properties only):

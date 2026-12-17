@@ -19,7 +19,7 @@ The rules below hold across the whole design API. Each resource's own page under
 
   | The key of                                                                        | Grammar                                                               | Example                    |
   | --------------------------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------- |
-  | a flow, a term, an event category, an event type, a relation, an embedding        | lower-case letters and digits in words joined by single dashes        | `enrich-business`          |
+  | a flow, a term, an event category, an event type, a relation, a search profile    | lower-case letters and digits in words joined by single dashes        | `enrich-business`          |
   | a step, inside its flow                                                           | a lower-case letter, then letters and digits (camelCase)              | `renewMembers`             |
   | a table                                                                           | a letter, then letters and digits only — no dash, dot or underscore   | `Observation`              |
   | a vocabulary                                                                      | a lower-case letter, then letters and digits (camelCase)              | `cuisine`                  |
@@ -59,11 +59,11 @@ These files name a route's floor in capitals. On the wire a role is lowercase �
 ## Optimistic locking
 
 - A PATCH carries the `version` you last read; a stale one is a **409** naming the captured and current versions. Re-read and reconcile; never blind-retry.
-- `version` is **required** on every PATCH of a design row — flows, api-endpoints, vocabularies, terms, relations, embeddings, schedules, triggers and sources (their `enabled` switch included), event types, types, tables, project config (when the namespace exists), eval suites and cases, flow checkpoints — on a flow's step writes (`PUT /v1/flows/{id}/steps`, `POST /v1/flows/{id}/steps/edit`), and on a state-changing POST: a term's merge, an embedding's activate, and a checkpoint restore (which takes the **flow's** `version`, not the checkpoint's).
+- `version` is **required** on every PATCH of a design row — flows, api-endpoints, vocabularies, terms, relations, search profiles, schedules, triggers and sources (their `enabled` switch included), event types, types, tables, project config (when the namespace exists), eval suites and cases, flow checkpoints — on a flow's step writes (`PUT /v1/flows/{id}/steps`, `POST /v1/flows/{id}/steps/edit`), and on a state-changing POST: a term's merge, a search profile's activate, and a checkpoint restore (which takes the **flow's** `version`, not the checkpoint's).
 - A write can move a row you did not address — a relation created with a `declaration` moves the table's `version`, a checkpoint restore moves the flow's. The answer lists each such row with the version it holds now under `touched`; replace the copy you hold.
 - A document apply is locked by the **project's** `version`: the one the export or the plan answered. Any other write to the project moves it, so present the one from your most recent read or plan.
 - A record's `version` is a lock too: `PATCH /v1/records/{id}` and each item of `POST /v1/records/bulk` that names an existing record carry it, and a stale one is `RECORD_VERSION_STALE` (`kipory-data`). A run that writes the record moves it, so re-read before correcting a record its flow has just processed.
-- An embedding's `version` is a lock; its geometry number is the separate `generation`.
+- A search profile's `version` is a lock; its geometry number is the separate `generation`.
 - The bootstrap's `structureVersion` and section versions are not locks: they are decimal strings to cache against, compared as big integers.
 - Resources with **no lock at all**: project settings, auth config, managed email addresses, route enablement, nodes. Last writer wins.
 - Every write body is **strict**: an unknown key, including `version` where none is accepted, is a 422.

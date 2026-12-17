@@ -185,12 +185,12 @@ One row per object to be built:
 | ---- | --------- | ---- | ----------- | ----- |
 
 - **Step** — which of the eight produced it.
-- **Primitive** — table, type, query, selection, embedding, flow, step, endpoint, page, schedule,
+- **Primitive** — table, type, query, selection, search profile, flow, step, endpoint, page, schedule,
   trigger (and what it watches), vocabulary, relation, event, project-config namespace, secret,
   task-model binding, eval suite, eval case.
   ⚠️ Four of those are easy to leave out of a sheet and expensive to discover later: a
-  table that must be searched with a model other than the default needs an **embedding** of its
-  own to name, a flow calling a paid
+  table that must be searched another way than the default (another model or split, or keywords only)
+  needs a **search profile** of its own to name, a flow calling a paid
   web vendor, or any outside API through `url.fetch` or `url.send`, may need a **secret**, a
   threshold you will want to tune belongs in a **project-config namespace** rather than baked into a
   flow, and the **eval cases** of step 8 are the only part of a plan that survives a later rewrite.

@@ -64,7 +64,7 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
 
 <!-- end of the generated group table -->
 
-Finding by meaning is `record.query` with a `semantic` clause (records), or `term.search` (a vocabulary's terms). The platform indexes records itself from a table's `search` use; no step embeds or writes to the index.
+Searching records is `record.query` with a `search` clause (records), or `term.search` (a vocabulary's terms). The platform indexes records itself from a table's `search` use; no step embeds or writes to the index.
 
 The blocks `if`, `each`, `repeat`, `parallel` and `try` are steps, not functions; there are no fan-out, merge, loop or dispatch functions. <!-- absent-function: flow.fan-out --> <!-- absent-function: flow.merge --> <!-- absent-function: flow.loop --> <!-- absent-function: flow.loop-end --> <!-- absent-function: flow.dispatch -->
 

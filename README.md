@@ -94,12 +94,12 @@ Every generated file opens with a stamp naming its source, and the content hashe
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `kipory-connect`  | **Start here.** Prove the deployment and the key, see what the project holds, and the `kipory` command that plans, applies and tests in single calls                              |
 | `kipory-plan`     | Turn an idea into a build sheet — everything that will exist, before authoring                                                                                                    |
-| `kipory-model`    | Tables and types, vocabularies and terms, relations, the embedding that makes records searchable                                                                                  |
+| `kipory-model`    | Tables and types, vocabularies and terms, relations, the search profile that makes records searchable                                                                             |
 | `kipory-build`    | Build and edit flows over the function catalog: steps, blocks, values, health, preview, checkpoints                                                                               |
 | `kipory-data`     | Read and write records, files and links by hand: import, correct, reprocess, delete; the processing stream                                                                        |
 | `kipory-gather`   | Reach outside the project: fetch and scrape pages, call an API with or without a stored key, send a request to an outside system, web search, social platforms, places, geocoding |
 | `kipory-extract`  | Turn a file into something a flow can use: PDF text, page renders, transcripts, image data, signed links                                                                          |
-| `kipory-retrieve` | Search the project's own records and answer over them: chunk, embed, search, re-rank, and sanitize                                                                                |
+| `kipory-retrieve` | Search the project's own records and answer over them: search, re-rank, and sanitize                                                                                              |
 | `kipory-expose`   | Put a flow on HTTP as the product's own endpoint — sync, async or streaming — and sign its users in                                                                               |
 | `kipory-ui`       | Give the project its own web pages as configuration — derived from the endpoints, or written from a closed catalog — on its own host                                              |
 | `kipory-prove`    | Pin what "working" means: eval suites — assertions for pass/fail, scorer flows for quality, the run-to-run delta                                                                  |

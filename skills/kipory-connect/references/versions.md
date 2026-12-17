@@ -6,13 +6,13 @@ Every page under `references/api/`, `references/functions/` and `references/pack
 
 | Source | Version | Served live as |
 | --- | --- | --- |
-| packs | `1473a7b533e1` | `version` on `GET /v1/capability-packs` |
-| functions | `a19ad544e73121c0683ea5d969c8b5058cd6beb7deb39f0b76c5734b2b291f6a` | `version` on `GET /v1/functions` |
-| api | `40da50299dcd` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
-| codes | `44ac4e124244` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |
+| packs | `c315b66c6623` | `version` on `GET /v1/capability-packs` |
+| functions | `c5fb9d7e89d83eac0300a4ef2289e9504b3a196e8233deee4de6272486fee004` | `version` on `GET /v1/functions` |
+| api | `5041c47afb22` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
+| codes | `31a56e986fa1` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |
 
 Function pages: 116 customer functions, key set `d483db525bf3`; platform-only, listed live and not documented: `description.brief`, `description.plan`, `description.write`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`, `term.threshold-gate`.
 
 Kipory's seeded abilities: 59 rows, set `7d606a496e57`; their pages say `Origin: ability`.
 
-Document format: `13` — the `kipory:` version these skills write. The deployment serves the one it reads as `documentFormat.version` on `GET /v1/platform-status`; when they differ, every document in this bundle's format is refused with `DOCUMENT_VERSION_UNSUPPORTED`.
+Document format: `14` — the `kipory:` version these skills write. The deployment serves the one it reads as `documentFormat.version` on `GET /v1/platform-status`; when they differ, every document in this bundle's format is refused with `DOCUMENT_VERSION_UNSUPPORTED`.

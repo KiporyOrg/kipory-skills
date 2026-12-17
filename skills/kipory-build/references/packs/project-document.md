@@ -17,7 +17,7 @@ table's queries under the table, a vocabulary's terms under the vocabulary, a su
 the suite. Ids are optional; the platform fills them in on export and matches by them on apply.
 The document you write is the document the platform hands back.
 
-The sections, in order: `kipory: 13` (first, required), `basedOn` (the bound form only),
+The sections, in order: `kipory: 14` (first, required), `basedOn` (the bound form only),
 `project`, `requires`, `types`, `tables`, `relations`, `vocabularies`, `events`, `flows`,
 `endpoints`, `tools`, `triggers`, `schedules`, `evals`, `ui`.
 
@@ -39,7 +39,7 @@ unchanged project answers `304`.
   bootstrap read's parameter is `sections`, and each read refuses the other's spelling with a
   `422`). A partial read carries no `ETag` — a validator claims you hold the whole thing.
 - `Accept: application/yaml` answers the document ALONE as YAML — the file form, first line
-  `kipory: 13`, saved as `<name>.kipory.yaml` and sent back to plan as it is (a document that
+  `kipory: 14`, saved as `<name>.kipory.yaml` and sent back to plan as it is (a document that
   states any other format version, `kipory: 1` included, is refused with
   `DOCUMENT_VERSION_UNSUPPORTED` — export again to get the current form). The wire is JSON,
   and JSON answers the `{ version, document }` envelope. The YAML form carries the read as
@@ -118,9 +118,9 @@ project:
     findPeople: email # off (the default), email or browse
   ai:
     models: { summarization: { model: <model id>, effort: low } }
-    defaultEmbedding: default # omitted = the embedding keyed `default`
-    embeddings:
-      default: { model: <model id>, matchExactWords: false, chunking: whole }
+    defaultSearchProfile: default # omitted = the profile keyed `default`
+    searchProfiles:
+      default: { model: <model id> }
   credits:
     userLimit: { credits: 200, per: day }
     publicEndpointsLimit: off # off (the default) = public endpoints are unlimited
@@ -131,23 +131,24 @@ project:
 
 - ⛔ **In `identity` and `credits` a setting left out is KEPT**, not reset: only an explicit value
   such as `off` clears it, and the plan lists each setting the project holds that the document
-  does not state as `kept`. Changing either needs ADMIN. `ai.defaultEmbedding` is kept the same
-  way: `ai` stated without it keeps the pointer, and `defaultEmbedding: default` moves it back.
+  does not state as `kept`. Changing either needs ADMIN. `ai.defaultSearchProfile` is kept the same
+  way: `ai` stated without it keeps the pointer, and `defaultSearchProfile: default` moves it back.
   Everywhere else a left-out field is its default.
 - `identity.signUp: invite-only` lets only people invited by email, and people who are already
   users, sign in: anyone else is refused `project_access_unavailable`, by every sign-in route.
   `identity.findPeople` says how a signed-in user finds other users in a page's people picker: `off`
   refuses, `email` takes the exact address, `browse` part of a name or email.
 - `builtInRoutes`, `ai.models`, `mail.senders` and `config` are owned collections: omitted,
-  untouched; stated, whole. `ai.embeddings` is a map of rows, with `delete: true` and `prune: true`.
-  `ai.models` refuses `embedding` and `rerank`: an embedding is chosen under `ai.embeddings`, a
-  rerank by the step's own `model`.
-- A table that declares `search` and names no embedding uses the default one. `default` is a
+  untouched; stated, whole. `ai.searchProfiles` is a map of rows, with `delete: true` and
+  `prune: true`. `ai.models` refuses `embedding` and `rerank`: the embedding model is set per search
+  profile under `ai.searchProfiles`, a rerank model by the step's own `model`.
+- A table that declares `search` and names no profile uses the default one. `default` is a
   reserved key that always resolves: naming it, or naming none, on a project without it creates
-  `default` from the inherited embedding model, with `matchExactWords: false` and `chunking: whole`;
-  it is pinned from then on. The export prints the `default` row, and a table's `embedding` line,
-  only once they differ from what the platform would create now; stating them as that default
-  changes nothing in a plan, and `prune` never deletes the hidden row.
+  `default` from the inherited embedding model, indexed for meaning and keywords, split by structure
+  at 512 tokens and found by meaning; the table stays on it from then on. The export prints the
+  `default` row, and a table's `profile` line, only once they differ from what the platform would
+  create now; stating them as that default changes nothing in a plan, and `prune` never deletes the
+  hidden row. What each setting means: Search profiles (capability pack `search-profiles` — `GET /v1/capability-packs/search-profiles`).
 - **Mail goes out from the project's default address** (`<project>@<its domain>`) unless a step
   names a sender: `sender: support` names a key of `mail.senders`, bound to an address the
   project's node or an ancestor owns.
@@ -158,7 +159,7 @@ project:
 an apply ignores it — all but whose account each service is used on, which an apply stores.
 
 ```yaml kipory:request=project-document
-kipory: 13
+kipory: 14
 requires:
   connections:
     crm:
@@ -285,13 +286,13 @@ What no schema says:
   for `in` / `not-in` as `{ literal: [novel, poetry] }`; a bare number or `true`/`false` stays
   as it is. A bare text is refused (in a step a bare string is a path read, and a query reads no
   step's value), and so is an `{ expr: … }`; a value the reader gives is a `param`.
-  The same holds at every operand of a query's clause: a `term`'s `slug`, a `semantic` `text` or
+  The same holds at every operand of a query's clause: a `term`'s `slug`, a `search` `text` or
   `likeRecordId`, a `link` or `stream` `where` entry's `value`, a stream `window`'s `from` / `to`,
   and a `peer` field clause's `value`.
 - **A set is a sub-read, not a list.** It runs in the same statement as the query, as the same
   caller, with no member cap; an empty set matches nothing under `in` and everything under
   `not-in`, and `not-in` keeps a record with no value at all. A set query holds only `field` clauses
-  and sets, two levels deep at most, and no query with a `semantic` clause uses one.
+  and sets, two levels deep at most, and no query with a `search` clause uses one.
 - **`contains` yes, `any` no.** A query's field clause takes `contains` (text anywhere, ignoring
   case, at least 3 characters with a word in them, not signs alone — a param that does not hold
   that is refused when the query is read, and a param of another type at save). A query
@@ -367,18 +368,18 @@ the prefix is its namespace, and nothing has to exist before it. A query or a se
 a trigger first watches that provider: a plan reports it as `derived` and never writes or prunes
 it, so an export from a project that watches a channel applies cleanly to one that does not yet.
 A row's display text, where it has one, is `label`. A few references are ids on the row API and
-keys in the document — flows, types, and an embedding:
+keys in the document — flows, types, and a search profile:
 
-| The row API spells      | The document spells     | Meaning                                               |
-| ----------------------- | ----------------------- | ----------------------------------------------------- |
-| `dataTypeId`            | `type`                  | a table's type, by key                                |
-| `payloadDataTypeId`     | `payload`               | an event type's payload, by type key                  |
-| `propertiesDataTypeId`  | `properties`            | a relation's link properties, by type key             |
-| `dataTypeId`            | `type`                  | a config namespace's type, by key                     |
-| `flowId`                | `flow`                  | a table's, trigger's, schedule's or eval suite's flow |
-| `resolverFlowId`        | `resolver`              | a vocabulary's resolving flow, by key                 |
-| `scorerFlowIds`         | `scorers`               | an eval suite's scorer flows, by key                  |
-| `uses.search.profileId` | `uses.search.embedding` | a table's embedding, by key — its live generation     |
+| The row API spells      | The document spells   | Meaning                                                |
+| ----------------------- | --------------------- | ------------------------------------------------------ |
+| `dataTypeId`            | `type`                | a table's type, by key                                 |
+| `payloadDataTypeId`     | `payload`             | an event type's payload, by type key                   |
+| `propertiesDataTypeId`  | `properties`          | a relation's link properties, by type key              |
+| `dataTypeId`            | `type`                | a config namespace's type, by key                      |
+| `flowId`                | `flow`                | a table's, trigger's, schedule's or eval suite's flow  |
+| `resolverFlowId`        | `resolver`            | a vocabulary's resolving flow, by key                  |
+| `scorerFlowIds`         | `scorers`             | an eval suite's scorer flows, by key                   |
+| `uses.search.profileId` | `uses.search.profile` | a table's search profile, by key — its live generation |
 
 A flow value may also carry a `title`, the one-line name a screen shows beside the value's key (up
 to 80 characters), next to its type, whether it is optional or internal, and its description. It is never part of the
@@ -451,16 +452,15 @@ and the new type together, so removing a field along with the uses that name it 
 `uses` left out, the stored declarations are judged against the new type, and a field they still
 name cannot be removed. Every other table of the same type is judged on its stored
 declarations either way. A table's `uses` is grouped by use: `key: <field>` (one field), `filter:
-[…]` (its order carries no meaning), `search: [<field>, …]` or `{ fields, embedding?, chunking?,
-indexWhen? }`, `stream: { <field>: { at, filters?, retainDays? } }`, `vocabularies: […]` and `join`.
+[…]` (its order carries no meaning), `search: [<field>, …]` or `{ fields, profile?,
+indexWhen?, isolationGroup? }`, `stream: { <field>: { at, filters?, retainDays? } }`, `vocabularies: […]` and `join`.
 A field the record does not take from its submission is `{ field, family: processed }` (or
 `computed`). There is no `link` use: a link is stated once, on the relation, as
 `from: <table>.<field>` and `to: <table>`, and the table's link is derived from it. A table's
-`search` fields are indexed in the order the document lists them, at most the embedding's
-`searchFieldsPerTable` of them. An embedding under `project.ai.embeddings` states its `model`,
-`matchExactWords` (whether exact words are indexed too) and `chunking`, and nothing else about the
-index: no slot name, no collection. `chunking` has one spelling everywhere, on an embedding and on a
-table's `uses.search` alike: `whole` or `{ tokens, overlap }`.
+`search` fields are indexed in the order the document lists them, at most the profile's
+`searchFieldsPerTable` of them. A profile under `project.ai.searchProfiles` states `indexedFor`,
+its `model`, its `splitting` and `search.findBy`, and nothing else about the index: no slot name, no
+collection. A table states no splitting of its own.
 
 A table may also state `computed`: fields Kipory keeps from related records (a `rollup` over a
 relation, such as `{ "relation": "review-of", "count": true }`). They are judged once the whole
@@ -515,8 +515,8 @@ changes — and every key it would create — that another person, key or sessio
 the document does not touch never stop it, so two authors working on different flows never refuse
 each other. An element is the unit: `project.identity` is one, so a document that states `signUp`
 is listed when someone changed `findPeople`, while one that states only the project's name is not.
-`project.credits` and `ui` are one each, too. A document that removes an embedding is also checked
-against `project.ai.defaultEmbedding`: it is listed when someone changed which one is the default.
+`project.credits` and `ui` are one each, too. A document that removes a search profile is also checked
+against `project.ai.defaultSearchProfile`: it is listed when someone changed which one is the default.
 Nor does an element changed and changed back: a pause switched on and off again, or a
 schedule's cron moved and restored, leaves it as you read it, and it is not listed. A read older than the history the project keeps is `409 PLAN_STALE` `read-too-old`.
 
@@ -574,7 +574,7 @@ A field's value is whole too: a stated `with` replaces the stored one, it is not
 key by key.
 The simplest edit is the
 exported row with one field changed.
-A field the row's own PATCH does not take — a vocabulary's `cardinality`, an embedding's `model` —
+A field the row's own PATCH does not take — a vocabulary's `cardinality`, a search profile's `model` —
 is set when the row is created and permanent afterwards: stated unchanged
 it is fine, stated CHANGED it is refused on its own path, never
 dropped. To change one, state the row under a new key without the `id` and remove the old one.
@@ -756,7 +756,7 @@ The answer holds the `version` the plan was computed against, its `planId` and `
   time is refused with `details.reason` `RECORDS_CHECK_TOO_SLOW`. Tighten in order: widen (add the
   field optional), backfill the records, then narrow.
   `reembed` is the one that costs money: this table's stored records are re-embedded for search,
-  which spends credits on embedding usage (billed by tokens, so it grows with the records and the
+  which spends credits (billed by embedding tokens, so it grows with the records and the
   text each holds), because what its search indexes moved. It is per table, a plan reports it (an
   apply's answer does not repeat it), and it is the one to ask a person about before applying.
   `reindex` is not that: it says a reconcile is queued, which may find nothing to redo.
@@ -764,7 +764,7 @@ The answer holds the `version` the plan was computed against, its `planId` and `
   are removed, and `rows` counts the records whose processing (`reprocessOn` on a leave) read them.
   Their computed values are recomputed, but their processing is not run again — reprocess one on
   purpose with `POST /v1/records/{id}/reprocess` if it should be. `rename`
-  counts the stored rows a rename rewrites in place, per store; ids, embeddings and stamps are kept,
+  counts the stored rows a rename rewrites in place, per store; ids, vectors and stamps are kept,
   and the plan's `renames[]` says what else moves and what it breaks. A `filter`
   use added, removed or moved reports `restamp` — every record's filter columns are rewritten — and
   on a searchable table it also queues a `reindex` that embeds nothing. ⚠️ A change to a flow-backed
@@ -947,7 +947,7 @@ the type it took its fields from.
 Absence never deletes, so applying another project's export to this one adds and updates what it
 names and leaves every other row standing. To make the project EQUAL the document, state
 `prune: true` on every map of rows: `types`, `tables`, `relations`, `vocabularies`, `events`,
-`project.ai.embeddings`, `flows`, `endpoints`, `tools`, `triggers`, `schedules` and `evals`, and each
+`project.ai.searchProfiles`, `flows`, `endpoints`, `tools`, `triggers`, `schedules` and `evals`, and each
 table's `queries` and `selections` — including the maps the document does not carry, since an
 absent section then means "none of these". Plan it first: the plan lists every delete, and an apply that removes
 anything needs ADMIN.
@@ -958,7 +958,7 @@ No secret value — a secret is always a reference by purpose. No `version`, no 
 count, no health, no run, no record, no member, no credential. The event types of the `platform`
 category are every project's and are shown on export as they are; a document neither creates nor
 prunes them. Where a table's search index
-is held is the platform's own bookkeeping: `project.ai.embeddings` carries the embeddings and
+is held is the platform's own bookkeeping: `project.ai.searchProfiles` carries the profiles and
 nothing else, an export names no collection and no slot. A watched source is not a row of the
 document: the trigger that watches it holds it. A term that is an alias or archived is not configuration and is not exported.
 Tenancy — who may open the project — is not in the document by decision. An eval suite's
@@ -967,7 +967,7 @@ refused, and it is set on the suite after the apply (`PATCH /v1/eval-suites/{id}
 
 ## A document in another format
 
-`kipory: 13` is the only format a plan reads. A document stating any other version is refused,
+`kipory: 14` is the only format a plan reads. A document stating any other version is refused,
 `DOCUMENT_VERSION_UNSUPPORTED`, and nothing converts it: export the project again and make the
 change there. Format 13 differs from 12 in one place a document states: the one-at-a-time
 rule is the flow's (`flows.<flow>.serialize`, its key in the flow's input names) and an endpoint

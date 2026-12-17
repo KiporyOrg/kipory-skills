@@ -1,6 +1,6 @@
 ---
 name: kipory-model
-description: Define a Kipory project's data model — tables and the types they refer to, what each field is for (`uses` — key, filter, search, stream, vocabularies), the vocabularies whose terms classify or tag records, the relations that link records, and the embedding that makes a table searchable. Use when deciding what kinds of things exist and how they connect, adding a field, a category list, a tag or a link to a table, making records filterable, unique or searchable, reviewing candidate terms, or when records never become searchable. On a project that already holds records read kipory-evolve first. Not for the records themselves (kipory-data) and not for the flows that process them (kipory-build).
+description: Define a Kipory project's data model — tables and the types they refer to, what each field is for (`uses` — key, filter, search, stream, vocabularies), the vocabularies whose terms classify or tag records, the relations that link records, and the search profile that says how a table is searched. Use when deciding what kinds of things exist and how they connect, adding a field, a category list, a tag or a link to a table, making records filterable, unique or searchable, reviewing candidate terms, or when records never become searchable. On a project that already holds records read kipory-evolve first. Not for the records themselves (kipory-data) and not for the flows that process them (kipory-build).
 license: MIT
 ---
 
@@ -11,39 +11,35 @@ license: MIT
 Five resources, four packs, and an order the packs do not state because each answers for one capability. Two facts most people get wrong:
 
 - **A table has ONE storage declaration, `uses`**, grouped by use (`key`, `filter`, `search`, `stream`, `vocabularies`, `join`), sent whole; what it derives is read-only. A link is not a use: it is stated on the relation (`from: book.authorId`, `to: author`).
-- **An embedding is live the moment a table's `uses.search` reaches it.** The project's embeddings sit in `project.ai.embeddings`, and `project.ai.defaultEmbedding` names the one a `search` use gets when it names none (else `default`). A new model re-embeds every table on it: the one expensive move.
+- **A search profile is live the moment a table's `uses.search` reaches it.** It says what is indexed (meaning, keywords or both), the embedding model, how records split and how searches find. The project's profiles sit in `project.ai.searchProfiles`, and `project.ai.defaultSearchProfile` names the one a `search` use gets when it names none (else `default`).
 
 ## Before the first call
 
-- Fetch the judgment for the resource you are about to touch: `references/packs/tables-and-types.md`, `vocabularies.md`, `relations-and-links.md`, `embeddings.md` (served live under `GET /v1/capability-packs/{id}`).
+- Fetch the judgment for the resource you are about to touch: `references/packs/tables-and-types.md`, `vocabularies.md`, `relations-and-links.md`, `search-profiles.md` (served live under `GET /v1/capability-packs/{id}`).
 - Read `GET /v1/bootstrap?project={nodeId}&sections=schema,relations,project` first: everything modelled so far, in one call. Do not author what already exists.
-- Every write here is EDITOR, except activating an embedding generation, minting one and every delete, which are ADMIN.
+- Every write here is EDITOR, except activating a search profile generation, minting one and every delete, which are ADMIN.
 
 ## The order, and why it is not arbitrary
 
-**1. Embedding first, if anything will be searchable.** `uses.search` names one (`embedding: notes`) or gets the default; its `chunking` applies unless the table's overrides it. Naming `default`, or none, makes it if missing, from the inherited model (`matchExactWords: false`, `chunking: whole`). Exact words on (names, codes, ids): state your own.
+**1. Search profile first, if anything will be searchable.** `uses.search` names one (`profile: notes`) or gets the default. Naming `default`, or none, makes it if missing: the inherited model, meaning and keywords, split by structure at 512 tokens, found by meaning. For codes or names only: a `keywords` profile, free to index.
 
 ```yaml
 project:
   ai:
-    defaultEmbedding: notes
-    embeddings:
-      notes:
-        {
-          model: <embedding model id>,
-          matchExactWords: true,
-          chunking: { tokens: 400, overlap: 50 },
-        }
+    defaultSearchProfile: notes
+    searchProfiles:
+      notes: { model: <embedding model id> }
+      codes: { indexedFor: keywords, splitting: whole }
 ```
 
 ```
-POST /v1/embeddings                    { project, key, model, matchExactWords, chunking, … }   → inert until a table names it
-PATCH /v1/embeddings/{id}              { version, label?, chunking? } — a chunking change re-derives and re-embeds every inheriting type
-POST /v1/embeddings/{id}/generations   { model?, matchExactWords? } — mint the next generation; changes nothing until activated
-POST /v1/embeddings/{id}/activate      { version } — repoint every declaration on the key onto this generation and reindex
+POST /v1/search-profiles                    { project, key, model, indexedFor?, splitting?, search?, … }   → inert until a table names it
+PATCH /v1/search-profiles/{id}              { version, label?, indexedFor?, splitting?, search? } — adding keywords is free; a new splitting indexes again
+POST /v1/search-profiles/{id}/generations   { model?, indexedFor? } — mint the next generation; changes nothing until activated
+POST /v1/search-profiles/{id}/activate      { version } — move every table on the key to this generation and index again
 ```
 
-**The embedding's fields, and activation** — what `model`, `matchExactWords` and `chunking` take, and what activating a generation costs: `references/embedding-profile-setup.md`.
+**The profile's fields, and activation** — what each takes, what a change costs, and what is fixed once a table uses it: `references/search-profile-setup.md`.
 
 **2. Types, then tables.** A table references its type, so the type is authored first.
 
@@ -73,7 +69,7 @@ PATCH /v1/tables/{id} definition         rewrite the definition of the type the 
 
 A field in `uses` is named bare when it is submitted data; a field the record does not submit is `{ field, family }`, the family `processed` (an output of the flow bound to the table — how a searchable `body` extracted from a file is named) or `computed`. `search` and `filter` take either; a relation's source field may be processed too; **`key` takes a submitted field only** (on a processed one it is refused `USES_KEY_NOT_SUBMITTED`). A `filter` on a processed field lets you filter, order and count on a value the flow computes, with no copy into the submitted data: it holds the record's stored flow output (what the last finished run wrote, or a flow's later `record.update` of it), and moves when that output changes. One refusal is its own: a submitted and a processed field of the same name cannot both be filters (`TABLE_QUERYABLE_INVALID`, `QUERYABLE_FIELD_NAME_CLASH`). A table's processed fields are its flow's outputs as they are now; a flow change needs no table save. While a filter, a search field, a relation or a stream use names a processed field, a flow or type change that removes it, or gives it a type that use cannot take, is refused with the declaration's own code (`TABLE_QUERYABLE_INVALID`, `TABLE_SEARCHABLE_INVALID`, `TABLE_RELATIONS_INVALID`, `TABLE_USES_INVALID`) whatever `acceptBreaks` holds, until the use goes (one project document may change both); a type a filter can still take is saved, and the stored records are re-stamped (a `restamp` consequence on the table's `contractChanges` row). What else such a change does to stored records: `kipory-evolve`.
 
-`uses` is grouped by use: `{ key: sku, filter: [sku, price], search: [body], vocabularies: [cuisine] }`; a key that is also filtered is listed under both; `search` takes `{ fields, embedding?, chunking?, indexWhen? }` for settings; `filter` order means nothing. The `tables-and-types` pack has the whole statement.
+`uses` is grouped by use: `{ key: sku, filter: [sku, price], search: [body], vocabularies: [cuisine] }`; a key that is also filtered is listed under both; `search` takes `{ fields, profile?, indexWhen?, isolationGroup? }` for settings; `filter` order means nothing. The `tables-and-types` pack has the whole statement.
 
 The natural key is the `key` use on a field in `uses`: the save verifies every existing record first and refuses the whole PATCH with `409 TABLE_NATURAL_KEY_UNSATISFIED` if two share a value or any record cannot supply the field. **On a per-user table a key is unique per owner**: "each user follows a source once" is a `key` use on the source field, with no user id in the key. For a value unique to everyone (a handle) use `key: { field: handle, scope: project }`: another person's value is refused `409 RECORD_NATURAL_KEY_TAKEN` without their record; `onKeyTaken: "skip"` answers `keyTaken: true`, no `recordId`. A `uses` refusal is `422 TABLE_USES_INVALID` with every issue and its remedy in `details.issues`.
 
@@ -123,17 +119,17 @@ GET  /v1/vocabularies/{id}?expand=readiness
 
 ## References
 
-| File                                                                                                             | What it answers                                                                                                                                |
-| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `references/packs/tables-and-types.md`                                                                           | types versus tables, reserved names, what an edit cascades into                                                                                |
-| `references/packs/vocabularies.md`                                                                               | classification, resolvers, the path from resolving to committing terms                                                                         |
-| `references/packs/relations-and-links.md`                                                                        | relations, their ends, the declaration on the table, linked records in one read                                                                |
-| `references/packs/embeddings.md`                                                                                 | the project's embeddings                                                                                                                       |
-| `references/classification-runtime.md`                                                                           | the resolver flow's own functions: the threshold gate's two kinds, the browse tree; re-classifying a record; a term write the provider refuses |
-| `references/embedding-profile-setup.md`                                                                          | an embedding's `model`, `matchExactWords` and `chunking`; activation and rollback                                                              |
-| `references/vocabulary-setup.md`                                                                                 | the table's vocabulary list, a parent's cardinality, term writes, resolvers and term edits                                                     |
-| `references/api/tables.md` · `types.md` · `vocabularies-and-terms.md` · `relations.md` · `embedding-profiles.md` | every route's fields                                                                                                                           |
+| File                                                                                                          | What it answers                                                                                                                                |
+| ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `references/packs/tables-and-types.md`                                                                        | types versus tables, reserved names, what an edit cascades into                                                                                |
+| `references/packs/vocabularies.md`                                                                            | classification, resolvers, the path from resolving to committing terms                                                                         |
+| `references/packs/relations-and-links.md`                                                                     | relations, their ends, the declaration on the table, linked records in one read                                                                |
+| `references/packs/search-profiles.md`                                                                         | how tables are indexed and searched, and what a change costs                                                                                   |
+| `references/classification-runtime.md`                                                                        | the resolver flow's own functions: the threshold gate's two kinds, the browse tree; re-classifying a record; a term write the provider refuses |
+| `references/search-profile-setup.md`                                                                          | a profile's `indexedFor`, `model`, `splitting` and `search`; activation and rollback                                                           |
+| `references/vocabulary-setup.md`                                                                              | the table's vocabulary list, a parent's cardinality, term writes, resolvers and term edits                                                     |
+| `references/api/tables.md` · `types.md` · `vocabularies-and-terms.md` · `relations.md` · `search-profiles.md` | every route's fields                                                                                                                           |
 
 ## Then
 
-`kipory-retrieve` once records are embedded and a flow has to search them. `kipory-evolve` before changing any of this on a project that already holds records. `kipory-build` for the flows these rows reference — the processing flow a table binds (then come back and PATCH its `flowId` onto the table), and any vocabulary resolver you left unbound. `kipory-data` to write, see and query the records a table holds and the links between them. `kipory-diagnose` if a search step returns nothing after an embedding change.
+`kipory-retrieve` once records are indexed and a flow has to search them. `kipory-evolve` before changing any of this on a project that already holds records. `kipory-build` for the flows these rows reference — the processing flow a table binds (then come back and PATCH its `flowId` onto the table), and any vocabulary resolver you left unbound. `kipory-data` to write, see and query the records a table holds and the links between them. `kipory-diagnose` if a search step returns nothing after a search profile change.

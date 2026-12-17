@@ -30,7 +30,7 @@ The two made the same accept and reject decisions. These are one deployment's me
 - A closed pick written as a `text.generate` prompt, or as a `vocabulary.resolve` over a vocabulary that never grows, pays a chat model for a question a decision model answers. When the list is fixed and you only need the key, ask it with `text.decide` as an `enum` field; keep a vocabulary only for what terms alone give — a list that grows, nesting, filtering or counting by term (`kipory-model`'s `references/packs/vocabularies.md`).
 - "Is this the same thing as that?" is a probability, not prose: one `text.decide` field, compared against a threshold where you branch.
 
-The other model functions answer no question of yours: `text.rerank` orders a list by relevance (`kipory-retrieve`), `audio.transcribe` reads speech (`kipory-extract`). Embedding is not a step: a `semantic` clause of `record.query` and `term.search` embed their own phrase, and the platform embeds records from a table's `search` use.
+The other model functions answer no question of yours: `text.rerank` orders a list by relevance (`kipory-retrieve`), `audio.transcribe` reads speech (`kipory-extract`). Embedding is not a step: a `search` clause of `record.query` (by meaning or both) and `term.search` embed their own phrase, and the platform embeds records from a table's `search` use.
 
 ## 2. Writing an AI step
 
@@ -159,7 +159,7 @@ An AI step's model resolves in this order: `text.generate`'s `with.model` at run
 - **Pinning `modelId` opts the step out of the project's next model change, silently.** An unrecognised `modelId` is refused at the save.
 - **A model that cannot read images is refused for a step that hands it files** (`LLM_MODEL_LACKS_VISION`): a step of any function that hands its model files, whose own model (`modelId` or a fixed `with.model`) the catalog marks without vision, and whose prompt, system prompt or inputs read a value typed a file or a list of files. `details.visionModelIds` lists the models that can; pick one, or stop handing it the files. A model the catalog does not know, or a step that follows the project's binding, is not judged at save.
 - **A `text.generate` step's `with.model` naming an unknown or disabled model fails the run** with no fallback.
-- **The model records are searched with is not a step setting.** It belongs to the embedding the table's `search` names (`project.ai.embeddings`), and changing it re-embeds every record (`kipory-model`).
+- **The model records are searched with is not a step setting.** It belongs to the search profile the table's `search` names (`project.ai.searchProfiles`), and changing it indexes every record again (`kipory-model`).
 
 Three reads say what is there:
 

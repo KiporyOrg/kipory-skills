@@ -150,7 +150,7 @@ first character a letter or a digit
 <!-- field-ok: subscriptionsList — an example of a key an operator authored, not a platform field -->
 
 ⚠️ **This is not the flow-key rule.** A flow's `key` is strict lower-case kebab (as are terms,
-event types and their namespaces, relations and embeddings), a vocabulary's is camelCase, a
+event types and their namespaces, relations and search profiles), a vocabulary's is camelCase, a
 table's is a table name and a step's is camelCase. Address keys are none of those, and
 deliberately — camelCase endpoint keys like `subscriptionsList` are ordinary and legal here. Each
 element's key has exactly one format; do not assume one from another. A key outside its format is
@@ -612,7 +612,7 @@ endpoint save;
   bounds is `422 VALIDATION_FAILED`. A flow input typed otherwise than the query gives it is refused
   at save, `QUERY_INPUT_TYPE`; a flow that declares none of the step's paging inputs is warned
   `QUERY_PAGING_NOT_DECLARED`, since its endpoint would answer only the first page.
-- **Answer**: `{items, nextCursor, prevCursor, paging: null}`; a query that ranks by meaning takes
+- **Answer**: `{items, nextCursor, prevCursor, paging: null}`; a query with a `search` clause takes
   no cursor and answers both `null`. A `one: true` query answers the record itself, or `404
 NOT_FOUND` whether it does not exist or the caller may not read it. A cursor from another query,
   person or params is `400 QUERY_CURSOR_INVALID`.

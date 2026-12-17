@@ -20,7 +20,7 @@ Kipory reuses several ordinary words with a specific meaning, and a few of them 
 
 **Type.** A named, reusable set of fields a table or a flow's input or output refers to. Builtin and library types are synthesized on read and have no rows.
 
-**Embedding.** What a table's search is indexed with: the embedding model and its vector space, whether exact words are indexed too, and the default chunking — `/v1/embeddings` in the row API. A project document writes them as `project.ai.embeddings`, with `project.ai.defaultEmbedding` naming the one a table gets when its `uses.search` names none (`uses.search.embedding`); the key `default` always resolves, made as the engine default on first use. The table's search indexes with that embedding's live generation.
+**Search profile.** How the tables on it are indexed and how their searches find: for meaning, keywords or both, the embedding model, how records split, and the default way of finding — `/v1/search-profiles` in the row API. A project document writes them as `project.ai.searchProfiles`, with `project.ai.defaultSearchProfile` naming the one a table gets when its `uses.search` names none (`uses.search.profile`); the key `default` always resolves, made on first use. The table is indexed with that profile's live generation.
 
 **Wallet.** The credit balance one payer holds: an organisation or a project, or — where a project turns member wallets on — one member in that project (`/v1/wallets`). A charge is a debit on the wallet that pays; grants, expiries and returns move credits between a project and its members.
 
@@ -52,4 +52,4 @@ Kipory reuses several ordinary words with a specific meaning, and a few of them 
 
 **Managed email address.** A sending identity attached to a node that the outbound mail step sends _as_. Not a mailbox the platform creates.
 
-**Version.** Usually the optimistic-lock counter a PATCH must echo. On an embedding it is the lock too — the geometry number is `generation`. On a record it is the lock `PATCH /v1/records/{id}` presents; a run's write moves it too. On a document apply it is the project's. On the bootstrap it is a decimal string to compare as a big integer. On the function catalog and the capability packs it is a content hash.
+**Version.** Usually the optimistic-lock counter a PATCH must echo. On a search profile it is the lock too — the geometry number is `generation`. On a record it is the lock `PATCH /v1/records/{id}` presents; a run's write moves it too. On a document apply it is the project's. On the bootstrap it is a decimal string to compare as a big integer. On the function catalog and the capability packs it is a content hash.

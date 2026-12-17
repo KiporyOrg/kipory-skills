@@ -18,7 +18,7 @@ One exact answer over every matching record, grouped by a field, a date, a term 
 | Field | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `table` | string | yes | — | The table whose records to total. |
-| `clauses` | union[], at most 16 items | no | `[]` | Which records to total, as `record.query` asks; none totals them all. ⚠️ A `semantic` clause is refused: a meaning search ranks a few, it does not total. |
+| `clauses` | union[], at most 16 items | no | `[]` | Which records to total, as `record.query` asks; none totals them all. ⚠️ A `search` clause is refused: a search ranks a few, it does not total. |
 | `groupBy` | union[], at most 2 items | no | `[]` | Up to two keys: a field, a date period, terms or status. ⚠️ A record with two terms counts in both groups; give a hyphenated vocabulary key an `as`. |
 | `measures` | object | yes | — | Named totals: count, countDistinct, sum, avg, min or max of a field. |
 | `order` | object | no | — | Order groups by a key or a measure; group keys by default. |
@@ -135,7 +135,61 @@ One exact answer over every matching record, grouped by a field, a date, a term 
 
 - `kind: field` — the same members as `kind: field` of `clauses`
 - `kind: term` — the same members as `kind: term` of `clauses`
-- `kind: semantic` — the same members as `kind: semantic` of `clauses`
+- `kind: search` — the table below
+
+**`peer` › `kind: search`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `kind` | `search` | yes | — | A phrase to rank records by; at most one per query. |
+| `field` | string | no | — | The `search` field to read; omit for the table's default. |
+| `findBy` | `meaning` \| `keywords` \| `both` | no | — | `meaning`, `keywords` or `both`; omit for the search profile's default. |
+| `text` | union | no | — | The phrase to resemble. |
+| `likeRecordId` | union | no | — | A record id to resemble instead of a phrase; excluded from results. |
+| `likeTable` | string | no | — | The table of the record to resemble, if not the queried one. |
+| `minScore` | number, -1 to 1 | no | — | Leave out records whose meaning score is below this, −1 to 1. |
+| `passage` | boolean | no | — | `true` also returns the text of each record's best-matching part. |
+| `limit` | integer, 1 to 200 | no | — | How many linked records to follow, best first; default 50. |
+
+`peer` › `kind: search` › `text` — one of:
+
+- `string`
+- `number`
+- `boolean`
+- an object with `literal` — the table below
+- an object with `expr` — the table below
+
+**`peer` › `kind: search` › `text` › an object with `literal`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `literal` | any | yes | — |  |
+
+**`peer` › `kind: search` › `text` › an object with `expr`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `expr` | string | yes | — |  |
+
+`peer` › `kind: search` › `likeRecordId` — one of:
+
+- `string`
+- `number`
+- `boolean`
+- an object with `literal` — the table below
+- an object with `expr` — the table below
+
+**`peer` › `kind: search` › `likeRecordId` › an object with `literal`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `literal` | any | yes | — |  |
+
+**`peer` › `kind: search` › `likeRecordId` › an object with `expr`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `expr` | string | yes | — |  |
 
 **`kind: stream`**
 
@@ -235,17 +289,17 @@ One exact answer over every matching record, grouped by a field, a date, a term 
 | `op` | `>=` \| `>` \| `=` \| `<` \| `<=` | yes | — | How the count compares to `n`. |
 | `n` | integer, at least 0 | yes | — | The count compared against. |
 
-**`kind: semantic`**
+**`kind: search`**
 
 | Member | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `kind` | `semantic` | yes | — | A phrase ranked by meaning; at most one per query. |
-| `field` | string | no | — | A field with a `search` use to rank on. |
+| `kind` | `search` | yes | — | A phrase to rank records by; at most one per query. |
+| `field` | string | no | — | The `search` field to read; omit for the table's default. |
+| `findBy` | `meaning` \| `keywords` \| `both` | no | — | `meaning`, `keywords` or `both`; omit for the search profile's default. |
 | `text` | union | no | — | The phrase to resemble. |
 | `likeRecordId` | union | no | — | A record id to resemble instead of a phrase; excluded from results. |
 | `likeTable` | string | no | — | The table of the record to resemble, if not the queried one. |
-| `topK` | integer, 1 to 200 | no | — | How many to rank; default 50. |
-| `minScore` | number, -1 to 1 | no | — | Leave out records scoring below this, from −1 to 1. |
+| `minScore` | number, -1 to 1 | no | — | Leave out records whose meaning score is below this, −1 to 1. |
 | `passage` | boolean | no | — | `true` also returns the text of each record's best-matching part. |
 
 `text` — one of:

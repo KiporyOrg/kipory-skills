@@ -1129,7 +1129,7 @@ Each item of `refusedRows`:
 
 ### `GET /v1/projects/{nodeId}/settings`
 
-The project's spend ceilings — per end user, design-time, and the public spend cap that bounds what calls to its public endpoints may cost per UTC day — the warning threshold, its member-wallet settings (whether members hold their own wallets, and the joining and periodic grants), the describer switch, its test-user settings (how many test users it may hold, and whether a start for everyone reaches them), what design-time work has cost in the current window, what public calls have cost today, and, asked with `include=embeddings`, the project's embeddings (`embeddings`: one per key, the default, the tables on each, and what the engine would create as the default). Change the settings with `PATCH` on this path; the embeddings with `/v1/embeddings` or `POST /v1/projects/{nodeId}/document`.
+The project's spend ceilings — per end user, design-time, and the public spend cap that bounds what calls to its public endpoints may cost per UTC day — the warning threshold, its member-wallet settings (whether members hold their own wallets, and the joining and periodic grants), the describer switch, its test-user settings (how many test users it may hold, and whether a start for everyone reaches them), what design-time work has cost in the current window, what public calls have cost today, and, asked with `include=search-profiles`, the project's search profiles (`searchProfiles`: one per key, the default, the tables on each, and what the engine would create as the default). Change the settings with `PATCH` on this path; the search profiles with `/v1/search-profiles` or `POST /v1/projects/{nodeId}/document`.
 
 **Path parameters**
 
@@ -1141,7 +1141,7 @@ The project's spend ceilings — per end user, design-time, and the public spend
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `include` | `"embeddings"` | no | `embeddings` adds `embeddings`: the project's embeddings, the default, the tables on each and the engine default. It reads every embedding and table, so ask for it on purpose. |
+| `include` | `"search-profiles"` | no | `search-profiles` adds `searchProfiles`: the project's search profiles, the default, the tables on each and the engine default. It reads every search profile and table, so ask for it on purpose. |
 
 **Response `200`**
 
@@ -1160,11 +1160,11 @@ The project's spend ceilings — per end user, design-time, and the public spend
 | `designSpend` | `object \| null` | yes | What design-time work has already cost in the current `designLimit.per` window — the figure `designLimit` is enforced against, measured whether or not a limit is set. Null when the measurement could not be read this time; the settings themselves are still current. |
 | `publicSpend` | `object \| null` | yes | What calls to the project's public endpoints have cost since 00:00 UTC today — the figure `publicEndpointsLimit` is enforced against, measured whether or not a cap is set. Null when the measurement could not be read this time; the settings themselves are still current. |
 | `sources` | `object` | yes | For each `project.credits` setting, whether this project set it (`set-here`) or the platform default stands (`platform-default`: no limit, wallets off, no grant). |
-| `embeddings` | `object \| null` | no | The project's embeddings (`project.ai.embeddings`), answered only when asked with `include=embeddings`. Null when they could not be read this time; the settings themselves are still current. |
+| `searchProfiles` | `object \| null` | no | The project's search profiles (`project.ai.searchProfiles`), answered only when asked with `include=search-profiles`. Null when they could not be read this time; the settings themselves are still current. |
 
 ### `PATCH /v1/projects/{nodeId}/settings`
 
-Change the project's credits settings as `project.credits` names them (`userLimit`, `publicEndpointsLimit`, `memberWallets`, each stated whole, null for off), the design-time ceiling and its warning threshold, the describer switch, or the test-user settings (`testUserLimit`, how many test users it may hold; `testUsersInStarts`, whether a start for everyone reaches them); absent keys stay as they are. Answers what `GET` on this path answers, without `embeddings`. `publicEndpointsLimit` is the most calls to public endpoints (`auth: none` on `/v1/api-endpoints`) may spend per UTC day: null is no daily limit, and `credits: 0` refuses every public call. A stated `memberWallets` is applied to the members' wallets moments after the save, by a queued run: null returns every member's balance to the wallet the project is paid from and closes the wallets; one member's grant is `POST …/members/{userId}/credits`. The same settings in a document: `POST /v1/projects/{nodeId}/document`. The descriptions the describer writes are `GET /v1/descriptions?project=`.
+Change the project's credits settings as `project.credits` names them (`userLimit`, `publicEndpointsLimit`, `memberWallets`, each stated whole, null for off), the design-time ceiling and its warning threshold, the describer switch, or the test-user settings (`testUserLimit`, how many test users it may hold; `testUsersInStarts`, whether a start for everyone reaches them); absent keys stay as they are. Answers what `GET` on this path answers, without `searchProfiles`. `publicEndpointsLimit` is the most calls to public endpoints (`auth: none` on `/v1/api-endpoints`) may spend per UTC day: null is no daily limit, and `credits: 0` refuses every public call. A stated `memberWallets` is applied to the members' wallets moments after the save, by a queued run: null returns every member's balance to the wallet the project is paid from and closes the wallets; one member's grant is `POST …/members/{userId}/credits`. The same settings in a document: `POST /v1/projects/{nodeId}/document`. The descriptions the describer writes are `GET /v1/descriptions?project=`.
 
 **Path parameters**
 
@@ -1203,7 +1203,7 @@ Change the project's credits settings as `project.credits` names them (`userLimi
 | `designSpend` | `object \| null` | yes | What design-time work has already cost in the current `designLimit.per` window — the figure `designLimit` is enforced against, measured whether or not a limit is set. Null when the measurement could not be read this time; the settings themselves are still current. |
 | `publicSpend` | `object \| null` | yes | What calls to the project's public endpoints have cost since 00:00 UTC today — the figure `publicEndpointsLimit` is enforced against, measured whether or not a cap is set. Null when the measurement could not be read this time; the settings themselves are still current. |
 | `sources` | `object` | yes | For each `project.credits` setting, whether this project set it (`set-here`) or the platform default stands (`platform-default`: no limit, wallets off, no grant). |
-| `embeddings` | `object \| null` | no | The project's embeddings (`project.ai.embeddings`), answered only when asked with `include=embeddings`. Null when they could not be read this time; the settings themselves are still current. |
+| `searchProfiles` | `object \| null` | no | The project's search profiles (`project.ai.searchProfiles`), answered only when asked with `include=search-profiles`. Null when they could not be read this time; the settings themselves are still current. |
 
 ### `GET /v1/projects/address-availability`
 

@@ -74,7 +74,7 @@ quietly working around it.
 | Store what "working" means and re-check it after every edit                                   | Eval suites (capability pack `evals` — `GET /v1/capability-packs/evals`) — a contract suite                         |
 | Judge whether a change made a flow **better**, not just still passing                         | Eval suites (capability pack `evals` — `GET /v1/capability-packs/evals`) — scorer flows                             |
 | Give a project tunable runtime settings — thresholds, cadences, weights                       | Project config (capability pack `project-config` — `GET /v1/capability-packs/project-config`)                                |
-| Make a table searchable                                                                       | Embeddings (capability pack `embeddings` — `GET /v1/capability-packs/embeddings`)                                        |
+| Make a table searchable, and choose how its searches find                                     | Search profiles (capability pack `search-profiles` — `GET /v1/capability-packs/search-profiles`)                              |
 | See what you have spent, or why a call was refused with `402`                                 | Credits and spend (capability pack `credits` — `GET /v1/capability-packs/credits`)                                    |
 | Use your own vendor API key, so the vendor bills you and not us                               | Secrets (capability pack `secrets` — `GET /v1/capability-packs/secrets`)                                              |
 | Store any credential a flow needs, without it being readable back                             | Secrets (capability pack `secrets` — `GET /v1/capability-packs/secrets`)                                              |
@@ -134,8 +134,8 @@ judgment, and both defer to the live system for facts.
   and asks "does this still work?"; scorer flows ask "is this any good?"
 - **Project config (capability pack `project-config` — `GET /v1/capability-packs/project-config`)** — namespaced runtime tunables typed by a bound type,
   readable by flows.
-- **Embeddings (capability pack `embeddings` — `GET /v1/capability-packs/embeddings`)** — `project.ai.embeddings`, the one place a
-  project's vector space is defined.
+- **Search profiles (capability pack `search-profiles` — `GET /v1/capability-packs/search-profiles`)** — how tables are indexed and searched: meaning,
+  keywords or both, the model, splitting, and what a change costs.
 - **Credits and spend (capability pack `credits` — `GET /v1/capability-packs/credits`)** — the balance and the statement of charges, and the second gate a client
   that renders only `status` never sees.
 - **Secrets (capability pack `secrets` — `GET /v1/capability-packs/secrets`)** — the node-scoped credential vault. Which tier's key pays the vendor,

@@ -316,7 +316,7 @@ its fields is derived from it. It is grouped by use — under each use, the fiel
   can be filtered, ordered and counted on with no copy into the submitted data. A submitted and a
   processed field of one name cannot both be filters, and a flow change that drops or retypes a
   filtered output is refused until the filter goes.
-- `search` — the meaning index; each field's text is embedded and a `semantic` clause can rank on
+- `search` — the search index; each field's text is indexed and a `search` clause can rank on
   it by naming the field (the derived `searchable` document).
 - `stream` — the stream store; `{ <field>: { at, filters?, retainDays? } }`, the field is
   a list of timed events that grows without bound, appended never assigned — see "A list that grows
@@ -331,22 +331,21 @@ A statement naming one fails request validation (`422 VALIDATION_FAILED`), not a
 `TABLE_USES_INVALID` issue.
 
 `search` is either a list of fields or an object carrying them with the table's search settings:
-`{ fields, embedding?, chunking?, indexWhen?, isolationGroup? }` — the embedding to index with
-(left out, the project's default; see Embeddings (capability pack `embeddings` — `GET /v1/capability-packs/embeddings`)), with optional
-overrides of `chunking`, spelled as an embedding's: `whole` or `{ tokens, overlap }`, on the
-row API and in the document alike; a search naming an embedding the project lacks is reported
-`SEARCHABLE_EMBEDDING_UNKNOWN` in the table's diagnostics. `indexWhen` names one true/false field, and only a record
-whose field is exactly `true` is indexed (there is no condition form), and a record without the
-field is left out. Beside the fields: `join` (this table IS a link — `{ relationKey, from, to }`, the
-relation by its key), and `vocabularies` (the ordered vocabulary keys the table
-surfaces — a vocabulary is not a field, so it is not a use of one; see "Which vocabularies a table
-surfaces").
+`{ fields, profile?, indexWhen?, isolationGroup? }` — `profile` is the key of the search profile to
+index with (left out, the project's default; see Search profiles (capability pack `search-profiles` — `GET /v1/capability-packs/search-profiles`)). The profile
+says what is indexed, the model and how records split; a table has no splitting of its own. A search
+naming a profile the project lacks is reported `SEARCHABLE_PROFILE_UNKNOWN` in the table's
+diagnostics. `indexWhen` names one true/false field, and only a record whose field is exactly `true`
+is indexed (there is no condition form), and a record without the field is left out. Beside the
+fields: `join` (this table IS a link — `{ relationKey, from, to }`, the relation by its key), and
+`vocabularies` (the ordered vocabulary keys the table surfaces — a vocabulary is not a field, so it
+is not a use of one; see "Which vocabularies a table surfaces").
 
 ```yaml
 uses:
   key: externalId
   filter: [externalId, publishedAt, sourceId]
-  search: { fields: [body], embedding: default }
+  search: { fields: [body], profile: default }
   vocabularies: [topic, language]
 ```
 
@@ -368,7 +367,7 @@ surfaced in its listed order. A patch that omits `uses` keeps the stored stateme
 ⭐ **The read tells you where each use landed: `GET /v1/tables/{id}?expand=uses`.**
 `usesRouting` carries `supported` — the use kinds THIS deployment has a reader for — then per field,
 per use, the store it routed to and what it got there (the slot column for a `filter` use; for a
-`search` use, whether the field is `indexed` and its `chunking`; the producer key for `link`), and the surfaced vocabularies with their
+`search` use, whether the field is `indexed` and its `splitting`; the producer key for `link`), and the surfaced vocabularies with their
 positions. Offer exactly the kinds `supported` lists — every word in the vocabulary has a reader
 today, so the list is the deployment's statement, not a promise.
 
@@ -379,7 +378,7 @@ today, so the list is the deployment's statement, not a promise.
 that way — an object cannot be filtered, a number or a file cannot be a key), `USES_TWO_KEYS`,
 `USES_KEY_NOT_SUBMITTED` (a `key` on a field that is not submitted data, such as a flow output),
 `USES_SEARCH_NO_TEXT`, `USES_SEARCH_SETTINGS` (a `search` use with no `search` settings, or the
-reverse), `USES_SEARCH_FIELDS_OVER_LIMIT` (more fields marked `search` than the embedding's
+reverse), `USES_SEARCH_FIELDS_OVER_LIMIT` (more fields marked `search` than the profile's
 `searchFieldsPerTable`; the issue carries `limit` and `marked`), `USES_VOCABULARY_UNKNOWN`, `USES_VOCABULARY_SHADOWS_FIELD` (a surfaced vocabulary's key is
 also a field name of the table), `USES_RELATION_UNKNOWN`, `USES_MARKER_DISAGREES` (the type already
 marks the field as a reference to a different table), and for `element.filters` on a relation's `from`:
@@ -388,32 +387,32 @@ Nothing is written on a refusal — not the statement, not a projection, not a m
 
 ## Making a table searchable
 
-Listing a text field under `uses.search` — with an embedding (capability pack `embeddings` — `GET /v1/capability-packs/embeddings`) named in
-`uses.search.embedding`, or none for the project's default — is the **only** way a table is
-indexed for search by meaning. A `search` entry is the field and nothing else: it takes no `role`,
-and sending one is refused as an unknown member. Each field listed under `search` is indexed on its own, and a `semantic` clause ranks on
-one of them by naming it in `field`. A clause that names no `field` ranks on the table's default
-search field — the first field marked `search` when the table was first saved, kept until that field
-is unmarked — which the table read shows as `searchable.defaultField`. Name `field` on any table
-with more than one `search` field. A table may mark as many as its embedding's
-`searchFieldsPerTable`; one more is refused `USES_SEARCH_FIELDS_OVER_LIMIT`. A clause names a field
-by name alone, so two `search` fields that share a name across families are refused
-`USES_SEARCH_FIELD_NAME_SHARED`.
+Listing a text field under `uses.search` — with a search profile (capability pack `search-profiles` — `GET /v1/capability-packs/search-profiles`) named in
+`uses.search.profile`, or none for the project's default — is the **only** way a table is indexed for
+search. A `search` entry is the field and nothing else: it takes no `role`, and sending one is
+refused as an unknown member. Each field listed under `search` is indexed on its own, for meaning,
+keywords or both as the profile says, and a `search` clause reads one of them, named in `field`. A
+clause that names no `field` reads the table's default search field — the first field marked
+`search` when the table was first saved, kept until that field is unmarked — which the table read
+shows as `searchable.defaultField`. Name `field` on any table with more than one `search` field. A
+table may mark as many as its profile's `searchFieldsPerTable`; one more is refused
+`USES_SEARCH_FIELDS_OVER_LIMIT`. A clause names a field by name alone, so two `search` fields that
+share a name across families are refused `USES_SEARCH_FIELD_NAME_SHARED`.
 
 A field keeps its place in the index across saves that leave it marked, so a search that names it
 keeps ranking on it. That does not make the change free: marking or unmarking ANY `search` field
-changes the table's index declaration, and every record of the table is embedded again — all its
+changes the table's index declaration, and every record of the table is indexed again — all its
 `search` fields, not only the one you changed — and billed. Send the save with `validateOnly: true`
 first: `derived.effects.reembed: true` says the save would do it.
 
-The `searchable` document you read back is derived from that: the embedding, how the text is chunked
-(the embedding's `chunking`, unless `uses.search.chunking` overrides it), and which fields
-travel with each entry (every `filter` field, and only those). `?expand=uses` says per `search`
-field whether it is `indexed` and its `chunking`. Neither names where a field is stored.
+The `searchable` document you read back is derived from that: the profile, how records split (the
+profile's `splitting`), and which fields travel with each entry (every `filter` field, and only
+those). `?expand=uses` says per `search` field whether it is `indexed` and its `splitting`. Neither
+names where a field is stored.
 
-Nothing physical happens when you save. The index is **derived** from the project, the embedding and
-its generation, the owner scope and the isolation group, then built in the background. Nobody
-names it.
+Nothing physical happens when you save. The index is **derived** from the project, the profile and
+its generation, the owner scope and the isolation group, then built in the background. Nobody names
+it.
 
 Three consequences that catch people out, and only the last two are _silent_:
 
@@ -421,9 +420,8 @@ Three consequences that catch people out, and only the last two are _silent_:
   ⭐ This one is **loud**: a `field` clause of a query naming a field with no `filter` use is
   refused `QUERY_CLAUSE_UNROUTED`, at the flow's save and on the route — so read the refusal as
   the platform naming the fix rather than as a broken search. A clause names the field by its own
-  name (`title`), never a stored key. (The records list answers a condition beside a
-  meaning-based search the same way: the **record store** narrows first, and the ranking runs
-  over what it kept.)
+  name (`title`), never a stored key. (The records list answers a condition beside a search the same
+  way: the **record store** narrows first, and the ranking runs over what it kept.)
 - ⚠️ **Whose records a search reads is the run's.** A query over a user-scoped table reads as the
   run's signed-in person (or the person a step's `userId` names); a pool table reads the project's
   records. A run with no end user behind it — a schedule, a trigger, a public endpoint, a preview
@@ -431,37 +429,35 @@ Three consequences that catch people out, and only the last two are _silent_:
 - **Turning searchable off does not delete the points immediately.** A background pass notices and
   removes them later.
 
-⚠️ **Moving the derived searchable declaration re-embeds every existing record, and re-embedding
-costs credits.** Marking or unmarking a field `search`, changing the embedding, or
-changing the chunking — on the table, OR on the embedding's default that this table inherits — makes
-every stored record's points stale, and the background reconcile re-runs each record's projection,
-embedding calls included. The save itself is instant; the spend arrives record by record as the
-re-embed drains. Three changes that look adjacent are **not** in that set: adding or removing a
-`filter` rewrites each stored record's vector payload in place with no embedding calls (no credits —
-see "Making fields filterable"), dropping the last `search` use deletes the points without spending
-credits, and re-pointing the bound flow or the
-referenced type diverges nothing at the save — those records re-embed later, each as it is next
-reprocessed, not as this save's own bill. The trigger is the **diff of the derived document**, not
-the edit: re-sending the same `uses` derives the same document and enqueues nothing.
+⚠️ **Moving the derived searchable declaration indexes every existing record again, and embedding
+costs credits.** Marking or unmarking a field `search`, moving the table to another profile, or
+changing the profile's `splitting` makes every stored record's index entries stale, and the
+background reconcile re-runs each record. The save itself is instant; the spend arrives record by
+record. Four changes that look adjacent spend nothing on embedding: **adding keywords** to the
+profile (the records are written again, no record is embedded); adding or removing a `filter` (each
+stored record's payload is rewritten in place — see "Making fields filterable"); dropping the last
+`search` use (the entries are deleted); and re-pointing the bound flow or the referenced type, which
+diverges nothing at the save — those records are indexed again later, each as it is next
+reprocessed. The trigger is the **diff of the derived document**, not the edit: re-sending the same
+`uses` derives the same document and enqueues nothing.
 
 **The cost is estimable before you save, from measurements:
-`GET /v1/tables/{id}?expand=embedding`** carries the embedding's model, its current rate in
-`creditsPerMillionTokens`, and `avgTokensPerRecord` — averaged over the project's recent
-embedding calls narrowed to this table's records (`measuredCalls` says how many the average stands
-on). Multiply by your record count for the estimate — an upper bound: a price rule carrying an
-included-units allowance makes each call's first tokens free, and the estimate does not model
-that. A table never embedded has nulls, which means "not yet measured", never free. **And the drain
-is countable while it runs: `expand=vectorProgress`** answers `{examined, remaining, scanCapped}` by
-the reconcile sweep's own divergence classifier — `remaining: 0` off an uncapped scan means
-converged. `scanCapped: true` means the table is too large to count in one pass: the figures
-describe a prefix, and the sweep keeps draining on its own — it continues from where the capped pass
-stopped, lap after lap, until a lap finds nothing left, or hands what remains to the nightly sweep
-when laps stop shrinking (a provider outage looks like that) — so read a capped answer as "still
-working", never as a fraction and never as done. A `remaining` frozen across polls during an outage
-is the hand-off, not a stall in your data. Both scan-priced expansions (`embedding`,
-`vectorProgress`) are **item-route only**: the list route refuses them, because a page of tables
-multiplied by a row scan each is a cost nobody asked for. Poll during a re-embed rather than
-attaching either to routine reads.
+`GET /v1/tables/{id}?expand=searchProfile`** carries the profile's embedding model, its current rate
+in `creditsPerMillionTokens`, and `avgTokensPerRecord` — averaged over the project's recent embedding
+calls narrowed to this table's records (`measuredCalls` says how many the average stands on).
+Multiply by your record count for the estimate — an upper bound: a price rule carrying an
+included-units allowance makes each call's first tokens free, and the estimate does not model that. A
+table never embedded has nulls, which means "not yet measured", never free. **How much is indexed:
+`expand=searchIndex`.** **And the drain is countable while it runs: `expand=vectorProgress`** answers
+`{examined, remaining, scanCapped}` by the reconcile sweep's own divergence classifier —
+`remaining: 0` off an uncapped scan means converged. `scanCapped: true` means the table is too large
+to count in one pass: the figures describe a prefix, and the sweep keeps draining on its own — it
+continues from where the capped pass stopped, lap after lap, until a lap finds nothing left, or hands
+what remains to the nightly sweep when laps stop shrinking (a provider outage looks like that) — so
+read a capped answer as "still working", never as a fraction and never as done. A `remaining` frozen
+across polls during an outage is the hand-off, not a stall in your data. These expansions are
+**item-route only**: the list route refuses them, because a page of tables multiplied by a row scan
+each is a cost nobody asked for. Poll during a re-index rather than attaching them to routine reads.
 
 **A `search` use needs text, and the platform says so before it derives anything.** `search` on a
 number, a date, a boolean, a file, an object or a list of objects is refused `USES_SEARCH_NO_TEXT`
@@ -485,14 +481,14 @@ perfectly embeddable.
 ### There is no partial edit: `uses` is one statement, sent whole
 
 What you send is the whole `uses` statement, and the three derived documents are computed from it
-in the same transaction. There is no merge form and nothing to drop by accident: chunking lives on
-the embedding, and a field's every purpose is stated in one place. Read `uses`, change it, send it back with the `version` you read.
+in the same transaction. There is no merge form and nothing to drop by accident: splitting lives on
+the search profile, and a field's every purpose is stated in one place. Read `uses`, change it, send it back with the `version` you read.
 
 ## Making fields filterable
 
 The `filter` use marks a field records of this table may be **filtered** on; the derived `queryable`
 list is those fields; their order means nothing. It is independent of `search`, and that is the
-point: filtering has nothing to do with embeddings, so **a table with no vectors at all can still
+point: filtering has nothing to do with search profiles, so **a table with no vectors at all can still
 mark fields `filter`.**
 
 One list serves both stores. A field you list here is filterable when you query records directly
@@ -523,7 +519,7 @@ Things to know before you declare one:
   and nothing is re-embedded. Until a record's rewrite lands, a filter on the new field that is
   pushed into the vector store does not match that record — `expand=vectorProgress` counts the
   records still waiting, the same way it counts a re-embed. The only billed change on a searchable
-  table is moving the searchable declaration itself (a searched field, the chunking, or the embedding); see "Making a
+  table is moving the searchable declaration itself (a searched field, the splitting, or the search profile); see "Making a
   table searchable".
 - **The window is readable: `GET /v1/tables/{id}?expand=restamp`.** The section carries
   `pending` (the restamp has not converged yet), `startedAt` (when the pending run began, null
@@ -741,7 +737,7 @@ text is a path to a value (below).
       "where": [{ "property": "action", "op": "eq", "value": "login" }]
     },
     { "kind": "field", "field": "age", "op": "gte", "value": 18 },
-    { "kind": "semantic", "text": "loves hiking", "topK": 50 }
+    { "kind": "search", "text": "loves hiking" }
   ],
   "limit": 20
 }
@@ -760,7 +756,7 @@ Each kind of clause is answered by the store its use routed the field to, so eac
   search-speed limit). A flow's `contains` and a trigger filter's `slotContains` ignore case too. Dates travel as ISO strings.
 - **`any`** is an OR of 2 to 8 `field`, `term`, `link` or `stream` clauses, one level deep: a record
   matching any one of them is in the answer. Each alternative needs what it would need alone, and
-  counts toward the query's 16 clauses. It holds no `semantic` clause, no `any`, and no stream
+  counts toward the query's 16 clauses. It holds no `search` clause, no `any`, and no stream
   clause a record with no event satisfies. A table's named query takes no `any` (`QUERY_ANY_UNSUPPORTED`).
 - **`term`** needs the vocabulary in `uses.vocabularies`. The `slug` may be an alias; it resolves
   one hop to its canonical term, as every term read does. It matches **active** terms only: a record
@@ -776,17 +772,20 @@ Each kind of clause is answered by the store its use routed the field to, so eac
   `QUERY_CLAUSE_UNROUTED`, and the refusal says to ask `incoming`. `where` speaks the link's
   `element.filters`; `count` is a comparison on matching links (omitted: at least one);
   `peer` is a list of clauses on the record at the far end — ONE hop: `field`, `term`, and at most
-  one `semantic` (below).
+  one `search` (below).
 - **`stream`** needs `stream` on the field. `window` is `{ from, to }` on the event's own time —
   omitted, it is bounded by the stream's retention, and a `from` before the retention cutoff is 422
   `STREAM_WINDOW_BEYOND_RETENTION`; `where` speaks the stream's `filters`; `count` is `exists`
   (default), `none` (no matching event), or a comparison.
-- **`semantic`** needs a `search` use somewhere on the table (or on the named `field`). `text` is
-  the phrase, up to 8 000 characters; `topK` is how many to rank, 1–200, default 50. At most one per
-  query, counting one inside a `peer`.
+- **`search`** needs a `search` use somewhere on the table (or on the named `field`). It reads one
+  field: the one named, or the table's default. `text` is the phrase, up to 8 000 characters.
+  `findBy` is `meaning`, `keywords` or `both`; left out, the search profile's default at the time of
+  the search (Search profiles (capability pack `search-profiles` — `GET /v1/capability-packs/search-profiles`) says when to use each). A way the profile does
+  not index is refused `QUERY_FIND_BY_NOT_INDEXED`. The query's `limit` is how many come back. At
+  most one `search` per query, counting one inside a `peer`.
 
 Up to sixteen clauses. **How it is answered:** the exact clauses run first, cheapest first, each
-one narrowing the next; their intersection is then pushed into the meaning index and scored
+one narrowing the next; their intersection is then pushed into the search index and scored
 EXACTLY when it holds at most 25 000 records, so a record satisfying every clause is never dropped
 by the ranking. Above that the ranking runs first and the exact clauses narrow it — a bounded
 answer, and the answer says so.
@@ -807,50 +806,53 @@ for is left out. It needs `table`, takes up to 32 names, works beside `id=`, and
 does not declare (a dotted path included), or a stream field, with the same 422. To read a few fields of many records,
 this is one request a page instead of one `GET /v1/records/{id}` a record.
 
-**How close each record is.** An answer ranked by the query's own `semantic` clause carries
-`scores` beside `records`: one `{ id, score }` per returned record, in the records' order. The
-score is the similarity of the record's closest part to the query — higher is closer, a poor
-match can be below zero, and it is on the same scale for every type, whether or not the type's
-embedding also indexes exact words. It sits beside the rows and not on them, because a row's own
-fields are spread at its top level. On the clause:
+**How close each record is.** An answer ranked by the query's own `search` clause carries `scores`
+beside `records`: one `{ id, score }` per returned record, in rank order. The order is the ranking:
+read it by position, and do not sort by score. The score is the **meaning** score — the similarity of
+the record's closest part to the query, higher is closer, a poor match can be below zero. By
+`keywords` every score is null. By `both` it is null only for a record with no meaning vector. It
+sits beside the rows and not on them, because a row's own fields are spread at its top level. On the
+clause:
 
-- `minScore` (−1 to 1) leaves out records scoring below it. It removes from the `topK` ranking and
-  never reaches past it; `explanation` says how many it removed (`belowMinScore` on the clause's
-  row), and `emptiedBy` names the clause when it removed them all.
-- `passage: true` adds `passage: { index, text }` to each entry — the record's best-matching
-  part — when the record is indexed in more than one part. A record that changed after it was
-  indexed carries `passageStale: true` instead.
-- `likeRecordId` names a record to resemble in place of a
-  phrase: the answer ranks the records closest to it, leaves it out, and calls no model.
-  `likeTable` names the record's type when it is not the queried one; both must use the same
-  embedding, or the save is refused `QUERY_LIKE_TABLE_MODEL_MISMATCH`. A record with no
-  index entry yet fails the query `QUERY_LIKE_RECORD_NOT_INDEXED` rather than answering empty; one
-  that does not exist, or is not the caller's, answers `QUERY_LIKE_RECORD_NOT_FOUND`. A clause
-  resembles a phrase or a record, never both (`QUERY_SEMANTIC_SOURCE_AMBIGUOUS`), and `passage`
-  cannot be combined with a record (`QUERY_PASSAGE_WITH_LIKE_RECORD`).
+- `minScore` (−1 to 1) leaves out records scoring below it; `explanation` says how many it removed
+  (`belowMinScore` on the clause's row), and `emptiedBy` names the clause when it removed them all.
+  It is refused with `keywords`. With `both`, a record with no score stays.
+- `passage: true` adds `passage: { index, text }` to each entry — the record's best-matching part —
+  when the record is indexed in more than one part. A record that changed after it was indexed
+  carries `passageStale: true` instead.
+- `likeRecordId` names a record to resemble in place of a phrase: the answer ranks the records
+  closest to it in meaning, leaves it out, and calls no model. It takes no `findBy` other than
+  `meaning`, and needs a profile indexed for meaning. `likeTable` names the record's table when it is
+  not the queried one; both must use the same model, or the save is refused
+  `QUERY_LIKE_TABLE_MODEL_MISMATCH`. A record with no index entry yet fails the query
+  `QUERY_LIKE_RECORD_NOT_INDEXED` rather than answering empty; one that does not exist, or is not the
+  caller's, answers `QUERY_LIKE_RECORD_NOT_FOUND`. A clause resembles a phrase or a record, never
+  both (`QUERY_SEARCH_SOURCE_AMBIGUOUS`), and `passage` cannot be combined with a record
+  (`QUERY_PASSAGE_WITH_LIKE_RECORD`).
 
 To rank several tables in one answer, name `tables` (2 to 8 tables) in place of `table`:
 
 ```json
 {
   "tables": ["article", "faq"],
-  "clauses": [{ "kind": "semantic", "text": "reset my password", "topK": 20 }]
+  "clauses": [{ "kind": "search", "text": "reset my password" }],
+  "limit": 20
 }
 ```
 
-The answer is the 20 closest records of both tables together, and each entry of `scores` carries
-the `table` of its record; rows of different tables carry different fields. The tables must use
-the same embedding (`QUERY_TABLES_MODEL_MISMATCH`), every clause must be answerable by each
-table (`QUERY_CLAUSE_UNROUTED` names the table that cannot), and the query must hold a `semantic`
-clause (`QUERY_TABLES_NEED_SEMANTIC`). It is ordered by meaning and has no cursor. `topK` is one
-total: no table is guaranteed a place.
+The answer is the 20 closest records of both tables together, and each entry of `scores` carries the
+`table` of its record; rows of different tables carry different fields. The tables' profiles must use
+the same model (`QUERY_TABLES_MODEL_MISMATCH`); `keywords` and `both` also need keywords on every
+table. Every clause must be answerable by each table (`QUERY_CLAUSE_UNROUTED` names the table that
+cannot), and the query must hold a `search` clause (`QUERY_TABLES_NEED_SEARCH`). It is ordered by
+rank and has no cursor. `limit` is one total: no table is guaranteed a place.
 
-None of the four belongs on a `peer` clause (`QUERY_PEER_SCORE_MEMBER`): a peer's phrase chooses
+`minScore`, `passage` and `likeRecordId` do not belong on a `peer` clause (`QUERY_PEER_SCORE_MEMBER`): a peer's phrase chooses
 which records are in reach and gives the answer no scores.
 
-**A link's far end matched by meaning.** A `semantic` clause inside `peer` asks for the records
-linked to something that resembles a phrase — "guides who have led an outing about river
-crossings" is a query on `guide` with one `link` clause:
+**A link's far end matched by a phrase.** A `search` clause inside `peer` asks for the records
+linked to something that matches a phrase — "guides who have led an outing about river crossings" is
+a query on `guide` with one `link` clause:
 
 ```json
 {
@@ -858,31 +860,32 @@ crossings" is a query on `guide` with one `link` clause:
   "relation": "led-by",
   "direction": "incoming",
   "peer": [
-    { "kind": "semantic", "text": "river crossings", "topK": 50 },
+    { "kind": "search", "text": "river crossings", "limit": 50 },
     { "kind": "field", "field": "status", "op": "eq", "value": "published" }
   ]
 }
 ```
 
 The peer table is ranked first — its own `field` and `term` clauses narrowing the ranking — and the
-link then reaches only the closest `topK` peers. So the answer is the records linked to one of
-them, in the query's own order (newest first unless you set `order`), and it PAGES. It is still a
-bounded answer, `peer-top-k`: a record whose only matching peer ranked below `topK` is not in
-reach. ⚠️ There is no similarity cut-off — the nearest peers always come back — so narrow the peer
-with a `field` or `term` clause when "nothing matches" must be possible. The relation must pair
-the table with exactly ONE peer table; one that pairs it with several is refused for this clause.
+link then reaches only the best `limit` peers (1 to 200, default 50; this `limit` is the peer's own,
+not the query's). So the answer is the records linked to one of them, in the query's own order
+(newest first unless you set `order`), and it PAGES. It is still a bounded answer, `peer-limit`: a
+record whose only matching peer ranked below that is not in reach. ⚠️ There is no similarity cut-off
+— by meaning the nearest peers always come back — so narrow the peer with a `field` or `term` clause
+when "nothing matches" must be possible. The relation must pair the table with exactly ONE peer
+table; one that pairs it with several is refused for this clause.
 
 <!-- field-ok: lastPostAt — a project-authored field name, an example of a value kept on the record to order by -->
 
 **The order of the answer.** `order` is optional, beside `clauses`:
 
-- `{ "by": "created" }` — newest created first. The default without a semantic clause. Add
+- `{ "by": "created" }` — newest created first. The default without a `search` clause. Add
   `"direction": "asc"` for oldest created first; `createdAt` is not a field, so
   `{ "by": "field", "field": "createdAt" }` is refused with this order as its remedy.
 - `{ "by": "updated" }` — the most recently changed first; `"direction": "asc"` for the least. A
   read of every page (a `pages` whose `max` is above 1) refuses it: a record changed while it is read would move
   past the cursor.
-- `{ "by": "meaning" }` — closest first. The default with a semantic clause of the query's own,
+- `{ "by": "search" }` — best match first. The default with a `search` clause of the query's own,
   and refused without one (a peer's phrase chooses which records are in reach; it does not order
   them).
 - `{ "by": "field", "field": "startsAt", "direction": "desc" }` — by one of the table's own fields
@@ -891,7 +894,7 @@ the table with exactly ONE peer table; one that pairs it with several is refused
   `POST /v1/records/query` too — a longer text value is indexed by its fingerprint and would sort
   out of place). Records with the same value come newest
   first under `asc`, oldest first under `desc`. An exact-only query pages by it. A record with no
-  value in the field is left out. Beside a semantic clause it re-orders the ranking: the same at-most-`topK`
+  value in the field is left out. Beside a `search` clause it re-orders the ranking: the same at-most-`limit`
   records, listed by the field, with no cursor.
 
 A cursor belongs to the order that minted it; passed under another it is refused — 400 on
@@ -906,7 +909,7 @@ to two `groupBy` keys — a field, a date by `day`/`week`/`month` in a `timeZone
 a vocabulary's terms, the status. Each measure and each key names a field with a `filter` use. The
 answer is `{ "groups": [ { "region": "north", "loans": 41, "principal": 1203000 } ], "complete": true }`;
 records with no value form one group keyed `null`, and a count or sum of nothing is `0`. ⛔ A
-`semantic` clause is refused: a ranking is a top few, not a set to total. From outside a flow,
+`search` clause is refused: a ranking is a top few, not a set to total. From outside a flow,
 `POST /v1/records/aggregate` takes the same fields (without `userId`), each clause value given as
 itself (no `{literal}` or `{expr}`), as `POST /v1/records/query` takes it, and reads every user's
 records, as the query route does; `clauses: []` totals all. A term, link or stream clause is read a
@@ -916,7 +919,7 @@ calendar date. At most two totals run at once per project in each server process
 clause or a date window, or the total may pass its 4 s budget (`QUERY_AGGREGATE_TOO_BROAD`).
 
 **In a step, what a clause compares against is an argument.** A `field` clause's `value` (top
-level or in `peer`), a `where` entry's `value`, a `term`'s `slug`, the `semantic` `text`, a
+level or in `peer`), a `where` entry's `value`, a `term`'s `slug`, the `search` `text`, a
 `likeRecordId` and a stream `window`'s `from` / `to` each take an argument: a path (`"followed.guideIds"`), `{ "path": …, "optional": true }`,
 `{ "path": …, "default": … }`, a fixed value (`{ "literal": "hebrew" }`; a bare number or
 `true`/`false` too) or an expression (`{ "expr": "…" }`). A bare string in a step is a path, never
@@ -943,7 +946,7 @@ at save is the same either way.
 }
 ```
 
-A search behind an endpoint is the same move on the phrase — `{ "kind": "semantic", "text":
+A search behind an endpoint is the same move on the phrase — `{ "kind": "search", "text":
 "request.q" }` — which composes with any other clause, so "outings resembling what the caller
 typed, among the guides they follow" is one step.
 
@@ -976,45 +979,51 @@ typed, among the guides they follow" is one step.
 **Two honesty fields, never omitted.** Read them before you read `records`:
 
 - `bounded` — `false` means every record satisfying every clause is in reach. Otherwise
-  `{ bound, reason }`: `peer-top-k` (a link's peers were ranked and only the closest `bound` were
-  followed), `top-k` (every satisfying record was scored, more than `topK` or `limit` satisfied, the
-  closest `bound` are here), `pushdown-cap` (the exact intersection was too large to push, so the
-  ranking ran first and this is at most `bound` of it), or `semantic-only` (no exact clause; a
-  plain ranking).
+  `{ bound, reason }`: `peer-limit` (a link's peers were ranked and only the best `bound` were
+  followed), `limit` (every satisfying record was scored, more than `limit` satisfied, the best
+  `bound` are here), `pushdown-cap` (the exact intersection was too large to push, so the ranking ran
+  first and this is at most `bound` of it), or `search-only` (no exact clause; a plain ranking).
 - `explanation` — `clauses`, one row per clause in the order it ran, with the `store` that answered
   it, the `index` it used, the `rank` it was ordered by, the `candidates` it produced after the
   clauses before it narrowed it (a broad clause under a page stops counting at 10,000 and says so
-  with `candidatesCapped: true` — at least that many), and its `freshness`; and `pushdown` with the `ids` pushed, the
-  `cap` in force and the `mode`. An exact clause is `transactional`. The semantic clause is
-  `{ eventual: true, watermark, unindexed }`: a ready record not yet in the meaning index is absent
-  from it, `watermark` is the instant the index is current to, and `unindexed` is how many of the
-  table's ready records it cannot see yet — the number to read when a record is in an exact answer
-  and missing from a semantic one.
+  with `candidatesCapped: true` — at least that many), and its `freshness`; and `pushdown` with the
+  `ids` pushed, the `cap` in force and the `mode`. An exact clause is `transactional`. The `search`
+  clause also says `findBy` (how it found), and `keywordsNotReady` or `noWords` when keywords could
+  not take part. Its freshness is `{ eventual: true, watermark, unindexed }`: a ready record not yet
+  in the index is absent from it, `watermark` is the instant the index is current to, and `unindexed`
+  is how many of the table's ready records it cannot see yet — the number to read when a record is in
+  an exact answer and missing from a searched one.
 - `emptiedBy` — present when a clause produced nothing: its index in `clauses`. No later clause
-  ran and the meaning index was not asked, so an empty `records` is that clause's doing.
+  ran and the search index was not asked, so an empty `records` is that clause's doing.
 
 **Three refusals you will meet.**
 
 - 422 `QUERY_CLAUSE_UNROUTED` — a clause on a field, vocabulary, relation or filter property the
   table's `uses` does not route. The message names the field and the use to declare; no store scans
   for it. For a step, at flow save; for the route, at request — it is never saved. The two shape
-  refusals sit beside it: `QUERY_SEMANTIC_MULTIPLE` (a second semantic clause) and
-  `QUERY_PEER_DEPTH` (a `peer` holding anything but `field`, `term` and `semantic`).
+  refusals sit beside it: `QUERY_SEARCH_MULTIPLE` (a second `search` clause) and
+  `QUERY_PEER_DEPTH` (a `peer` holding anything but `field`, `term` and `search`).
 - 422 `QUERY_CLAUSE_TOO_BROAD` — the first exact clause selected more than a million records
   before any other clause could narrow it. Add a narrower clause the planner will run first — a
   term, or a field equality — rather than reordering yours: the order is the planner's.
-- 503 `VECTOR_INDEX_UNREADABLE` — the meaning index could not be reached, or was never provisioned. With `details.reason: "index-not-built"` the index is not ready for this search yet: either the table just became searchable, or the field you named was just marked `search` and the index has not taken it on. Send the same search again shortly.
-- 503 `EMBEDDING_MODEL_UNAVAILABLE` — the embedding model did not answer the phrase (it failed or timed out), so nothing was searched by meaning. Send the same search again shortly. In a flow, wrap the `record.query` step in a `try` whose `catch` gives what the run
-  goes on with. Nothing partial comes back; a query with no semantic clause is unaffected.
+- 503 `VECTOR_INDEX_UNREADABLE` — the search index could not be reached, or was never provisioned.
+  With `details.reason: "index-not-built"` the index is not ready for this search yet: either the
+  table just became searchable, or the field you named was just marked `search`. Send the same search
+  again shortly.
+- 503 `SEARCH_KEYWORDS_NOT_READY` — keywords are still being added to the table. Find by `both`,
+  which answers by meaning meanwhile, or retry.
+- 503 `EMBEDDING_MODEL_UNAVAILABLE` — the embedding model did not answer the phrase (it failed or
+  timed out), so nothing was searched. Send the same search again shortly. In a flow, wrap the
+  `record.query` step in a `try` whose `catch` gives what the run goes on with. Nothing partial comes
+  back; a query with no `search` clause, or finding by `keywords`, is unaffected.
 
-**Paging.** Only a query WITHOUT a semantic clause pages: on the route, pass back `nextCursor` as
+**Paging.** Only a query WITHOUT a `search` clause pages: on the route, pass back `nextCursor` as
 `after` for the next page and `prevCursor` as `before` for the previous one — never both — and
 `paging` is always null because a query is never counted; in a step, `cursor` in and
 `nextCursor` out. The step's `cursor` bound in `with` to a path whose root ran or was given
 (another read's page) with nothing at the path (that page's `nextCursor` after its last page)
 means the list ended, and it answers an empty page; the root absent (the first run, an optional
-input left out), or no `cursor` bound, reads page one. `""` is a value, so page one too. With a semantic clause the answer is a ranking of at most `topK` with no cursor,
-and `limit` caps what is returned of it.
+input left out), or no `cursor` bound, reads page one. `""` is a value, so page one too. With a `search` clause the answer is a ranking of at most `limit` with no cursor.
 
 **No clauses: the table's records.** On the route `clauses` may be left out: the answer is the
 table's records, newest first, paged exactly as above: `limit`, and the `after` and `before` cursors. An empty
@@ -1251,12 +1260,6 @@ is yours to change in the same save.
 - **Closing a type's root while a configuration namespace stores a key it does not declare**
   (`TYPE_UNSAFE_FOR_PROJECT_CONFIG`) — flat, like those above. See
   project config (capability pack `project-config` — `GET /v1/capability-packs/project-config`).
-- **A table's own chunking that cannot advance.** `uses.search.chunking` with an `overlap` not
-  smaller than its `tokens` is refused 422 on `uses.search.chunking.overlap`, code
-  `TABLE_CHUNKING_INVALID` on the finding — the same rule an embedding's `chunking` meets
-  (embeddings (capability pack `embeddings` — `GET /v1/capability-packs/embeddings`)). ⚠️ Flat: it is judged on the `uses` the save
-  would store, sent or not, so a table already carrying one takes no save — a description edit
-  included — until the numbers are fixed.
 - **A table delete's `validateOnly=true`** rehearses the delete and rolls it back: `ok` is
   false when it would leave an error it introduces in a flow, as a document plan of the same delete
   answers, with the findings in `leavesBehind` and what it takes along in `consequences`. A
@@ -1425,7 +1428,7 @@ and create another, which is refused while it holds records.
   - every record, keeping its id, with its stream events, pending vector deletions, its shares
     and the links its fields produce; relations' `from` and `to` and vocabulary bindings follow;
   - every configuration position that names the table, such as a step's `with.table` or a
-    `record.query` semantic clause's `likeTable`;
+    `record.query` `search` clause's `likeTable`;
   - every `x-record-ref` in another type, every `recordRef` in step, flow and table schemas, and
     checkpoints and snapshots;
   - its queries and selections, and every `<table>.<key>` that names one of them.
@@ -1596,7 +1599,7 @@ changes nothing at all, which is otherwise indistinguishable from a save that ch
 you intended.
 
 **`derived.effects.reembed` is the one that spends credits.** `reindex` says a reconcile is QUEUED,
-and a queued reconcile can find nothing to embed — a slot moved on an embedding whose model resolves
+and a queued reconcile can find nothing to embed — a slot moved on a search profile whose model resolves
 to no collection finds nothing at all, and a filter change finds only payloads to rewrite.
 `reembed` resolves the stored and the saved declaration the way the reconcile sweep does, asks its
 own divergence classifier whether a record indexed under the first is out of date under the second,
@@ -1747,7 +1750,7 @@ first character a letter or a digit
 <!-- field-ok: subscriptionsList — an example of a key an operator authored, not a platform field -->
 
 ⚠️ **This is not the flow-key rule.** A flow's `key` is strict lower-case kebab (as are terms,
-event types and their namespaces, relations and embeddings), a vocabulary's is camelCase, a
+event types and their namespaces, relations and search profiles), a vocabulary's is camelCase, a
 table's is a table name and a flow step's is camelCase, unique in its flow (`renewMembers`). Address keys are none of those, and
 deliberately — camelCase endpoint keys like `subscriptionsList` are ordinary and legal here. Each
 element's key has exactly one format; do not assume one from another. A key outside its format is
@@ -1972,7 +1975,7 @@ lists the runs.
 ## Related
 
 - Flows & steps (capability pack `flows-and-actions` — `GET /v1/capability-packs/flows-and-actions`) — the flow a table binds.
-- Embeddings (capability pack `embeddings` — `GET /v1/capability-packs/embeddings`) — what `uses.search` names, and where chunking defaults live.
+- Search profiles (capability pack `search-profiles` — `GET /v1/capability-packs/search-profiles`) — what `uses.search` names: what is indexed, the model, splitting, and how searches find.
 - Vocabularies (capability pack `vocabularies` — `GET /v1/capability-packs/vocabularies`) and Relations & links (capability pack `relations-and-links` — `GET /v1/capability-packs/relations-and-links`) — classifying and
   linking records.
 - Authoring order (capability pack `authoring-order` — `GET /v1/capability-packs/authoring-order`) — the type comes first, and what a relation's

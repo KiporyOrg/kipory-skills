@@ -24,12 +24,12 @@ Every route here answers on the **api host** with your key. A list, create, quer
 **Look at what is there.**
 
 ```
-GET /v1/records?project=<node>&table=<type>&limit=50           one page, newest first — `table`, the same name the bodies use
-GET /v1/records?project=<node>&table=<type>&q=<text>            natural key + declared text fields, case-insensitive
-GET /v1/records?project=<node>&table=<type>&mode=semantic&q=<text>   a bounded ranking, no pages
+GET /v1/records?project=<node>&table=<key>&limit=50           one page, newest first
+GET /v1/records?project=<node>&table=<key>&q=<text>            natural key + text fields, any case
+GET /v1/records?project=<node>&table=<key>&mode=search&q=<text>     a ranking, no pages
 GET /v1/records?project=<node>&id=<id>&id=<id>                     name records by id (up to 100), any type; missing ids are absent
-GET /v1/records?project=<node>&table=<type>&key=<naturalKey>    the one record with exactly that natural key
-GET /v1/records?project=<node>&table=<type>&fields=<a>&fields=<b>   each row also carries those fields' values, in `values`
+GET /v1/records?project=<node>&table=<key>&key=<naturalKey>    the one record with exactly that natural key
+GET /v1/records?project=<node>&table=<key>&fields=<a>&fields=<b>   each row also carries those fields' values, in `values`
 GET /v1/records/{id}                                               one record whole: its `data`, its `version`, its type's contract
 POST /v1/records/query  { project, table, clauses?, order?, limit?, linked? }   fields, terms, links, streams and one phrase in one question; each record with its linked records
 POST /v1/tables/{id}/queries/{key}/preview?project=<node>  { asUserId?, params?, after?, before?, limit? }   one page of a table's named query as that member reads it, with its item schema; writes and charges nothing
@@ -50,10 +50,11 @@ GET    /v1/links?project=<node>&relation=<key>              every link in the pr
 
 **Get a file in, and import in bulk** — the three-call upload, attaching it to a record, handing an upload to a flow, and the three ways to import (one file one record, a CSV, rows you already hold): `references/files-and-imports.md`.
 
-**Correct or backfill existing records.** One record is a `PATCH`; many are one bulk:
+**Create, correct or backfill.** One record, or many in a bulk:
 
 ```
-GET   /v1/records?project=<node>&table=<type>&limit=100    ids and versions (every row carries `version`; follow `nextCursor`)
+POST  /v1/records          { "project", "table", "data" }   one; a bulk item is { "table", "data" }
+GET   /v1/records?project=<node>&table=<key>&limit=100    ids and versions (every row carries `version`; follow `nextCursor`)
 PATCH /v1/records/{id}     { "version": <version>, "merge": { "phone": "…" } }       one record
 POST  /v1/records/bulk     { "project": "<node>", "items": [ { "id", "version", "merge": { "phone": "…" } }, … ] }   up to 500
 ```
@@ -65,7 +66,7 @@ POST  /v1/records/bulk     { "project": "<node>", "items": [ { "id", "version", 
 
 ⭐ **Adding a required field to a table with records is four calls**: widen the type with the field optional (`kipory-evolve`), list the ids and versions, one bulk `merge` setting the field on each, then make it required.
 
-**Delete a record.** `DELETE /v1/records/{id}` (ADMIN, irreversible) removes the record and everything derived from it — terms, links, files it produced, vector points — and answers `{ id, deleted: true, outcome }`: `removed`, or `draining` when a run was over it (it goes at that run's next step). `?validateOnly=true` answers what it would do and deletes nothing; there is no `confirm` flag. The bulk route takes creates and updates only, so to clear a table, page `GET /v1/records?project=<node>&table=<type>` and delete each id.
+**Delete a record.** `DELETE /v1/records/{id}` (ADMIN, irreversible) removes the record and everything derived from it — terms, links, files it produced, vector points — and answers `{ id, deleted: true, outcome }`: `removed`, or `draining` when a run was over it (it goes at that run's next step). `?validateOnly=true` answers what it would do and deletes nothing; there is no `confirm` flag. The bulk route takes creates and updates only, so to clear a table, page `GET /v1/records?project=<node>&table=<key>` and delete each id.
 
 **Run a record's processing flow again.**
 
@@ -110,7 +111,7 @@ Each of these is a trap with its explanation and remedy in [references/pitfalls.
 - A record FAILURE on the processing stream is a `status` frame, not an `error` frame.
 - The stream ends on its own.
 - Cache bust spends money and is ADMIN.
-- Semantic search can 503 through no fault of yours.
+- A search can 503 through no fault of yours.
 
 ## References
 

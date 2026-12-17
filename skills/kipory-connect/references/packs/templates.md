@@ -6,7 +6,7 @@
 > paths & request shapes → live `GET /v1/openapi.json`. This pack carries judgment about when a
 > template is the right starting point and what it does to the project it seeds.
 >
-> **Format 12 names:** a template's files are project documents, so they spell the names format 12 set and format 13 keeps: a table's `owner`, a vocabulary's `parent`, a flow value's `type` and `list` (and its optional `title`, the name a screen shows), a schedule's `cron` and a step's `table`.
+> **Format 12 names:** a template's files are project documents, so they spell the names format 12 set and formats 13 and 14 keep: a table's `owner`, a vocabulary's `parent`, a flow value's `type` and `list` (and its optional `title`, the name a screen shows), a schedule's `cron` and a step's `table`.
 
 ## What it is
 
@@ -33,8 +33,20 @@ slug grammar would refuse included; there is no `422` on this read.
 Read the document before you choose. It is exactly what the new project will hold — there is no
 hidden part, and no parameters: a template is applied as written. `Accept: application/yaml`
 answers YAML. It is an ordinary project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`) in the current format,
-`kipory: 13`, and every rule of that pack holds for it: what a row may state, how each reference is
+`kipory: 14`, and every rule of that pack holds for it: what a row may state, how each reference is
 spelled, and what is refused.
+
+**What format 14 moved.** How tables are searched. A file written as `kipory: 13` reads differently:
+
+- `project.ai.embeddings` is `project.ai.searchProfiles`, and `defaultEmbedding` is
+  `defaultSearchProfile` (search profiles (capability pack `search-profiles` — `GET /v1/capability-packs/search-profiles`)).
+- A search profile says what it is `indexedFor` (`meaning`, `keywords` or `meaning-and-keywords`) in
+  place of `matchExactWords`, and its `splitting` is `whole` or `{ by: structure, longest }` in place
+  of `chunking`.
+- A table names its profile with `uses.search.profile` in place of `uses.search.embedding`, and holds
+  no splitting of its own.
+- A query's clause `kind: semantic` is `kind: search`, with `findBy` to say how it finds; its `topK`
+  is gone, and the query's `limit` says how many. The order `by: meaning` is `by: search`.
 
 **What format 13 moved.** One thing: a flow states its one-at-a-time rule
 (`flows.<flow>.serialize`, its key in the flow's input names), and an endpoint no longer does. A
@@ -49,10 +61,9 @@ serves them at its own `/mcp` address from its first moment
 - `events` holds the event types directly, keyed `<category>/<key>`, with no `types` level.
 - `endpoints`, `triggers` and `schedules` are top-level sections; `surfaces` is gone, and so are
   sources: a trigger holds what it watches.
-- Embeddings live in the `project` section, under `ai.embeddings` (`{ model, matchExactWords,
-chunking }`) with `ai.defaultEmbedding` beside them; `vectors` is gone. A table names one with
-  `uses.search.embedding`, or none for `default`, which a new project gets made on first use.
-  `chunking`, on an embedding or a table's search, is `whole` or `{ tokens, overlap }`.
+- Search profiles live in the `project` section, under `ai.searchProfiles` (`{ indexedFor, model,
+splitting, search }`) with `ai.defaultSearchProfile` beside them; `vectors` is gone. A table names
+  one with `uses.search.profile`, or none for `default`, which a new project gets made on first use.
 - A relation a field produces says `from: <table>.<field>` and `to: <table>`.
 
 A `delete: true` row, a config namespace's too, finds nothing to remove in a new
@@ -115,7 +126,7 @@ Four things to know about the result:
   first version. Nothing records which template it came from: the project is yours from the first
   moment, and the link is deliberately not kept.
 
-A template is written in the current document format (`kipory: 13`), so its flows are stated as
+A template is written in the current document format (`kipory: 14`), so its flows are stated as
 `steps` in written order, and they are judged as a document's are: a step the save refuses — a read
 it cannot prove, a condition whose list key is misspelled — refuses the project's creation, and
 nothing is made. A template's flows use today's catalog: a list read is `record.query` (with its
@@ -164,3 +175,6 @@ one and apply to the other.
 
 - The project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`) — the format a template is written in.
 - Project provisioning (capability pack `project-provisioning` — `GET /v1/capability-packs/project-provisioning`) — turn zero, what one create call does.
+
+<!-- field-ok: defaultEmbedding — a format 13 member, named to say what replaced it -->
+<!-- field-ok: matchExactWords — a format 13 member, named to say what replaced it -->

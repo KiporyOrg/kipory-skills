@@ -24,7 +24,7 @@ If the platform answers 401 `UNAUTHORIZED` during a visit, the visitor is sent t
 **Sign-up is open unless the project says otherwise.** With it open, anyone who signs in on the host becomes a user of the project, as happens today with any client. A tool meant for known people, an internal tool or a club, sets `invite-only`:
 
 ```yaml
-kipory: 13
+kipory: 14
 project:
   identity:
     signUp: invite-only

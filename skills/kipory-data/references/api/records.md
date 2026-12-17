@@ -20,6 +20,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `PATCH` | [`/v1/records/{id}`](#patch-v1-records-id) |  |
 | `DELETE` | [`/v1/records/{id}`](#delete-v1-records-id) |  |
 | `GET` | [`/v1/records/{id}/changes`](#get-v1-records-id-changes) |  |
+| `POST` | [`/v1/records/{id}/explain-search`](#post-v1-records-id-explain-search) |  |
 | `GET` | [`/v1/records/{id}/links/{relationKey}`](#get-v1-records-id-links-relationkey) |  |
 | `POST` | [`/v1/records/{id}/links/{relationKey}`](#post-v1-records-id-links-relationkey) |  |
 | `DELETE` | [`/v1/records/{id}/links/{relationKey}/{peerRecordId}`](#delete-v1-records-id-links-relationkey-peerrecordid) |  |
@@ -31,6 +32,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `POST` | [`/v1/records/aggregate`](#post-v1-records-aggregate) |  |
 | `POST` | [`/v1/records/bulk`](#post-v1-records-bulk) |  |
 | `POST` | [`/v1/records/query`](#post-v1-records-query) |  |
+| `POST` | [`/v1/records/try-search`](#post-v1-records-try-search) |  |
 
 ### `GET /v1/links`
 
@@ -212,7 +214,7 @@ Stop a bulk reprocess (`stopped: true`, with its `version`): no further record i
 
 ### `GET /v1/records`
 
-One page of a project's records of one table (`table`), with that table's declared columns — filtered by declared fields (`field=name:op:value`, ops `eq` `gt` `gte` `lt` `lte`), terms, owner, status and time, and ordered and paged by cursor. `id=` resolves named records instead, `key=` finds one by its natural key, and `mode=semantic` ranks by meaning. `fields=` adds the named fields' values to every row's `values`, columns or not, so many records' fields are one read. For a question the address cannot spell (links, streams, `in`), use `POST /v1/records/query`; for one record whole, `GET /v1/records/{id}`; for the project's links as rows, `GET /v1/links`.
+One page of a project's records of one table (`table`), with that table's declared columns — filtered by declared fields (`field=name:op:value`, ops `eq` `gt` `gte` `lt` `lte`), terms, owner, status and time, and ordered and paged by cursor. `id=` resolves named records instead, `key=` finds one by its natural key, and `mode=search` ranks by the search profile's way or by `findBy`. `fields=` adds the named fields' values to every row's `values`, columns or not, so many records' fields are one read. For a question the address cannot spell (links, streams, `in`), use `POST /v1/records/query`; for one record whole, `GET /v1/records/{id}`; for the project's links as rows, `GET /v1/links`.
 
 **Query**
 
@@ -221,22 +223,23 @@ One page of a project's records of one table (`table`), with that table's declar
 | `project` | `string` | yes | The project's node id — the id `POST /v1/projects` answers and every `/v1/projects/{nodeId}` path takes. |
 | `table` | `string` | no | The table this query is ABOUT. Omitted, the route chooses the table holding the most records and says so (`chosenByDefault`). To ask across EVERY table, send `subject=any`. The same name the create, query and bulk bodies use. |
 | `subject` | `"any"` | no | Send `any` to ask across every table. Refused BESIDE `table`, which names two subjects for one query. A tableless query drops the declared columns and declared conditions and is ordered by ARRIVAL, which the response says. |
-| `mode` | `"exact" \| "semantic"` | no | `semantic` ranks by resemblance instead of matching literally, and is refused for a type that declares no meaning index. It returns a BOUNDED, UNPAGED ranking: no cursors, no page numbers. |
-| `q` | `string` | no | With `mode=exact`, matched against the natural key and the type's declared TEXT fields, case-insensitively. ⛔ It is NOT matched against the record's submitted content. With `mode=semantic`, the phrase to resemble. |
+| `mode` | `"exact" \| "search"` | no | `search` ranks by resemblance instead of matching literally, and is refused for a table that is not searchable. It returns a BOUNDED, UNPAGED ranking: no cursors, no page numbers. |
+| `findBy` | `"meaning" \| "keywords" \| "both"` | no | With `mode=search`: find by `meaning`, by `keywords` or by `both`. Omit for the search profile's default. Refused without `mode=search`. |
+| `q` | `string` | no | With `mode=exact`, matched against the natural key and the type's declared TEXT fields, case-insensitively. ⛔ It is NOT matched against the record's submitted content. With `mode=search`, the phrase to resemble. |
 | `field` | `string \| string[]` | no | A condition on a declared field, as `name:operator:value`. Repeat for more than one; they are combined with AND. Split on the FIRST TWO colons — the value is everything after the second, so a timestamp keeps its own. Operators by field family: text, reference and boolean take `eq`; number takes `eq`, `gt`, `gte`, `lt`, `lte`; date takes `gt`, `gte`, `lt`, `lte` — the words `POST /v1/records/query` and link filters use. Refused, by name, when the field is not declared queryable, when the operator does not belong to its family, or when it has no resolved storage behind it. |
 | `term` | `string \| string[]` | no | A vocabulary condition, as `vocabulary:key`. Repeat for more than one. |
 | `owner` | `string` | no | Narrow to the records ONE end-user owns, by their user id. Omitted, the list reads across every owner in the project. ⚠️ Records owned by the PROJECT rather than a person are excluded when this is set: they have no owner to match. |
 | `status` | `"pending" \| "processing" \| "ready" \| "failed" \| "merged"` | no | Narrow to one processing state. |
 | `createdAfter` | `string` | no | Inclusive lower bound on when the record arrived, regardless of how the result is ordered. |
 | `createdBefore` | `string` | no | Inclusive upper bound on when the record arrived. |
-| `sort` | `string` | no | OMIT IT TO TAKE THE MODE'S OWN ORDERING, which the response's `sort` names: `createdAt` within one type, `id` under `subject=any`, `closeness` under `mode=semantic`. A SENT word must be one the mode accepts. Within one type: `createdAt`, `updatedAt`, or `declared:<name>`. Under `subject=any`: `id`, and ONLY `id`. Under `mode=semantic`: `closeness`, and ONLY `closeness`. ⛔ A SENT WORD THE MODE DOES NOT ACCEPT IS REFUSED, NEVER REINTERPRETED. ⚠️ `id` is refused within one type and `createdAt` is refused under a sweep — the accepted sets do not overlap. ⚠️ A declared sort is accepted ONLY for a field whose family is `date`. Any other family is a refusal naming the field, not a silent fallback. |
+| `sort` | `string` | no | OMIT IT TO TAKE THE MODE'S OWN ORDERING, which the response's `sort` names: `createdAt` within one type, `id` under `subject=any`, `closeness` under `mode=search`. A SENT word must be one the mode accepts. Within one type: `createdAt`, `updatedAt`, or `declared:<name>`. Under `subject=any`: `id`, and ONLY `id`. Under `mode=search`: `closeness`, and ONLY `closeness`. ⛔ A SENT WORD THE MODE DOES NOT ACCEPT IS REFUSED, NEVER REINTERPRETED. ⚠️ `id` is refused within one type and `createdAt` is refused under a sweep — the accepted sets do not overlap. ⚠️ A declared sort is accepted ONLY for a field whose family is `date`. Any other family is a refusal naming the field, not a silent fallback. |
 | `order` | `"asc" \| "desc"` | no | Which way the `sort` runs. Refused as `asc` on a ranking. |
-| `limit` | `integer` | no | Rows per page. Ignored by a meaning-based result, which is bounded by the ranking rather than by a page size. |
+| `limit` | `integer` | no | Rows per page. Ignored by a search result, which is bounded by the ranking rather than by a page size. |
 | `after` | `string` | no | The page after this row — pass back the `nextCursor` you were given. |
 | `before` | `string` | no | The page before this row. Refused together with `after`: they name opposite directions from one row. |
 | `page` | `integer` | no | Jump to this page, 1-based, resolved as an OFFSET and therefore approximate while records are arriving. Refused (422) when this route declines to count — a phrase search is never counted, and an unnarrowed corpus past the threshold is not. Walk with `after`/`before` instead, which needs no total. |
-| `id` | `string \| string[]` | no | Name records by id — repeat for more than one, up to 100. The answer is the named records that exist in this project, of any type (or of `table`, when one is sent), in the standard row shape; an id that names nothing here is simply absent, never an error, so a caller holding ids that may have been deleted resolves the survivors in one read. ⛔ It is a LOOKUP, not a query: refused beside `q`, `mode=semantic`, `sort`, `after`, `before`, `page`, `key` and every narrowing (`field`, `term`, `ownerUser`, `status`, `createdAfter`, `createdBefore`). The rows come back ordered by id, never paged: `paging` and both cursors are null. |
-| `key` | `string` | no | The record of `table` whose NATURAL KEY is exactly this — equality, case and all. Needs `table`: a natural key is unique only within one. At most one record for a project-owned type; for a person-owned type one per owner, so send `ownerUser` as well to get the one. Use `q` to find a record by PART of a name; this is for a key the caller already holds (a pasted URL, an external id). Surrounding whitespace is trimmed, as it is from the stored key. Refused beside `id` and `mode=semantic`. |
+| `id` | `string \| string[]` | no | Name records by id — repeat for more than one, up to 100. The answer is the named records that exist in this project, of any type (or of `table`, when one is sent), in the standard row shape; an id that names nothing here is simply absent, never an error, so a caller holding ids that may have been deleted resolves the survivors in one read. ⛔ It is a LOOKUP, not a query: refused beside `q`, `mode=search`, `sort`, `after`, `before`, `page`, `key` and every narrowing (`field`, `term`, `ownerUser`, `status`, `createdAfter`, `createdBefore`). The rows come back ordered by id, never paged: `paging` and both cursors are null. |
+| `key` | `string` | no | The record of `table` whose NATURAL KEY is exactly this — equality, case and all. Needs `table`: a natural key is unique only within one. At most one record for a project-owned type; for a person-owned type one per owner, so send `ownerUser` as well to get the one. Use `q` to find a record by PART of a name; this is for a key the caller already holds (a pasted URL, an external id). Surrounding whitespace is trimmed, as it is from the stored key. Refused beside `id` and `mode=search`. |
 | `fields` | `string \| string[]` | no | Fields whose values each row carries in `values`, by name — repeat for more than one, up to 32. A name is one top-level field the table declares, submitted or produced by its flow, whether or not it is a column; a dotted path is not read, and a stream field is refused (its events are not on a row). Needs `table`, so never beside `subject=any`; works beside every other parameter, `id` included. Values come whole, never cut short; a field the record holds no value for is left out. A name the table does not declare is 422 `RECORD_PROJECTION_UNKNOWN_FIELD`, with the table's fields in the message. Omitted, rows carry no `values`. |
 
 **Response `200`**
@@ -248,12 +251,12 @@ One page of a project's records of one table (`table`), with that table's declar
 | `records` | `object[]` | yes | The page, in `ordering`. |
 | `sort` | `string \| null` | yes | The `sort` this page was read with: the word sent, or the mode's own when none was. The column behind `ordering`. Null only when the project holds no record of any type, so nothing was ordered. |
 | `ordering` | `"newest-first" \| "oldest-first" \| "arrival" \| "closeness"` | yes | What the rows are actually in. ⚠️ `arrival` is the typeless view's order. `closeness` is a ranking and cannot be walked. |
-| `paging` | `object \| null` | yes | Null when this route DECLINED to count — an unnarrowed corpus over the count threshold, a literal `q` search, any meaning-based result, or records named by `id`. Null is a statement, not an omission. |
+| `paging` | `object \| null` | yes | Null when this route DECLINED to count — an unnarrowed corpus over the count threshold, a literal `q` search, any search result, or records named by `id`. Null is a statement, not an omission. |
 | `declinedCountReason` | `"corpus-too-large" \| "ranking-has-no-position" \| "search-not-counted" \| "named-not-counted" \| null` | yes | Why `paging` is null, when it is. ⛔ THEY ARE NOT THE SAME ABSENCE. `corpus-too-large` is a number this route could compute and declined to — narrowing brings it back. `ranking-has-no-position` is a number that does not exist. `search-not-counted` is a literal `q` search: the page and whether more exist are answered, the total never is — a filter, not a phrase, is what brings a total back. `named-not-counted` is a read by `id`, whose size is the caller's own list. A client drawing them the same way would offer to retry the ones that cannot be retried. |
 | `nextCursor` | `string \| null` | yes | Pass back as `after` for the NEXT page along the list's own ordering. NULL means there is nothing further — a short page on its own does not mean the end. |
 | `prevCursor` | `string \| null` | yes | Pass back as `before` for the page BEFORE this one. NULL means this is the first page. |
-| `bounded` | `false \| object` | yes | Whether this page is every record that matches, or a ranking of at most `bound`. `false` on an exact-match list, which pages. On a meaning-based result: `semantic-only` when nothing narrowed it, `pushdown-cap` when the exact narrowings exceeded the pushdown cap and the ranking had to run first, `top-k` when every matching record was scored exactly but more matched than `topK` or than `limit`. Under a ranking there is nothing further down: narrow instead. |
-| `explanation` | `object \| null` | yes | How a meaning-based result was produced — one row per clause that ran (the shorthand narrowings become exact legs, the phrase the semantic one), with the store, the index and the freshness of each, and what was pushed into the vector index. Null on an exact-match list. |
+| `bounded` | `false \| object` | yes | Whether this page is every record that matches, or a ranking of at most `bound`. `false` on an exact-match list, which pages. On a search result: `search-only` when nothing narrowed it, `pushdown-cap` when the exact narrowings exceeded the pushdown cap and the ranking had to run first, `limit` when every matching record was scored exactly but more matched than `limit`. Under a ranking there is nothing further down: narrow instead. |
+| `explanation` | `object \| null` | yes | How a search result was produced — one row per clause that ran (the shorthand narrowings become exact legs, the phrase the search one), with the store, the index and the freshness of each, and what was pushed into the vector index. Null on an exact-match list. |
 
 Each item of `columns`:
 
@@ -478,6 +481,38 @@ Each item of `items`:
 | `op` | `"create" \| "update" \| "delete"` | yes | What kind of change: created, changed or deleted — for a link, stated, changed or removed; for a term, added, changed or removed; for a file, removed. |
 | `at` | `string` | yes | When it was made. |
 | `by` | `object` | yes | Who made the change. |
+
+### `POST /v1/records/{id}/explain-search`
+
+Why one record is, or is not, in a search's results: its place in the ranking, its meaning score, and one `reason`. The body is the search: `text`, and the `field`, `findBy`, `minScore`, `clauses` and `limit` it uses. `in-results` exactly when `POST /v1/records/query` returns the record for the same search. It reads the index in use, never settings not saved yet. Writes nothing. To see whole result lists side by side, `POST /v1/records/try-search`; for the record itself, `GET /v1/records/{id}`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The record's id. Derived from its content at creation, not minted — and NOT re-derived by an edit, so an edited record keeps the id its original content produced. |
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `text` | `string` | yes | The question, as a search would ask it. |
+| `field` | `string` | no | The searched field to read. Omit for the table's default. |
+| `findBy` | `"meaning" \| "keywords" \| "both"` | no | Omit for the search profile's default. |
+| `minScore` | `number` | no | The search's minimum score, if it has one. |
+| `clauses` | `object[]` | no | Conditions the results must meet, as in `POST /v1/records/query`. No `search` clause: the question is `text`. |
+| `limit` | `integer` | no | The search's limit. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `reason` | `"in-results" \| "past-limit" \| "below-first-200" \| "below-minimum" \| "removed-by-condition" \| "not-indexed-yet" \| "indexing-failed" \| "left-out" \| "empty-field" \| "no-word-in-common"` | yes | `in-results` exactly when the same search returns the record. `past-limit`: found, below the limit. `below-first-200`: ranked past the depth that is read. `below-minimum`: its score is under `minScore`. `removed-by-condition`: a condition leaves it out (`condition` says which). `not-indexed-yet`: waiting. `indexing-failed`: indexing gave up on it. `left-out`: the table indexes only some records, and not this one. `empty-field`: the searched field holds no text. `no-word-in-common`: found by keywords only, and it shares no word with the question. |
+| `findBy` | `"meaning" \| "keywords" \| "both"` | yes | How the search finds. |
+| `place` | `integer \| null` | yes | Its place in the ranking, from 1. Null when it has none. |
+| `score` | `number \| null` | yes | Its meaning score. Null when it has none. |
+| `condition` | `integer` | no | With `removed-by-condition`: the index in `clauses` of the first condition it does not meet. |
+| `indexedWhen` | `string` | no | With `left-out`: the yes/no field that says which records are included. |
 
 ### `GET /v1/records/{id}/links/{relationKey}`
 
@@ -757,7 +792,7 @@ Total a project's records: the records one question selects — `POST /v1/record
 | --- | --- | --- | --- |
 | `project` | `string` | yes | The project's node id — the id `POST /v1/projects` answers and every `/v1/projects/{nodeId}` path takes. |
 | `table` | `string` | yes | The table whose records are totalled. |
-| `clauses` | `object[]` | no | Which records count: `POST /v1/records/query`'s clauses, every one holding, each value given as itself (no `{ literal }`). Left out or empty, every record of the table counts. A `semantic` clause, at any depth, is 422 `AGGREGATE_SEMANTIC_CLAUSE`: a meaning search ranks a few records and does not total them. |
+| `clauses` | `object[]` | no | Which records count: `POST /v1/records/query`'s clauses, every one holding, each value given as itself (no `{ literal }`). Left out or empty, every record of the table counts. A `search` clause, at any depth, is 422 `AGGREGATE_SEARCH_CLAUSE`: a meaning search ranks a few records and does not total them. |
 | `groupBy` | `object[]` | no | Up to two keys to split the records by: `{ field }` (a field with a `filter` use), `{ field, bucket }` (a date field cut into `day`, `week` or `month`), `{ created }` (when the record was created), `{ vocabulary }` (the record's active terms; a record with two counts in both groups) or `{ status: true }`. `as` renames a key in the answer. Records with no value form one group keyed `null`. Left out, the answer is one row of totals. |
 | `measures` | `object` | yes | The totals, by the name each row carries them under: `{ count: true }`, or `countDistinct`, `sum`, `avg`, `min` or `max` naming a field with a `filter` use. `sum` and `avg` take a number field; `min` and `max` a number or a date. Of no records, a count and a sum are `0` and the rest are left out. |
 | `order` | `object` | no | Orders the groups by a key's or a measure's name. Left out: by the group keys, ascending, a `null` key last. |
@@ -829,18 +864,18 @@ Each item of `diagnostics`:
 
 ### `POST /v1/records/query`
 
-Ask a project's records one question: a conjunction of clauses — `field` (`eq` `lt` `lte` `gt` `gte` `in`), `term`, `link` (with link filters, a count and one hop of peer clauses), `stream`, and at most one `semantic` — in the grammar a flow's `record.query` step authors, run by the same executor. `tables` in place of `table` ranks several tables on one search model in one answer, each score naming its record's table; this route reads as every user, so a table that keeps each user's records apart refuses the whole query. `fields` names the columns each row carries; empty means all of them. Leave `clauses` out to list the table's records, newest first. `linked` brings each record's linked records with it, each in this same row shape — the option a flow's `record.query` takes; a `linked` refusal is 422 `VALIDATION_FAILED` with its rule in `details.reason`. Writes nothing. For a page with the table's declared columns and a filter the address can spell, `GET /v1/records` is the simpler read.
+Ask a project's records one question: a conjunction of clauses — `field` (`eq` `lt` `lte` `gt` `gte` `in`), `term`, `link` (with link filters, a count and one hop of peer clauses), `stream`, and at most one `search` — in the grammar a flow's `record.query` step authors, run by the same executor. `tables` in place of `table` ranks several tables on one embedding model in one answer, each score naming its record's table; this route reads as every user, so a table that keeps each user's records apart refuses the whole query. `fields` names the columns each row carries; empty means all of them. Leave `clauses` out to list the table's records, newest first. `linked` brings each record's linked records with it, each in this same row shape — the option a flow's `record.query` takes; a `linked` refusal is 422 `VALIDATION_FAILED` with its rule in `details.reason`. Writes nothing. For a page with the table's declared columns and a filter the address can spell, `GET /v1/records` is the simpler read.
 
 **Request body**
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `project` | `string` | yes | The project's node id — the id `POST /v1/projects` answers and every `/v1/projects/{nodeId}` path takes. |
-| `table` | `string` | no | The table the question is asked of; exactly one of `table` and `tables` is given. Every clause is validated against this table's `uses`: a field needs `filter`, a vocabulary `vocabularies`, a relation `link`, a stream field `stream`, and a semantic clause a `search` use somewhere on the table. |
-| `tables` | `string[]` | no | Several tables to rank in one answer, 2 to 8, in place of `table`. They must use one search model (`QUERY_TABLES_MODEL_MISMATCH`), every clause must be answerable by each (`QUERY_CLAUSE_UNROUTED` names the table that cannot), and the query must hold a `semantic` clause (`QUERY_TABLES_NEED_SEMANTIC`). The answer is ordered by meaning, has no cursor, and each entry of `scores` names its record's table. This route reads as every user, so a table that keeps each user's records apart refuses the whole query. |
-| `clauses` | `object[]` | no | Every returned record satisfies ALL of these — a conjunction, never an OR. Left out, the answer is the table's records, newest first, paged by `after` / `before` (an empty list is refused). Kinds: `field` (a slot column) `{ kind, field, op, value }` with `op` one of eq/lt/lte/gt/gte/in, `in` taking a list; `term` (a vocabulary assignment) `{ kind, vocabulary, slug }`, `slug` being the term's key; `link` (a relation) `{ kind, relation, direction?, where?, count?, peer? }` — `direction` outgoing/incoming/either, `where` stamped link filters `{ property, op, value }`, `count` `{ op, n }`, and `peer` one hop of `field`/`term` clauses, and at most one `semantic`, on the far record; `stream` (event rows) `{ kind, field, window?, where?, count? }` — exists/none/count inside a window; and at most one `semantic` `{ kind, field?, text, topK?, minScore?, passage? }` (a phrase ranked by meaning; `minScore` leaves out records scoring below it, `passage` asks for the text of each record's best-matching part). A clause the type's `uses` did not route is 422 `QUERY_CLAUSE_UNROUTED`, with the remedy in the message. |
-| `limit` | `integer` | no | How many records come back at most. For an exact-only query this is the page size; with a semantic clause the clause's own `topK` bounds the ranking and this caps what is returned of it. |
-| `order` | `object` | no | How the answer is ordered. Omitted: closest first when the query has a `semantic` clause of its own, newest created first otherwise. `field` orders by one of the type's own fields carrying a `filter` use (a date, number, true/false or text field; equal values newest first under `asc`; a record with no value in it is left out), and an exact-only query pages by it; beside a `semantic` clause it re-orders the ranking, which stays bounded. A text field needs the type's `maxLength` of at most 500, as it is now: otherwise 422 `VALIDATION_FAILED` with `details.reason` `QUERY_ORDER_TEXT_UNBOUNDED`. A cursor belongs to the order that minted it. |
+| `table` | `string` | no | The table the question is asked of; exactly one of `table` and `tables` is given. Every clause is validated against this table's `uses`: a field needs `filter`, a vocabulary `vocabularies`, a relation `link`, a stream field `stream`, and a search clause a `search` use somewhere on the table. |
+| `tables` | `string[]` | no | Several tables to rank in one answer, 2 to 8, in place of `table`. To be found by meaning or by both they must use one embedding model (`QUERY_TABLES_MODEL_MISMATCH`); every clause must be answerable by each (`QUERY_CLAUSE_UNROUTED` names the table that cannot), and the query must hold a `search` clause (`QUERY_TABLES_NEED_SEARCH`). The answer is in the search's own order, has no cursor, and each entry of `scores` names its record's table. This route reads as every user, so a table that keeps each user's records apart refuses the whole query. |
+| `clauses` | `object[]` | no | Every returned record satisfies ALL of these — a conjunction, never an OR. Left out, the answer is the table's records, newest first, paged by `after` / `before` (an empty list is refused). Kinds: `field` (a slot column) `{ kind, field, op, value }` with `op` one of eq/lt/lte/gt/gte/in, `in` taking a list; `term` (a vocabulary assignment) `{ kind, vocabulary, slug }`, `slug` being the term's key; `link` (a relation) `{ kind, relation, direction?, where?, count?, peer? }` — `direction` outgoing/incoming/either, `where` stamped link filters `{ property, op, value }`, `count` `{ op, n }`, and `peer` one hop of `field`/`term` clauses, and at most one `search`, on the far record; `stream` (event rows) `{ kind, field, window?, where?, count? }` — exists/none/count inside a window; and at most one `search` `{ kind, field?, text, findBy?, minScore?, passage? }` (one searched field is ranked against the phrase, or against another record named by `likeRecordId`; `findBy` is `meaning`, `keywords` or `both`, and the search profile's default when left out; `minScore` leaves out records scoring below it and is refused with `keywords`; `passage` asks for the text of each record's best-matching part). A clause the type's `uses` did not route is 422 `QUERY_CLAUSE_UNROUTED`, with the remedy in the message. |
+| `limit` | `integer` | no | How many records come back at most. For an exact-only query this is the page size; with a `search` clause it is the number of results. |
+| `order` | `object` | no | How the answer is ordered. Omitted: closest first when the query has a `search` clause of its own, newest created first otherwise. `field` orders by one of the type's own fields carrying a `filter` use (a date, number, true/false or text field; equal values newest first under `asc`; a record with no value in it is left out), and an exact-only query pages by it; beside a `search` clause it re-orders the ranking, which stays bounded. A text field needs the type's `maxLength` of at most 500, as it is now: otherwise 422 `VALIDATION_FAILED` with `details.reason` `QUERY_ORDER_TEXT_UNBOUNDED`. A cursor belongs to the order that minted it. |
 | `fields` | `string[]` | no | Which of the table's columns each row's `fields` list carries, by name. Empty or omitted: every column. The entries keep the table's declared order, and the rest of the row, `scores` and a `passage` are unchanged. A name that is not a column of the table is 422 `RECORD_PROJECTION_UNKNOWN_FIELD`, with the columns in the message. With `tables`, a name any of the tables has as a column; each row carries the named columns its own table has. |
 | `linked` | `object` | no | The records each answered record is linked to, brought with it under `linked.<name>` — the option a flow's `record.query` takes. Per linked read: `relation`, `direction` (`outgoing` default, `incoming`), `peerTable` when the relation reaches several, `fields` (the fields each linked record carries in `values`; absent or empty is all of them, `["id"]` none), and for a linked read that brings a list `limit` (required), `sortField`, `order` and `onMore`; one more level under `linked`. Linked records are read across every owner, as the answer's own records are, and carry no vocabulary terms (`include.vocabularies` is refused). Each refusal below is 422 `VALIDATION_FAILED` with its rule in `details.reason`: an linked read the project's relations cannot answer (a `LINKED_*` rule, before anything is read); a list longer than its `limit`, `RECORD_LINKED_HAS_MORE`, unless `onMore: "stop"`, which keeps the first `limit` and marks the record in `linkedMore`; more linked records than one read may bring, `RECORD_LINKED_TOO_MANY`. |
 | `after` | `string` | no | The page AFTER this row — pass back the `nextCursor` you were given. Refused together with `before`. |
@@ -850,14 +885,14 @@ Ask a project's records one question: a conjunction of clauses — `field` (`eq`
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `records` | `object[]` | yes | The records satisfying every clause — in keyset order (newest first) for an exact-only query, in closeness order when a semantic clause ran. The list route's row shape, without `values`, carrying `linked` when the query names it. On a query of several tables (`tables`) each row carries its own table's fields, and `scores` names the table of the row at each position. |
+| `records` | `object[]` | yes | The records satisfying every clause — in keyset order (newest first) for an exact-only query, best first when a `search` clause ran. The list route's row shape, without `values`, carrying `linked` when the query names it. On a query of several tables (`tables`) each row carries its own table's fields, and `scores` names the table of the row at each position. |
 | `nextCursor` | `string \| null` | yes | Pass back as `after` for the NEXT page along the list's own ordering. NULL means there is nothing further — a short page on its own does not mean the end. |
 | `prevCursor` | `string \| null` | yes | Pass back as `before` for the page BEFORE this one. NULL means this is the first page. |
 | `paging` | `null` | yes | Always null: a query is never counted. An exact-only answer is walked by `after` / `before`; a ranking has no position to count from. |
-| `bounded` | `false \| object` | yes | `false`: every record satisfying every clause is in reach. Otherwise the answer is a ranking of at most `bound` records — because the semantic clause ran alone (`semantic-only`); because the exact intersection exceeded the pushdown cap and the semantic clause had to run first (`pushdown-cap`); or because every satisfying record WAS scored exactly but more than `topK` — or than the request's `limit` — satisfied, so only the closest `bound` are returned (`top-k`); or because a link's far end was matched by meaning, so only records linked to the closest `bound` peers are in reach (`peer-top-k`). Under any reason, `bound` is the request's `limit` when that is the smaller number. Never omitted. |
+| `bounded` | `false \| object` | yes | `false`: every record satisfying every clause is in reach. Otherwise the answer is a ranking of at most `bound` records — because the search clause ran alone (`search-only`); because the exact intersection exceeded the pushdown cap and the search clause had to run first (`pushdown-cap`); or because every satisfying record WAS scored exactly but more than the request's `limit` satisfied, so only the best `bound` are returned (`limit`); or because a link's far end was searched, so only records linked to the best `bound` peers are in reach (`peer-limit`). Under any reason, `bound` is the request's `limit` when that is the smaller number. Never omitted. |
 | `explanation` | `object` | yes | How the answer was produced: one row per clause that ran, in the order it ran, and what was pushed into the vector store. STATED on every response. |
-| `emptiedBy` | `integer` | no | Present when an exact clause's leg emptied the intersection: its index in `clauses`. No later leg ran and the vector index was not touched, so `records` is empty by that clause's doing and not by the ranking's. A `semantic` clause's index is named when its `minScore` removed every record it ranked. |
-| `scores` | `object[]` | no | Present when the query's own `semantic` clause ranked: one entry per returned record, in the order of the records. Absent on a query with no `semantic` clause of its own. |
+| `emptiedBy` | `integer` | no | Present when an exact clause's leg emptied the intersection: its index in `clauses`. No later leg ran and the vector index was not touched, so `records` is empty by that clause's doing and not by the ranking's. A `search` clause's index is named when its `minScore` removed every record it ranked. |
+| `scores` | `object[]` | no | Present when the query's own `search` clause ranked: one entry per returned record, in the order of the records. Absent on a query with no `search` clause of its own. |
 
 Each item of `records`:
 
@@ -892,6 +927,39 @@ Each item of `scores`:
 | --- | --- | --- | --- |
 | `id` | `string` | yes | The record's id — one of `records`. |
 | `table` | `string` | no | Present on every entry of a query that named several tables (`tables`): the table the record at this position belongs to. Rows of different tables carry different fields; this tells them apart. |
-| `score` | `number` | yes | How close the record's closest part is to the query: a cosine similarity, on the same scale for every table. Higher is closer; a poor match can be negative. |
+| `score` | `number \| null` | yes | How close in meaning the record's closest part is: a cosine similarity, on the same scale for every table. Higher is closer; a poor match can be negative. Null when found by `keywords`, which has no such score. The order says the rank, never this number. |
 | `passage` | `object` | no | The record's best-matching part, when the clause asked (`passage: true`) and the record is indexed in more than one part. |
 | `passageStale` | `true` | no | Present in place of `passage` when the record changed after it was last indexed, so the part that was scored can no longer be quoted. |
+
+### `POST /v1/records/try-search`
+
+Ask one table one question in every way its search profile is indexed for: by meaning, by keywords, and by both when it has the two. Each way answers what `POST /v1/records/query` answers for the same question, conditions and limit, with the words of the question marked in each record's searched text. While keywords are still being added, every way that uses them answers `ready: false` and no records, where a query by both would answer by meaning. It reads the index in use, never settings not saved yet. The question is turned into a vector once for all the ways, and not at all by keywords alone. Writes nothing. To search in one way, `POST /v1/records/query`; to learn why one record is or is not in a search, `POST /v1/records/{id}/explain-search`.
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The project's node id — the id `POST /v1/projects` answers and every `/v1/projects/{nodeId}` path takes. |
+| `table` | `string` | yes | The table to ask, by its key. |
+| `text` | `string` | yes | The question, as a search would ask it. |
+| `field` | `string` | no | The searched field to read. Omit for the table's default. |
+| `clauses` | `object[]` | no | Conditions the results must meet, as in `POST /v1/records/query`. No `search` clause: the question is `text`. |
+| `limit` | `integer` | no | How many results each way lists. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `field` | `string` | yes | The searched field that was read. |
+| `ways` | `object[]` | yes | Each way the table's search profile is indexed for: one, or meaning, keywords and both. |
+
+Each item of `ways`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `findBy` | `"meaning" \| "keywords" \| "both"` | yes | The way this list was found. |
+| `isDefault` | `boolean` | yes | Whether a search that does not say finds this way. |
+| `ready` | `boolean` | yes | False while keywords are still being added to the table: the list is empty. |
+| `records` | `object[]` | yes | The records, best first. |
+| `scores` | `object[]` | yes | One entry per record, in the same order. |
+| `matched` | `object[]` | yes | One entry per record, in the same order. |

@@ -7,7 +7,7 @@
 
 ## What it is
 
-A snapshot of a flow's whole shape, taken by value — `{format: 11, signature, steps}`: its `steps` in
+A snapshot of a flow's whole shape, taken by value — `{format: 12, signature, steps}`: its `steps` in
 written order (nested ones included) and its signature, `inputs` and `outputs`. Restoring one rewrites the flow back to exactly
 that state, atomically.
 

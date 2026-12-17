@@ -30,7 +30,7 @@ page and bringing linked records, which the reads share, comes first below; the 
 
 ## Reading every page, and the linked records
 
-A `record.query` with no `semantic` clause over one table answers ONE page
+A `record.query` with no `search` clause over one table answers ONE page
 (`limit`, 100 at most) and a `nextCursor` when more remain. Two settings make a read whole:
 
 - **`pages: { "max": N }` reads every page in this one step** — the records in the read's order,

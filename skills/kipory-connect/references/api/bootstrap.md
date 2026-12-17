@@ -35,7 +35,7 @@ To edit the configuration and send it back, read `GET /v1/projects/{nodeId}/docu
 | `tenancyVersion` | `string` | yes | Separate version for the `tenancy` section: a digest, not a counter, and it differs by caller. |
 | `capturedAt` | `string` | yes | When this snapshot was taken (ISO-8601). |
 | `sections` | `object` | yes | The current version of every section, including ones this response did not return. |
-| `project` | `object` | no | Project-level settings, route enablement, model bindings and the project's embeddings. Absent when unchanged since `?since=` or not requested. |
+| `project` | `object` | no | Project-level settings, route enablement, model bindings and the project's search profiles. Absent when unchanged since `?since=` or not requested. |
 | `schema` | `object` | no | Tables, types and vocabulary definitions. Absent when unchanged or not requested. |
 | `relations` | `object` | no | Relations and the table pairs each may connect. Absent when unchanged or not requested. |
 | `events` | `object` | no | Event types, each carrying its namespace (`categoryKey`). Absent when unchanged or not requested. |

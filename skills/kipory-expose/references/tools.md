@@ -26,7 +26,7 @@ Each key is the tool's name to AI apps: a lowercase letter, then up to 63 lowerc
 A tool binds no inputs: the app sends the flow's own inputs by name, so there is nothing to map. A complete document that offers a small library's flows to AI apps — one public search, one signed-in reservation:
 
 ```yaml
-kipory: 13
+kipory: 14
 types:
   Book:
     type: object

@@ -2,9 +2,9 @@
 
 # `record.query` — Query records
 
-Find records by fields, terms, links or meaning, or read a table's query.
+Find records by field, term, link, meaning or keyword, or read a table's query.
 
-Exact clauses narrow first; `semantic` ranks by meaning, over every table in `tables`. Every answer says whether it is complete.
+Exact clauses narrow first; `search` ranks by meaning, keywords or both. Every answer says whether it is complete.
 
 - **Group:** records · **Phase:** `inline` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
@@ -20,10 +20,10 @@ Exact clauses narrow first; `semantic` ranks by meaning, over every table in `ta
 | --- | --- | --- | --- | --- |
 | `query` | string | no | — | A table's query to read instead of clauses, as `<table>.<key>`. ⚠️ Its params come from flow inputs of the same names; its paging from `<step>After`, `<step>Before`, `<step>Limit`. |
 | `table` | string | no | — | The table to query; set exactly one of this and `tables`. ⚠️ A field with no value is left out of the row, so test it with `$exists(x)` or `$default(x, d)`. |
-| `tables` | string[], 2 to 8 items | no | — | 2 to 8 tables ranked in one answer, in place of `table`. ⚠️ Needs a `semantic` clause and one search model; tell the mixed rows apart by `scores[i].table`, never by their fields. |
-| `clauses` | union[], at most 16 items | no | `[]` | Clauses every record must match; none matches every record the run reaches. ⚠️ A semantic clause returns at most topK records, with no further pages. |
+| `tables` | string[], 2 to 8 items | no | — | 2 to 8 tables ranked in one answer, in place of `table`. ⚠️ Needs a `search` clause, and one model unless by keywords; tell the mixed rows apart by `scores[i].table`. |
+| `clauses` | union[], at most 16 items | no | `[]` | Clauses every record must match; none matches every record the run reaches. ⚠️ A `search` clause returns at most `limit` records, with no further pages, and by keywords their scores are null. |
 | `limit` | union | no | `50` when unset | Rows per page, 1 to 100; otherwise 50. ⚠️ A run warns from half the slot limit, and a save when a page of large records would pass it. |
-| `order` | union | no | — | `created` (newest first; `direction: asc`, oldest), `meaning`, or a filterable field. ⚠️ A field order leaves out records with no value in that field. |
+| `order` | union | no | — | `created` (`direction: asc`: oldest first), `search` (best match) or a filterable field. ⚠️ A field order leaves out records with no value in that field. |
 | `cursor` | union | no | — | A prior answer's cursor; empty for the first page. ⚠️ Bound to another read's `nextCursor` after its last page, it answers an empty page; otherwise it reads page one. |
 | `userId` | union | no | — | The person whose records to query; empty means the signed-in user. ⚠️ An empty value fails the step; left out in a run with no person, it reads every person's records. |
 | `fields` | string[] | no | `[]` | Which fields each row carries; empty means all of them. ⚠️ An over-size answer fails the step; with `tables`, each row carries its own table's named fields. |
@@ -145,7 +145,61 @@ Exact clauses narrow first; `semantic` ranks by meaning, over every table in `ta
 
 - `kind: field` — the same members as `kind: field` of `clauses`
 - `kind: term` — the same members as `kind: term` of `clauses`
-- `kind: semantic` — the same members as `kind: semantic` of `clauses`
+- `kind: search` — the table below
+
+**`peer` › `kind: search`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `kind` | `search` | yes | — | A phrase to rank records by; at most one per query. |
+| `field` | string | no | — | The `search` field to read; omit for the table's default. |
+| `findBy` | `meaning` \| `keywords` \| `both` | no | — | `meaning`, `keywords` or `both`; omit for the search profile's default. |
+| `text` | union | no | — | The phrase to resemble. |
+| `likeRecordId` | union | no | — | A record id to resemble instead of a phrase; excluded from results. |
+| `likeTable` | string | no | — | The table of the record to resemble, if not the queried one. |
+| `minScore` | number, -1 to 1 | no | — | Leave out records whose meaning score is below this, −1 to 1. |
+| `passage` | boolean | no | — | `true` also returns the text of each record's best-matching part. |
+| `limit` | integer, 1 to 200 | no | — | How many linked records to follow, best first; default 50. |
+
+`peer` › `kind: search` › `text` — one of:
+
+- `string`
+- `number`
+- `boolean`
+- an object with `literal` — the table below
+- an object with `expr` — the table below
+
+**`peer` › `kind: search` › `text` › an object with `literal`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `literal` | any | yes | — |  |
+
+**`peer` › `kind: search` › `text` › an object with `expr`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `expr` | string | yes | — |  |
+
+`peer` › `kind: search` › `likeRecordId` — one of:
+
+- `string`
+- `number`
+- `boolean`
+- an object with `literal` — the table below
+- an object with `expr` — the table below
+
+**`peer` › `kind: search` › `likeRecordId` › an object with `literal`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `literal` | any | yes | — |  |
+
+**`peer` › `kind: search` › `likeRecordId` › an object with `expr`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `expr` | string | yes | — |  |
 
 **`kind: stream`**
 
@@ -245,17 +299,17 @@ Exact clauses narrow first; `semantic` ranks by meaning, over every table in `ta
 | `op` | `>=` \| `>` \| `=` \| `<` \| `<=` | yes | — | How the count compares to `n`. |
 | `n` | integer, at least 0 | yes | — | The count compared against. |
 
-**`kind: semantic`**
+**`kind: search`**
 
 | Member | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `kind` | `semantic` | yes | — | A phrase ranked by meaning; at most one per query. |
-| `field` | string | no | — | A field with a `search` use to rank on. |
+| `kind` | `search` | yes | — | A phrase to rank records by; at most one per query. |
+| `field` | string | no | — | The `search` field to read; omit for the table's default. |
+| `findBy` | `meaning` \| `keywords` \| `both` | no | — | `meaning`, `keywords` or `both`; omit for the search profile's default. |
 | `text` | union | no | — | The phrase to resemble. |
 | `likeRecordId` | union | no | — | A record id to resemble instead of a phrase; excluded from results. |
 | `likeTable` | string | no | — | The table of the record to resemble, if not the queried one. |
-| `topK` | integer, 1 to 200 | no | — | How many to rank; default 50. |
-| `minScore` | number, -1 to 1 | no | — | Leave out records scoring below this, from −1 to 1. |
+| `minScore` | number, -1 to 1 | no | — | Leave out records whose meaning score is below this, −1 to 1. |
 | `passage` | boolean | no | — | `true` also returns the text of each record's best-matching part. |
 
 `text` — one of:
@@ -346,11 +400,11 @@ Exact clauses narrow first; `semantic` ranks by meaning, over every table in `ta
 | `by` | `updated` | yes | — | By when the record last changed. |
 | `direction` | `asc` \| `desc` | no | — | `desc` (most recently changed first, the default) or `asc`. |
 
-**`by: meaning`**
+**`by: search`**
 
 | Member | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `by` | `meaning` | yes | — | Closest first; needs a `semantic` clause. |
+| `by` | `search` | yes | — | Best match first; needs a `search` clause. |
 
 **`by: field`**
 
@@ -540,7 +594,7 @@ Step settings (`with`):
       ]
     },
     {
-      "kind": "semantic",
+      "kind": "search",
       "text": {
         "literal": "loves hiking"
       }
@@ -567,7 +621,7 @@ Output:
     "clauses": [
       { "clause": 0, "store": "term-store", "index": "RecordTerm_termId_recordId_idx", "rank": 1, "candidates": 412, "freshness": "transactional" },
       { "clause": 1, "store": "link-store", "index": "Link_eText0_idx", "rank": 3, "candidates": 37, "freshness": "transactional" },
-      { "clause": 2, "store": "vector-index", "index": "person.bio", "rank": 9, "candidates": 1, "freshness": { "eventual": true, "watermark": "2026-06-15T10:02:30.000Z", "unindexed": 0 } }
+      { "clause": 2, "store": "vector-index", "index": "person.bio", "rank": 9, "candidates": 1, "freshness": { "eventual": true, "watermark": "2026-06-15T10:02:30.000Z", "unindexed": 0 }, "findBy": "meaning" }
     ],
     "pushdown": { "ids": 37, "cap": 25000, "mode": "exact" }
   }
@@ -637,7 +691,7 @@ Output:
 
 #### No matches
 
-The link leg found nobody, so the semantic clause never ran: `emptiedBy` names it.
+The link leg found nobody, so the search never ran: `emptiedBy` names it.
 
 Reads `{ userId }` → emits `kipory.RecordQueryPage` · 1 in → 1 out
 
@@ -669,7 +723,7 @@ Step settings (`with`):
       ]
     },
     {
-      "kind": "semantic",
+      "kind": "search",
       "text": {
         "literal": "loves hiking"
       }
@@ -777,9 +831,9 @@ Step settings (`with`):
       "direction": "incoming",
       "peer": [
         {
-          "kind": "semantic",
+          "kind": "search",
           "text": "request.q",
-          "topK": 50
+          "limit": 50
         }
       ]
     }
@@ -807,10 +861,10 @@ Output:
     { "id": "ckg_02", "title": "Maya Ben-Ami", "summary": "Leads family routes in the north", "createdAt": "2026-03-02T09:00:00.000Z", "updatedAt": "2026-03-02T09:00:04.000Z", "status": "READY" }
     /* …the other guides linked to one of the 50 closest outings… */
   ],
-  "bounded": { "bound": 50, "reason": "peer-top-k" },
+  "bounded": { "bound": 50, "reason": "peer-limit" },
   "explanation": {
     "clauses": [
-      { "clause": 0, "store": "vector-index", "index": "outing.description", "rank": 9, "candidates": 50, "freshness": { "eventual": true, "watermark": "2026-06-15T10:02:30.000Z", "unindexed": 0 }, "operands": [{ "path": "peer.0.text", "slot": "request.q" }] },
+      { "clause": 0, "store": "vector-index", "index": "outing.description", "rank": 9, "candidates": 50, "freshness": { "eventual": true, "watermark": "2026-06-15T10:02:30.000Z", "unindexed": 0 }, "findBy": "meaning", "operands": [{ "path": "peer.0.text", "slot": "request.q" }] },
       { "clause": 0, "store": "link-store", "index": "Link_validity_idx", "rank": 3, "candidates": 14, "freshness": "transactional", "operands": [{ "path": "peer.0.text", "slot": "request.q" }] }
     ],
     "pushdown": { "ids": 0, "cap": 25000, "mode": "none" }
@@ -820,7 +874,7 @@ Output:
 
 #### Page by page
 
-No semantic clause, so the answer is complete and pages newest-first; the cursor resumes after this page.
+No `search` clause, so the answer is complete and pages newest-first; the cursor resumes after this page.
 
 Reads `string` → emits `kipory.RecordQueryPage` · 1 in → 1 out
 

@@ -1,6 +1,6 @@
 ---
 name: kipory-extract
-description: Turn a file a Kipory project holds into something a flow can use — PDF text, a rendered page image a vision step reads (OCR for a scanned document), image dimensions and EXIF, a decoded QR code, an audio transcript (speech to text), a text file's contents, a signed download link, or size and hash. Also detecting a text's language and pulling regex matches out of it. Use when a flow receives a document, image or recording rather than text, when a scanned PDF yields no text, when a transcript is slow or empty, or when extracted text has to be made safe for a prompt. Not for uploading or attaching the file (kipory-data), downloading one (kipory-gather), or chunking and indexing the text (kipory-model, kipory-retrieve).
+description: Turn a file a Kipory project holds into something a flow can use — PDF text, a rendered page image a vision step reads (OCR for a scanned document), image dimensions and EXIF, a decoded QR code, an audio transcript (speech to text), a text file's contents, a signed download link, or size and hash. Also detecting a text's language and pulling regex matches out of it. Use when a flow receives a document, image or recording rather than text, when a scanned PDF yields no text, when a transcript is slow or empty, or when extracted text has to be made safe for a prompt. Not for uploading or attaching the file (kipory-data), downloading one (kipory-gather), or splitting and indexing the text (kipory-model, kipory-retrieve).
 license: MIT
 ---
 
@@ -58,8 +58,8 @@ pdf.parse → text?  ── yes ──→ the flow's `body` output            (a
                  └─ no  ──→ pdf.screenshot → text.generate with a vision model → the same output
 ```
 
-The platform chunks and indexes that output itself once the table gives it a `search` use
-(`kipory-model`); the flow has no chunking or embedding step.
+The platform splits and indexes that output itself once the table gives it a `search` use
+(`kipory-model`); the flow has no splitting or embedding step.
 
 `pdf.parse` tells you which case you are in rather than erroring. `text` empty with `pageCount`
 set is a scan; `text` empty with `isEncrypted: true` is a locked file; `text` empty with neither
@@ -97,7 +97,7 @@ Three text functions matter more than their size suggests:
   when both agree.
 
 `text.chunk` cuts a long text into pieces for a step that handles one at a time; indexing needs
-none — the platform chunks a `search` field itself (`kipory-model`).
+none — the platform splits a `search` field itself (`kipory-model`).
 
 ## What will bite you
 

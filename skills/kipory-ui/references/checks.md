@@ -103,7 +103,7 @@ Two ways out:
 
 ```yaml
 # not-ui: a document part, the flows and endpoints it changes are left out
-kipory: 13
+kipory: 14
 acceptBreaks:
   pages: [book]
 ```

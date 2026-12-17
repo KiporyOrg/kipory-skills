@@ -19,7 +19,7 @@ by its suffix — `<kind>Key` for a key, `<kind>Id` for a row id. Four kinds of 
 - a **type** — a table's fields, an event type's payload, a relation's properties, a config
   namespace's fields;
 - an **eval suite** — a case's `suiteId`;
-- an **embedding** — a table's `search` use, as `embedding` (by key; left out, the project's default).
+- a **search profile** — a table's `search` use, as `profile` (by key; left out, the project's default).
 
 An id exists only after its row is created, so those are the references that force an order.
 
@@ -40,7 +40,7 @@ Two more facts shape the order and are easy to miss:
 | --------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | a table                           | its type (`POST /v1/types`)                                               | the create takes `dataTypeId`; a type cannot be declared inline on the row API                 |
 | a table with `uses.vocabularies`  | every vocabulary it names (`POST /v1/vocabularies`)                       | refused with `USES_VOCABULARY_UNKNOWN`                                                         |
-| a table with a `search` use       | the embedding it names (`POST /v1/embeddings`), if it names one           | the use carries `embedding`; naming none takes the default, made on first need                 |
+| a table with a `search` use       | the profile it names (`POST /v1/search-profiles`), if it names one        | the use carries `profile`; naming none takes the default, made on first need                   |
 | a table bound to a flow           | the flow (`POST /v1/flows`)                                               | the binding carries `flowId`                                                                   |
 | a relation                        | every table its ends name (`POST /v1/tables`)                             | the pairs are seeded in the create's transaction; a table they name must exist                 |
 | a relation with `properties`      | the type for link properties                                              | the create takes `propertiesDataTypeId`; refused with `TYPE_NOT_FOUND`                         |
@@ -59,7 +59,7 @@ Two more facts shape the order and are easy to miss:
 | an eval suite                     | its subject flow and every scorer flow                                    | the create takes `flowId` and `scorerFlowIds`                                                  |
 | an eval case                      | its suite (`POST /v1/eval-suites`)                                        | the create takes `suiteId`                                                                     |
 | a config namespace with a type    | its type                                                                  | the create takes `dataTypeId`                                                                  |
-| an embedding                      | nothing of yours                                                          | a table's search use names it afterwards                                                       |
+| a search profile                  | nothing of yours                                                          | a table's search use names it afterwards                                                       |
 
 ## The cycle
 

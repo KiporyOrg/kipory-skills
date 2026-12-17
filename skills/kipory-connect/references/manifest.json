@@ -2,20 +2,16 @@
   "$note": "Generated: one content hash per item the reference pages were built from, and the page that documents it. The deployment serves the same hashes live; scripts/sync.mjs in this skill compares them and names the items that differ. Regenerated on every publish, so an edit here is overwritten.",
   "packs": {
     "api-endpoints-anatomy": {
-      "hash": "92fe28ecac07",
+      "hash": "b301b0539bf7",
       "page": "kipory-expose/references/packs/api-endpoints-anatomy.md"
     },
     "authoring-order": {
-      "hash": "fa27aaf49d9c",
+      "hash": "ef2eca95a637",
       "page": "kipory-build/references/packs/authoring-order.md"
     },
     "credits": {
       "hash": "a73d547b63de",
       "page": "kipory-operate/references/packs/credits.md"
-    },
-    "embeddings": {
-      "hash": "3c848c01cd48",
-      "page": "kipory-model/references/packs/embeddings.md"
     },
     "evals": {
       "hash": "805172298a9c",
@@ -26,11 +22,11 @@
       "page": "kipory-operate/references/packs/events.md"
     },
     "flow-checkpoints": {
-      "hash": "748a8792e04d",
+      "hash": "9b62c43c56c7",
       "page": "kipory-build/references/packs/flow-checkpoints.md"
     },
     "flows-and-actions": {
-      "hash": "9d97bf4233cd",
+      "hash": "a8e90e8ed1c7",
       "page": "kipory-build/references/packs/flows-and-actions.md"
     },
     "limits": {
@@ -38,7 +34,7 @@
       "page": "kipory-connect/references/packs/limits.md"
     },
     "planning-protocol": {
-      "hash": "e4046e777b94",
+      "hash": "6ed559404a7b",
       "page": "kipory-plan/references/packs/planning-protocol.md"
     },
     "project-config": {
@@ -46,7 +42,7 @@
       "page": "kipory-operate/references/packs/project-config.md"
     },
     "project-document": {
-      "hash": "e883c2020fec",
+      "hash": "b3f766bdf83d",
       "page": "kipory-build/references/packs/project-document.md"
     },
     "project-provisioning": {
@@ -54,16 +50,20 @@
       "page": "kipory-connect/references/packs/project-provisioning.md"
     },
     "readme": {
-      "hash": "46b940bc1ada",
+      "hash": "42193dc99041",
       "page": "kipory-connect/references/packs/readme.md"
     },
     "relations-and-links": {
-      "hash": "d811aa58c9c5",
+      "hash": "63d201fab921",
       "page": "kipory-model/references/packs/relations-and-links.md"
     },
     "schedules": {
       "hash": "b17d030090d6",
       "page": "kipory-operate/references/packs/schedules.md"
+    },
+    "search-profiles": {
+      "hash": "bce930a163f0",
+      "page": "kipory-model/references/packs/search-profiles.md"
     },
     "secrets": {
       "hash": "7ea677aabc26",
@@ -74,11 +74,11 @@
       "page": "kipory-channels/references/packs/sources.md"
     },
     "tables-and-types": {
-      "hash": "ce8f6980a4a2",
+      "hash": "226335f70dd1",
       "page": "kipory-model/references/packs/tables-and-types.md"
     },
     "templates": {
-      "hash": "59984aa463d9",
+      "hash": "366a33d05cf4",
       "page": "kipory-connect/references/packs/templates.md"
     },
     "triggers": {
@@ -260,7 +260,7 @@
       "page": "kipory-build/references/functions/push.send.md"
     },
     "record.aggregate": {
-      "hash": "b6b30271d1f9",
+      "hash": "da3ebf27426c",
       "page": "kipory-build/references/functions/record.aggregate.md"
     },
     "record.append": {
@@ -308,7 +308,7 @@
       "page": "kipory-build/references/functions/record.merge.md"
     },
     "record.query": {
-      "hash": "8adb8de285d1",
+      "hash": "41ee1cc358e1",
       "page": "kipory-build/references/functions/record.query.md"
     },
     "record.read": {
@@ -561,15 +561,11 @@
       "hash": "9032b4f4226a"
     },
     "DELETE /v1/api-endpoints/{id}": {
-      "hash": "032698bede67",
+      "hash": "c8aba50fa587",
       "page": "kipory-expose/references/api/api-endpoints.md"
     },
     "DELETE /v1/devices/{id}": {
       "hash": "b9d89822f3c0"
-    },
-    "DELETE /v1/embeddings/{id}": {
-      "hash": "461767448981",
-      "page": "kipory-model/references/api/embedding-profiles.md"
     },
     "DELETE /v1/eval-cases/{id}": {
       "hash": "a271d8726ac7",
@@ -663,11 +659,11 @@
       "page": "kipory-gather/references/api/services.md"
     },
     "DELETE /v1/nodes/{nodeId}/task-models/{task}": {
-      "hash": "7dbb9f33170e",
+      "hash": "b7a81aebe2f3",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "DELETE /v1/project-config/{id}": {
-      "hash": "20c81dda2d12",
+      "hash": "eebe4a16db36",
       "page": "kipory-operate/references/api/project-config.md"
     },
     "DELETE /v1/projects/{nodeId}": {
@@ -687,7 +683,7 @@
       "page": "kipory-expose/references/api/end-users.md"
     },
     "DELETE /v1/projects/{nodeId}/profile-schema": {
-      "hash": "9a17884f44b1",
+      "hash": "3b7d6d6f5cbb",
       "page": "kipory-expose/references/api/end-users.md"
     },
     "DELETE /v1/records/{id}": {
@@ -699,19 +695,23 @@
       "page": "kipory-data/references/api/records.md"
     },
     "DELETE /v1/relations/{id}": {
-      "hash": "60153e4b66d8",
+      "hash": "f97e2c90bb00",
       "page": "kipory-model/references/api/relations.md"
     },
     "DELETE /v1/schedules/{id}": {
       "hash": "ac8dacafbf20",
       "page": "kipory-operate/references/api/schedules.md"
     },
+    "DELETE /v1/search-profiles/{id}": {
+      "hash": "0d63f84773dd",
+      "page": "kipory-model/references/api/search-profiles.md"
+    },
     "DELETE /v1/secrets/{id}": {
       "hash": "8ac6c74de9fa",
       "page": "kipory-secrets/references/api/secrets.md"
     },
     "DELETE /v1/tables/{id}": {
-      "hash": "f8fd47a3b264",
+      "hash": "87bb4d0f973c",
       "page": "kipory-model/references/api/tables.md"
     },
     "DELETE /v1/tables/{id}/queries/{key}": {
@@ -752,16 +752,16 @@
       "hash": "dc6189151c1b"
     },
     "GET /v1/_ui/admin/records": {
-      "hash": "1ba904917fb5"
+      "hash": "a2aa55859162"
     },
     "GET /v1/_ui/admin/records/{id}": {
-      "hash": "8891eb73ffb6"
+      "hash": "c76c094989a8"
     },
     "GET /v1/_ui/admin/records/{id}/changes": {
       "hash": "513f7002f22e"
     },
     "GET /v1/_ui/admin/tables": {
-      "hash": "d7f5d1ecde78"
+      "hash": "5f563b02674a"
     },
     "GET /v1/_ui/people": {
       "hash": "ca4753c4275b"
@@ -786,7 +786,7 @@
       "page": "kipory-operate/references/api/spend.md"
     },
     "GET /v1/ai-models/": {
-      "hash": "b76d709a2293",
+      "hash": "f1e88ac61759",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "GET /v1/api-endpoints/": {
@@ -814,7 +814,7 @@
       "hash": "b7bb5254795b"
     },
     "GET /v1/bootstrap/": {
-      "hash": "9eaecfb0dca9",
+      "hash": "3362b3c1cef6",
       "page": "kipory-connect/references/api/bootstrap.md"
     },
     "GET /v1/bootstrap/stream": {
@@ -850,14 +850,6 @@
     },
     "GET /v1/devices/": {
       "hash": "2276f1fbe754"
-    },
-    "GET /v1/embeddings/": {
-      "hash": "9edee2f121ee",
-      "page": "kipory-model/references/api/embedding-profiles.md"
-    },
-    "GET /v1/embeddings/{id}": {
-      "hash": "7e76f5368427",
-      "page": "kipory-model/references/api/embedding-profiles.md"
     },
     "GET /v1/eval-cases/": {
       "hash": "c9b0d5a73d04",
@@ -1117,7 +1109,7 @@
       "page": "kipory-gather/references/api/services.md"
     },
     "GET /v1/nodes/{nodeId}/task-models": {
-      "hash": "9e8d977b8173",
+      "hash": "e6d5a5c18c90",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "GET /v1/nodes/{nodeId}/vendor-prices": {
@@ -1180,7 +1172,7 @@
       "page": "kipory-operate/references/api/project-config.md"
     },
     "GET /v1/project-document/example": {
-      "hash": "347a4cc9b230",
+      "hash": "f71e23f579db",
       "page": "kipory-build/references/api/project-document.md"
     },
     "GET /v1/project-document/schema": {
@@ -1228,15 +1220,15 @@
       "page": "kipory-connect/references/api/projects.md"
     },
     "GET /v1/projects/{nodeId}/document": {
-      "hash": "fc2b4cf21672",
+      "hash": "fb86bb68f72e",
       "page": "kipory-build/references/api/project-document.md"
     },
     "GET /v1/projects/{nodeId}/document/plans/{planId}": {
-      "hash": "d0bb8b0ed095",
+      "hash": "9e57a0410c0f",
       "page": "kipory-build/references/api/project-document.md"
     },
     "GET /v1/projects/{nodeId}/document/summary": {
-      "hash": "f88a8e25dd3a",
+      "hash": "b263f881f84b",
       "page": "kipory-build/references/api/project-document.md"
     },
     "GET /v1/projects/{nodeId}/explained": {
@@ -1292,7 +1284,7 @@
       "page": "kipory-build/references/api/project-document.md"
     },
     "GET /v1/projects/{nodeId}/settings": {
-      "hash": "807dde64aa43",
+      "hash": "d8f115d89279",
       "page": "kipory-connect/references/api/projects.md"
     },
     "GET /v1/projects/{nodeId}/ui": {
@@ -1324,11 +1316,11 @@
       "page": "kipory-data/references/api/records.md"
     },
     "GET /v1/records/": {
-      "hash": "0b41a5aeffb6",
+      "hash": "09534c707957",
       "page": "kipory-data/references/api/records.md"
     },
     "GET /v1/records/{id}": {
-      "hash": "addab5008513",
+      "hash": "4e9bb756594d",
       "page": "kipory-data/references/api/records.md"
     },
     "GET /v1/records/{id}/changes": {
@@ -1415,6 +1407,14 @@
       "hash": "2d2b084fc86d",
       "page": "kipory-operate/references/api/schedules.md"
     },
+    "GET /v1/search-profiles/": {
+      "hash": "5b2f6a851901",
+      "page": "kipory-model/references/api/search-profiles.md"
+    },
+    "GET /v1/search-profiles/{id}": {
+      "hash": "8d65cb2b17a6",
+      "page": "kipory-model/references/api/search-profiles.md"
+    },
     "GET /v1/secrets/": {
       "hash": "2e680e6a6b06",
       "page": "kipory-secrets/references/api/secrets.md"
@@ -1452,19 +1452,19 @@
       "page": "kipory-channels/references/api/sources.md"
     },
     "GET /v1/tables/": {
-      "hash": "1137fa9e0512",
+      "hash": "a9cbd99d7511",
       "page": "kipory-model/references/api/tables.md"
     },
     "GET /v1/tables/{id}": {
-      "hash": "9e4a6754ace7",
+      "hash": "9ba0f8688067",
       "page": "kipory-model/references/api/tables.md"
     },
     "GET /v1/tables/{id}/queries": {
-      "hash": "183d9d703394",
+      "hash": "60ce183609a5",
       "page": "kipory-model/references/api/tables.md"
     },
     "GET /v1/tables/{id}/queries/{key}": {
-      "hash": "0ec626f16e77",
+      "hash": "5178fe20db79",
       "page": "kipory-model/references/api/tables.md"
     },
     "GET /v1/tables/{id}/selections": {
@@ -1480,7 +1480,7 @@
       "page": "kipory-connect/references/api/templates.md"
     },
     "GET /v1/templates/{slug}": {
-      "hash": "17bcd00bbec2",
+      "hash": "a038d8c3775a",
       "page": "kipory-connect/references/api/templates.md"
     },
     "GET /v1/terms/": {
@@ -1539,12 +1539,8 @@
       "hash": "9354c7427f01"
     },
     "PATCH /v1/api-endpoints/{id}": {
-      "hash": "b03e123a0d7c",
+      "hash": "51e3f2e9b040",
       "page": "kipory-expose/references/api/api-endpoints.md"
-    },
-    "PATCH /v1/embeddings/{id}": {
-      "hash": "a09847a17182",
-      "page": "kipory-model/references/api/embedding-profiles.md"
     },
     "PATCH /v1/eval-cases/{id}": {
       "hash": "ea0ef6555f53",
@@ -1567,7 +1563,7 @@
       "page": "kipory-build/references/api/flow-checkpoints.md"
     },
     "PATCH /v1/flows/{id}": {
-      "hash": "2db0ab72dce9",
+      "hash": "536e5101492b",
       "page": "kipory-build/references/api/flows.md"
     },
     "PATCH /v1/flows/{id}/value-recording": {
@@ -1582,7 +1578,7 @@
       "page": "kipory-channels/references/api/managed-email-addresses.md"
     },
     "PATCH /v1/mcp-tools/{id}": {
-      "hash": "ecf4ac20e0c3",
+      "hash": "b5dcfb535521",
       "page": "kipory-expose/references/api/mcp-tools.md"
     },
     "PATCH /v1/me/": {
@@ -1620,7 +1616,7 @@
       "page": "kipory-connect/references/api/projects.md"
     },
     "PATCH /v1/projects/{nodeId}/settings": {
-      "hash": "e481942a1cba",
+      "hash": "9c54ebabc8ab",
       "page": "kipory-connect/references/api/projects.md"
     },
     "PATCH /v1/record-reprocesses/{id}": {
@@ -1632,27 +1628,31 @@
       "page": "kipory-data/references/api/records.md"
     },
     "PATCH /v1/relations/{id}": {
-      "hash": "b09ec0250966",
+      "hash": "bb2e8f147b5e",
       "page": "kipory-model/references/api/relations.md"
     },
     "PATCH /v1/schedules/{id}": {
       "hash": "e0303fce90cf",
       "page": "kipory-operate/references/api/schedules.md"
     },
+    "PATCH /v1/search-profiles/{id}": {
+      "hash": "32a2539b110d",
+      "page": "kipory-model/references/api/search-profiles.md"
+    },
     "PATCH /v1/secrets/{id}": {
       "hash": "5809db986737",
       "page": "kipory-secrets/references/api/secrets.md"
     },
     "PATCH /v1/tables/{id}": {
-      "hash": "6ca0c9b7c933",
+      "hash": "d8abb9d45343",
       "page": "kipory-model/references/api/tables.md"
     },
     "PATCH /v1/tables/{id}/queries/{key}": {
-      "hash": "b046faa5c86b",
+      "hash": "cea025fa323a",
       "page": "kipory-model/references/api/tables.md"
     },
     "PATCH /v1/tables/{id}/selections/{key}": {
-      "hash": "893aa220ca61",
+      "hash": "67343f5ef7a4",
       "page": "kipory-model/references/api/tables.md"
     },
     "PATCH /v1/terms/{id}": {
@@ -1664,7 +1664,7 @@
       "page": "kipory-operate/references/api/triggers.md"
     },
     "PATCH /v1/types/{id}": {
-      "hash": "f81cd3eecb4a",
+      "hash": "f0c4f7edc79f",
       "page": "kipory-model/references/api/types.md"
     },
     "PATCH /v1/users/{userId}/profile": {
@@ -1672,7 +1672,7 @@
       "page": "kipory-expose/references/api/end-users.md"
     },
     "PATCH /v1/vocabularies/{id}": {
-      "hash": "cb2cabd48c18",
+      "hash": "28f206c78cef",
       "page": "kipory-model/references/api/vocabularies-and-terms.md"
     },
     "POST /v1/_ui/admin/records": {
@@ -1689,7 +1689,7 @@
       "page": "kipory-connect/references/api/nodes-and-organizations.md"
     },
     "POST /v1/api-endpoints/": {
-      "hash": "6d48bac821f2",
+      "hash": "d4408f9a42d6",
       "page": "kipory-expose/references/api/api-endpoints.md"
     },
     "POST /v1/auth/handoff/exchange": {
@@ -1707,18 +1707,6 @@
     },
     "POST /v1/devices/": {
       "hash": "2278f94029b4"
-    },
-    "POST /v1/embeddings/": {
-      "hash": "b55e99e84176",
-      "page": "kipory-model/references/api/embedding-profiles.md"
-    },
-    "POST /v1/embeddings/{id}/activate": {
-      "hash": "7e2b3fe03bc5",
-      "page": "kipory-model/references/api/embedding-profiles.md"
-    },
-    "POST /v1/embeddings/{id}/generations": {
-      "hash": "1d7ca78cd9f3",
-      "page": "kipory-model/references/api/embedding-profiles.md"
     },
     "POST /v1/eval-cases/": {
       "hash": "cf38bb698001",
@@ -1773,11 +1761,11 @@
       "page": "kipory-build/references/api/flow-checkpoints.md"
     },
     "POST /v1/flow-checkpoints/{id}/restore": {
-      "hash": "97a53463b9af",
+      "hash": "545ed35ad09b",
       "page": "kipory-build/references/api/flow-checkpoints.md"
     },
     "POST /v1/flows/": {
-      "hash": "a3a139986d35",
+      "hash": "cd3cb47c6e0e",
       "page": "kipory-build/references/api/flows.md"
     },
     "POST /v1/flows/{id}/preview": {
@@ -1793,7 +1781,7 @@
       "page": "kipory-build/references/api/flows.md"
     },
     "POST /v1/flows/{id}/steps/edit": {
-      "hash": "185b393e63ea",
+      "hash": "0800e98b2304",
       "page": "kipory-build/references/api/steps.md"
     },
     "POST /v1/flows/{id}/steps/{key}/evaluate": {
@@ -1891,7 +1879,7 @@
       "page": "kipory-operate/references/api/failures.md"
     },
     "POST /v1/project-config/": {
-      "hash": "b85831941d81",
+      "hash": "b16aaabf17c9",
       "page": "kipory-operate/references/api/project-config.md"
     },
     "POST /v1/projects/": {
@@ -1907,11 +1895,11 @@
       "page": "kipory-expose/references/api/end-users.md"
     },
     "POST /v1/projects/{nodeId}/document": {
-      "hash": "fa0768ae3fbe",
+      "hash": "48ca67beeb4c",
       "page": "kipory-build/references/api/project-document.md"
     },
     "POST /v1/projects/{nodeId}/document/plan": {
-      "hash": "f98018c6f125",
+      "hash": "91dbee5bb7a3",
       "page": "kipory-build/references/api/project-document.md"
     },
     "POST /v1/projects/{nodeId}/ingest/cache/bust": {
@@ -1926,7 +1914,7 @@
       "page": "kipory-expose/references/api/end-users.md"
     },
     "POST /v1/projects/{nodeId}/profile-schema/starter": {
-      "hash": "462098653d7a",
+      "hash": "afd9bfad51d1",
       "page": "kipory-expose/references/api/end-users.md"
     },
     "POST /v1/projects/{nodeId}/purge": {
@@ -1950,7 +1938,7 @@
       "page": "kipory-data/references/api/records.md"
     },
     "POST /v1/records/aggregate": {
-      "hash": "ff16df365c6a",
+      "hash": "f58e0e4246bb",
       "page": "kipory-data/references/api/records.md"
     },
     "POST /v1/records/bulk": {
@@ -1958,7 +1946,15 @@
       "page": "kipory-data/references/api/records.md"
     },
     "POST /v1/records/query": {
-      "hash": "82cc61af9c26",
+      "hash": "3de60f1e98ea",
+      "page": "kipory-data/references/api/records.md"
+    },
+    "POST /v1/records/try-search": {
+      "hash": "1ac85de212a6",
+      "page": "kipory-data/references/api/records.md"
+    },
+    "POST /v1/records/{id}/explain-search": {
+      "hash": "2b43361612fd",
       "page": "kipory-data/references/api/records.md"
     },
     "POST /v1/records/{id}/links/{relationKey}": {
@@ -1974,7 +1970,7 @@
       "page": "kipory-data/references/api/records.md"
     },
     "POST /v1/relations/": {
-      "hash": "7b1eee61afec",
+      "hash": "4f4f41f4d150",
       "page": "kipory-model/references/api/relations.md"
     },
     "POST /v1/reports/": {
@@ -2001,6 +1997,18 @@
       "hash": "b43d2165af47",
       "page": "kipory-operate/references/api/schedules.md"
     },
+    "POST /v1/search-profiles/": {
+      "hash": "f4e55d700903",
+      "page": "kipory-model/references/api/search-profiles.md"
+    },
+    "POST /v1/search-profiles/{id}/activate": {
+      "hash": "873610b6fc70",
+      "page": "kipory-model/references/api/search-profiles.md"
+    },
+    "POST /v1/search-profiles/{id}/generations": {
+      "hash": "54d88f981672",
+      "page": "kipory-model/references/api/search-profiles.md"
+    },
     "POST /v1/secrets/": {
       "hash": "f9a0e645781e",
       "page": "kipory-secrets/references/api/secrets.md"
@@ -2010,15 +2018,15 @@
       "page": "kipory-channels/references/api/sources.md"
     },
     "POST /v1/tables/": {
-      "hash": "ee812a2c1fa1",
+      "hash": "ad0c2a886e7f",
       "page": "kipory-model/references/api/tables.md"
     },
     "POST /v1/tables/{id}/queries": {
-      "hash": "fa9cafefbc21",
+      "hash": "8663d281aacb",
       "page": "kipory-model/references/api/tables.md"
     },
     "POST /v1/tables/{id}/queries/{key}/preview": {
-      "hash": "544168d9f47d",
+      "hash": "400e84635000",
       "page": "kipory-model/references/api/tables.md"
     },
     "POST /v1/tables/{id}/selections": {
@@ -2050,11 +2058,11 @@
       "page": "kipory-operate/references/api/triggers.md"
     },
     "POST /v1/types/": {
-      "hash": "52ddad9fd3a8",
+      "hash": "b4db07dec6ff",
       "page": "kipory-model/references/api/types.md"
     },
     "POST /v1/types/seed": {
-      "hash": "2ca925cc9744",
+      "hash": "dbb8c7af76ff",
       "page": "kipory-model/references/api/types.md"
     },
     "POST /v1/vocabularies/": {
@@ -2066,7 +2074,7 @@
       "page": "kipory-model/references/api/vocabularies-and-terms.md"
     },
     "PUT /v1/flows/{id}/steps": {
-      "hash": "d251b593649a",
+      "hash": "128e44c83091",
       "page": "kipory-build/references/api/steps.md"
     },
     "PUT /v1/nodes/{nodeId}/routing/{modelId}": {
@@ -2086,7 +2094,7 @@
       "page": "kipory-gather/references/api/services.md"
     },
     "PUT /v1/nodes/{nodeId}/task-models/{task}": {
-      "hash": "7b65baeed3a7",
+      "hash": "1cb9d18f7bb7",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "PUT /v1/organizations/{nodeId}/billing/pay-as-you-go": {
@@ -2112,7 +2120,7 @@
       "hash": "1453cda0fb44"
     },
     "PUT /v1/projects/{nodeId}/profile-schema": {
-      "hash": "794774840a00",
+      "hash": "bc3edf3805c2",
       "page": "kipory-expose/references/api/end-users.md"
     },
     "PUT /v1/records/{id}/vocabularies/{vocabularyKey}": {
@@ -2126,7 +2134,7 @@
   },
   "codes": {
     "refusal-codes": {
-      "hash": "44ac4e124244",
+      "hash": "31a56e986fa1",
       "page": "kipory-connect/references/refusal-codes.md"
     }
   }
