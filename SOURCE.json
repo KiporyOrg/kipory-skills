@@ -1,7 +1,10 @@
 {
-  "source": "44328ef5a443cb22ae8e3c70eeebb6a7bc49ce1a",
+  "source": "18bdcaa9073026203fbeaefdd1f030fe58356ad0",
   "since": "2026-08-22",
   "history": [
+    {"sha":"18bdcaa90730","skills":"Folder rules reach every read, comments are capped, 23 checks that never failed are gone, and five bugs the comments hid are fixed (#3903)"},
+    {"sha":"bccc00ef5b61"},
+    {"sha":"a15293027dc8"},
     {"sha":"44328ef5a443","skills":"Any service connects, even one past 200 operations, and its page says which functions flows can use, lets you change what each does, and tries one (#3886)"},
     {"sha":"b5deee14db0f"},
     {"sha":"4d1e1f62185d"},
@@ -998,9 +1001,6 @@
     {"sha":"43c1b39be77f"},
     {"sha":"6c4dbe45489a"},
     {"sha":"d61d93824743"},
-    {"sha":"6a8819b9c418"},
-    {"sha":"841abb7c8fc5"},
-    {"sha":"51a9b47c2948"},
-    {"sha":"3d1e9e140339"}
+    {"sha":"6a8819b9c418"}
   ]
 }
