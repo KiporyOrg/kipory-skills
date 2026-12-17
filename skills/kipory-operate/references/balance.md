@@ -63,14 +63,15 @@ What a refusing wallet stops, beyond the 402 on a call:
 - **A run in flight stops spending.** The wallet is asked again at each step boundary once the run has billed something; when it refuses, every remaining step is skipped and the run ends short. `kipory-diagnose` reads that run.
 - **The design-time ceiling is not re-asked at step boundaries.** A preview or eval run that crosses it part-way keeps running its in-process steps; each queued step (a model step, a fetch) is refused when a worker takes its job and fails, without a retry.
 
-Two more answer what an organization does, not what a call spends:
+Four more answer what an organization does, not what a call spends:
 
 - `PLAN_LIMIT_REACHED` — creating a project or an organization would take the customer past its plan's limit. `details` names the limit, its number and the count (`limitKey`, `limit`, `count`), and the Billing page as `details.billingPath`. Nothing that exists is paused. A person changes to a plan that allows more on the Billing page, or retires or removes a project or organization: a retired project does not count.
 - `PAYMENTS_UNAVAILABLE` — the Billing page could not start a checkout or open the plan's management: no payment provider is set up in this environment, or it did not answer. Only a signed-in person meets it. Nothing was charged.
+- `PAYMENT_DECLINED` and `PAYMENT_NEEDS_APPROVAL` — a move to a bigger plan on the Billing page was not paid: the card was declined or none is saved, or the bank wants the cardholder to approve it. Only a signed-in person meets them. Nothing was charged and the plan is as it was: change the card there, or make the change on the payment provider's page.
 
 ### Where credits come from
 
-An organization buys credits on its Billing page in the Kipory app: a credit pack once, or a monthly plan. A plan's credits for a period expire at the period's end. A plan may also limit how many projects and organizations the customer holds. Buying is a person's act; a key never buys. A key granted at the top-level organization reads the result on `GET /v1/organizations/{nodeId}/billing`: the balance, the plan, what can be bought, and every purchase, plan credit, expiry and refund. A nested organization's billing read answers 409 and names the top-level one in `details.organization`.
+An organization buys credits on its Billing page in the Kipory app: any whole-dollar amount from $10 to $1,000, or a monthly plan. With pay as you go turned on there, its saved card is charged $10 for more credits whenever they run low, up to the monthly limit its admin sets; it stops, and says why on that page, when the card is refused. A plan's credits for a period expire at the period's end. A plan may also limit how many projects and organizations the customer holds. Buying is a person's act; a key never buys. A key granted at the top-level organization reads the result on `GET /v1/organizations/{nodeId}/billing`: the balance, the plan, what can be bought, and every purchase, plan credit, expiry and refund. A nested organization's billing read answers 409 and names the top-level one in `details.organization`.
 
 ## The ceilings
 

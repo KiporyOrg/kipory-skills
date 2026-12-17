@@ -2,6 +2,26 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261217.150615 — 2026-12-17
+
+Synced from the Kipory monorepo at `ff2dcb599`.
+
+Routes added: `GET /v1/organizations/{nodeId}/billing/card`, `PATCH /v1/organizations/{nodeId}/billing/plan`, `POST /v1/organizations/{nodeId}/billing/card-form`, `POST /v1/organizations/{nodeId}/billing/invoices`, `PUT /v1/organizations/{nodeId}/billing/pay-as-you-go`.
+
+- changed: `skills/kipory-connect/references/api/routes-a-key-cannot-call.md`
+- changed: `skills/kipory-connect/references/conventions.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/turn-zero.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-diagnose/references/pitfalls.md`
+- changed: `skills/kipory-expose/references/api/end-users.md`
+- changed: `skills/kipory-expose/references/errors.md`
+- changed: `skills/kipory-operate/references/api/spend.md`
+- changed: `skills/kipory-operate/references/balance.md`
+- changed: `skills/kipory-operate/references/packs/credits.md`
+- changed: `skills/kipory-operate/references/pitfalls.md`
+
 ## 1.20261217.124143 — 2026-12-17
 
 Synced from the Kipory monorepo at `506fcdc99`.

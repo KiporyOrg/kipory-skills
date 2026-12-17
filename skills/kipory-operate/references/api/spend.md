@@ -223,7 +223,7 @@ Your own standing: the balance of the wallet that pays for you (`active`, `over-
 
 ### `GET /v1/organizations/{nodeId}/billing`
 
-The organization's balance, what it can buy, and the credits its payments moved (purchases, plan credits, expiries, refunds), newest first, walked on `after`/`before`. Requires membership of the organization. What was spent is `GET /v1/organizations/{nodeId}/usage`; every wallet movement, usage included, is `GET /v1/organizations/{nodeId}/ledger`; to buy, `POST /v1/organizations/{nodeId}/billing/checkout`.
+The organization's balance, what it can buy, and its credits in and out (purchases, plan credits, credits Kipory gave, expiries, refunds), newest first, walked on `after`/`before`. Requires membership of the organization. What was spent is `GET /v1/organizations/{nodeId}/usage`; every wallet movement, usage included, is `GET /v1/organizations/{nodeId}/ledger`; to buy, `POST /v1/organizations/{nodeId}/billing/checkout`.
 
 **Path parameters**
 
@@ -238,6 +238,7 @@ The organization's balance, what it can buy, and the credits its payments moved 
 | `after` | `string` | no | The page of OLDER movements than this one — pass back the `nextCursor` you were given. Omit for the newest page. |
 | `before` | `string` | no | The page of NEWER movements than this one — pass back the `prevCursor` you were given. Refused together with `after`. |
 | `limit` | `integer` | no | How many movements per page, 1–100; 25 when omitted. |
+| `checkout` | `string` | no | A checkout the person came back from, as the `checkout` parameter of the address they returned to names it: answers whether it was paid. |
 
 **Response `200`**
 
@@ -245,9 +246,13 @@ The organization's balance, what it can buy, and the credits its payments moved 
 | --- | --- | --- | --- |
 | `balance` | `string \| null` | yes | The wallet's balance now; null when the organization holds no wallet of its own. |
 | `plan` | `object` | yes | The organization's plan and this period's plan credits. |
+| `can` | `object` | yes | What you may do here. Paying is for an admin of the organization, signed in as a person: never an API key, nor Kipory staff who are not its admin. |
 | `paymentsAvailable` | `boolean` | yes | Whether payments can be taken in this environment now; false hides buying. |
 | `offers` | `object[]` | yes | What can be bought now, packs first. |
-| `movements` | `object[]` | yes | Credits in and out of the wallet from purchases, plan credits (the Free plan's monthly credits included), their expiry and refunds, newest first, whichever direction the page was walked. Usage is not listed here. |
+| `purchase` | `object \| null` | yes | How credits are bought by the amount; null when none are on sale now, or the payment provider did not give their price. |
+| `payAsYouGo` | `object` | yes | Pay as you go: the saved card is charged for more credits when they run low. |
+| `movements` | `object[]` | yes | Credits in and out of the wallet from purchases, plan credits (the Free plan's monthly credits included), credits Kipory gave, expiry and refunds, newest first, whichever direction the page was walked. Usage is not listed here. |
+| `checkout` | `object \| null` | yes | The checkout named by `checkout`; null when none was named. |
 | `paging` | `null` | yes | Always `null`: walk by the cursors. |
 | `nextCursor` | `string \| null` | yes | Pass back as `after` for the NEXT page along the list's own ordering. NULL means there is nothing further — a short page on its own does not mean the end. |
 | `prevCursor` | `string \| null` | yes | Pass back as `before` for the page BEFORE this one. NULL means this is the first page. |
@@ -256,10 +261,13 @@ Each item of `offers`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `key` | `string` | yes | What to name in a checkout: the offer's key. |
+| `key` | `string` | yes | The offer's key: what a checkout names, and what a change of plan names. |
 | `name` | `string` | yes | The offer's name, as customers see it. |
 | `kind` | `"pack" \| "plan"` | yes | `pack`: credits once. `plan`: credits every month. |
 | `credits` | `string` | yes | Credits a purchase adds (a pack), or each month's credits (a plan). |
+| `price` | `object \| null` | yes | Its price before tax for a new purchase: once for a pack, a month for a plan. Null when the payment provider did not answer with one. |
+| `limits` | `object \| null` | yes | What a plan allows; null for a pack. |
+| `change` | `"upgrade" \| "downgrade" \| null` | yes | For a plan, against the plan held now: `upgrade` gives more and starts at once, `downgrade` starts at the renewal. Null for a pack, for the plan held, and on no plan. |
 
 Each item of `movements`:
 
@@ -267,9 +275,10 @@ Each item of `movements`:
 | --- | --- | --- | --- |
 | `id` | `string` | yes | The movement's id. |
 | `at` | `string` | yes | When the credits moved. |
-| `kind` | `"purchase" \| "plan" \| "expiry" \| "refund"` | yes | `purchase`: a pack bought. `plan`: a plan's credits for a period, the Free plan's monthly credits included. `expiry`: plan credits unused when their period ended, taken back. `refund`: credits taken back for a refunded payment. |
+| `kind` | `"purchase" \| "plan" \| "grant" \| "expiry" \| "refund"` | yes | `purchase`: credits bought, by hand or by pay as you go. `plan`: a plan's credits for a period, the Free plan's monthly credits included. `grant`: credits Kipory gave, a new organization's starter credits included. `expiry`: plan credits unused when their period ended, taken back. `refund`: credits taken back for a refunded payment. |
 | `credits` | `string` | yes | Signed: positive when credits were added, negative when taken back. |
-| `label` | `string` | yes | What it was: the offer's name, or what was taken back. |
+| `label` | `string` | yes | What it was: the offer's name, `Pay as you go`, what was taken back, or which credits were given. |
+| `payment` | `string \| null` | yes | The payment that added these credits: what to name in `POST /v1/organizations/{nodeId}/billing/invoices` for its invoice. Null when no payment did (the Free plan's credits, a grant, an expiry) and on a refund. |
 
 ### `GET /v1/organizations/{nodeId}/ledger`
 
@@ -307,11 +316,11 @@ Each item of `entries`:
 | `at` | `string` | yes | When the credits moved. |
 | `id` | `string` | yes | The entry's id: the charge's (or its waiver's) id for a `usage-debit`, the movement's own id for every other type. |
 | `amount` | `integer` | no | Signed credits: negative for a debit, positive for a grant, an adjustment that returned credits, or a `usage-debit` the platform gave back (a waiver: work it lost, ran twice or broke is not charged). |
-| `type` | `"usage-debit" \| "grant" \| "adjustment" \| "transfer" \| "topup" \| "plan-grant" \| "expiry"` | yes | `usage-debit` is metered work; `grant` and `adjustment` are operator movements, and an `adjustment` also takes back a refunded payment's credits; `transfer` is credits moved to or from another wallet — a grant to a member's wallet, or what came back from one; `topup` is a credit pack bought; `plan-grant` is a plan's credits for a period, the Free plan's monthly credits included; `expiry` takes back plan credits left unused when their period ended. |
+| `type` | `"usage-debit" \| "grant" \| "adjustment" \| "transfer" \| "topup" \| "plan-grant" \| "expiry"` | yes | `usage-debit` is metered work; `grant` and `adjustment` are operator movements, and an `adjustment` also takes back a refunded payment's credits; `transfer` is credits moved to or from another wallet — a grant to a member's wallet, or what came back from one; `topup` is credits bought, by hand or by pay as you go; `plan-grant` is a plan's credits for a period, the Free plan's monthly credits included; `expiry` takes back plan credits left unused when their period ended. |
 | `causeRef` | `string` | no | What caused the movement — the charge's id for a `usage-debit` (for a waiver, the charge it gave back); the payment provider's order for a `topup` or a paid plan's `plan-grant`, and the refunded order for a refund's `adjustment`; the person and the month for the Free plan's monthly `plan-grant`; the plan period that ended for an `expiry`; or an operator movement's own reference. |
 | `counterparty` | `object \| null` | no | The other wallet of a `transfer`: where the credits went (a negative amount) or came from (a positive one). Null on every other movement. |
 | `actor` | `string` | no | Who changed it — `user:<id>`, an operator email, or `system:<slug>`. |
-| `actorPerson` | `object \| null` | no | The person a `user:<id>` actor names, as their account reads now — usually a Kipory operator. Null for an email or `system:<slug>` actor, and for a person whose account is gone. |
+| `actorPerson` | `object \| null` | no | The person a `user:<id>` actor names, as their account reads now — an admin of the organization, or Kipory staff. Null for an email or `system:<slug>` actor, and for a person whose account is gone. |
 | `before` | `object \| null` | no | The fields before the change, as strings. `null` on creation. |
 | `after` | `object` | no | The fields after the change, as strings. |
 

@@ -1,7 +1,8 @@
 {
-  "source": "506fcdc99e44cd0324377741fa67b3f5ed2042b0",
+  "source": "ff2dcb599421b34dceacb366466f1e3757d1d4c9",
   "since": "2026-08-23",
   "history": [
+    {"sha":"ff2dcb599421","skills":"An organization manages its plan on Kipory's Billing page, buys any amount of credits, and can pay as it goes (456, 457) (#3907)"},
     {"sha":"506fcdc99e44","skills":"A project says what it is made of: its features on a map, each with its own page, every element tagged by code and placed in one (453) (#3908)"},
     {"sha":"4f059ae7ba6f"},
     {"sha":"a2b3a11e8ce4","skills":"The owed list says only what is left, a price per item says what an item is, and Apify is no longer a source provider (#3906)"},
@@ -1000,7 +1001,6 @@
     {"sha":"cff1677d4526"},
     {"sha":"d47db02f0bcd"},
     {"sha":"5a04037796cf"},
-    {"sha":"ccd1aa0fe122"},
-    {"sha":"9c038b9483b3"}
+    {"sha":"ccd1aa0fe122"}
   ]
 }
