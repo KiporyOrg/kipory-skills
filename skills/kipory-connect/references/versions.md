@@ -6,12 +6,12 @@ Every page under `references/api/`, `references/functions/` and `references/pack
 
 | Source | Version | Served live as |
 | --- | --- | --- |
-| packs | `894e0cf57e8c` | `version` on `GET /v1/capability-packs` |
-| functions | `cc0effe45802cead34909d477a8564ec8f4125b0e8c0cf24b28733457706e3f2` | `version` on `GET /v1/functions` |
-| api | `16108ea81072` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
-| codes | `ebb02e0956d4` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |
+| packs | `d03d4128a7dd` | `version` on `GET /v1/capability-packs` |
+| functions | `484e25edcb00731f548f52ea198243db7d12e4372c5c31c2c3832d7ee21e13ce` | `version` on `GET /v1/functions` |
+| api | `c7cb590b6214` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
+| codes | `64450e2a27f6` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |
 
-Function pages: 116 customer functions, key set `d483db525bf3`; platform-only, listed live and not documented: `description.brief`, `description.plan`, `description.write`, `term.threshold-gate`.
+Function pages: 116 customer functions, key set `d483db525bf3`; platform-only, listed live and not documented: `description.brief`, `description.plan`, `description.write`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`, `term.threshold-gate`.
 
 Kipory's seeded abilities: 59 rows, set `7d606a496e57`; their pages say `Origin: ability`.
 

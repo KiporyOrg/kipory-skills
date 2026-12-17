@@ -1,7 +1,9 @@
 {
-  "source": "a2b3a11e8ce4d4606c524ad88b9a640f9271b2a9",
+  "source": "506fcdc99e44cd0324377741fa67b3f5ed2042b0",
   "since": "2026-08-23",
   "history": [
+    {"sha":"506fcdc99e44","skills":"A project says what it is made of: its features on a map, each with its own page, every element tagged by code and placed in one (453) (#3908)"},
+    {"sha":"4f059ae7ba6f"},
     {"sha":"a2b3a11e8ce4","skills":"The owed list says only what is left, a price per item says what an item is, and Apify is no longer a source provider (#3906)"},
     {"sha":"31212faa6f50"},
     {"sha":"8a9260f52442"},
@@ -999,8 +1001,6 @@
     {"sha":"d47db02f0bcd"},
     {"sha":"5a04037796cf"},
     {"sha":"ccd1aa0fe122"},
-    {"sha":"9c038b9483b3"},
-    {"sha":"a4ba8b03f6b8"},
-    {"sha":"43c1b39be77f"}
+    {"sha":"9c038b9483b3"}
   ]
 }

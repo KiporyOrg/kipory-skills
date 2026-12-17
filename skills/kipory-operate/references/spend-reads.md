@@ -59,9 +59,9 @@ The reads count different things, so they disagree by design. Pick the one that 
 
 **The AI-call list.**
 
-- Its default view hides design-time origins (previews, tests, evals) and the platform's own calls describing your configuration (`origin: element-describer`, paid by the platform, 0 credits to you). Read `excludedOrigins`, or send `origins=all`.
+- Its default view hides design-time origins (previews, tests, evals) and the platform's own calls about your configuration: describing it (`origin: element-describer`) and placing its elements in features (`origin: element-placer`). The platform pays for both, 0 credits to you. Read `excludedOrigins`, or send `origins=all`.
 - Eval-run model calls are logged `origin: test`.
-- An `origins` list you send leaves the platform's calls out unless it names `element-describer`.
+- An `origins` list you send leaves the platform's calls out unless it names `element-describer` or `element-placer`.
 - It has no `total` and no page jump; walk its cursors.
 
 **`usage`.**

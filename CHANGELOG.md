@@ -2,6 +2,24 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261217.124143 — 2026-12-17
+
+Synced from the Kipory monorepo at `506fcdc99`.
+
+Routes added: `DELETE /v1/features/{id}`, `GET /v1/features/`, `GET /v1/projects/{nodeId}/explained`, `GET /v1/projects/{nodeId}/picture`, `POST /v1/features/`, `POST /v1/features/homes`.
+
+- changed: `skills/kipory-build/references/functions/README.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/api/projects.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/limits.md`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/session-start.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+- changed: `skills/kipory-operate/references/api/spend.md`
+- changed: `skills/kipory-operate/references/spend-reads.md`
+
 ## 1.20261217.92855 — 2026-12-17
 
 Synced from the Kipory monorepo at `a2b3a11e8`.

@@ -2,7 +2,7 @@
 
 # Projects
 
-A project is the container everything else scopes by. Creating one needs OWNER at the parent organisation node, and the `id` the create answers is the project's one id: `{nodeId}` in these paths, `?project=` on every list, `project` in every create body. The project's generated element descriptions are here too, and the reads of who uses what: the map, the references and the connections.
+A project is the container everything else scopes by. Creating one needs OWNER at the parent organisation node, and the `id` the create answers is the project's one id: `{nodeId}` in these paths, `?project=` on every list, `project` in every create body. The project's generated element descriptions are here too, its features and the home of each element, and the reads of who uses what: the map, the references, the connections, the picture and each feature explained.
 
 Fields are listed one level deep with the text the API itself carries; a response field that is a list of objects also lists the fields of each item. The full shape of every request and response is `GET /v1/openapi.json` on the deployment you are building on, and it wins if the two disagree.
 
@@ -13,6 +13,10 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `GET` | [`/v1/descriptions`](#get-v1-descriptions) |  |
 | `POST` | [`/v1/descriptions/describe`](#post-v1-descriptions-describe) |  |
 | `GET` | [`/v1/descriptions/history`](#get-v1-descriptions-history) |  |
+| `GET` | [`/v1/features`](#get-v1-features) |  |
+| `POST` | [`/v1/features`](#post-v1-features) |  |
+| `DELETE` | [`/v1/features/{id}`](#delete-v1-features-id) |  |
+| `POST` | [`/v1/features/homes`](#post-v1-features-homes) |  |
 | `GET` | [`/v1/metadata`](#get-v1-metadata) |  |
 | `POST` | [`/v1/metadata`](#post-v1-metadata) |  |
 | `DELETE` | [`/v1/metadata/{id}`](#delete-v1-metadata-id) |  |
@@ -22,11 +26,13 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `DELETE` | [`/v1/projects/{nodeId}`](#delete-v1-projects-nodeid) |  |
 | `PUT` | [`/v1/projects/{nodeId}/address`](#put-v1-projects-nodeid-address) |  |
 | `GET` | [`/v1/projects/{nodeId}/connections`](#get-v1-projects-nodeid-connections) |  |
+| `GET` | [`/v1/projects/{nodeId}/explained`](#get-v1-projects-nodeid-explained) |  |
 | `GET` | [`/v1/projects/{nodeId}/history`](#get-v1-projects-nodeid-history) |  |
 | `GET` | [`/v1/projects/{nodeId}/history/{structureVersion}`](#get-v1-projects-nodeid-history-structureversion) |  |
 | `GET` | [`/v1/projects/{nodeId}/mail`](#get-v1-projects-nodeid-mail) |  |
 | `PUT` | [`/v1/projects/{nodeId}/mail`](#put-v1-projects-nodeid-mail) |  |
 | `GET` | [`/v1/projects/{nodeId}/map`](#get-v1-projects-nodeid-map) |  |
+| `GET` | [`/v1/projects/{nodeId}/picture`](#get-v1-projects-nodeid-picture) |  |
 | `POST` | [`/v1/projects/{nodeId}/purge`](#post-v1-projects-nodeid-purge) |  |
 | `GET` | [`/v1/projects/{nodeId}/references`](#get-v1-projects-nodeid-references) |  |
 | `POST` | [`/v1/projects/{nodeId}/restore`](#post-v1-projects-nodeid-restore) |  |
@@ -56,15 +62,11 @@ Each item of `elements`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `kind` | `"project" \| "flow" \| "step" \| "table" \| "endpoint" \| "schedule" \| "trigger" \| "vocabulary" \| "event-type"` | yes | What kind of element. |
+| `kind` | `"project" \| "flow" \| "step" \| "table" \| "endpoint" \| "schedule" \| "trigger" \| "vocabulary" \| "event-type" \| "feature"` | yes | What kind of element. |
 | `elementId` | `string` | yes | The element's own id — for the project itself, the project's id (its node id). |
 | `elementRef` | `string` | yes | `<kind>:<elementId>` — the key to join on, and what `GET /v1/descriptions/history` takes as `element`. The project's own is `project:<project id>`. |
 | `summary` | `string` | yes | One line, for a list row. |
 | `description` | `string` | yes | One to three sentences on what the element does and why. |
-| `reads` | `string[]` | yes | What it takes in, in plain words. |
-| `writes` | `string[]` | yes | What it creates, changes, sends or announces. |
-| `external` | `string[]` | yes | Outside services and AI models it calls. |
-| `when` | `string \| null` | yes | What starts it, when the configuration says; null otherwise. |
 | `knobs` | `object[]` | yes | The settings that decide its behaviour, with current values. |
 | `questions` | `string[]` | yes | What a reader would want to know that the configuration cannot tell — an audit list. |
 | `confidence` | `"high" \| "medium" \| "low"` | yes | How sure the description is, given what the platform knew. |
@@ -116,24 +118,225 @@ Each item of `versions`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `kind` | `"project" \| "flow" \| "step" \| "table" \| "endpoint" \| "schedule" \| "trigger" \| "vocabulary" \| "event-type"` | yes | What kind of element. |
+| `kind` | `"project" \| "flow" \| "step" \| "table" \| "endpoint" \| "schedule" \| "trigger" \| "vocabulary" \| "event-type" \| "feature"` | yes | What kind of element. |
 | `elementId` | `string` | yes | The element's own id — for the project itself, the project's id (its node id). |
 | `elementRef` | `string` | yes | `<kind>:<elementId>` — the key to join on, and what `GET /v1/descriptions/history` takes as `element`. The project's own is `project:<project id>`. |
 | `summary` | `string` | yes | One line, for a list row. |
 | `description` | `string` | yes | One to three sentences on what the element does and why. |
-| `reads` | `string[]` | yes | What it takes in, in plain words. |
-| `writes` | `string[]` | yes | What it creates, changes, sends or announces. |
-| `external` | `string[]` | yes | Outside services and AI models it calls. |
-| `when` | `string \| null` | yes | What starts it, when the configuration says; null otherwise. |
 | `knobs` | `object[]` | yes | The settings that decide its behaviour, with current values. |
 | `questions` | `string[]` | yes | What a reader would want to know that the configuration cannot tell — an audit list. |
 | `confidence` | `"high" \| "medium" \| "low"` | yes | How sure the description is, given what the platform knew. |
 | `derivedAtVersion` | `string` | yes | The structure version the description was written at. |
 | `describedAt` | `string` | yes | When it was written (ISO 8601). |
 
+### `GET /v1/features`
+
+Read a project's features (`?project=<nodeId>`): the parts of the product its builder named, in order, each with the `version` a later change takes, plus the `limits` a write is held to. Answered whole, not paged. Send `If-None-Match` with the last `ETag` to get 304 when nothing changed. This lists the features only: to see which element lives in which, with each element's tags and description, read `GET /v1/projects/{nodeId}/picture`. Features are not configuration: no flow reads them, and Kipory makes none.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project whose features to read. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `features` | `object[]` | yes | Every feature of the project, in order, not paged. |
+| `limits` | `object` | yes | The limits a write is held to. |
+
+Each item of `features`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | Feature id: the address for a delete. |
+| `key` | `string` | yes | The feature's key, unique in the project: how a write names it. |
+| `name` | `string` | yes | Its name, as people read it. |
+| `line` | `string` | yes | One line about what it is for. |
+| `icon` | `"activity" \| "bell" \| "book-open" \| "bot" \| "briefcase" \| "calendar" \| "camera" \| "chart-column" \| "clock" \| "cloud" \| "credit-card" \| "file-text" \| "flag" \| "folder" \| "gift" \| "globe" \| "graduation-cap" \| "heart" \| "house" \| "image" \| "inbox" \| "languages" \| "layout-dashboard" \| "link" \| "lock" \| "mail" \| "map-pin" \| "megaphone" \| "message-square" \| "music" \| "newspaper" \| "package" \| "receipt" \| "rss" \| "scale" \| "scan-search" \| "search" \| "shield" \| "shopping-cart" \| "sparkles" \| "star" \| "store" \| "tag" \| "target" \| "trophy" \| "truck" \| "user" \| "user-search" \| "users" \| "video" \| "waypoints" \| "wheat" \| "wrench" \| "zap" \| null` | yes | The icon it wears, by name; null when none was chosen, and it wears the default feature icon. |
+| `position` | `integer` | yes | Its place in every list, lowest first. |
+| `madeBy` | `"person" \| "agent" \| "import"` | yes | Who made it: a signed-in person, an API key (an agent), or an import of a map made elsewhere. |
+| `lookedAt` | `string \| null` | yes | When a person last made, kept or changed it; null when no person has looked since it was made or last changed by a key. |
+| `version` | `integer` | yes | Optimistic-lock version; pass it back to change the feature. |
+| `updatedAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+
+### `POST /v1/features`
+
+Make one feature, or change one — an upsert by `(project, key)`. Leave `version` out to make it; to change its name, line, icon or place send the `version` you read (a stale or missing one is 409 `VERSION_CONFLICT`, whose `details.current` is the feature as stored). A feature is a part of the product a person can name, with one line saying what belongs in it; Kipory reads that line when it places a new element. Not a configuration change: it moves no structure version. With `validateOnly: true` it answers whether the write would be refused, writing nothing. To make features and place elements in them in one call, use `POST /v1/features/homes`; to remove one, `DELETE /v1/features/{id}`.
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the owning project. |
+| `key` | `string` | yes | The feature's key: a lowercase letter, then lowercase letters, digits or `-`, 40 characters at most. A key the project does not have makes a feature; one it has changes that feature. |
+| `name` | `string` | yes | Its name: one line, 1 to 60 characters. |
+| `line` | `string` | yes | One line about what it is for, 1 to 200 characters. Kipory reads it when it places a new element, so say what belongs here. |
+| `icon` | `"activity" \| "bell" \| "book-open" \| "bot" \| "briefcase" \| "calendar" \| "camera" \| "chart-column" \| "clock" \| "cloud" \| "credit-card" \| "file-text" \| "flag" \| "folder" \| "gift" \| "globe" \| "graduation-cap" \| "heart" \| "house" \| "image" \| "inbox" \| "languages" \| "layout-dashboard" \| "link" \| "lock" \| "mail" \| "map-pin" \| "megaphone" \| "message-square" \| "music" \| "newspaper" \| "package" \| "receipt" \| "rss" \| "scale" \| "scan-search" \| "search" \| "shield" \| "shopping-cart" \| "sparkles" \| "star" \| "store" \| "tag" \| "target" \| "trophy" \| "truck" \| "user" \| "user-search" \| "users" \| "video" \| "waypoints" \| "wheat" \| "wrench" \| "zap" \| null` | no | The icon it wears, one of: activity, bell, book-open, bot, briefcase, calendar, camera, chart-column, clock, cloud, credit-card, file-text, flag, folder, gift, globe, graduation-cap, heart, house, image, inbox, languages, layout-dashboard, link, lock, mail, map-pin, megaphone, message-square, music, newspaper, package, receipt, rss, scale, scan-search, search, shield, shopping-cart, sparkles, star, store, tag, target, trophy, truck, user, user-search, users, video, waypoints, wheat, wrench, zap. Left out, a new feature has none and a changed one keeps its own; null removes it. |
+| `position` | `integer` | no | Its place in every list, 0 to 1,000,000, lowest first. Left out, a new feature goes last and a changed one stays where it is. |
+| `version` | `integer` | no | The version you last read. Required when the key already exists: a stale value is refused with 409 `VERSION_CONFLICT`, whose `details.current` is the feature as stored. Leave it out to make the feature. |
+| `validateOnly` | `boolean` | no | Check this write against the feature as stored and answer what would happen, writing nothing. 200 with a verdict — see the validate response. ⚠️ THAT IS A VERDICT ABOUT THE BODY, NOT ABOUT EVERY FAILURE: a 4xx still answers 4xx. A refusal the platform makes ABOUT YOUR DRAFT rides the 200; a request it could not look at — an id that addresses nothing, a role it will not serve, a `version` the feature has moved past — answers the status it always did. Default false. |
+
+**Response `200`**
+
+One of 2 shapes:
+
+Shape 1, with `feature`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `feature` | `object` | yes | The feature as stored. |
+
+Shape 2, with `ok`, `diagnostics`, `complete`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `ok` | `boolean` | yes | Whether this body would be accepted. False exactly when some finding below has `severity: "error"`. ⚠️ TRUE IS NOT A GUARANTEE OF A SUCCESSFUL WRITE: a uniqueness rule can still refuse it when another write lands first. Read it as a snapshot, and read `complete` beside it. |
+| `diagnostics` | `object[]` | yes | Every finding, errors and warnings together, worst first. An empty list with `ok: true` means every rule that could be evaluated passed. |
+| `complete` | `boolean` | yes | Whether every rule ran. False means checking stopped early because an earlier finding made the later rules unanswerable — fix what is listed and validate again, because more may appear. ⚠️ A SHORTER LIST IS NOT A HEALTHIER DRAFT. |
+
+Each item of `diagnostics`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `code` | `string` | yes | Stable identifier for the rule that produced this finding. Branch on it rather than on the message. Treat an unrecognised code as a generic finding of its stated severity, not as an error. |
+| `severity` | `"error" \| "warning" \| "info"` | yes | `error` means this body will not save as it stands; `warning` is advisory and blocks nothing (`fails` says when it is certain to fail at run); `info` is a note that blocks nothing and says nothing is wrong: how the platform will run what was written, something it left alone or could not check, or a shorter way to write it. GATE ON THIS, never on `code`. |
+| `fails` | `"stated" \| "state" \| "held"` | no | Present only on a `warning` that is certain: what it reports fails, is refused or does nothing when it runs. It still blocks nothing here. Its value says where the cause lives: `stated` — in the document or the step itself, so a project-document plan that introduces it is refused; `state` — in the project's setup outside the document (a secret, a sender address, a sign-in app), which never refuses a plan; `held` — a value saved before the check existed. |
+| `stored` | `true` | no | Present when the finding is on a step saved before and left unchanged by this write. A rule that would refuse a new or edited step reports it on such a step as a `warning`, under the same `code`, so an old step keeps saving; edit the step and the rule applies in full. |
+| `accepted` | `object` | no | Present when the step's `accept` names this finding's code: a warning the author looked at and accepted, answered as a note (`severity: info`). Remove the entry from the step's `accept` to see it as a warning again. |
+| `message` | `string` | yes | What is wrong, in one line, safe to show a person. Wording may change — do not parse it. |
+| `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
+| `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
+
+### `DELETE /v1/features/{id}`
+
+Remove one feature, by the `id` `GET /v1/features` lists. Needs ADMIN on the project, as every delete does. A feature that is the home of elements is refused with 409 `FEATURE_HAS_MEMBERS` unless you say where they go: `?moveTo=<feature id>` moves them into another feature, `?release=true` leaves them with no home; Kipory places them again in its next pass when placing is on and the project has another feature. What is said of the feature itself goes for good: every related link that names it, the description Kipory wrote about it with its history, and its name, line and icon. The elements themselves are not touched. Takes no `version`. With `?validateOnly=true` it answers the verdict, removing nothing. To change a feature instead, `POST /v1/features` with its `version`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The feature's id, as returned when it was created or listed. |
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `moveTo` | `string` | no | The id of the feature its home members move to. Not with `release`. |
+| `release` | `"true" \| "false"` | no | `true`: its home members are left with no home. Kipory places them again in its next pass, when placing is on and the project has another feature. Not with `moveTo`. |
+| `validateOnly` | `"true" \| "false"` | no | Check this removal and answer what would happen, writing nothing. 200 with a verdict — see the validate response. ⚠️ THAT IS A VERDICT ABOUT THE DELETE, NOT ABOUT EVERY FAILURE: a 4xx still answers 4xx. A refusal the platform makes ABOUT THIS DELETE rides the 200; a request it could not look at — an id that addresses nothing, a role it will not serve — answers the status it always did. Default false. |
+
+**Response `200`**
+
+One of 2 shapes:
+
+Shape 1, with `deleted`, `id`, `moved`, `released`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `deleted` | `true` | yes | Always `true` — the route answers 200 only on success. |
+| `id` | `string` | yes | Id of the row that was removed. |
+| `moved` | `integer` | yes | How many home members moved to the `moveTo` feature. |
+| `released` | `integer` | yes | How many home members were left with no home. |
+
+Shape 2, with `ok`, `diagnostics`, `complete`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `ok` | `boolean` | yes | Whether this body would be accepted. False exactly when some finding below has `severity: "error"`. ⚠️ TRUE IS NOT A GUARANTEE OF A SUCCESSFUL WRITE: a uniqueness rule can still refuse it when another write lands first. Read it as a snapshot, and read `complete` beside it. |
+| `diagnostics` | `object[]` | yes | Every finding, errors and warnings together, worst first. An empty list with `ok: true` means every rule that could be evaluated passed. |
+| `complete` | `boolean` | yes | Whether every rule ran. False means checking stopped early because an earlier finding made the later rules unanswerable — fix what is listed and validate again, because more may appear. ⚠️ A SHORTER LIST IS NOT A HEALTHIER DRAFT. |
+
+Each item of `diagnostics`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `code` | `string` | yes | Stable identifier for the rule that produced this finding. Branch on it rather than on the message. Treat an unrecognised code as a generic finding of its stated severity, not as an error. |
+| `severity` | `"error" \| "warning" \| "info"` | yes | `error` means this body will not save as it stands; `warning` is advisory and blocks nothing (`fails` says when it is certain to fail at run); `info` is a note that blocks nothing and says nothing is wrong: how the platform will run what was written, something it left alone or could not check, or a shorter way to write it. GATE ON THIS, never on `code`. |
+| `fails` | `"stated" \| "state" \| "held"` | no | Present only on a `warning` that is certain: what it reports fails, is refused or does nothing when it runs. It still blocks nothing here. Its value says where the cause lives: `stated` — in the document or the step itself, so a project-document plan that introduces it is refused; `state` — in the project's setup outside the document (a secret, a sender address, a sign-in app), which never refuses a plan; `held` — a value saved before the check existed. |
+| `stored` | `true` | no | Present when the finding is on a step saved before and left unchanged by this write. A rule that would refuse a new or edited step reports it on such a step as a `warning`, under the same `code`, so an old step keeps saving; edit the step and the rule applies in full. |
+| `accepted` | `object` | no | Present when the step's `accept` names this finding's code: a warning the author looked at and accepted, answered as a note (`severity: info`). Remove the entry from the step's `accept` to see it as a warning again. |
+| `message` | `string` | yes | What is wrong, in one line, safe to show a person. Wording may change — do not parse it. |
+| `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
+| `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
+
+### `POST /v1/features/homes`
+
+State where elements live, many in one call, all or nothing. `set` gives an element its home (the one feature it is there for) or, with `role: also`, a feature it also serves; `clear` removes one; `features` makes new features first, so a change that adds a new capability names its feature and places its elements in one call. Name an element by its reference (`flow:<id>`) or by `{kind, key}` as the project document names it. Only a flow, a table, a vocabulary and an event type take a home: an endpoint, a schedule and a trigger live where the flow they run lives, a step with its flow, and a home stated for one is 422 `HOME_FOLLOWS`, whose `details.follows` names the flow to place instead. A second home replaces the first. Who set each is recorded from the caller: a signed-in person, or an API key as an agent; `import: true` records a map copied from elsewhere. Not a configuration change. With `validateOnly: true` it answers whether the write would be refused, writing nothing. Read the result in `GET /v1/projects/{nodeId}/picture`; change one feature's name, line or icon with `POST /v1/features`.
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the owning project. |
+| `features` | `object[]` | no | Features to make in this call, so that `set` can place elements in them at once. One whose key the project already has, with the same name, line and icon, is left as it is; with another it is refused: change a feature with `POST /v1/features`. |
+| `set` | `object[]` | no | The homes and related features to state. |
+| `clear` | `object[]` | no | The homes and related features to remove. |
+| `import` | `boolean` | no | True when this write copies a map made elsewhere: what it makes and sets is recorded as an import, not as the caller's own judgment. |
+| `validateOnly` | `boolean` | no | Check this write against the features and homes as stored and answer what would happen, writing nothing. 200 with a verdict — see the validate response. ⚠️ THAT IS A VERDICT ABOUT THE BODY, NOT ABOUT EVERY FAILURE: a 4xx still answers 4xx. A refusal the platform makes ABOUT YOUR DRAFT rides the 200; a request it could not look at — an id that addresses nothing, a role it will not serve, an element the project does not have — answers the status it always did. Default false. |
+
+**Response `200`**
+
+One of 2 shapes:
+
+Shape 1, with `features`, `set`, `cleared`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `features` | `object[]` | yes | The features this call made. |
+| `set` | `object[]` | yes | Each home and related feature as stored. |
+| `cleared` | `integer` | yes | How many homes and related features this call removed. |
+
+Each item of `features`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | Feature id: the address for a delete. |
+| `key` | `string` | yes | The feature's key, unique in the project: how a write names it. |
+| `name` | `string` | yes | Its name, as people read it. |
+| `line` | `string` | yes | One line about what it is for. |
+| `icon` | `"activity" \| "bell" \| "book-open" \| "bot" \| "briefcase" \| "calendar" \| "camera" \| "chart-column" \| "clock" \| "cloud" \| "credit-card" \| "file-text" \| "flag" \| "folder" \| "gift" \| "globe" \| "graduation-cap" \| "heart" \| "house" \| "image" \| "inbox" \| "languages" \| "layout-dashboard" \| "link" \| "lock" \| "mail" \| "map-pin" \| "megaphone" \| "message-square" \| "music" \| "newspaper" \| "package" \| "receipt" \| "rss" \| "scale" \| "scan-search" \| "search" \| "shield" \| "shopping-cart" \| "sparkles" \| "star" \| "store" \| "tag" \| "target" \| "trophy" \| "truck" \| "user" \| "user-search" \| "users" \| "video" \| "waypoints" \| "wheat" \| "wrench" \| "zap" \| null` | yes | The icon it wears, by name; null when none was chosen, and it wears the default feature icon. |
+| `position` | `integer` | yes | Its place in every list, lowest first. |
+| `madeBy` | `"person" \| "agent" \| "import"` | yes | Who made it: a signed-in person, an API key (an agent), or an import of a map made elsewhere. |
+| `lookedAt` | `string \| null` | yes | When a person last made, kept or changed it; null when no person has looked since it was made or last changed by a key. |
+| `version` | `integer` | yes | Optimistic-lock version; pass it back to change the feature. |
+| `updatedAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+
+Each item of `set`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `element` | `string` | yes | The element, as `<kind>:<id>`: the reference `GET /v1/projects/{nodeId}/picture` answers as `ref`. |
+| `feature` | `string` | yes | The feature's key. |
+| `role` | `"home" \| "also"` | yes | `home`: the one feature the element is there for. `also`: a feature it also serves, added by hand. |
+| `setBy` | `"agent" \| "ai" \| "person" \| "import"` | yes | Who set it: a signed-in person, an API key (an agent), an import, or `ai` when Kipory placed it. |
+| `lookedAt` | `string \| null` | yes | When a person last set or kept it; null when no person has looked since. |
+
+Shape 2, with `ok`, `diagnostics`, `complete`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `ok` | `boolean` | yes | Whether this body would be accepted. False exactly when some finding below has `severity: "error"`. ⚠️ TRUE IS NOT A GUARANTEE OF A SUCCESSFUL WRITE: a uniqueness rule can still refuse it when another write lands first. Read it as a snapshot, and read `complete` beside it. |
+| `diagnostics` | `object[]` | yes | Every finding, errors and warnings together, worst first. An empty list with `ok: true` means every rule that could be evaluated passed. |
+| `complete` | `boolean` | yes | Whether every rule ran. False means checking stopped early because an earlier finding made the later rules unanswerable — fix what is listed and validate again, because more may appear. ⚠️ A SHORTER LIST IS NOT A HEALTHIER DRAFT. |
+
+Each item of `diagnostics`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `code` | `string` | yes | Stable identifier for the rule that produced this finding. Branch on it rather than on the message. Treat an unrecognised code as a generic finding of its stated severity, not as an error. |
+| `severity` | `"error" \| "warning" \| "info"` | yes | `error` means this body will not save as it stands; `warning` is advisory and blocks nothing (`fails` says when it is certain to fail at run); `info` is a note that blocks nothing and says nothing is wrong: how the platform will run what was written, something it left alone or could not check, or a shorter way to write it. GATE ON THIS, never on `code`. |
+| `fails` | `"stated" \| "state" \| "held"` | no | Present only on a `warning` that is certain: what it reports fails, is refused or does nothing when it runs. It still blocks nothing here. Its value says where the cause lives: `stated` — in the document or the step itself, so a project-document plan that introduces it is refused; `state` — in the project's setup outside the document (a secret, a sender address, a sign-in app), which never refuses a plan; `held` — a value saved before the check existed. |
+| `stored` | `true` | no | Present when the finding is on a step saved before and left unchanged by this write. A rule that would refuse a new or edited step reports it on such a step as a `warning`, under the same `code`, so an old step keeps saving; edit the step and the rule applies in full. |
+| `accepted` | `object` | no | Present when the step's `accept` names this finding's code: a warning the author looked at and accepted, answered as a note (`severity: info`). Remove the entry from the step's `accept` to see it as a warning again. |
+| `message` | `string` | yes | What is wrong, in one line, safe to show a person. Wording may change — do not parse it. |
+| `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
+| `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
+
 ### `GET /v1/metadata`
 
-Read a project's element metadata (`?project=<nodeId>`): the free key-values set on its elements — the project, flows, steps, tables, endpoints, schedules, triggers, vocabularies and event types — each with the `version` a later write takes, plus the `limits` a write is held to. Pass `element=<kind>:<id>` for one element's keys, or `flowId=<id>` for the keys of one flow and of every step of it. Answered whole, not paged. Send `If-None-Match` with the last `ETag` to get 304 when nothing changed. Metadata is not configuration and nothing a flow reads: for tunables a flow reads, use `/v1/project-config`. Elements are named as `GET /v1/descriptions` names them (`elementRef`), which is also where the platform's generated description of each element is.
+Read a project's element metadata (`?project=<nodeId>`): the free key-values set on its elements — the project, flows, steps, tables, endpoints, schedules, triggers, vocabularies, event types and features — each with the `version` a later write takes, plus the `limits` a write is held to. Pass `element=<kind>:<id>` for one element's keys, or `flowId=<id>` for the keys of one flow and of every step of it. Answered whole, not paged. Send `If-None-Match` with the last `ETag` to get 304 when nothing changed. Metadata is not configuration and nothing a flow reads: for tunables a flow reads, use `/v1/project-config`. Elements are named as `GET /v1/descriptions` names them (`elementRef`), which is also where the platform's generated description of each element is.
 
 **Query**
 
@@ -462,8 +665,8 @@ Each item of `relations`:
 | `verb` | `"runs" \| "processes" \| "resolves" \| "invokes" \| "evaluates" \| "scores" \| "creates" \| "reads" \| "updates" \| "deletes" \| "appends" \| "queues" \| "strips" \| "links" \| "unlinks" \| "searches" \| "counts" \| "aggregates" \| "writes" \| "tags" \| "extracts" \| "matches" \| "groups" \| "filters" \| "uses" \| "declares" \| "nests" \| "emits" \| "listens" \| "streams" \| "contains"` | yes | What the relation says `from` does to `to`. |
 | `via` | `string \| null` | yes | The reference of the step that carries the relation, when `from` is a flow and a step of it is what acts — an invoke, for one. |
 | `through` | `string \| null` | yes | Set when the relation is reached through a sub-flow: the reference of the flow invoked on the way. The relation belongs to that sub-flow, not to the flow that invokes it. |
-| `switchedOff` | `boolean` | yes | True when the step, schedule, trigger or evaluation suite behind the relation is switched off. |
-| `detail` | `string \| null` | yes | A short fact the verb needs, when it has one: a schedule's cron and time zone, an endpoint's mode (sync, queued, streamed), an evaluation suite's name — or, on a relation to something that no longer exists, the name the configuration still uses for it. |
+| `switchedOff` | `boolean` | yes | True when the step, schedule, trigger or evaluation suite behind the relation is switched off; a step in a switched-off block is off too. |
+| `detail` | `string \| null` | yes | A short fact the verb needs, when it has one: a schedule's cron and time zone, an endpoint's mode (sync, queued, streamed), an evaluation suite's name, `process: later` on a create that leaves the new records unprocessed for now — or, on a relation to something that no longer exists, the name the configuration still uses for it. |
 | `unresolved` | `"missing-element" \| "type-not-stated" \| null` | yes | Why `to` is null: `missing-element` — the configuration names something that no longer exists; `type-not-stated` — the step acts on record ids whose type the configuration does not state. Null when resolved. |
 | `feeds` | `object[] \| null` | yes | On a resolved relation that starts a flow: what the starter puts into each input the flow declares, in its order, then any input it names that the flow does not declare. Null on every other relation. |
 
@@ -477,6 +680,38 @@ Each item of `calls`:
 | `model` | `string \| null` | yes | Model calls: the model the step pins or configures, when it names one. |
 | `vendor` | `string \| null` | yes | Service calls: the vendor the step reaches. |
 | `switchedOff` | `boolean` | yes | True when the step that makes the call is switched off, so the call does not happen. |
+
+### `GET /v1/projects/{nodeId}/explained`
+
+Every feature of the project, explained from its configuration: the tables its work is most about (`things`, the most-touched first, five at most; a table may live in another feature), where that work comes from (`ins`: an event, a schedule, a call to an endpoint or a tool, another feature's event, or a flow of another feature that asks for it, each with the triggers, schedules, endpoints, tools or flows behind it), what moves the work from one table to the next (`moves`, each with the flows on the way), how many of its starts ask a model (`aiLanes`), which features it hands its work to through an event (`nexts`), and the starts that reach none of its drawn tables and hand to no feature (`also`). Each start of a feature is followed through the flows it runs, calls and queues; a flow that lives in another feature ends the path there, and that feature is named in `asks`. A switched-off step is left out; a start that is switched off or paused is shown and marked. Every label is the configuration's own name; Kipory's own words for the feature and its parts, once written, are in `words`. Revalidate with `If-None-Match`: an unchanged answer is 304. For where each element lives, read `GET /v1/projects/{nodeId}/picture`; for every relation, `GET /v1/projects/{nodeId}/connections`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `nodeId` | `string` | yes | Node id of the project. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `features` | `object[]` | yes | Every feature of the project, in list order. |
+
+Each item of `features`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `featureId` | `string` | yes | The feature's id. |
+| `ins` | `object[]` | yes | Where its work comes from: one entry for each kind of source, the feature it comes from and the first drawn table it reaches; for `asked`, one for each asking feature. |
+| `things` | `object[]` | yes | The tables its work is most about, the most-touched first; five at most. A table may live in another feature: `featureId` says where. |
+| `moreWritten` | `integer` | yes | How many tables its work writes that are not in `things`. |
+| `moreRead` | `integer` | yes | How many tables its work reads and never writes that are not in `things`. |
+| `aiLanes` | `integer` | yes | How many of its starts reach a model call, each counted once, the ones in `also` included. |
+| `nexts` | `object[]` | yes | The features it hands work to, by the events they listen to. |
+| `moves` | `object[]` | yes | What moves the work from one part of the picture to the next. |
+| `also` | `object[]` | yes | Starts that reach none of `things` and hand to no feature, by where they come from. They may still ask a model, send mail or read a table counted in `moreRead`. |
+| `asks` | `string[]` | yes | The features its work asks: the ones whose flows it calls, or queues a record for, by id. The path stops there. |
+| `words` | `object \| null` | yes | The picture in Kipory's words; null until Kipory has written them for this feature, and while the feature has no `things` and no `ins`. |
 
 ### `GET /v1/projects/{nodeId}/history`
 
@@ -712,6 +947,70 @@ Each item of `flows`:
 | `serves` | `string[]` | no | The endpoints that answer with it. |
 | `unresolved` | `string[]` | no | Steps whose uses cannot be stated — their function is unknown, or they act on ids of no stated table. |
 
+### `GET /v1/projects/{nodeId}/picture`
+
+Every element of the project — flows, steps, tables, endpoints, schedules, triggers, vocabularies, event types, and each evaluation suite and relation by its key — each with its one-line summary (an evaluation suite and a relation have none) and its tags: what kind of thing it is, what starts it, which tables it touches and how, what it acts through, which common concerns it takes part in (calls a model, spends money, public access and so on) and what the builder already called it. The tags are read from the configuration when asked, so they are never out of date; a summary may be minutes behind, and `makers` says so. Also the project's `features` (the parts of the product a person or an agent named) and, on each element, its `home`: the feature it lives in, stored for a flow, a table, a vocabulary and an event type, and following the flow it runs for an endpoint, a schedule and a trigger (an evaluation suite follows the flow it evaluates, a relation its table); `related` lists the other features it is linked to. `signs` counts what waits for a home. Narrow the elements with `kind`, `tag`, `feature`, `setBy` or `looked`. Revalidate with `If-None-Match`: an unchanged answer is 304. To make a feature or say where an element lives, `POST /v1/features/homes`; for the full generated descriptions read `GET /v1/descriptions`; for every relation between two elements, `GET /v1/projects/{nodeId}/connections`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `nodeId` | `string` | yes | Node id of the project. |
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `kind` | `"flow" \| "step" \| "table" \| "endpoint" \| "schedule" \| "trigger" \| "vocabulary" \| "event-type" \| "eval-suite" \| "relation"` | no | Only elements of this kind. |
+| `tag` | `string` | no | Only elements carrying this tag themselves, as `<category>:<value>`: `kind:logic`, `start:schedule`, `data:<table key>`, `data:<how>` or `data:<how>:<table key>` (`data:writes:order`; how is `defines`, `processes`, `writes` or `reads`, and `data:writes` alone also finds records changed in a table not stated), `uses:<group, family or outside name>`, `standard:spends-money`, `names:<word>`. |
+| `feature` | `string` | no | Only elements that live in this feature, by its key: those whose home is stored there and those that follow one that is. `none`: only elements with no home. |
+| `setBy` | `"agent" \| "ai" \| "person" \| "import"` | no | Only elements whose stored home was set by this maker: `ai` lists what Kipory placed. |
+| `looked` | `"true" \| "false"` | no | Only elements with a stored home a person has (`true`) or has not (`false`) looked at since it was set. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `features` | `object[]` | yes | The project's features, in order, each with how many elements live in it. Not narrowed by a filter. Empty until a person or an agent makes one: Kipory makes none. |
+| `elements` | `object[]` | yes | Every flow, step, table, endpoint, schedule, trigger, vocabulary and event type of the project, then each evaluation suite and relation by its key, where the flow or table it belongs to lives. Answered whole: the list is bounded by the project's own size. |
+| `makers` | `object` | yes | The state of what keeps the picture current. |
+| `signs` | `object` | yes | Counts worth a look, made by code: nothing here is a judgment and nothing changes because of it. Not narrowed by a filter. |
+| `limits` | `object` | yes | The limits a write to features and homes is held to. |
+
+Each item of `features`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | Feature id: the address for a delete. |
+| `key` | `string` | yes | The feature's key, unique in the project: how a write names it. |
+| `name` | `string` | yes | Its name, as people read it. |
+| `line` | `string` | yes | One line about what it is for. |
+| `icon` | `"activity" \| "bell" \| "book-open" \| "bot" \| "briefcase" \| "calendar" \| "camera" \| "chart-column" \| "clock" \| "cloud" \| "credit-card" \| "file-text" \| "flag" \| "folder" \| "gift" \| "globe" \| "graduation-cap" \| "heart" \| "house" \| "image" \| "inbox" \| "languages" \| "layout-dashboard" \| "link" \| "lock" \| "mail" \| "map-pin" \| "megaphone" \| "message-square" \| "music" \| "newspaper" \| "package" \| "receipt" \| "rss" \| "scale" \| "scan-search" \| "search" \| "shield" \| "shopping-cart" \| "sparkles" \| "star" \| "store" \| "tag" \| "target" \| "trophy" \| "truck" \| "user" \| "user-search" \| "users" \| "video" \| "waypoints" \| "wheat" \| "wrench" \| "zap" \| null` | yes | The icon it wears, by name; null when none was chosen, and it wears the default feature icon. |
+| `position` | `integer` | yes | Its place in every list, lowest first. |
+| `madeBy` | `"person" \| "agent" \| "import"` | yes | Who made it: a signed-in person, an API key (an agent), or an import of a map made elsewhere. |
+| `lookedAt` | `string \| null` | yes | When a person last made, kept or changed it; null when no person has looked since it was made or last changed by a key. |
+| `version` | `integer` | yes | Optimistic-lock version; pass it back to change the feature. |
+| `updatedAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+| `summary` | `string \| null` | yes | One line on what the feature is for, written by Kipory from what lives in it; null until it is described, and for a feature that holds nothing. It may be minutes behind. |
+| `description` | `string \| null` | yes | One to three sentences on what the feature does, written by Kipory from what lives in it; null with `summary`. |
+| `counts` | `object` | yes | How many elements of each kind that can have a home live here. What follows them (endpoints, schedules, triggers, steps) is not counted. |
+| `notLookedAt` | `integer` | yes | How many of its homes Kipory placed and no person has looked at since. |
+
+Each item of `elements`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `ref` | `string` | yes | `<kind>:<id>` — the element's reference, spelled as the descriptions and connections reads spell it, so the three join on it. An evaluation suite is `evalSuite:<id>` and a relation `relation:<key>`. |
+| `kind` | `"flow" \| "step" \| "table" \| "endpoint" \| "schedule" \| "trigger" \| "vocabulary" \| "event-type" \| "eval-suite" \| "relation"` | yes | What kind of element. |
+| `key` | `string` | yes | The element's key in the project: a step's own key, an event type's `category/key`. |
+| `label` | `string` | yes | The element's display text. |
+| `flowRef` | `string \| null` | yes | Steps only: the reference of the flow the step is part of. |
+| `flowKey` | `string \| null` | yes | Steps only: the key of the flow the step is part of. |
+| `summary` | `string \| null` | yes | The one-line generated summary; null while the element has no description yet, and always for an evaluation suite and a relation, which are not described. |
+| `tags` | `object` | yes | What the element is and does, read from the configuration at this moment. |
+| `home` | `object` | yes | The feature the element lives in, and how it got there. |
+| `related` | `object[]` | yes | The other features it is linked to: found from its connections to elements that live elsewhere, or added by hand. Never its own home. |
+
 ### `POST /v1/projects/{nodeId}/purge`
 
 Destroy a retired project now instead of waiting for its `purgeAfter`. Send the slug and `confirmForce: true`. Retire first with `DELETE /v1/projects/{nodeId}`; undo a retire with `POST …/restore`.
@@ -855,7 +1154,9 @@ The project's spend ceilings — per end user, design-time, and the public spend
 | `memberWallets` | `object \| null` | yes | Whether each member holds their own wallet in the project, and the grants made to it (`project.credits.memberWallets`). On: a signed-in member's usage is paid from their wallet and refused when it is empty, and `userLimit` is not applied to them. Null: off, every member's usage is paid from the wallet the project is paid from. |
 | `testUserLimit` | `integer \| null` | yes | How many test users the project may hold, 1–100. Null means the default, 20. Making one past it is refused 422 `TEST_USER_LIMIT`; a lower number deletes nobody and refuses new ones until fewer remain. |
 | `testUsersInStarts` | `boolean` | yes | Whether a `flow.start-per-person` over the whole project (`people.kind: "project"`) also starts a run for each of the project's test users, paid by the project as every started run is. Off (the default): it starts real people only and says how many test users it left out. Turn it on while you test with test users, and off (or delete them) before real people use the project. |
-| `describerEnabled` | `boolean` | yes | Whether the platform keeps this project's element descriptions current (`GET /v1/descriptions`). Off keeps what exists and adds nothing. The platform pays for descriptions. Defaults on. |
+| `describerEnabled` | `boolean` | yes | Whether the platform keeps this project's element descriptions current (`GET /v1/descriptions`). Off keeps what exists and adds nothing: new elements are not placed in features, and no words are written for a feature's picture. The platform pays for descriptions. Defaults on. |
+| `placingEnabled` | `boolean` | yes | Whether the platform puts each flow, table, vocabulary and event type nobody placed into the feature it fits best (`GET /v1/features`). Off, what nobody placed stays under no feature; homes that exist are kept. Placing also waits while `describerEnabled` is off. The platform pays for placing. Defaults on. |
+| `placingPlatformEnabled` | `boolean` | yes | The platform's own switch for placing. Off, nothing is placed in any project, whatever `placingEnabled` says. Read-only here. |
 | `designSpend` | `object \| null` | yes | What design-time work has already cost in the current `designLimit.per` window — the figure `designLimit` is enforced against, measured whether or not a limit is set. Null when the measurement could not be read this time; the settings themselves are still current. |
 | `publicSpend` | `object \| null` | yes | What calls to the project's public endpoints have cost since 00:00 UTC today — the figure `publicEndpointsLimit` is enforced against, measured whether or not a cap is set. Null when the measurement could not be read this time; the settings themselves are still current. |
 | `sources` | `object` | yes | For each `project.credits` setting, whether this project set it (`set-here`) or the platform default stands (`platform-default`: no limit, wallets off, no grant). |
@@ -881,6 +1182,7 @@ Change the project's credits settings as `project.credits` names them (`userLimi
 | `designLimitWarnPercent` | `integer \| null` | no | Absent leaves it unchanged; null turns the warning off. Whole percent of `designLimit`, 1–100. |
 | `memberWallets` | `object \| null` | no | Absent leaves it unchanged. Stated, the wallets are on and the grants are whole: a grant left out is none. Null turns them off: every member wallet's balance returns to the wallet the project is paid from and the wallets close; the grants are kept for when they are turned on again. |
 | `describerEnabled` | `boolean` | no | Absent leaves it unchanged. Turn the platform's describer on or off for this project — what `GET /v1/descriptions` reads. |
+| `placingEnabled` | `boolean` | no | Absent leaves it unchanged. Turn on or off the platform placing this project's unplaced elements into its features. Homes that exist are kept either way. |
 | `testUserLimit` | `integer \| null` | no | Absent leaves it unchanged; null returns to the default, 20. How many test users the project may hold, 1–100. |
 | `testUsersInStarts` | `boolean` | no | Absent leaves it unchanged. On: a start for everyone in the project also reaches its test users. |
 
@@ -895,7 +1197,9 @@ Change the project's credits settings as `project.credits` names them (`userLimi
 | `memberWallets` | `object \| null` | yes | Whether each member holds their own wallet in the project, and the grants made to it (`project.credits.memberWallets`). On: a signed-in member's usage is paid from their wallet and refused when it is empty, and `userLimit` is not applied to them. Null: off, every member's usage is paid from the wallet the project is paid from. |
 | `testUserLimit` | `integer \| null` | yes | How many test users the project may hold, 1–100. Null means the default, 20. Making one past it is refused 422 `TEST_USER_LIMIT`; a lower number deletes nobody and refuses new ones until fewer remain. |
 | `testUsersInStarts` | `boolean` | yes | Whether a `flow.start-per-person` over the whole project (`people.kind: "project"`) also starts a run for each of the project's test users, paid by the project as every started run is. Off (the default): it starts real people only and says how many test users it left out. Turn it on while you test with test users, and off (or delete them) before real people use the project. |
-| `describerEnabled` | `boolean` | yes | Whether the platform keeps this project's element descriptions current (`GET /v1/descriptions`). Off keeps what exists and adds nothing. The platform pays for descriptions. Defaults on. |
+| `describerEnabled` | `boolean` | yes | Whether the platform keeps this project's element descriptions current (`GET /v1/descriptions`). Off keeps what exists and adds nothing: new elements are not placed in features, and no words are written for a feature's picture. The platform pays for descriptions. Defaults on. |
+| `placingEnabled` | `boolean` | yes | Whether the platform puts each flow, table, vocabulary and event type nobody placed into the feature it fits best (`GET /v1/features`). Off, what nobody placed stays under no feature; homes that exist are kept. Placing also waits while `describerEnabled` is off. The platform pays for placing. Defaults on. |
+| `placingPlatformEnabled` | `boolean` | yes | The platform's own switch for placing. Off, nothing is placed in any project, whatever `placingEnabled` says. Read-only here. |
 | `designSpend` | `object \| null` | yes | What design-time work has already cost in the current `designLimit.per` window — the figure `designLimit` is enforced against, measured whether or not a limit is set. Null when the measurement could not be read this time; the settings themselves are still current. |
 | `publicSpend` | `object \| null` | yes | What calls to the project's public endpoints have cost since 00:00 UTC today — the figure `publicEndpointsLimit` is enforced against, measured whether or not a cap is set. Null when the measurement could not be read this time; the settings themselves are still current. |
 | `sources` | `object` | yes | For each `project.credits` setting, whether this project set it (`set-here`) or the platform default stands (`platform-default`: no limit, wallets off, no grant). |
