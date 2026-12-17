@@ -149,11 +149,10 @@ What starts a flow when nobody calls it? Three answers, and each is a row:
 - when something arrives from outside — a trigger that **watches** it; the thing watched is a
   **source**, which writes events, and the trigger holds it.
   `GET /v1/sources/providers` says which providers this deployment accepts
-  (`availability: available`); today that is a watched Telegram channel. An inbound webhook is not
-  a source yet: receive it on an endpoint (step 4), which works only if the sender can send
-  `Authorization: Bearer <a project key>` and a body of exactly the fields the flow declares. A
-  sender that signs its requests instead, or posts fields you cannot declare, needs a `code` row:
-  a small relay of your own.
+  (`availability: available`); today a Telegram channel and an inbound **webhook**, whose
+  sender signs its calls and may post any JSON. A sender that cannot sign, but can send
+  `Authorization: Bearer <a project key>` and a body of exactly the fields the flow declares,
+  calls an endpoint instead (step 4).
 
 → Schedules (capability pack `schedules` — `GET /v1/capability-packs/schedules`) · Triggers (capability pack `triggers` — `GET /v1/capability-packs/triggers`) · Sources (capability pack `sources` — `GET /v1/capability-packs/sources`)
 

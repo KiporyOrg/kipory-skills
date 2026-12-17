@@ -8,15 +8,15 @@
 ## What it is
 
 A source is a thing that writes events into your project's event log from outside your own
-flows: a Telegram channel the platform watches today; a webhook URL, a Postgres table and an Apify
-actor next. It is the other half of a trigger (capability pack `triggers` — `GET /v1/capability-packs/triggers`). The source writes `telegram/message`
+flows: a Telegram channel the platform watches, a signed webhook address; next, an event a
+connected service reports and a Postgres table. It is the other half of a trigger (capability pack `triggers` — `GET /v1/capability-packs/triggers`). The source writes `telegram/message`
 rows as they happen; a trigger runs a flow for each one, with the same decision log, the same
 overlap policy and the same replay every trigger has. **Nobody writes a source.** A trigger states
 what it watches, and the platform keeps one source row for as long as a trigger or a record holds
 it. "One message, three flows" is one source, one event and three triggers — which is what it
 always was underneath.
 
-Every source has a **provider** (`telegram`, `webhook`, `postgres`, `apify`, `service`) and the settings a
+Every source has a **provider** (`telegram`, `webhook`, `postgres`, `service`) and the settings a
 watch states in that provider's own shape, validated by that provider's schema at every write. The
 first watch of a provider in a project seeds the provider's event vocabulary into the project's
 registry (capability pack `events` — `GET /v1/capability-packs/events`): its `message` type in the `telegram` namespace, durable and

@@ -2,7 +2,7 @@
 
 # Sources
 
-What writes events into a project's log — a watched Telegram channel today, a webhook, a Postgres table and an Apify actor next. A source never runs a flow; a trigger pointing at it does. Health and the listening count are read here; the events a source delivered are `GET /v1/project-events?sourceId=`.
+What writes events into a project's log — a watched Telegram channel, a signed webhook address; next, an event a connected service reports and a Postgres table. A source never runs a flow; a trigger pointing at it does. Health and the listening count are read here; the events a source delivered are `GET /v1/project-events?sourceId=`.
 
 Fields are listed one level deep with the text the API itself carries; a response field that is a list of objects also lists the fields of each item. The full shape of every request and response is `GET /v1/openapi.json` on the deployment you are building on, and it wins if the two disagree.
 
@@ -24,7 +24,7 @@ List one project's sources (`?project=<nodeId>`, optionally one `provider`): wha
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `project` | `string` | yes | Node id of the project to list sources for. |
-| `provider` | `"telegram" \| "webhook" \| "postgres" \| "apify" \| "service"` | no | Only sources of this provider. |
+| `provider` | `"telegram" \| "webhook" \| "postgres" \| "service"` | no | Only sources of this provider. |
 | `limit` | `integer` | no | How many sources to return, newest first. Defaults to 100, capped at 200. |
 
 **Response `200`**
@@ -39,11 +39,11 @@ Each item of `sources`:
 | --- | --- | --- | --- |
 | `id` | `string` | yes | Unique id of the source — what `{id}` routes address. |
 | `project` | `string` | yes | Node id of the owning project. |
-| `provider` | `"telegram" \| "webhook" \| "postgres" \| "apify" \| "service"` | yes | Which kind of source this is. Permanent — a patch cannot change it. |
+| `provider` | `"telegram" \| "webhook" \| "postgres" \| "service"` | yes | Which kind of source this is. Permanent — a patch cannot change it. |
 | `key` | `string` | yes | Your identifier for this source within the project and provider, slugified from what it watches when you do not supply one. Permanent. |
 | `label` | `string \| null` | yes | Display text, editable at any time — or null when nobody has labelled this source. |
 | `config` | `object` | yes | The provider's own configuration. Which shape applies is decided by the source's `provider`. |
-| `naturalKey` | `string \| null` | yes | What this source watches, as the provider names it — a channel, a Postgres table, an Apify actor — read from the config field the provider's `naturalKeyField` names. Null when the config carries none (a webhook's address is minted by the platform). |
+| `naturalKey` | `string \| null` | yes | What this source watches, as the provider names it — a channel, a Postgres table — read from the config field the provider's `naturalKeyField` names. Null when the config carries none (a webhook's address is minted by the platform). |
 | `enabled` | `boolean` | yes | Whether the source writes events: on while something holds it, switched off when its last hold is released. Switching off is not instant for a connector's source: the connector stops watching the key on the next pass of its own reconcile loop. |
 | `createdByUserId` | `string \| null` | yes | Who set the source up. History only — a source is owned by its project. Null for a source created by a token, or once that account is gone. |
 | `health` | `object` | yes | How the source is doing right now, merged from the provider's last report and the platform's own signals. |
@@ -70,11 +70,11 @@ Read one source, with its health, who holds it (`holders`) and the triggers that
 | --- | --- | --- | --- |
 | `id` | `string` | yes | Unique id of the source — what `{id}` routes address. |
 | `project` | `string` | yes | Node id of the owning project. |
-| `provider` | `"telegram" \| "webhook" \| "postgres" \| "apify" \| "service"` | yes | Which kind of source this is. Permanent — a patch cannot change it. |
+| `provider` | `"telegram" \| "webhook" \| "postgres" \| "service"` | yes | Which kind of source this is. Permanent — a patch cannot change it. |
 | `key` | `string` | yes | Your identifier for this source within the project and provider, slugified from what it watches when you do not supply one. Permanent. |
 | `label` | `string \| null` | yes | Display text, editable at any time — or null when nobody has labelled this source. |
 | `config` | `object` | yes | The provider's own configuration. Which shape applies is decided by the source's `provider`. |
-| `naturalKey` | `string \| null` | yes | What this source watches, as the provider names it — a channel, a Postgres table, an Apify actor — read from the config field the provider's `naturalKeyField` names. Null when the config carries none (a webhook's address is minted by the platform). |
+| `naturalKey` | `string \| null` | yes | What this source watches, as the provider names it — a channel, a Postgres table — read from the config field the provider's `naturalKeyField` names. Null when the config carries none (a webhook's address is minted by the platform). |
 | `enabled` | `boolean` | yes | Whether the source writes events: on while something holds it, switched off when its last hold is released. Switching off is not instant for a connector's source: the connector stops watching the key on the next pass of its own reconcile loop. |
 | `createdByUserId` | `string \| null` | yes | Who set the source up. History only — a source is owned by its project. Null for a source created by a token, or once that account is gone. |
 | `health` | `object` | yes | How the source is doing right now, merged from the provider's last report and the platform's own signals. |
@@ -132,7 +132,7 @@ Each item of `providers`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `id` | `"telegram" \| "webhook" \| "postgres" \| "apify" \| "service"` | yes | The provider — what a source's `provider` is. |
+| `id` | `"telegram" \| "webhook" \| "postgres" \| "service"` | yes | The provider — what a source's `provider` is. |
 | `concern` | `"platform" \| "messaging" \| "data" \| "web" \| "scraping" \| "files"` | yes | The concern the catalogue groups this provider under. |
 | `label` | `string` | yes | The provider's display name. |
 | `whatFires` | `string` | yes | One lower-case line completing “listens to …”: what makes this provider write an event. |

@@ -96,8 +96,9 @@ triggers:
 ## A trigger on a source
 
 A trigger on a provider's event — `telegram/message` for a Telegram channel the platform watches,
-and later a webhook, a Postgres table or an Apify actor — states what it watches under `watch`, one
-entry per thing watched, in the provider's own settings: `watch: [{ channel: "@harbourdaily" }]`.
+`webhook/received` for a signed webhook address, and later a Postgres table — states what it
+watches under `watch`, one entry per thing watched, in the provider's own settings:
+`watch: [{ channel: "@harbourdaily" }]`.
 The trigger HOLDS each one: the platform makes the project's source (capability pack `sources` — `GET /v1/capability-packs/sources`) for a channel the
 first time anything holds it, and nobody writes a source by hand. The trigger hears the events of
 what it watches; the match is structural — the dispatcher compares the event's source with the
@@ -110,7 +111,7 @@ project watches — whoever holds it, a trigger or a record a flow's `source.wat
 trigger on your own flows' events watches nothing and listens to every event of its type.
 
 Every recorded event says who wrote it: `source` on the log is `run` for a flow's own emission,
-or the provider (`telegram`, `webhook`, `postgres`, `apify`, `service`) for a source's — `service`
+or the provider (`telegram`, `webhook`, `postgres`, `service`) for a source's — `service`
 for any connected service's event, whichever service it is; the trigger's category names the service.
 
 ## The two reserved inputs
@@ -266,7 +267,7 @@ means. `replayOf` points a replayed row at the decision it re-ran.
 
 The log itself, `GET /v1/project-events`, is where you find an `eventId` to replay. Its `source`
 column says who wrote the row: `run` for a flow's own emission, or the provider for a source's —
-`telegram` today; `sourceId=` narrows it to one source. Both tables are
+`telegram` or `webhook` today; `sourceId=` narrows it to one source. Both tables are
 kept for **30 days**, and both are cursor-paged: walk `after=<nextCursor>` until it is `null`.
 Each logged `event` names its project `project`, the node id every `?project=` takes; the flow's
 `event` input carries the same envelope with the same node id under the name `projectId`.

@@ -46,39 +46,39 @@ quietly working around it.
 
 ## "I want to…"
 
-| I want to…                                                                 | Pack                                                               |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| **Turn an idea into a plan and see everything that will be built**         | Planning protocol (capability pack `planning-protocol` — `GET /v1/capability-packs/planning-protocol`)                          |
-| Read, plan or apply a whole project as one document                        | The project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`)                        |
-| Know what must exist before what, when authoring row by row                | Authoring order (capability pack `authoring-order` — `GET /v1/capability-packs/authoring-order`)                              |
-| Start a project from a shipped template                                    | Project templates (capability pack `templates` — `GET /v1/capability-packs/templates`)                                  |
-| Know what Kipory **cannot** do before committing to a design               | Limits (capability pack `limits` — `GET /v1/capability-packs/limits`)                                                |
-| Create a project, or find its id and its address                           | Project provisioning (capability pack `project-provisioning` — `GET /v1/capability-packs/project-provisioning`)                    |
-| Understand how a request to a project's own host is served, end to end     | Anatomy of a dynamic endpoint (capability pack `api-endpoints-anatomy` — `GET /v1/capability-packs/api-endpoints-anatomy`)          |
-| Expose a flow over HTTP — sync, async or streaming                         | Anatomy of a dynamic endpoint (capability pack `api-endpoints-anatomy` — `GET /v1/capability-packs/api-endpoints-anatomy`)          |
-| Declare a read once and serve it as a paged, typed `GET` (a query)         | The project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`) |
-| Mint a token that can call a project's API                                 | Anatomy of a dynamic endpoint (capability pack `api-endpoints-anatomy` — `GET /v1/capability-packs/api-endpoints-anatomy`)          |
-| Build or edit a flow; add, change or move its steps                        | Flows & steps (capability pack `flows-and-actions` — `GET /v1/capability-packs/flows-and-actions`)                              |
-| Make a flow actually return its declared output                            | Flows & steps (capability pack `flows-and-actions` — `GET /v1/capability-packs/flows-and-actions`)                              |
-| Run a flow against real inputs — and the flag that stops it writing        | Flows & steps (capability pack `flows-and-actions` — `GET /v1/capability-packs/flows-and-actions`)                              |
-| Define a reusable type                                                     | Tables & types (capability pack `tables-and-types` — `GET /v1/capability-packs/tables-and-types`)                              |
-| Define a kind of record people create or the system processes              | Tables & types (capability pack `tables-and-types` — `GET /v1/capability-packs/tables-and-types`)                              |
-| Classify records against a vocabulary that resolves to terms               | Vocabularies (capability pack `vocabularies` — `GET /v1/capability-packs/vocabularies`)                                    |
-| Link records to each other with typed links                                | Relations & links (capability pack `relations-and-links` — `GET /v1/capability-packs/relations-and-links`)                        |
-| Read a record's links, or state one by hand                                | Relations & links (capability pack `relations-and-links` — `GET /v1/capability-packs/relations-and-links`)                        |
-| Run a flow on a clock                                                      | Schedules (capability pack `schedules` — `GET /v1/capability-packs/schedules`)                                          |
-| Run a flow when an event is recorded                                       | Triggers (capability pack `triggers` — `GET /v1/capability-packs/triggers`)                                            |
-| Start a flow from something outside it — today a watched Telegram channel  | Sources (capability pack `sources` — `GET /v1/capability-packs/sources`)                                              |
-| Emit progress or fan-out signals from a flow, or subscribe to them         | Events (capability pack `events` — `GET /v1/capability-packs/events`)                                                |
-| Snapshot a flow before a risky change, and roll back                       | Flow checkpoints (capability pack `flow-checkpoints` — `GET /v1/capability-packs/flow-checkpoints`)                            |
-| Store what "working" means and re-check it after every edit                | Eval suites (capability pack `evals` — `GET /v1/capability-packs/evals`) — a contract suite                         |
-| Judge whether a change made a flow **better**, not just still passing      | Eval suites (capability pack `evals` — `GET /v1/capability-packs/evals`) — scorer flows                             |
-| Give a project tunable runtime settings — thresholds, cadences, weights    | Project config (capability pack `project-config` — `GET /v1/capability-packs/project-config`)                                |
-| Make a table searchable                                                    | Embeddings (capability pack `embeddings` — `GET /v1/capability-packs/embeddings`)                                        |
-| See what you have spent, or why a call was refused with `402`              | Credits and spend (capability pack `credits` — `GET /v1/capability-packs/credits`)                                    |
-| Use your own vendor API key, so the vendor bills you and not us            | Secrets (capability pack `secrets` — `GET /v1/capability-packs/secrets`)                                              |
-| Store any credential a flow needs, without it being readable back          | Secrets (capability pack `secrets` — `GET /v1/capability-packs/secrets`)                                              |
-| Call an outside API with a stored key, or tell an outside system something | Limits (capability pack `limits` — `GET /v1/capability-packs/limits`) — what a flow can reach; Secrets (capability pack `secrets` — `GET /v1/capability-packs/secrets`) |
+| I want to…                                                                                    | Pack                                                               |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| **Turn an idea into a plan and see everything that will be built**                            | Planning protocol (capability pack `planning-protocol` — `GET /v1/capability-packs/planning-protocol`)                          |
+| Read, plan or apply a whole project as one document                                           | The project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`)                        |
+| Know what must exist before what, when authoring row by row                                   | Authoring order (capability pack `authoring-order` — `GET /v1/capability-packs/authoring-order`)                              |
+| Start a project from a shipped template                                                       | Project templates (capability pack `templates` — `GET /v1/capability-packs/templates`)                                  |
+| Know what Kipory **cannot** do before committing to a design                                  | Limits (capability pack `limits` — `GET /v1/capability-packs/limits`)                                                |
+| Create a project, or find its id and its address                                              | Project provisioning (capability pack `project-provisioning` — `GET /v1/capability-packs/project-provisioning`)                    |
+| Understand how a request to a project's own host is served, end to end                        | Anatomy of a dynamic endpoint (capability pack `api-endpoints-anatomy` — `GET /v1/capability-packs/api-endpoints-anatomy`)          |
+| Expose a flow over HTTP — sync, async or streaming                                            | Anatomy of a dynamic endpoint (capability pack `api-endpoints-anatomy` — `GET /v1/capability-packs/api-endpoints-anatomy`)          |
+| Declare a read once and serve it as a paged, typed `GET` (a query)                            | The project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`) |
+| Mint a token that can call a project's API                                                    | Anatomy of a dynamic endpoint (capability pack `api-endpoints-anatomy` — `GET /v1/capability-packs/api-endpoints-anatomy`)          |
+| Build or edit a flow; add, change or move its steps                                           | Flows & steps (capability pack `flows-and-actions` — `GET /v1/capability-packs/flows-and-actions`)                              |
+| Make a flow actually return its declared output                                               | Flows & steps (capability pack `flows-and-actions` — `GET /v1/capability-packs/flows-and-actions`)                              |
+| Run a flow against real inputs — and the flag that stops it writing                           | Flows & steps (capability pack `flows-and-actions` — `GET /v1/capability-packs/flows-and-actions`)                              |
+| Define a reusable type                                                                        | Tables & types (capability pack `tables-and-types` — `GET /v1/capability-packs/tables-and-types`)                              |
+| Define a kind of record people create or the system processes                                 | Tables & types (capability pack `tables-and-types` — `GET /v1/capability-packs/tables-and-types`)                              |
+| Classify records against a vocabulary that resolves to terms                                  | Vocabularies (capability pack `vocabularies` — `GET /v1/capability-packs/vocabularies`)                                    |
+| Link records to each other with typed links                                                   | Relations & links (capability pack `relations-and-links` — `GET /v1/capability-packs/relations-and-links`)                        |
+| Read a record's links, or state one by hand                                                   | Relations & links (capability pack `relations-and-links` — `GET /v1/capability-packs/relations-and-links`)                        |
+| Run a flow on a clock                                                                         | Schedules (capability pack `schedules` — `GET /v1/capability-packs/schedules`)                                          |
+| Run a flow when an event is recorded                                                          | Triggers (capability pack `triggers` — `GET /v1/capability-packs/triggers`)                                            |
+| Start a flow from something outside it — today a watched Telegram channel or a signed webhook | Sources (capability pack `sources` — `GET /v1/capability-packs/sources`)                                              |
+| Emit progress or fan-out signals from a flow, or subscribe to them                            | Events (capability pack `events` — `GET /v1/capability-packs/events`)                                                |
+| Snapshot a flow before a risky change, and roll back                                          | Flow checkpoints (capability pack `flow-checkpoints` — `GET /v1/capability-packs/flow-checkpoints`)                            |
+| Store what "working" means and re-check it after every edit                                   | Eval suites (capability pack `evals` — `GET /v1/capability-packs/evals`) — a contract suite                         |
+| Judge whether a change made a flow **better**, not just still passing                         | Eval suites (capability pack `evals` — `GET /v1/capability-packs/evals`) — scorer flows                             |
+| Give a project tunable runtime settings — thresholds, cadences, weights                       | Project config (capability pack `project-config` — `GET /v1/capability-packs/project-config`)                                |
+| Make a table searchable                                                                       | Embeddings (capability pack `embeddings` — `GET /v1/capability-packs/embeddings`)                                        |
+| See what you have spent, or why a call was refused with `402`                                 | Credits and spend (capability pack `credits` — `GET /v1/capability-packs/credits`)                                    |
+| Use your own vendor API key, so the vendor bills you and not us                               | Secrets (capability pack `secrets` — `GET /v1/capability-packs/secrets`)                                              |
+| Store any credential a flow needs, without it being readable back                             | Secrets (capability pack `secrets` — `GET /v1/capability-packs/secrets`)                                              |
+| Call an outside API with a stored key, or tell an outside system something                    | Limits (capability pack `limits` — `GET /v1/capability-packs/limits`) — what a flow can reach; Secrets (capability pack `secrets` — `GET /v1/capability-packs/secrets`) |
 
 ### What the packs leave to the agent skills
 

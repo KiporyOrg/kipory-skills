@@ -32,9 +32,10 @@ can do now:
   optional when `ownKey` says so), `own-key` (your key at the service, stored on the Secrets page),
   `sign-in` (a sign-in to the service, by the project or by each user).
 - `cost` — `onKipory`, the price per call or per items on Kipory's account (`unknown` when not set
-  yet) — by default a step tries ONE provider and pays this; `range` only for a step that sets
+  yet; `plusPerCall`, what one call is charged on top of a price per item, or null) — by default a step tries ONE provider and pays this; `range` only for a step that sets
   `vendor.switch` and several providers serve it in turn: `from` the cheapest single try, `to` the
-  dearest providers each tried once, up to `tries`, and `range.mostPerStep` the most such a step can
+  dearest providers each tried once (both null when their prices cannot be compared: one charges
+  per call, another per item), up to `tries`, and `range.mostPerStep` the most such a step can
   cost — each try is charged at its own provider's price, a try that found nothing only when that
   provider bills an empty result;
   `onOwn: compute-only` when the step can run on your own account: the vendor bills that account

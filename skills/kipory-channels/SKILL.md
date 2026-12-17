@@ -1,12 +1,12 @@
 ---
 name: kipory-channels
-description: Send email from a Kipory flow and subscribe a project to a Telegram channel — send from the project's default address or claim a managed one an `email.send` step names as its sender, and have a trigger watch a channel so each message becomes a flow run. Email and push notifications are the built-in outbound channels (no SMS or chat function; a service with an HTTP API is reached with `url.send`, kipory-gather) and Telegram the only source provider today. Use when the user wants a flow to send mail (a notification, a digest, a welcome message), asks why an email step was refused or a message never arrived, wants every new message in a Telegram channel to start a flow, or asks why a source reads enabled but nothing arrives. Not for searching Telegram or reading a channel once inside a flow (kipory-gather), not for the trigger's own settings (kipory-operate), not for vendor API keys (kipory-secrets).
+description: Send email from a Kipory flow and subscribe a project to a Telegram channel or a signed webhook — send from the project's default address or claim a managed one an `email.send` step names as its sender, and have a trigger watch a channel or a webhook address so each message or call becomes a flow run. Email and push notifications are the built-in outbound channels (no SMS or chat function; a service with an HTTP API is reached with `url.send`, kipory-gather). Use when the user wants a flow to send mail (a notification, a digest, a welcome message), asks why an email step was refused or a message never arrived, wants every new message in a Telegram channel, or a call from an outside system, to start a flow, or asks why a source reads enabled but nothing arrives. Not for searching Telegram or reading a channel once inside a flow (kipory-gather), not for the trigger's own settings (kipory-operate), not for vendor API keys (kipory-secrets).
 license: MIT
 ---
 
 # Email addresses and sources
 
-Two resources at the edge of a project. A **managed email address** is a sending identity the outbound mail step sends _as_ (a project with none claimed sends from its default address); a **source** is something outside your flows that writes events into the project's log — a Telegram channel the platform watches today, a webhook, a Postgres table and an Apify actor next. Nobody writes a source: a **trigger** states what it watches and holds it, and it is the trigger that runs a flow (`kipory-operate`). Email and push notifications (`push.send`, below) are the built-in ways a flow reaches a person: there is no SMS or chat-send function — a service that sends those through an HTTP API is reached with `url.send` (`kipory-gather`) — and a Telegram source only reads (`kipory-connect`'s `references/packs/limits.md`, What a flow can reach). <!-- absent-function: sms.* --> <!-- absent-function: chat.* --> The fact most people get wrong about addresses: they are checked when the run happens, not when you save — a flow sending as an address nobody minted saves cleanly (a plan only warns) and its mail step fails on every run with one indistinguishable refusal.
+Two resources at the edge of a project. A **managed email address** is a sending identity the outbound mail step sends _as_ (a project with none claimed sends from its default address); a **source** is something outside your flows that writes events into the project's log — a Telegram channel the platform watches, a signed webhook address; next, an event a connected service reports and a Postgres table. Nobody writes a source: a **trigger** states what it watches and holds it, and it is the trigger that runs a flow (`kipory-operate`). Email and push notifications (`push.send`, below) are the built-in ways a flow reaches a person: there is no SMS or chat-send function — a service that sends those through an HTTP API is reached with `url.send` (`kipory-gather`) — and a Telegram source only reads (`kipory-connect`'s `references/packs/limits.md`, What a flow can reach). <!-- absent-function: sms.* --> <!-- absent-function: chat.* --> The fact most people get wrong about addresses: they are checked when the run happens, not when you save — a flow sending as an address nobody minted saves cleanly (a plan only warns) and its mail step fails on every run with one indistinguishable refusal.
 
 ## Before the first call
 
@@ -112,7 +112,7 @@ Each of these is a trap with its explanation and remedy in [references/pitfalls.
 - A source takes no write
 - `createdByUserId` is always null for a key
 - Releasing the last hold stops future events.
-- Only `telegram` can be watched today.
+- `postgres` cannot be watched yet, and no Kipory service reports events yet.
 
 ## References
 
