@@ -10,7 +10,7 @@ With a processing flow, the record is processed after the run; `process: later` 
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `may-repeat` — A record owned by a user is keyed on the run's idempotency key, so a new run creates a second one unless its caller sends the same Idempotency-Key; a record the project owns converges.
 - **I/O:** `submission object` → `kipory.RecordCreate`
 - **Also found as:** save, save to table, store, add a row, insert, new record, spreadsheet
-- **Reads:** The new record's fields (`fields` one by one, or the object `data` names) and optional file ids. Fields off the type's shape fail the step, each named. _(shape hint: `submission object`)_
+- **Reads:** The new record's fields (`fields`, or the object `data` names) and optional file ids. `null` leaves an optional field unset; a field off the type's shape fails the step. _(shape hint: `submission object`)_
 - **Emits:** A `kipory.RecordCreate`: the new record's id, reused on a retry under the same key. With `userId` or `skip`, a `kipory.RecordCreateForPerson`, whose id may be absent.
 
 ## Config

@@ -2,6 +2,16 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261217.155034 — 2026-12-17
+
+Synced from the Kipory monorepo at `f4cb48954`.
+
+- changed: `skills/kipory-build/references/endpoint-answers.md`
+- changed: `skills/kipory-build/references/functions/record.create.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-data/references/api/records.md`
+
 ## 1.20261217.150615 — 2026-12-17
 
 Synced from the Kipory monorepo at `ff2dcb599`.

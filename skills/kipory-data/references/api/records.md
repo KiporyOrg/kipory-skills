@@ -294,7 +294,7 @@ Each item of `records`:
 
 ### `POST /v1/records`
 
-Write one record by hand into a project, judged by its type's declared shape exactly as a flow's write is. An identical resend converges on the record already there (`outcome: "existed"`). When another record already holds the natural key, the default refuses 409; `onKeyTaken: "update"` replaces that record's `data` instead (an upsert, `outcome: "updated"`). To write or upsert many records in one change set, use `POST /v1/records/bulk`; to change one that exists, `PATCH /v1/records/{id}`.
+Write one record by hand into a project, judged by its type's declared shape exactly as a flow's write is. An optional field sent as `null` is left unset. An identical resend converges on the record already there (`outcome: "existed"`). When another record already holds the natural key, the default refuses 409; `onKeyTaken: "update"` replaces that record's `data` instead (an upsert, `outcome: "updated"`). To write or upsert many records in one change set, use `POST /v1/records/bulk`; to change one that exists, `PATCH /v1/records/{id}`.
 
 **Request body**
 

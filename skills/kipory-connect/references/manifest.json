@@ -272,7 +272,7 @@
       "page": "kipory-build/references/functions/record.count.md"
     },
     "record.create": {
-      "hash": "93274c2a8a32",
+      "hash": "e1690c14b728",
       "page": "kipory-build/references/functions/record.create.md"
     },
     "record.delete": {
@@ -1946,7 +1946,7 @@
       "page": "kipory-data/references/api/records.md"
     },
     "POST /v1/records/": {
-      "hash": "ddaf38ba37be",
+      "hash": "0ff26a4c47f6",
       "page": "kipory-data/references/api/records.md"
     },
     "POST /v1/records/aggregate": {

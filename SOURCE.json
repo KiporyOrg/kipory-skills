@@ -1,7 +1,8 @@
 {
-  "source": "ff2dcb599421b34dceacb366466f1e3757d1d4c9",
+  "source": "f4cb48954f92d9015ec421690697cb9c45964024",
   "since": "2026-08-23",
   "history": [
+    {"sha":"f4cb48954f92","skills":"Creating a record with null for an optional field leaves the field unset, in a flow and over the API (#3910)"},
     {"sha":"ff2dcb599421","skills":"An organization manages its plan on Kipory's Billing page, buys any amount of credits, and can pay as it goes (456, 457) (#3907)"},
     {"sha":"506fcdc99e44","skills":"A project says what it is made of: its features on a map, each with its own page, every element tagged by code and placed in one (453) (#3908)"},
     {"sha":"4f059ae7ba6f"},
@@ -1000,7 +1001,6 @@
     {"sha":"bb2368ff2a1d"},
     {"sha":"cff1677d4526"},
     {"sha":"d47db02f0bcd"},
-    {"sha":"5a04037796cf"},
-    {"sha":"ccd1aa0fe122"}
+    {"sha":"5a04037796cf"}
   ]
 }
