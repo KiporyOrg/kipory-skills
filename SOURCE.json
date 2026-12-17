@@ -1,7 +1,8 @@
 {
-  "source": "8ee8fa8d6bcf3f640e4d29572cc7b202a5745f3d",
+  "source": "33b14bf6d5db7301f67c75cda7dd08cded0e6ed1",
   "since": "2026-08-23",
   "history": [
+    {"sha":"33b14bf6d5db","skills":"A table's search panel describes the profile generation in use, not the first one ever made (459) (#3913)"},
     {"sha":"8ee8fa8d6bcf","skills":"An embedding profile is now a search profile: each search finds by meaning, keywords or both (459, part 1) (#3912)"},
     {"sha":"bb5d83e3b3aa"},
     {"sha":"f4cb48954f92","skills":"Creating a record with null for an optional field leaves the field unset, in a flow and over the API (#3910)"},
@@ -1000,7 +1001,6 @@
     {"sha":"85809be59dda"},
     {"sha":"7d411b9d8f72"},
     {"sha":"80ea1d7392f4"},
-    {"sha":"bb2368ff2a1d"},
-    {"sha":"cff1677d4526"}
+    {"sha":"bb2368ff2a1d"}
   ]
 }
