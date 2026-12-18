@@ -1,7 +1,9 @@
 {
-  "source": "5e9bcc4f5cf6d9217de2bf793ae5af6117ba0b66",
+  "source": "8334052f84f401bcef139ab1e4c4312e3aba4f5a",
   "since": "2026-08-25",
   "history": [
+    {"sha":"8334052f84f4","skills":"A vendor step stopped by its credit limit fails as a credit-limit stop and bills what it charged, the plan warns a limit one try may pass, and an actor's start is priced once a request (#3921)"},
+    {"sha":"6271562cc253"},
     {"sha":"5e9bcc4f5cf6","skills":"A step that uses a sending step's answer as text or data is warned, and one that returns it where `true` does not fit is refused, with the cause on every refusal at that read (#3920)"},
     {"sha":"135c990df32f"},
     {"sha":"fedf8a3664e3"},
@@ -999,8 +1001,6 @@
     {"sha":"b0ca42a0806e"},
     {"sha":"681b8d05b0fb"},
     {"sha":"b958dc92069f"},
-    {"sha":"ccc6ccc8c345"},
-    {"sha":"4f99c01d6a78"},
-    {"sha":"fc162f5cdbf2"}
+    {"sha":"ccc6ccc8c345"}
   ]
 }
