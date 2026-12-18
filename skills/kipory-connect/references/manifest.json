@@ -1232,7 +1232,7 @@
       "page": "kipory-build/references/api/project-document.md"
     },
     "GET /v1/projects/{nodeId}/explained": {
-      "hash": "21e383ed61e6",
+      "hash": "9604e7608925",
       "page": "kipory-connect/references/api/projects.md"
     },
     "GET /v1/projects/{nodeId}/history": {

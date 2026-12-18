@@ -712,6 +712,7 @@ Each item of `features`:
 | `also` | `object[]` | yes | Starts that reach none of `things` and hand to no feature, by where they come from. They may still ask a model, send mail or read a table counted in `moreRead`. |
 | `asks` | `string[]` | yes | The features its work asks: the ones whose flows it calls, or queues a record for, by id. The path stops there. |
 | `words` | `object \| null` | yes | The picture in Kipory's words; null until Kipory has written them for this feature, and while the feature has no `things` and no `ins`. |
+| `wordsState` | `"written" \| "waiting" \| "refused" \| "none"` | yes | Where `words` stand: `written` — they are of the picture as it is now; `waiting` — they are still to be written, or to be written again because the feature changed; `refused` — Kipory's answer was not usable twice, and it asks again only when the feature changes, its name and line included; `none` — there is nothing to write about, with no `things` and no `ins`. |
 
 ### `GET /v1/projects/{nodeId}/history`
 
