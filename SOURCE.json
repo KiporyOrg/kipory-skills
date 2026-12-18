@@ -1,7 +1,12 @@
 {
-  "source": "41218778599eff46d1a78c30865f043674939117",
-  "since": "2026-08-23",
+  "source": "5e9bcc4f5cf6d9217de2bf793ae5af6117ba0b66",
+  "since": "2026-08-25",
   "history": [
+    {"sha":"5e9bcc4f5cf6","skills":"A step that uses a sending step's answer as text or data is warned, and one that returns it where `true` does not fit is refused, with the cause on every refusal at that read (#3920)"},
+    {"sha":"135c990df32f"},
+    {"sha":"fedf8a3664e3"},
+    {"sha":"c1af1db641b4"},
+    {"sha":"4aa97b66b9f1"},
     {"sha":"41218778599e","skills":"An editor manages a project's features in the console, and a feature's page says when Kipory's words are late or refused (453) (#3916)"},
     {"sha":"33b14bf6d5db","skills":"A table's search panel describes the profile generation in use, not the first one ever made (459) (#3913)"},
     {"sha":"8ee8fa8d6bcf","skills":"An embedding profile is now a search profile: each search finds by meaning, keywords or both (459, part 1) (#3912)"},
@@ -996,11 +1001,6 @@
     {"sha":"b958dc92069f"},
     {"sha":"ccc6ccc8c345"},
     {"sha":"4f99c01d6a78"},
-    {"sha":"fc162f5cdbf2"},
-    {"sha":"3f70f5083c83"},
-    {"sha":"19b1c997806c"},
-    {"sha":"85809be59dda"},
-    {"sha":"7d411b9d8f72"},
-    {"sha":"80ea1d7392f4"}
+    {"sha":"fc162f5cdbf2"}
   ]
 }

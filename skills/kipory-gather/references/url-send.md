@@ -15,6 +15,11 @@ answer" below).
 
 - **Staged once per run, delivered after the run has saved everything else.** A run that fails
   sends nothing, and the flow never sees the answer.
+- **A step that uses the `true` as text or data is warned** (`SEND_ANSWER_USED`): `{{send}}` in a
+  prompt, `'Sent: ' & send`. Returning it as anything but a yes/no is refused on a step you write
+  (`SEND_ANSWER_WRONG_TYPE`), and so is reading a field of it (`{{send.status}}`,
+  `STEP_READS_NO_SUCH_FIELD`). A request that only looks something up is a `url.fetch`, whose
+  step answers what came back.
 - **The receiver may see a request twice.** A transient failure — no answer, a 5xx, a 429 — is
   retried for about ten minutes, every attempt with the same `Idempotency-Key` header. A 3xx or
   4xx is final: a redirect is not followed. A new run of the same input stages a new request;

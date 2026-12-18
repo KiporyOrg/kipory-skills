@@ -87,6 +87,16 @@ POST /v1/nodes/{nodeId}/connections
   `markedSend: true`). An operation is named in `reads` or `sends`, not both.
 - **Both can change later:** `PATCH …/connections/{slug}` with `reads` or `sends` (below, "Change and
   remove").
+- **A send's step answers only `true`.** Its call leaves after the run is saved, so the flow never
+  sees what came back. A step that uses that `true` as text or data — `{{found}}` in a prompt,
+  `'Found: ' & found` or `found.results[0]` in an expression — is saved with the warning
+  `SEND_ANSWER_USED`. Returning it, or handing it to a called flow, as anything but a yes/no is
+  refused on a step you write (`SEND_ANSWER_WRONG_TYPE`), and reading a field of it
+  (`{{found.title}}`, `$string(found.title)`) is refused as `STEP_READS_NO_SUCH_FIELD`, which then
+  names the send. If the operation only looks things up, an admin adds it to the connection's
+  `reads` (the list replaces the marked reads: keep those already there) and you plan again: its
+  step then answers what your API said. That change is refused while a saved step uses the
+  function, so plan those steps out first, mark it, then put them back.
 - **A function that sends is never called at connect.** Its test is its shape alone — its request
   is checked, nothing is sent to your API — and it is shown when that passes. A shape check is no
   test of your key: when every operation you choose sends, or no read's test could be sent for
