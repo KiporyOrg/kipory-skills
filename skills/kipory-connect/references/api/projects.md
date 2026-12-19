@@ -163,14 +163,14 @@ Each item of `features`:
 
 ### `POST /v1/features`
 
-Make one feature, or change one — an upsert by `(project, key)`. Leave `version` out to make it; to change its name, line, icon or place send the `version` you read (a stale or missing one is 409 `VERSION_CONFLICT`, whose `details.current` is the feature as stored). A feature is a part of the product a person can name, with one line saying what belongs in it; Kipory reads that line when it places a new element. Not a configuration change: it moves no structure version. With `validateOnly: true` it answers whether the write would be refused, writing nothing. To make features and place elements in them in one call, use `POST /v1/features/homes`; to remove one, `DELETE /v1/features/{id}`.
+Make one feature, or change one — an upsert by `(project, key)`. Leave `version` out to make it, and `key` too to have Kipory make one from the name; to change its name, line, icon or place send the `version` you read (a stale or missing one is 409 `VERSION_CONFLICT`, whose `details.current` is the feature as stored). A feature is a part of the product a person can name, with one line saying what belongs in it; Kipory reads that line when it places a new element. Not a configuration change: it moves no structure version. With `validateOnly: true` it answers whether the write would be refused, writing nothing. To make features and place elements in them in one call, use `POST /v1/features/homes`; to remove one, `DELETE /v1/features/{id}`.
 
 **Request body**
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `project` | `string` | yes | Node id of the owning project. |
-| `key` | `string` | yes | The feature's key: a lowercase letter, then lowercase letters, digits or `-`, 40 characters at most. A key the project does not have makes a feature; one it has changes that feature. |
+| `key` | `string` | no | The feature's key: a lowercase letter, then lowercase letters, digits or `-`, 40 characters at most. A key the project does not have makes a feature; one it has changes that feature. Left out, a new feature is made with a key Kipory makes from its name. |
 | `name` | `string` | yes | Its name: one line, 1 to 60 characters. |
 | `line` | `string` | yes | One line about what it is for, 1 to 200 characters. Kipory reads it when it places a new element, so say what belongs here. |
 | `icon` | `"activity" \| "bell" \| "book-open" \| "bot" \| "briefcase" \| "calendar" \| "camera" \| "chart-column" \| "clock" \| "cloud" \| "credit-card" \| "file-text" \| "flag" \| "folder" \| "gift" \| "globe" \| "graduation-cap" \| "heart" \| "house" \| "image" \| "inbox" \| "languages" \| "layout-dashboard" \| "link" \| "lock" \| "mail" \| "map-pin" \| "megaphone" \| "message-square" \| "music" \| "newspaper" \| "package" \| "receipt" \| "rss" \| "scale" \| "scan-search" \| "search" \| "shield" \| "shopping-cart" \| "sparkles" \| "star" \| "store" \| "tag" \| "target" \| "trophy" \| "truck" \| "user" \| "user-search" \| "users" \| "video" \| "waypoints" \| "wheat" \| "wrench" \| "zap" \| null` | no | The icon it wears, one of: activity, bell, book-open, bot, briefcase, calendar, camera, chart-column, clock, cloud, credit-card, file-text, flag, folder, gift, globe, graduation-cap, heart, house, image, inbox, languages, layout-dashboard, link, lock, mail, map-pin, megaphone, message-square, music, newspaper, package, receipt, rss, scale, scan-search, search, shield, shopping-cart, sparkles, star, store, tag, target, trophy, truck, user, user-search, users, video, waypoints, wheat, wrench, zap. Left out, a new feature has none and a changed one keeps its own; null removes it. |
@@ -263,7 +263,7 @@ Each item of `diagnostics`:
 
 ### `POST /v1/features/homes`
 
-State where elements live, many in one call, all or nothing. `set` gives an element its home (the one feature it is there for) or, with `role: also`, a feature it also serves; `clear` removes one; `features` makes new features first, so a change that adds a new capability names its feature and places its elements in one call. Name an element by its reference (`flow:<id>`) or by `{kind, key}` as the project document names it. Only a flow, a table, a vocabulary and an event type take a home: an endpoint, a schedule and a trigger live where the flow they run lives, a step with its flow, and a home stated for one is 422 `HOME_FOLLOWS`, whose `details.follows` names the flow to place instead. A second home replaces the first. Who set each is recorded from the caller: a signed-in person, or an API key as an agent; `import: true` records a map copied from elsewhere. Not a configuration change. With `validateOnly: true` it answers whether the write would be refused, writing nothing. Read the result in `GET /v1/projects/{nodeId}/picture`; change one feature's name, line or icon with `POST /v1/features`.
+State where elements live, many in one call, all or nothing. `set` gives an element its home (the one feature it is there for) or, with `role: also`, a feature it also serves; `clear` removes one; `features` makes new features first, so a change that adds a new capability names its feature and places its elements in one call. Name an element by its reference (`flow:<id>`) or by `{kind, key}` as the project document names it. Only a flow, a table, a vocabulary and an event type take a home: an endpoint, a schedule and a trigger live where the flow they run lives, a step with its flow, and a home stated for one is 422 `HOME_FOLLOWS`, whose `details.follows` names the flow to place instead. A second home replaces the first, except that a write by an API key or an import leaves a home a person chose where it is and lists it under `kept`; clearing it in the same call moves it anyway. With `from` on an entry, the home is set only while the element still lives there: one that moved since is 409 `VERSION_CONFLICT`. A cleared home stays empty: Kipory does not place that element until someone gives it a home. Who set each is recorded from the caller: a signed-in person, or an API key as an agent; `import: true` records a map copied from elsewhere. Not a configuration change. With `validateOnly: true` it answers whether the write would be refused, writing nothing. Read the result in `GET /v1/projects/{nodeId}/picture`; change one feature's name, line or icon with `POST /v1/features`.
 
 **Request body**
 
@@ -285,7 +285,8 @@ Shape 1, with `features`, `set`, `cleared`:
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `features` | `object[]` | yes | The features this call made. |
-| `set` | `object[]` | yes | Each home and related feature as stored. |
+| `set` | `object[]` | yes | Each home and related feature as stored, in the call's order, without the ones in `kept`. |
+| `kept` | `object[]` | yes | Homes a person set or looked at that this call, made with an API key or as an import, left where they were. To move one anyway, clear its home in the same call. |
 | `cleared` | `integer` | yes | How many homes and related features this call removed. |
 
 Each item of `features`:
@@ -313,6 +314,16 @@ Each item of `set`:
 | `setBy` | `"agent" \| "ai" \| "person" \| "import"` | yes | Who set it: a signed-in person, an API key (an agent), an import, or `ai` when Kipory placed it. |
 | `lookedAt` | `string \| null` | yes | When a person last set or kept it; null when no person has looked since. |
 
+Each item of `kept`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `element` | `string` | yes | The element, as `<kind>:<id>`: the reference `GET /v1/projects/{nodeId}/picture` answers as `ref`. |
+| `feature` | `string` | yes | The feature's key. |
+| `role` | `"home" \| "also"` | yes | `home`: the one feature the element is there for. `also`: a feature it also serves, added by hand. |
+| `setBy` | `"agent" \| "ai" \| "person" \| "import"` | yes | Who set it: a signed-in person, an API key (an agent), an import, or `ai` when Kipory placed it. |
+| `lookedAt` | `string \| null` | yes | When a person last set or kept it; null when no person has looked since. |
+
 Shape 2, with `ok`, `diagnostics`, `complete`:
 
 | Field | Type | Required | Meaning |
@@ -320,6 +331,7 @@ Shape 2, with `ok`, `diagnostics`, `complete`:
 | `ok` | `boolean` | yes | Whether this body would be accepted. False exactly when some finding below has `severity: "error"`. ⚠️ TRUE IS NOT A GUARANTEE OF A SUCCESSFUL WRITE: a uniqueness rule can still refuse it when another write lands first. Read it as a snapshot, and read `complete` beside it. |
 | `diagnostics` | `object[]` | yes | Every finding, errors and warnings together, worst first. An empty list with `ok: true` means every rule that could be evaluated passed. |
 | `complete` | `boolean` | yes | Whether every rule ran. False means checking stopped early because an earlier finding made the later rules unanswerable — fix what is listed and validate again, because more may appear. ⚠️ A SHORTER LIST IS NOT A HEALTHIER DRAFT. |
+| `kept` | `object[]` | yes | Homes a person set or looked at that the write would leave where they are; empty when it is refused. |
 
 Each item of `diagnostics`:
 
@@ -333,6 +345,16 @@ Each item of `diagnostics`:
 | `message` | `string` | yes | What is wrong, in one line, safe to show a person. Wording may change — do not parse it. |
 | `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
 | `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
+
+Each item of `kept`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `element` | `string` | yes | The element, as `<kind>:<id>`: the reference `GET /v1/projects/{nodeId}/picture` answers as `ref`. |
+| `feature` | `string` | yes | The feature's key. |
+| `role` | `"home" \| "also"` | yes | `home`: the one feature the element is there for. `also`: a feature it also serves, added by hand. |
+| `setBy` | `"agent" \| "ai" \| "person" \| "import"` | yes | Who set it: a signed-in person, an API key (an agent), an import, or `ai` when Kipory placed it. |
+| `lookedAt` | `string \| null` | yes | When a person last set or kept it; null when no person has looked since. |
 
 ### `GET /v1/metadata`
 

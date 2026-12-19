@@ -34,18 +34,27 @@
 //                              --set-by ai --looked false keeps those no person looked at
 //   features                   the project's features: the parts of the product it is
 //                              made of, each with its one line
+//   explained                  how each feature works: the tables its work is about, where
+//                              that work comes from, what moves it from table to table and
+//                              the features it hands work to, with Kipory's sentence
 //   features <file.json> [--dry-run]
 //   features --home <kind>:<key>=<feature> … [--also <kind>:<key>=<feature> …] [--dry-run]
 //                              make features and say where elements live, in one call,
 //                              all or nothing. The file is {"features": [{"key", "name",
 //                              "line", "icon"}], "homes": {"flow:place-order": "orders"}, "also":
-//                              {…}, "clear": ["flow:old"]} ("clear" removes a home; "also"
-//                              takes a list for one element too); an element is <kind>:<key> as
-//                              your document names it (an event type: event-type:<category>/
-//                              <key>). Only a flow, a table, a vocabulary and an event type
-//                              take a home; an endpoint, a schedule and a trigger live where
-//                              their flow lives. --dry-run answers whether it would be
-//                              accepted, and stores nothing
+//                              {…}, "clear": ["flow:old", {"element": "flow:a", "role": "also",
+//                              "feature": "orders"}]} ("clear" removes an element's home: it then
+//                              stays out of every feature. With role also, it removes one
+//                              related feature;
+//                              "also" takes a list for one element too); an element is
+//                              <kind>:<key> as your document names it (an event type:
+//                              event-type:<category>/<key>). Only a flow, a table, a vocabulary
+//                              and the project's own event types take a home; an endpoint, a
+//                              schedule and a trigger live where their flow lives, and the
+//                              platform's event types are never placed. Setting a home
+//                              keeps one a person set or looked at, printed as kept; a
+//                              clear removes it. --dry-run answers whether it would be
+//                              accepted and what it would keep, and stores nothing
 //   pull [file.yaml] [--plain] [--defaults] [--fingerprints]
 //                              the project as it is now, as YAML carrying its read
 //                              (basedOn), to project.kipory.yaml: edit it, ship it.
@@ -61,7 +70,8 @@
 //   apply [<doc>] [--note <text>]
 //                              apply the plan `plan` made for that document (or the only one)
 //   ship <doc> [--check <spec>] [--note <text>]
-//                              plan, apply when the plan is clean, then run the checks
+//                              plan, apply when the plan is clean, then run the checks; after
+//                              the apply, what has no feature yet (or that the project has none)
 //   check <spec>               run a list of requests as test users; one line per failure
 //   user <name>                a test user, made once and remembered
 //   call <user|-> <METHOD> <path> [json | --body <json> | --body-file <file> [--type <t>]]
@@ -3898,7 +3908,15 @@ const picture = async () => {
     const tags = tagsLineOf(e.tags);
     // Named as the document names it: a step by its flow's key and its own.
     const name = e.kind === "step" ? `${e.flowKey}.${e.key}` : e.key;
-    const also = (e.related ?? []).map((r) => r.feature);
+    // One added by hand says so: only that one is a link to state again.
+    const byHand = new Set(
+      (e.related ?? [])
+        .filter((r) => r.why === "by-hand")
+        .map((r) => r.feature),
+    );
+    const also = (e.related ?? []).map((r) =>
+      byHand.has(r.feature) ? `${r.feature} by hand` : r.feature,
+    );
     // A home Kipory chose. Moving the element changes who placed it; saying the
     // same home again does not: a person's is a look, a key's is nothing.
     const placed =
@@ -3974,7 +3992,22 @@ const FEATURES_PARTS = {
       }),
     'an object: {"<kind>:<key>": "<feature>"}, or a list of features for one element',
   ],
-  clear: [Array.isArray, 'a list: ["<kind>:<key>"]'],
+  clear: [
+    (v) =>
+      Array.isArray(v) &&
+      v.every(
+        (c) =>
+          typeof c === "string" ||
+          (c !== null &&
+            typeof c === "object" &&
+            !Array.isArray(c) &&
+            Object.hasOwn(c, "element") &&
+            Object.keys(c).every((k) =>
+              ["element", "role", "feature"].includes(k),
+            )),
+      ),
+    'a list: ["<kind>:<key>"] for a home, {"element": "<kind>:<key>", "role": "also", "feature": "<feature>"} for a related feature',
+  ],
   import: [(v) => typeof v === "boolean", "true or false"],
 };
 
@@ -4030,16 +4063,71 @@ const featuresBody = (file) => {
     ...links(filed(spec.also), "also", `${file} also`),
     ...links(flagged("also"), "also", "--also"),
   ];
-  const clear = (spec.clear ?? []).map((name) => ({
-    element: elementOf(name, `${file} clear`),
-  }));
+  // A name clears the home; an object passes through, its element named as
+  // the document names it, so it can clear one related feature.
+  const clear = (spec.clear ?? []).map((c) =>
+    typeof c === "string"
+      ? { element: elementOf(c, `${file} clear`) }
+      : {
+          ...c,
+          element:
+            typeof c.element === "string"
+              ? elementOf(c.element, `${file} clear`)
+              : c.element,
+        },
+  );
   return {
-    ...(spec.features ? { features: spec.features } : {}),
+    // An icon copied from `features --json` is null when the feature has none.
+    ...(spec.features
+      ? {
+          features: spec.features.map((f) =>
+            f?.icon === null ? { ...f, icon: undefined } : f,
+          ),
+        }
+      : {}),
     ...(set.length > 0 ? { set } : {}),
     ...(clear.length > 0 ? { clear } : {}),
     ...(spec.import === true ? { import: true } : {}),
   };
 };
+
+/** Homes a person chose, each by key: what a key's write leaves in place. */
+const sayKept = async (kept, project, would) => {
+  if (kept.length === 0) return;
+  // The reply names each by reference (`flow:<id>`); the picture says its
+  // key, read only when something was kept. Unread, the feature's key and
+  // the reference still say which.
+  const keys = new Map();
+  try {
+    const res = await api(
+      "GET",
+      `/v1/projects/${encodeURIComponent(project)}/picture`,
+    );
+    for (const e of res.status === 200 ? (res.json?.elements ?? []) : [])
+      keys.set(e.ref, `${e.kind}:${e.key}`);
+  } catch {
+    // The references stand.
+  }
+  out(
+    `${would}kept ${kept.length} a person placed or looked at: ${kept
+      .map((l) => {
+        const name = nameOfElement(l.element);
+        return `${keys.get(name) ?? name} in ${l.feature}`;
+      })
+      .join(", ")}`,
+  );
+  out(
+    'to move one, only when the person asks: a file with it under both "clear" and "homes"',
+  );
+};
+
+/** What a project with no features is told, by `features` and after a ship. */
+const NO_FEATURES_YET =
+  "no features yet: group the flows, tables, vocabularies and the project's own event types that kipory picture lists into the few parts a user would name, and make them with each one's home in one kipory features <file.json> (endpoints, schedules and triggers follow their flow)";
+
+/** An element as a reply names it: `<kind>:<id>`, or `{kind, key}`. */
+const nameOfElement = (e) =>
+  typeof e === "string" ? e : e && e.kind ? `${e.kind}:${e.key}` : String(e);
 
 const features = async (file) => {
   const g = await grant();
@@ -4053,10 +4141,7 @@ const features = async (file) => {
       "reading the features",
     );
     if (asJson) return out(JSON.stringify(list, null, 2));
-    if ((list.features ?? []).length === 0)
-      return out(
-        "no features yet: make them with kipory features <file.json>, each a key, a name and one line",
-      );
+    if ((list.features ?? []).length === 0) return out(NO_FEATURES_YET);
     for (const f of list.features)
       out(`feature ${f.key}  ${f.name}${f.line ? ` — ${f.line}` : ""}`);
     return;
@@ -4075,9 +4160,17 @@ const features = async (file) => {
     res,
     dryRun ? "checking the homes" : "stating the homes",
   );
-  if (asJson) return out(JSON.stringify(answer, null, 2));
+  if (asJson) {
+    out(JSON.stringify(answer, null, 2));
+    // A refused dry run fails the command, as it does in words.
+    if (dryRun && !answer.ok) throw refused("");
+    return;
+  }
   if (dryRun) {
-    if (answer.ok) return out("would be accepted; nothing stored");
+    if (answer.ok) {
+      out("would be accepted; nothing stored");
+      return sayKept(answer.kept ?? [], project, "would be ");
+    }
     for (const d of answer.diagnostics ?? [])
       out(`${d.field ? `${d.field}: ` : ""}${oneLine(d.message)}`);
     throw refused("");
@@ -4095,6 +4188,140 @@ const features = async (file) => {
       .filter(Boolean)
       .join("; "),
   );
+  // A key's or an import's write leaves a home a person set or looked at.
+  await sayKept(answer.kept ?? [], project, "");
+};
+
+// ── explained ───────────────────────────────────────────────────────────────
+
+/** A start as one short phrase: its name, its detail, and whether it is off. */
+const startPhrase = (s) =>
+  `${s.label}${s.detail ? ` (${s.detail})` : ""}${s.switchedOff ? " (off)" : ""}`;
+
+const explained = async () => {
+  const g = await grant();
+  const id = encodeURIComponent(g.id);
+  const p = ok(
+    await api("GET", `/v1/projects/${id}/explained`),
+    "reading how the features work",
+  );
+  if (asJson) return out(JSON.stringify(p, null, 2));
+  const all = p.features ?? [];
+  if (all.length === 0) return out(NO_FEATURES_YET);
+  // The reply names features by id: their keys and names are on the list.
+  // Unread, the ids stand: how each works is still worth printing.
+  const named = await api("GET", `/v1/features?project=${id}`);
+  const list = named.status === 200 ? named.json : null;
+  const byId = new Map((list?.features ?? []).map((f) => [f.id, f]));
+  const keyOf = (fid) => byId.get(fid)?.key ?? fid;
+  for (const f of all) {
+    const made = byId.get(f.featureId);
+    out(`feature ${keyOf(f.featureId)}${made ? `  ${made.name}` : ""}`);
+    // Words stand until new ones come: the facts under them are current.
+    const stale =
+      f.wordsState === "waiting" || f.wordsState === "refused"
+        ? "  (written before the last change; the lines below are current)"
+        : "";
+    if (f.words?.sentence) out(`  ${oneLine(f.words.sentence)}${stale}`);
+    else if (f.wordsState === "refused")
+      out("  (Kipory's words refused: asked again when the feature changes)");
+    else if (f.wordsState === "waiting")
+      out("  (Kipory's words not written yet)");
+    else if (f.wordsState === "none")
+      out("  (nothing to explain: no tables and no starts)");
+    const inName = new Map();
+    const kinds = (f.ins ?? []).map((i) => `${i.kind} ${i.featureId ?? ""}`);
+    for (const [at, i] of (f.ins ?? []).entries()) {
+      const from = i.featureId ? ` of ${keyOf(i.featureId)}` : "";
+      // Two sources of one kind are told apart by what starts them.
+      const twice = kinds.filter((k) => k === kinds[at]).length > 1;
+      inName.set(
+        i.id,
+        `${i.kind}${from}${twice && i.starts?.[0] ? ` (${i.starts[0].label})` : ""}`,
+      );
+      out(
+        `  from ${i.kind}${from}: ${(i.starts ?? []).map(startPhrase).join(", ")}`,
+      );
+    }
+    const things = new Map((f.things ?? []).map((t) => [t.id, t]));
+    if (things.size > 0 || f.moreWritten > 0 || f.moreRead > 0)
+      out(
+        `  tables ${[
+          ...[...things.values()].map(
+            (t) =>
+              `${t.label}${t.featureId === null ? " (in no feature)" : t.featureId && t.featureId !== f.featureId ? ` (in ${keyOf(t.featureId)})` : ""}`,
+          ),
+          f.moreWritten > 0 && `${f.moreWritten} more written`,
+          f.moreRead > 0 && `${f.moreRead} more read`,
+        ]
+          .filter(Boolean)
+          .join(", ")}`,
+      );
+    const endName = (end) =>
+      end.kind === "in"
+        ? (inName.get(end.id) ?? "a start")
+        : end.kind === "thing"
+          ? (things.get(end.id)?.label ?? end.id)
+          : end.kind === "ai"
+            ? "a model"
+            : keyOf(end.id.replace(/^next:/, ""));
+    for (const m of f.moves ?? [])
+      out(
+        `  ${endName(m.from)} → ${endName(m.to)} ${m.how}${
+          (m.flows ?? []).length > 0
+            ? ` (${m.flows.map((fl) => fl.label).join(", ")})`
+            : ""
+        }${m.switchedOff ? " (off)" : ""}`,
+      );
+    for (const n of f.nexts ?? [])
+      out(`  hands to ${keyOf(n.featureId)} on ${n.events.join(", ")}`);
+    if ((f.asks ?? []).length > 0)
+      out(`  asks ${f.asks.map(keyOf).join(", ")}`);
+    for (const a of f.also ?? [])
+      out(
+        `  also from ${a.kind}: ${(a.starts ?? []).map(startPhrase).join(", ")}`,
+      );
+  }
+};
+
+/**
+ * After a ship: the flows, tables, vocabularies and project event types with
+ * no feature yet, or the line for a project with none. Only a hint: the ship
+ * is done, so a failed read says nothing and never fails it.
+ */
+const homesAfterShip = async () => {
+  try {
+    const id = encodeURIComponent((await grant()).id);
+    const list = await api("GET", `/v1/features?project=${id}`);
+    if (list.status !== 200 || !Array.isArray(list.json?.features)) return;
+    const res = await api("GET", `/v1/projects/${id}/picture?feature=none`);
+    if (res.status !== 200) return;
+    // `signs.unplaced` is what can take a home and has none: the project's
+    // own, never an endpoint or one of the platform's event types.
+    const unplaced = res.json?.signs?.unplaced;
+    // Somebody took these out of every feature: theirs to bring back.
+    const leftOut = res.json?.signs?.leftOut ?? [];
+    const waiting = (res.json?.elements ?? [])
+      .filter((e) => !leftOut.includes(e.ref))
+      .filter((e) =>
+        Array.isArray(unplaced)
+          ? unplaced.includes(e.ref)
+          : ["flow", "table", "vocabulary"].includes(e.kind) ||
+            (e.kind === "event-type" && !e.key.startsWith("platform/")),
+      )
+      .map((e) => `${e.kind}:${e.key}`);
+    if (waiting.length === 0) return;
+    if (list.json.features.length === 0) return out(NO_FEATURES_YET);
+    const shown = waiting.slice(0, 12);
+    out(
+      `no feature yet: ${shown.join(", ")}${waiting.length > shown.length ? ` and ${waiting.length - shown.length} more (kipory picture --feature none)` : ""}`,
+    );
+    out(
+      "give each a home in one kipory features call (--home <kind>:<key>=<feature>, or a file); a capability that fits no feature gets its own",
+    );
+  } catch {
+    // A hint only.
+  }
 };
 
 // ── docs ────────────────────────────────────────────────────────────────────
@@ -4427,6 +4654,7 @@ const COMMAND_FLAGS = {
   summary: [],
   picture: ["kind", "tag", "feature", "set-by", "looked"],
   features: ["home", "also", "dry-run"],
+  explained: [],
   pull: ["plain", "defaults", "fingerprints"],
   connect: ["pair", "base", "agent"],
   "new-project": ["name", "slug"],
@@ -4480,6 +4708,7 @@ const main = async () => {
       const p = await plan(rest[0], "ship");
       if (!p.ok) throw refused("");
       await apply(rest[0], againLine("ship", rest[0]));
+      await homesAfterShip();
       if (checks) await check(checks);
       return;
     }
@@ -4509,6 +4738,8 @@ const main = async () => {
       return picture();
     case "features":
       return features(rest[0]);
+    case "explained":
+      return explained();
     case "pull":
       return pull(rest[0]);
     case "docs":

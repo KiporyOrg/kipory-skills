@@ -6,10 +6,10 @@ Every page under `references/api/`, `references/functions/` and `references/pack
 
 | Source | Version | Served live as |
 | --- | --- | --- |
-| packs | `397ea8f772a4` | `version` on `GET /v1/capability-packs` |
+| packs | `181454c419d5` | `version` on `GET /v1/capability-packs` |
 | functions | `2ad90d9523e6845e05848345b627606eaab9e26422bcf359f769ab5bb5f2e849` | `version` on `GET /v1/functions` |
-| api | `83ba47e4ab42` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
-| codes | `659dd59a7e1d` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |
+| api | `275c5b44e4f9` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
+| codes | `5632afcb1247` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |
 
 Function pages: 116 customer functions, key set `d483db525bf3`; platform-only, listed live and not documented: `description.brief`, `description.plan`, `description.write`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`, `term.threshold-gate`.
 

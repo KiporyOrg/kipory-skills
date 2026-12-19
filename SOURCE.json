@@ -1,7 +1,9 @@
 {
-  "source": "25c31dbb9a48b3d369b8af35f70f2d89e24ef339",
+  "source": "dbe7e022d57a4267be83ba86da78b771e1ed6877",
   "since": "2026-08-25",
   "history": [
+    {"sha":"dbe7e022d57a","skills":"The Overview leads with what needs you and how the project works, and features keep what a person chose (453) (#3930)"},
+    {"sha":"0024b146b246"},
     {"sha":"25c31dbb9a48","skills":"A search profile's model, split or title changes beside the index in use: priced first, compared, and switched by itself once its kept questions pass (459, parts 2 to 5) (#3926)"},
     {"sha":"1aa5f1bfa225","skills":"A plan Kipory missed a change of is caught up at once, an archived organization is sold nothing, and a refused first project leads to Billing (#3923)"},
     {"sha":"e8e855591a18"},
@@ -999,8 +1001,6 @@
     {"sha":"5df68757c272"},
     {"sha":"fa9dc3811abb"},
     {"sha":"8abbfdf44cb6"},
-    {"sha":"8874a6d6f980"},
-    {"sha":"87ae81bc96cc"},
-    {"sha":"d35f3646befd","skills":"A run's spend and a trace's steps can both be found by the run that made them (#2909)"}
+    {"sha":"8874a6d6f980"}
   ]
 }

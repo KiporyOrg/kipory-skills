@@ -37,6 +37,10 @@ license: MIT
 
 **The four primitives easy to leave out and expensive to discover later**: a table declared searchable searches with a **search profile** (`project.ai.searchProfiles` — the first searchable table creates `default` when none is stated, so state it to choose the model); a flow calling a paid web vendor, or any outside API through `url.fetch` or `url.send`, may need a **secret**; a threshold you will want to tune belongs in a **project-config namespace**, not baked into a flow; and the **eval cases** in step 8 are the only part of a plan that survives a later rewrite.
 
+## Name each row's feature
+
+A feature is a part of the product a user would name ("Orders", "Billing"); Kipory never makes one. Give every flow, table, vocabulary and project event type on the sheet its feature, as a column or a line under the sheet; endpoints, schedules and triggers follow their flow. On an existing project, read `./kipory features` first and use its keys; a capability that fits none gets a new feature, named on the sheet with its one line. A new project's sheet names its first features: a few, grouped by what a user would name, never one per flow. After the apply they are made and filled in one `./kipory features` file (`kipory-connect`'s `references/features.md`).
+
 ## What will bite you
 
 - **Calling a service's event `code` without checking its pack.** "React when something happens at a connected service" is buildable as configuration when the service's pack declares that event (`GET /v1/services/{slug}` lists its events, the account levels each is heard with and how fresh a read one is): the sheet's row is a trigger on `<service>/<event>` with its `watch` settings. Only an event no pack declares is a `code` row.

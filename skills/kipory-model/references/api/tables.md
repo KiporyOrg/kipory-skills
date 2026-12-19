@@ -37,7 +37,7 @@ List a project's tables, live and by id, with any `expand` sections that are che
 | --- | --- | --- | --- |
 | `project` | `string` | yes | Node id of the project whose tables to list. |
 | `key` | `string` | no | Return only the table with this exact key. |
-| `expand` | `string` | no | Optional expansions, comma-separated. One or more of: flowLabels, outputDefinition, contract, vocabularies, uses, restamp, migration. Each adds a computed field to the response and may cost extra queries, so ask only for what you will read. |
+| `expand` | `string` | no | Optional expansions, comma-separated. One or more of: flowLabels, outputDefinition, contract, vocabularies, uses, restamp, migration, newestRecord. Each adds a computed field to the response and may cost extra queries, so ask only for what you will read. |
 
 **Response `200`**
 
@@ -82,6 +82,7 @@ Each item of `tables`:
 | `vocabularies` | `object[]` | no | The vocabularies this table surfaces, in order. Present when `expand=vocabularies` was requested; an empty array means the table surfaces none, which is not the same as the project having none. |
 | `references` | `object` | no | Present when `expand=references` was requested: what the daily reference sweep found in this table's reference fields. |
 | `referencedBy` | `object[]` | no | Present when `expand=references` was requested: every reference in the project that can name this table's records, and what deleting one does to the records holding it. Empty when nothing can name them. |
+| `newestRecordAt` | `string \| null` | no | When the table's newest record was created. Present when `expand=newestRecord` was requested; null when the table holds no records. |
 | `usesRouting` | `object` | no | Present when `expand=uses` was requested: per field, where each declared use was routed — the store, and the column, slot, payload key, relation or vocabulary position it resolved to — plus which use kinds this deployment can read at all. |
 | `restamp` | `object` | no | Present when `expand=restamp` was requested. |
 | `searchProfile` | `object` | no | Present when `expand=searchProfile` was requested. |
@@ -230,6 +231,7 @@ Each item of `renames`:
 | `vocabularies` | `object[]` | no | The vocabularies this table surfaces, in order. Present when `expand=vocabularies` was requested; an empty array means the table surfaces none, which is not the same as the project having none. |
 | `references` | `object` | no | Present when `expand=references` was requested: what the daily reference sweep found in this table's reference fields. |
 | `referencedBy` | `object[]` | no | Present when `expand=references` was requested: every reference in the project that can name this table's records, and what deleting one does to the records holding it. Empty when nothing can name them. |
+| `newestRecordAt` | `string \| null` | no | When the table's newest record was created. Present when `expand=newestRecord` was requested; null when the table holds no records. |
 | `usesRouting` | `object` | no | Present when `expand=uses` was requested: per field, where each declared use was routed — the store, and the column, slot, payload key, relation or vocabulary position it resolved to — plus which use kinds this deployment can read at all. |
 | `restamp` | `object` | no | Present when `expand=restamp` was requested. |
 | `searchProfile` | `object` | no | Present when `expand=searchProfile` was requested. |
@@ -376,7 +378,7 @@ Read one table by id, with any `expand` sections — the derived contract, the p
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `expand` | `string` | no | Optional expansions, comma-separated. One or more of: flowLabels, outputDefinition, contract, shape, vocabularies, uses, restamp, migration, searchProfile, searchIndex, vectorProgress, diagnostics, processing, computedState, references. Each adds a computed field to the response and may cost extra queries, so ask only for what you will read. |
+| `expand` | `string` | no | Optional expansions, comma-separated. One or more of: flowLabels, outputDefinition, contract, shape, vocabularies, uses, restamp, migration, searchProfile, searchIndex, vectorProgress, diagnostics, processing, computedState, references, newestRecord. Each adds a computed field to the response and may cost extra queries, so ask only for what you will read. |
 
 **Response `200`**
 
@@ -415,6 +417,7 @@ Read one table by id, with any `expand` sections — the derived contract, the p
 | `vocabularies` | `object[]` | no | The vocabularies this table surfaces, in order. Present when `expand=vocabularies` was requested; an empty array means the table surfaces none, which is not the same as the project having none. |
 | `references` | `object` | no | Present when `expand=references` was requested: what the daily reference sweep found in this table's reference fields. |
 | `referencedBy` | `object[]` | no | Present when `expand=references` was requested: every reference in the project that can name this table's records, and what deleting one does to the records holding it. Empty when nothing can name them. |
+| `newestRecordAt` | `string \| null` | no | When the table's newest record was created. Present when `expand=newestRecord` was requested; null when the table holds no records. |
 | `usesRouting` | `object` | no | Present when `expand=uses` was requested: per field, where each declared use was routed — the store, and the column, slot, payload key, relation or vocabulary position it resolved to — plus which use kinds this deployment can read at all. |
 | `restamp` | `object` | no | Present when `expand=restamp` was requested. |
 | `searchProfile` | `object` | no | Present when `expand=searchProfile` was requested. |
@@ -563,6 +566,7 @@ Shape 1, with `id`, `dataTypeId`, `dataTypeKey`, `project`, `key`, `description`
 | `vocabularies` | `object[]` | no | The vocabularies this table surfaces, in order. Present when `expand=vocabularies` was requested; an empty array means the table surfaces none, which is not the same as the project having none. |
 | `references` | `object` | no | Present when `expand=references` was requested: what the daily reference sweep found in this table's reference fields. |
 | `referencedBy` | `object[]` | no | Present when `expand=references` was requested: every reference in the project that can name this table's records, and what deleting one does to the records holding it. Empty when nothing can name them. |
+| `newestRecordAt` | `string \| null` | no | When the table's newest record was created. Present when `expand=newestRecord` was requested; null when the table holds no records. |
 | `usesRouting` | `object` | no | Present when `expand=uses` was requested: per field, where each declared use was routed — the store, and the column, slot, payload key, relation or vocabulary position it resolved to — plus which use kinds this deployment can read at all. |
 | `restamp` | `object` | no | Present when `expand=restamp` was requested. |
 | `searchProfile` | `object` | no | Present when `expand=searchProfile` was requested. |

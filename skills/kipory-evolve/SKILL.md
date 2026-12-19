@@ -134,6 +134,10 @@ the class decides the sequence, and every sequence is written out once, in
 | **Changing a flow's own inputs or outputs**                   | a change to the product's API: only an admin may break it, naming each endpoint in `acceptBreaks`; an editor key gets `403`                          |
 | **Renaming a flow's input or output**                         | `renameInputs` / `renameOutputs` on the flow's PATCH: one write moves every step, caller, endpoint, schedule, trigger and eval case; ADMIN           |
 
+## Features when you rename, replace or delete
+
+A renamed flow, table, vocabulary or event type keeps its home. One deleted and made again soon after with the same kind and key takes the old one's home and related features; made under another key, it is a new element: give it a home. A feature's own key cannot be renamed, and merging or deleting a feature needs an ADMIN key and drops the `also` links naming it: `kipory-connect`'s `references/features.md`, "Changing features".
+
 ## What refuses, and what cascades instead
 
 Which destructive changes are refused, which cascade instead, what each carries, and what a changed output does to stored records: `references/refusals-and-cascades.md`.
@@ -149,13 +153,13 @@ The traps of changing a live project: dry runs, health after a roll, stale token
 
 ## References
 
-| File                                  | What it answers                                                                                                                                                                                                                                      |
-| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `references/rehearsals.md`            | every rehearsal route and what it answers                                                                                                                                                                                                            |
-| `references/change-order.md`          | a change request → its class, then the full sequence for each: additive, narrowing a type (who owns it, the backfill), editing a processing flow under live records, removing, changing a flow's steps, retiring a term, removing through a document |
-| `references/refusals-and-cascades.md` | what refuses and what cascades instead; what each refusal carries and the way round it; what each cascade reports                                                                                                                                    |
-| `references/rolling-back.md`          | flow checkpoints, an export as the rollback, and what has no undo                                                                                                                                                                                    |
-| `references/pitfalls.md`              | what will bite you when changing a live project                                                                                                                                                                                                      |
+| File                                  | What it answers                                                                                                                                           |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `references/rehearsals.md`            | every rehearsal route and what it answers                                                                                                                 |
+| `references/change-order.md`          | a change → its class, and the full sequence for each: adding, narrowing a type, a processing flow under live records, removing, steps, a term, a document |
+| `references/refusals-and-cascades.md` | what refuses and what cascades instead; what each refusal carries and the way round it; what each cascade reports                                         |
+| `references/rolling-back.md`          | flow checkpoints, an export as the rollback, and what has no undo                                                                                         |
+| `references/pitfalls.md`              | what will bite you when changing a live project                                                                                                           |
 
 ## Then
 

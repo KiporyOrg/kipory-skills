@@ -47,6 +47,8 @@ The idea, as the human put it: _"A link library. I paste a URL, it saves the pag
 | 8    | eval suite         | `search-contract`    | `seed`      | subject `search-links`, no scorer flows                                                                                                                                                                                                                                                         |
 | 8    | eval case          | `search-finds-saved` | `seed`      | in `search-contract`; inputs: a query matching a saved link; assertion `jsonata` over `output` (the returned outputs — not `flowOutput`): the hit list contains its id                                                                                                                          |
 
+**Features.** Two, named by what the user would call them: `links` ("Links", "Saving a page, summarising and tagging it") is home of `link`, `create-link`, `summarise-link`, `sweep-empty` and `topic`; `search` ("Search", "Finding saved links by meaning") of `search-links`. The endpoints and the schedule follow their flows. Made, with every home, in one `kipory features` file after the apply.
+
 **Empty steps.** 7 — none, because nothing listens to this product. 6 (triggers and what they watch) — none, because nothing is recorded or arrives from outside that should start a flow. 5 (relations) — none, because links do not reference each other; revisit if "related links" becomes a feature.
 
 **Open questions.** Should `save-link` be asynchronous? The scrape can take seconds; a 202 with a status path would return faster but complicates the client. Left synchronous with `timeoutMs` at 60 s; flagged.

@@ -27,6 +27,7 @@ kipory connect --pair CODE --base URL   app code → .env; new-project --name N
 kipory summary                          what the project holds, again
 kipory picture [--kind flow]            a project you did not build: a line per element with its tags, by feature
 kipory features [homes.json]            the features; --home flow:<key>=<feature> says where what you shipped lives
+kipory explained                        how each feature works, start to finish
 kipory pull                             the project now → project.kipory.yaml, with its read: edit, ship
 kipory ship app.mjs --check checks.json plan, apply when clean, then run every check: the whole loop in one call
 kipory plan app.mjs                     plan only: "plan ok <planId>", or one line per error with its path and a fix
@@ -44,7 +45,7 @@ kipory docs record query cursor         the best-matching section of the deeper 
 
 **A plan never undoes someone else's edit unseen.** Each file is bound to its read (its `basedOn`, else its last apply's); an element changed since is `moved`, refusing the plan with each field's old and new value. Take those in (or keep yours), then run the `--seen <version>` line it prints. With no read, a file plans only on an empty project, else `422 VALIDATION_FAILED` on `basedOn`: `kipory pull` first, or the `--seen` line it prints. Limits: an element added under a taken name updates it.
 
-**Name the feature of what you ship.** Features are the parts of the product ("Orders", "Newsletter"): read them before you plan, and after a ship say where each flow, table, vocabulary and event type you added lives. A new capability that fits none gets its own feature, in one file: `{"features": [{"key": "gift-wrap", "name": "Gift wrap", "line": "Orders wrapped as gifts", "icon": "gift"}], "homes": {"flow:wrap-order": "gift-wrap"}}`. Only that makes a feature. What you leave unplaced Kipory files under the nearest existing one, if any, while placing is on, marked placed by Kipory. More: `references/session-start.md`.
+**Name the feature of what you ship.** Features are the parts of the product ("Orders"): read `./kipory features` before you plan, and after a ship home each flow, table, vocabulary and project event type you added; endpoints, schedules and triggers follow their flow. One that fits none gets its own feature, in one file: `{"features": [{"key": "gift-wrap", "name": "Gift wrap", "line": "Orders wrapped as gifts", "icon": "gift"}], "homes": {"flow:wrap-order": "gift-wrap"}}`. Kipory makes none: the first set is yours (`references/features.md`).
 
 ## Check: prove it as people, in one call
 

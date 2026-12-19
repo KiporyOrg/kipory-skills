@@ -23,6 +23,8 @@ A backend on Kipory is one **project document**: types, tables, flows of **steps
 - **Function keys**: `references/functions/README.md` lists every function in one line. Open a function's own page only for one you use. The live catalog, not this bundle, lists every function (`references/which-function.md`). A yes/no, a pick from a closed list or a score is `text.decide`, the cheapest model step (`references/models.md`). Which function does which job: `references/which-function.md`.
 - **A flow reaches the outside only through a function**: `url.fetch` or `url.send` for any HTTP API (`kipory-gather`).
 
+**After a ship, home what you added**: each new flow, table, vocabulary and project event type gets its feature (`kipory-connect`'s `references/features.md`).
+
 The plan's lists (`changes`, `moved`, `diagnostics`, `health`, `consequences`), labels, kept plans and the route-by-route loop: `references/document.md`.
 
 ## If a vocabulary sent you here

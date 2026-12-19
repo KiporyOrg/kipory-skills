@@ -1379,6 +1379,9 @@ vocabulary's (which also carries `assignedTerms`); anything else in the query is
   A reprocess is charged like a first processing and answers no step from a cached result. A
   `record.enqueue-process` step right after a plain create is not needed; it is harmless (the
   second handoff finds the record already claimed).
+- **When the newest record was created.** `expand=newestRecord`, on the list and on one table, answers
+  `newestRecordAt`: an instant, or `null` while the table holds no record. It is about the
+  records the table still holds, and says when one was added, not when one last changed.
 - **How many records wait and run now.** `GET /v1/tables/{id}?expand=processing` answers
   `processing: { pending, running }` — the table's records still pending (queued, waiting for the
   platform to start them again, or created held with `process: "later"`) and those being
