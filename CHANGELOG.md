@@ -2,6 +2,14 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261219.170820 — 2026-12-19
+
+Synced from the Kipory monorepo at `1aa5f1bfa`.
+
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-operate/references/api/spend.md`
+
 ## 1.20261218.204639 — 2026-12-18
 
 Synced from the Kipory monorepo at `8334052f8`.

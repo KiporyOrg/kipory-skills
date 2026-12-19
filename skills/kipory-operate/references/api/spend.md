@@ -223,7 +223,7 @@ Your own standing: the balance of the wallet that pays for you (`active`, `over-
 
 ### `GET /v1/organizations/{nodeId}/billing`
 
-The organization's balance, what it can buy, and its credits in and out (purchases, plan credits, credits Kipory gave, expiries, refunds), newest first, walked on `after`/`before`. Requires membership of the organization. What was spent is `GET /v1/organizations/{nodeId}/usage`; every wallet movement, usage included, is `GET /v1/organizations/{nodeId}/ledger`; to buy, `POST /v1/organizations/{nodeId}/billing/checkout`.
+The organization's balance, what it can buy, and its credits in and out (purchases, plan credits, credits Kipory gave, expiries, refunds, corrections), newest first, walked on `after`/`before`. Requires membership of the organization. What was spent is `GET /v1/organizations/{nodeId}/usage`; every wallet movement, usage included, is `GET /v1/organizations/{nodeId}/ledger`; to buy, `POST /v1/organizations/{nodeId}/billing/checkout`.
 
 **Path parameters**
 
@@ -251,7 +251,7 @@ The organization's balance, what it can buy, and its credits in and out (purchas
 | `offers` | `object[]` | yes | What can be bought now, packs first. |
 | `purchase` | `object \| null` | yes | How credits are bought by the amount; null when none are on sale now, or the payment provider did not give their price. |
 | `payAsYouGo` | `object` | yes | Pay as you go: the saved card is charged for more credits when they run low. |
-| `movements` | `object[]` | yes | Credits in and out of the wallet from purchases, plan credits (the Free plan's monthly credits included), credits Kipory gave, expiry and refunds, newest first, whichever direction the page was walked. Usage is not listed here. |
+| `movements` | `object[]` | yes | Credits in and out of the wallet from purchases, plan credits (the Free plan's monthly credits included), credits Kipory gave, expiry, refunds and corrections, newest first, whichever direction the page was walked. Usage is not listed here. |
 | `checkout` | `object \| null` | yes | The checkout named by `checkout`; null when none was named. |
 | `paging` | `null` | yes | Always `null`: walk by the cursors. |
 | `nextCursor` | `string \| null` | yes | Pass back as `after` for the NEXT page along the list's own ordering. NULL means there is nothing further — a short page on its own does not mean the end. |
@@ -275,10 +275,10 @@ Each item of `movements`:
 | --- | --- | --- | --- |
 | `id` | `string` | yes | The movement's id. |
 | `at` | `string` | yes | When the credits moved. |
-| `kind` | `"purchase" \| "plan" \| "grant" \| "expiry" \| "refund"` | yes | `purchase`: credits bought, by hand or by pay as you go. `plan`: a plan's credits for a period, the Free plan's monthly credits included. `grant`: credits Kipory gave, a new organization's starter credits included. `expiry`: plan credits unused when their period ended, taken back. `refund`: credits taken back for a refunded payment. |
+| `kind` | `"purchase" \| "plan" \| "grant" \| "expiry" \| "refund" \| "correction"` | yes | `purchase`: credits bought, by hand or by pay as you go. `plan`: a plan's credits for a period, the Free plan's monthly credits included. `grant`: credits Kipory gave, a new organization's starter credits included. `expiry`: plan credits unused when their period ended, taken back. `refund`: credits taken back for a refunded payment. `correction`: Kipory corrected the balance, up or down. |
 | `credits` | `string` | yes | Signed: positive when credits were added, negative when taken back. |
-| `label` | `string` | yes | What it was: the offer's name, `Pay as you go`, what was taken back, or which credits were given. |
-| `payment` | `string \| null` | yes | The payment that added these credits: what to name in `POST /v1/organizations/{nodeId}/billing/invoices` for its invoice. Null when no payment did (the Free plan's credits, a grant, an expiry) and on a refund. |
+| `label` | `string` | yes | What it was: the offer's name, `Pay as you go`, what was taken back, which credits were given, or why Kipory corrected the balance. |
+| `payment` | `string \| null` | yes | The payment that added these credits: what to name in `POST /v1/organizations/{nodeId}/billing/invoices` for its invoice. Null when no payment did (the Free plan's credits, a grant, an expiry, a correction) and on a refund. |
 
 ### `GET /v1/organizations/{nodeId}/ledger`
 

@@ -1137,7 +1137,7 @@
       "page": "kipory-gather/references/api/connections.md"
     },
     "GET /v1/organizations/{nodeId}/billing": {
-      "hash": "6d50158b00b5",
+      "hash": "4e4aa75d94cd",
       "page": "kipory-operate/references/api/spend.md"
     },
     "GET /v1/organizations/{nodeId}/billing/card": {
@@ -1606,10 +1606,10 @@
       "hash": "14204ea7ab5a"
     },
     "PATCH /v1/nodes/{nodeId}/status": {
-      "hash": "23457b7a4951"
+      "hash": "ab19f7e365c8"
     },
     "PATCH /v1/organizations/{nodeId}/billing/plan": {
-      "hash": "1058c0ed8141"
+      "hash": "52184fe6951f"
     },
     "PATCH /v1/projects/{nodeId}": {
       "hash": "2b4df26dc0d8",
@@ -1814,7 +1814,7 @@
       "hash": "fdb56ec39d1d"
     },
     "POST /v1/me/projects": {
-      "hash": "729ead818099"
+      "hash": "a190ed386f19"
     },
     "POST /v1/metadata/": {
       "hash": "23a153a1f2ae",
@@ -1866,7 +1866,7 @@
       "hash": "26713321c1af"
     },
     "POST /v1/organizations/{nodeId}/billing/checkout": {
-      "hash": "83f7f8c79853"
+      "hash": "dca8437e0d69"
     },
     "POST /v1/organizations/{nodeId}/billing/invoices": {
       "hash": "2140ead8104a"
@@ -2098,7 +2098,7 @@
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "PUT /v1/organizations/{nodeId}/billing/pay-as-you-go": {
-      "hash": "2fc5fc082090"
+      "hash": "545b66ae15e7"
     },
     "PUT /v1/projects/{nodeId}/address": {
       "hash": "8092898a1723",

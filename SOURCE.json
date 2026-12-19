@@ -1,7 +1,10 @@
 {
-  "source": "8334052f84f401bcef139ab1e4c4312e3aba4f5a",
+  "source": "1aa5f1bfa2250aef1f486071fd8c0a0256f5b0db",
   "since": "2026-08-25",
   "history": [
+    {"sha":"1aa5f1bfa225","skills":"A plan Kipory missed a change of is caught up at once, an archived organization is sold nothing, and a refused first project leads to Billing (#3923)"},
+    {"sha":"e8e855591a18"},
+    {"sha":"63c54a773c87"},
     {"sha":"8334052f84f4","skills":"A vendor step stopped by its credit limit fails as a credit-limit stop and bills what it charged, the plan warns a limit one try may pass, and an actor's start is priced once a request (#3921)"},
     {"sha":"6271562cc253"},
     {"sha":"5e9bcc4f5cf6","skills":"A step that uses a sending step's answer as text or data is warned, and one that returns it where `true` does not fit is refused, with the cause on every refusal at that read (#3920)"},
@@ -998,9 +1001,6 @@
     {"sha":"8874a6d6f980"},
     {"sha":"87ae81bc96cc"},
     {"sha":"d35f3646befd","skills":"A run's spend and a trace's steps can both be found by the run that made them (#2909)"},
-    {"sha":"b0ca42a0806e"},
-    {"sha":"681b8d05b0fb"},
-    {"sha":"b958dc92069f"},
-    {"sha":"ccc6ccc8c345"}
+    {"sha":"b0ca42a0806e"}
   ]
 }
