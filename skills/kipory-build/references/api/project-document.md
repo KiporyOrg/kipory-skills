@@ -127,6 +127,7 @@ Apply a kept plan: `{planId, note}`, the plan from `POST …/document/plan` with
 | `planId` | `string` | yes | The `planId` a plan answered (`POST …/document/plan` with `basedOn`). Read the plan before you apply it. |
 | `note` | `string` | yes | Why this change is made, in a sentence a person reads in the project's history: "Shorten the reminder copy". 1–500 characters. |
 | `label` | `string` | no | A short name for your session, e.g. `agent-docs`, shown in history beside your key's name. Defaults to the plan's label. |
+| `indexSwitch` | `"by-hand" \| "when-ready"` | no | When searches move to a new index this change builds. `when-ready` (the default): they move by themselves once every table is written and the tables' kept questions, run once on the new index and charged, find their records; a missed question, a run that could not be made, or a stored search the switch would break makes it wait for a person instead (`held` on the build). `by-hand`: they stay on the index in use until someone switches with `PATCH /v1/search-index-builds/{id}`, after comparing with `POST /v1/records/compare-search`. A table moved into an open build of other tables takes that build's setting; asking the other one is refused. A change that needs no new index ignores it. |
 
 **Response `200`**
 
@@ -134,6 +135,7 @@ Apply a kept plan: `{planId, note}`, the plan from `POST …/document/plan` with
 | --- | --- | --- | --- |
 | `planId` | `string \| null` | no | The id to apply this plan by (`POST …/document` with `{planId, note}`), kept for 24 hours. Null when the plan was asked not to be kept (`keep=false`), when you may not apply on this project, or when the document did not parse. |
 | `basedOn` | `string` | yes | The read to plan your next change from, as `<nodeId>@<version>`: `appliedVersion` when nobody else changed the project in between, or only changed rows this document states and changed them back, else your earlier read. Send it as the next plan's `basedOn`. |
+| `indexSwitch` | `"by-hand" \| "when-ready"` | no | The `indexSwitch` the plan was asked with; its apply uses it unless it sends another. Absent: none was asked. |
 | `ok` | `boolean` | yes | True when `diagnostics` holds no `error` this document introduces — an error with `introduced: false` was already in the project, is reported, and does not gate. An apply of this document would commit exactly when this is true. |
 | `version` | `string` | yes | The project's structure version the plan was computed against. |
 | `changes` | `object[]` | yes | The rows that change, in the document's own order, then any row a delete takes along. Rows the document states that already say this are only counted, under `counts.unchanged`. Not the order an apply writes them: an apply writes creates and updates kind by kind, then deletes in reverse. Complete whether or not a refusal stopped the attempt early. |
@@ -278,6 +280,7 @@ What applying this document would change — the rows that change, each update f
 | `basedOn` | `string` | no | The read to plan against, overriding the document's own `basedOn`: a read token (`<nodeId>@<version>`, as the export and the last apply answer it) or a bare version of THIS project. A plan you mean to apply needs one here or in the document. A file exported from another project is refused until you send this project's current version here, which plans it against this project as it is now. |
 | `keep` | `"true" \| "false"` | no | `false` for a preview you will not apply: no plan is kept and `planId` is null. Default `true`. |
 | `label` | `string` | no | A short name for the session planning, e.g. `agent-docs`, so two sessions on one key are told apart. |
+| `indexSwitch` | `"by-hand" \| "when-ready"` | no | The `indexSwitch` you will apply with, `when-ready` (the default) or `by-hand`, so the plan says when searches move to a new index it builds. The apply of this plan uses it unless it sends another. |
 
 **Request body**
 
@@ -289,6 +292,7 @@ _No fields._
 | --- | --- | --- | --- |
 | `planId` | `string \| null` | no | The id to apply this plan by (`POST …/document` with `{planId, note}`), kept for 24 hours. Null when the plan was asked not to be kept (`keep=false`), when you may not apply on this project, or when the document did not parse. |
 | `basedOn` | `string` | no | The read the plan was bound to, as `<nodeId>@<version>`: this project, and the version the document was read at. |
+| `indexSwitch` | `"by-hand" \| "when-ready"` | no | The `indexSwitch` the plan was asked with; its apply uses it unless it sends another. Absent: none was asked. |
 | `ok` | `boolean` | yes | True when `diagnostics` holds no `error` this document introduces — an error with `introduced: false` was already in the project, is reported, and does not gate. An apply of this document would commit exactly when this is true. |
 | `version` | `string` | yes | The project's structure version the plan was computed against. |
 | `changes` | `object[]` | yes | The rows that change, in the document's own order, then any row a delete takes along. Rows the document states that already say this are only counted, under `counts.unchanged`. Not the order an apply writes them: an apply writes creates and updates kind by kind, then deletes in reverse. Complete whether or not a refusal stopped the attempt early. |
@@ -431,6 +435,7 @@ A plan kept by `POST …/document/plan`, as it answered, with whether it was app
 | --- | --- | --- | --- |
 | `planId` | `string \| null` | no | The id to apply this plan by (`POST …/document` with `{planId, note}`), kept for 24 hours. Null when the plan was asked not to be kept (`keep=false`), when you may not apply on this project, or when the document did not parse. |
 | `basedOn` | `string` | no | The read the plan was bound to, as `<nodeId>@<version>`: this project, and the version the document was read at. |
+| `indexSwitch` | `"by-hand" \| "when-ready"` | no | The `indexSwitch` the plan was asked with; its apply uses it unless it sends another. Absent: none was asked. |
 | `ok` | `boolean` | yes | True when `diagnostics` holds no `error` this document introduces — an error with `introduced: false` was already in the project, is reported, and does not gate. An apply of this document would commit exactly when this is true. |
 | `version` | `string` | yes | The project's structure version the plan was computed against. |
 | `changes` | `object[]` | yes | The rows that change, in the document's own order, then any row a delete takes along. Rows the document states that already say this are only counted, under `counts.unchanged`. Not the order an apply writes them: an apply writes creates and updates kind by kind, then deletes in reverse. Complete whether or not a refusal stopped the attempt early. |

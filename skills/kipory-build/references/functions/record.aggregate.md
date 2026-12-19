@@ -301,6 +301,8 @@ One exact answer over every matching record, grouped by a field, a date, a term 
 | `likeTable` | string | no | — | The table of the record to resemble, if not the queried one. |
 | `minScore` | number, -1 to 1 | no | — | Leave out records whose meaning score is below this, −1 to 1. |
 | `passage` | boolean | no | — | `true` also returns the text of each record's best-matching part. |
+| `rerank` | boolean | no | — | `true`: a second model reorders the best 100, charged per search. |
+| `preferNewer` | object | no | — | Moves newer records up by a date field; by meaning, without rerank. |
 
 `text` — one of:
 
@@ -341,6 +343,13 @@ One exact answer over every matching record, grouped by a field, a date, a term 
 | Member | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `expr` | string | yes | — |  |
+
+`preferNewer`:
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `field` | string | yes | — | A date or date-time field; a record without one is not moved. |
+| `halvesAfterDays` | integer, 1 to 365 | yes | — | After how many days the move up halves, 1 to 365. |
 
 **`kind: any`**
 

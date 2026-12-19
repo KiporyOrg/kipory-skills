@@ -13,7 +13,7 @@ Retrieval on Kipory has two halves, and only one of them is yours to build. The 
 ## Before the first call
 
 - **The type has to be searchable already.** A table declares `search` in its `uses` — `kipory-model` owns that, and the indexing failure that leaves records unsearchable.
-- **Check the index before you build on it**, with no flow at all: `GET /v1/records?project={nodeId}&table=<type>&mode=search&q=<text>` (`kipory-data`), or `POST /v1/records/try-search`, which answers one question every way the profile supports, side by side. An empty answer there is an indexing problem, not a flow problem.
+- **Check the index before you build on it**, with no flow at all: `GET /v1/records?project={nodeId}&table=<type>&mode=search&q=<text>` (`kipory-data`), or `POST /v1/records/try-search`, which answers one question every way the profile supports, side by side (with `rerank: true` each list is reranked, a search each). An empty answer there is an indexing problem, not a flow problem.
 - **On a searchable table, `ready` means findable.** After the run that processed or wrote the record commits, it is indexed (an embedding call per part, so usually a short wait, longer while a large import is being indexed), and until then it reads `processing` everywhere: the records API, a flow's rows, a `statuses` filter, the processing stream. An edit of its content sends it back to `processing` until the new text is indexed. So wait for `ready`, then search: poll `GET /v1/records/{id}` every second or two until `status` reads `ready`, rather than sleeping a fixed time. A run still never finds by a search what it wrote itself, and two records processed seconds apart may not find each other: a match-or-new decision over a burst can open two where one was meant; decide such pairs again later from a schedule. An embedding that fails is retried three times within about fifteen seconds; if it still fails, if the profile's model is switched off, or if nothing indexes the record within about fifteen minutes, it turns `ready` unsearchable, and its read says so (`indexState` `never` or `stale`, with `indexedAt`) until it is indexed: a record whose indexing failed is tried again about fifteen minutes later, up to three more times, then by the daily repair or the next edit (`kipory-model`).
 - **`indexWhen` is a true/false field, not a condition.** The table's `uses.search` may name one (`indexWhen: <field>`, `kipory-model`); only a record whose field is exactly `true` is indexed, and one without the field is left out. To index some records and not others, write that field on them; a field of any other type is refused (`SEARCHABLE_INDEX_WHEN_NOT_BOOLEAN`), and there is no way to state a condition.
 - **Confirm the function's config live** with `GET /v1/functions/{key}` (here `record.query`). The shapes below are the catalog's, and the deployment's catalog wins.
@@ -74,11 +74,13 @@ Every answer ranked by a `search` clause carries `scores` beside `records`: one 
 }
 ```
 
-- **The score is the meaning score**: the cosine similarity between the query and the record's closest part. Higher is closer, and a poor match can be below zero. By `keywords` every score is null. By `both` it is null only for a record with no meaning vector.
-- **It sits beside the records, not on them.** A row's own fields are spread at its top level, so a `score` key there could collide with a field of yours. To read a record with its score in a `value.transform`, look the score up by id: `$s := $filter(q.scores, function($x){ $x.id = $r.id })[0].score`.
-- **`minScore` on the clause leaves out records below it** (−1 to 1). It is refused with `keywords`; by `both`, a record with no score stays. `explanation` says how many it removed (`belowMinScore` on the clause's row), and when it removed all of them `emptiedBy` names the clause — so "nothing is close enough" is told apart from "nothing is indexed". A score moves when the model changes, so re-check a threshold then.
+- **The score is the meaning score**: the cosine similarity between the query and the record's closest part. Higher is closer; a poor match can be below zero. By `keywords` every score is null. By `both` it is null only for a record with no meaning vector.
+- **It sits beside the records, not on them.** A row's fields sit at its top level, where a `score` key could collide with yours. To read a record with its score in a `value.transform`, look the score up by id: `$s := $filter(q.scores, function($x){ $x.id = $r.id })[0].score`.
+- **`rerank`** (`true`/`false`; left out, the profile's default: off) has a second model reorder the best 100 results. Each search that reranks is charged, wherever it runs (price: `rerankCredits` on `GET /v1/projects/{nodeId}/settings?include=search-profiles`; nothing on the project's own key). Scores and `minScore` stay the meaning score; only the order moves. If it fails the order stays and the step warns (`RERANK_API_FAILURE`, `RERANK_INVALID_RESPONSE`); nothing is charged. Records like another are refused it (`QUERY_RERANK_LIKE_RECORD`).
+- **`preferNewer: { field, halvesAfterDays }`** nudges newer records up by a date field: the push halves every `halvesAfterDays` days (1 to 365), a record with no date keeps its place, and the scores stay the meaning score. It needs a search by meaning and no rerank (`QUERY_PREFER_NEWER_NEEDS_MEANING`, `QUERY_PREFER_NEWER_WITH_RERANK`) and a date or date-time field (`QUERY_PREFER_NEWER_FIELD_NOT_DATE`). It is a clause of a step or a saved query, not of the records page.
+- **`minScore` on the clause leaves out records below it** (−1 to 1). It is refused with `keywords`; by `both`, a record with no score stays. `explanation` says how many it removed (`belowMinScore` on the clause's row), and when it removed all of them `emptiedBy` names the clause — so "nothing is close enough" is told apart from "nothing is indexed". A score moves with the model: before a switch, `POST /v1/records/compare-search` shows what each index keeps (`kipory-model`).
 - **Why is a record missing?** `POST /v1/records/{id}/explain-search` answers its place and score, or the reason: not indexed yet, left out by `indexWhen`, an empty field, under the minimum, removed by a clause, or no word in common.
-- **Decide in bands, not on one number.** A single threshold forces every borderline match into one of two wrong answers. Read the best score: above a high mark, treat it as the same thing; below a low mark, as new; between them, ask a model (`text.decide`) with the candidates in front of it.
+- **Decide in bands, not on one number.** A single threshold forces every borderline match into one of two wrong answers. Read the best score: above a high mark, treat it as the same thing; below a low mark, as new; between them, ask a model (`text.decide`) with the candidates.
 
 A match-or-new decision is then two steps: the query, and a `value.transform` over `records` and `scores`.
 
@@ -94,9 +96,9 @@ On a type indexed in parts, add `passage: true` to the clause and each entry of 
 }
 ```
 
-- **Use it to quote, or to hand a model the relevant part instead of the whole document.**
-- **A record indexed as one part carries no `passage`** — its field is the passage.
-- **`passageStale: true` replaces the passage when the record changed after it was indexed.** The part that was scored can no longer be quoted; read the field, or ask again once indexing has caught up.
+- **Use it to quote, or to hand a model the part, not the whole document.**
+- **A record indexed as one part carries no `passage`** — its field is the passage. By meaning: the stored piece.
+- **`passageStale: true` replaces the passage when the record changed after it was indexed.** Its scored part can no longer be quoted; read the field, or ask again once indexed.
 
 ## Records like this one
 

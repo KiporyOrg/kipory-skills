@@ -63,7 +63,7 @@ These files name a route's floor in capitals. On the wire a role is lowercase â€
 - A write can move a row you did not address â€” a relation created with a `declaration` moves the table's `version`, a checkpoint restore moves the flow's. The answer lists each such row with the version it holds now under `touched`; replace the copy you hold.
 - A document apply is locked by the **project's** `version`: the one the export or the plan answered. Any other write to the project moves it, so present the one from your most recent read or plan.
 - A record's `version` is a lock too: `PATCH /v1/records/{id}` and each item of `POST /v1/records/bulk` that names an existing record carry it, and a stale one is `RECORD_VERSION_STALE` (`kipory-data`). A run that writes the record moves it, so re-read before correcting a record its flow has just processed.
-- A search profile's `version` is a lock; its geometry number is the separate `generation`.
+- A search profile's `version` is a lock, and so is a search index build's (`PATCH /v1/search-index-builds/{id}`); neither names an index.
 - The bootstrap's `structureVersion` and section versions are not locks: they are decimal strings to cache against, compared as big integers.
 - Resources with **no lock at all**: project settings, auth config, managed email addresses, route enablement, nodes. Last writer wins.
 - Every write body is **strict**: an unknown key, including `version` where none is accepted, is a 422.

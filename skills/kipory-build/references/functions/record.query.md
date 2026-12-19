@@ -12,6 +12,7 @@ Exact clauses narrow first; `search` ranks by meaning, keywords or both. Every a
 - **Also found as:** look up, lookup, find a record, find records, filter records, search records, search rows
 - **Reads:** The values its clauses compare against, each a slot, a fixed value or an expression; optionally a `cursor`; and on a user-owned type the `userId`. _(shape hint: `the values its clauses compare against`)_
 - **Emits:** A `kipory.RecordQueryPage`: the records satisfying every clause, a `nextCursor` when an exact-only query has more, and `bounded` plus `explanation` on every answer.
+- **Softens these failures:** `vendor-unavailable`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Rate limit:** 300 per min in bucket `ai-embed`, counted per project — shared with `term.search`
 
 ## Config
@@ -311,6 +312,8 @@ Exact clauses narrow first; `search` ranks by meaning, keywords or both. Every a
 | `likeTable` | string | no | — | The table of the record to resemble, if not the queried one. |
 | `minScore` | number, -1 to 1 | no | — | Leave out records whose meaning score is below this, −1 to 1. |
 | `passage` | boolean | no | — | `true` also returns the text of each record's best-matching part. |
+| `rerank` | boolean | no | — | `true`: a second model reorders the best 100, charged per search. |
+| `preferNewer` | object | no | — | Moves newer records up by a date field; by meaning, without rerank. |
 
 `text` — one of:
 
@@ -351,6 +354,13 @@ Exact clauses narrow first; `search` ranks by meaning, keywords or both. Every a
 | Member | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `expr` | string | yes | — |  |
+
+`preferNewer`:
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `field` | string | yes | — | A date or date-time field; a record without one is not moved. |
+| `halvesAfterDays` | integer, 1 to 365 | yes | — | After how many days the move up halves, 1 to 365. |
 
 **`kind: any`**
 

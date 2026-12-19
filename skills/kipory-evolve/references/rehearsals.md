@@ -33,6 +33,8 @@ a `DELETE` and in the body on a `PATCH` or `POST`.
 | `GET /v1/eval-suites/{id}/readiness`                                                                                                      | whether the suite can still judge the thing you changed                                                                                                                                                                                                                            |
 | `POST /v1/projects/{nodeId}/document/plan`                                                                                                | everything a whole document would create, change and remove — with every refusal, every cascade, and what it does to stored records — without writing                                                                                                                              |
 
+Narrow a long `references` answer with `&certainty=declared&certainty=typed` or `&role=writes`.
+
 A `PATCH` or `POST` of any other design row — an endpoint, schedule, trigger, vocabulary, term
 or search profile — takes `validateOnly: true` in its body the same way; its reference
 lists the flag.

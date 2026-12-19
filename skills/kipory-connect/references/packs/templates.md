@@ -48,6 +48,10 @@ spelled, and what is refused.
 - A query's clause `kind: semantic` is `kind: search`, with `findBy` to say how it finds; its `topK`
   is gone, and the query's `limit` says how many. The order `by: meaning` is `by: search`.
 
+Format 14 has since gained optional members, absent from every template written before them, so no
+template changes: a table's `uses.search.title`, a profile's `search.rerank`, and a `search` clause's
+`rerank` and `preferNewer` (project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`)).
+
 **What format 13 moved.** One thing: a flow states its one-at-a-time rule
 (`flows.<flow>.serialize`, its key in the flow's input names), and an endpoint no longer does. A
 template may also offer flows as tools to AI apps in a `tools` section; the new project then

@@ -2,6 +2,41 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261219.201354 — 2026-12-19
+
+Synced from the Kipory monorepo at `25c31dbb9`.
+
+Routes added: `DELETE /v1/kept-questions/{id}`, `DELETE /v1/search-index-builds/{id}`, `GET /v1/kept-questions/`, `GET /v1/search-index-builds/`, `GET /v1/search-index-builds/{id}`, `PATCH /v1/search-index-builds/{id}`, `POST /v1/kept-questions/`, `POST /v1/kept-questions/run`, `POST /v1/records/compare-search`, `POST /v1/search-profiles/{id}/split-preview`.
+
+Routes removed: `POST /v1/search-profiles/{id}/activate`, `POST /v1/search-profiles/{id}/generations`.
+
+- changed: `skills/kipory-build/references/api/project-document.md`
+- changed: `skills/kipory-build/references/functions/record.aggregate.md`
+- changed: `skills/kipory-build/references/functions/record.query.md`
+- changed: `skills/kipory-build/references/packs/project-document.md`
+- changed: `skills/kipory-build/references/record-query.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/conventions.md`
+- changed: `skills/kipory-connect/references/glossary.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/templates.md`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+- changed: `skills/kipory-data/references/api/records.md`
+- changed: `skills/kipory-evolve/SKILL.md`
+- changed: `skills/kipory-evolve/references/rehearsals.md`
+- changed: `skills/kipory-model/SKILL.md`
+- changed: `skills/kipory-model/references/api/search-profiles.md`
+- changed: `skills/kipory-model/references/api/tables.md`
+- changed: `skills/kipory-model/references/packs/search-profiles.md`
+- changed: `skills/kipory-model/references/packs/tables-and-types.md`
+- changed: `skills/kipory-model/references/pitfalls.md`
+- changed: `skills/kipory-model/references/search-profile-setup.md`
+- changed: `skills/kipory-plan/references/build-sheet-example.md`
+- changed: `skills/kipory-retrieve/SKILL.md`
+- changed: `skills/kipory-retrieve/references/pitfalls.md`
+
 ## 1.20261219.170820 — 2026-12-19
 
 Synced from the Kipory monorepo at `1aa5f1bfa`.

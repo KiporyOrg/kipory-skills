@@ -141,7 +141,13 @@ project:
 - `builtInRoutes`, `ai.models`, `mail.senders` and `config` are owned collections: omitted,
   untouched; stated, whole. `ai.searchProfiles` is a map of rows, with `delete: true` and
   `prune: true`. `ai.models` refuses `embedding` and `rerank`: the embedding model is set per search
-  profile under `ai.searchProfiles`, a rerank model by the step's own `model`.
+  profile under `ai.searchProfiles`, a rerank model by the step's own `model`. Applying another
+  `model` on a profile a table uses starts a new index beside the one in use: searches keep the old
+  one until every table is written and the kept questions find their records, then switch by
+  themselves (`indexSwitch: "when-ready"`, the default); with `indexSwitch: "by-hand"` they wait for
+  a person to switch. The search profiles pack has the steps. Send the
+  same word to the plan (`?indexSwitch=by-hand`), so its note says what the apply
+  does; the apply of that plan keeps it.
 - A table that declares `search` and names no profile uses the default one. `default` is a
   reserved key that always resolves: naming it, or naming none, on a project without it creates
   `default` from the inherited embedding model, indexed for meaning and keywords, split by structure
@@ -288,7 +294,10 @@ What no schema says:
   step's value), and so is an `{ expr: … }`; a value the reader gives is a `param`.
   The same holds at every operand of a query's clause: a `term`'s `slug`, a `search` `text` or
   `likeRecordId`, a `link` or `stream` `where` entry's `value`, a stream `window`'s `from` / `to`,
-  and a `peer` field clause's `value`.
+  and a `peer` field clause's `value`. A `search` clause's `rerank` and `preferNewer` are settings,
+  not operands: written as values (`rerank: true`, `preferNewer: { field: publishedAt,
+halvesAfterDays: 30 }`), and judged at plan against the profile — a stored search that prefers
+  newer refuses turning its profile's `search.rerank` on.
 - **A set is a sub-read, not a list.** It runs in the same statement as the query, as the same
   caller, with no member cap; an empty set matches nothing under `in` and everything under
   `not-in`, and `not-in` keeps a record with no value at all. A set query holds only `field` clauses
@@ -349,7 +358,9 @@ none for a query that reads no person's records), the `params`, a cursor (`after
 `before` to page back) and `limit`. It answers the page as
 `items`, `nextCursor`, `prevCursor` and `paging: null`, beside `itemSchema` (one row's JSON Schema),
 `tables` (every table the read reaches) and `clauses` (what it ran, params and base merged in). It
-needs the viewer role, and writes, charges and runs nothing. `GET /v1/tables/{id}/queries` and
+needs the viewer role and writes and runs nothing. A search in it is charged as the endpoint's,
+a rerank included; send `rerank: false` to read it unreranked with no rerank charge, and
+`rerankSkipped: true` says one was skipped. `GET /v1/tables/{id}/queries` and
 `GET /v1/tables/{id}/selections` list a table's rows. `PATCH` on one row (`…/queries/{key}`,
 `…/selections/{key}`) is judged as a plan judges it: it answers `contractChanges` for every
 endpoint answering from the row, and a breaking one is refused 409 `CONTRACT_BREAK_NOT_ACCEPTED`
@@ -453,14 +464,18 @@ and the new type together, so removing a field along with the uses that name it 
 name cannot be removed. Every other table of the same type is judged on its stored
 declarations either way. A table's `uses` is grouped by use: `key: <field>` (one field), `filter:
 […]` (its order carries no meaning), `search: [<field>, …]` or `{ fields, profile?,
-indexWhen?, isolationGroup? }`, `stream: { <field>: { at, filters?, retainDays? } }`, `vocabularies: […]` and `join`.
+title?, indexWhen?, isolationGroup? }`, `stream: { <field>: { at, filters?, retainDays? } }`, `vocabularies: […]` and `join`.
 A field the record does not take from its submission is `{ field, family: processed }` (or
 `computed`). There is no `link` use: a link is stated once, on the relation, as
 `from: <table>.<field>` and `to: <table>`, and the table's link is derived from it. A table's
 `search` fields are indexed in the order the document lists them, at most the profile's
 `searchFieldsPerTable` of them. A profile under `project.ai.searchProfiles` states `indexedFor`,
-its `model`, its `splitting` and `search.findBy`, and nothing else about the index: no slot name, no
-collection. A table states no splitting of its own.
+its `model`, its `splitting`, `search.findBy` and `search.rerank` (written only when `true`), and
+nothing else about the index: no slot name, no collection. A table states no splitting of its own. A
+table's `search.title` names the field put before each piece indexed for meaning; the export writes
+it only when set. On an existing table a `search` without `title` has none; a new table takes the
+field named `title`, else `name`, as the table save does (Tables & types (capability pack `tables-and-types` — `GET /v1/capability-packs/tables-and-types`)).
+Setting or changing it is a `reembed` of the records with a title.
 
 A table may also state `computed`: fields Kipory keeps from related records (a `rollup` over a
 relation, such as `{ "relation": "review-of", "count": true }`). They are judged once the whole

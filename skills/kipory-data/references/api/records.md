@@ -31,6 +31,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `PUT` | [`/v1/records/{id}/vocabularies/{vocabularyKey}`](#put-v1-records-id-vocabularies-vocabularykey) |  |
 | `POST` | [`/v1/records/aggregate`](#post-v1-records-aggregate) |  |
 | `POST` | [`/v1/records/bulk`](#post-v1-records-bulk) |  |
+| `POST` | [`/v1/records/compare-search`](#post-v1-records-compare-search) |  |
 | `POST` | [`/v1/records/query`](#post-v1-records-query) |  |
 | `POST` | [`/v1/records/try-search`](#post-v1-records-try-search) |  |
 
@@ -214,7 +215,7 @@ Stop a bulk reprocess (`stopped: true`, with its `version`): no further record i
 
 ### `GET /v1/records`
 
-One page of a project's records of one table (`table`), with that table's declared columns — filtered by declared fields (`field=name:op:value`, ops `eq` `gt` `gte` `lt` `lte`), terms, owner, status and time, and ordered and paged by cursor. `id=` resolves named records instead, `key=` finds one by its natural key, and `mode=search` ranks by the search profile's way or by `findBy`. `fields=` adds the named fields' values to every row's `values`, columns or not, so many records' fields are one read. For a question the address cannot spell (links, streams, `in`), use `POST /v1/records/query`; for one record whole, `GET /v1/records/{id}`; for the project's links as rows, `GET /v1/links`.
+One page of a project's records of one table (`table`), with that table's declared columns — filtered by declared fields (`field=name:op:value`, ops `eq` `gt` `gte` `lt` `lte`), terms, owner, status and time, and ordered and paged by cursor. `id=` resolves named records instead, `key=` finds one by its natural key, and `mode=search` ranks by the search profile's way or by `findBy`, and reorders the best results when `rerank=true` (or the profile's default says so; each such search costs credits). `fields=` adds the named fields' values to every row's `values`, columns or not, so many records' fields are one read. For a question the address cannot spell (links, streams, `in`), use `POST /v1/records/query`; for one record whole, `GET /v1/records/{id}`; for the project's links as rows, `GET /v1/links`.
 
 **Query**
 
@@ -225,6 +226,7 @@ One page of a project's records of one table (`table`), with that table's declar
 | `subject` | `"any"` | no | Send `any` to ask across every table. Refused BESIDE `table`, which names two subjects for one query. A tableless query drops the declared columns and declared conditions and is ordered by ARRIVAL, which the response says. |
 | `mode` | `"exact" \| "search"` | no | `search` ranks by resemblance instead of matching literally, and is refused for a table that is not searchable. It returns a BOUNDED, UNPAGED ranking: no cursors, no page numbers. |
 | `findBy` | `"meaning" \| "keywords" \| "both"` | no | With `mode=search`: find by `meaning`, by `keywords` or by `both`. Omit for the search profile's default. Refused without `mode=search`. |
+| `rerank` | `"true" \| "false"` | no | With `mode=search`: `true` has a second model reorder the best 100 found, charged per search; `false` does not. Omit for the search profile's default. Refused without `mode=search`. |
 | `q` | `string` | no | With `mode=exact`, matched against the natural key and the type's declared TEXT fields, case-insensitively. ⛔ It is NOT matched against the record's submitted content. With `mode=search`, the phrase to resemble. |
 | `field` | `string \| string[]` | no | A condition on a declared field, as `name:operator:value`. Repeat for more than one; they are combined with AND. Split on the FIRST TWO colons — the value is everything after the second, so a timestamp keeps its own. Operators by field family: text, reference and boolean take `eq`; number takes `eq`, `gt`, `gte`, `lt`, `lte`; date takes `gt`, `gte`, `lt`, `lte` — the words `POST /v1/records/query` and link filters use. Refused, by name, when the field is not declared queryable, when the operator does not belong to its family, or when it has no resolved storage behind it. |
 | `term` | `string \| string[]` | no | A vocabulary condition, as `vocabulary:key`. Repeat for more than one. |
@@ -484,7 +486,7 @@ Each item of `items`:
 
 ### `POST /v1/records/{id}/explain-search`
 
-Why one record is, or is not, in a search's results: its place in the ranking, its meaning score, and one `reason`. The body is the search: `text`, and the `field`, `findBy`, `minScore`, `clauses` and `limit` it uses. `in-results` exactly when `POST /v1/records/query` returns the record for the same search. It reads the index in use, never settings not saved yet. Writes nothing. To see whole result lists side by side, `POST /v1/records/try-search`; for the record itself, `GET /v1/records/{id}`.
+Why one record is, or is not, in a search's results: its place in the ranking, its meaning score, and one `reason`. The body is the search: `text`, and the `field`, `findBy`, `minScore`, `clauses`, `limit`, `rerank` and `preferNewer` it uses. `in-results` exactly when `POST /v1/records/query` returns the record for the same search. It reads the index in use, never settings not saved yet. Writes nothing. To see whole result lists side by side, `POST /v1/records/try-search`; for the record itself, `GET /v1/records/{id}`.
 
 **Path parameters**
 
@@ -502,6 +504,8 @@ Why one record is, or is not, in a search's results: its place in the ranking, i
 | `minScore` | `number` | no | The search's minimum score, if it has one. |
 | `clauses` | `object[]` | no | Conditions the results must meet, as in `POST /v1/records/query`. No `search` clause: the question is `text`. |
 | `limit` | `integer` | no | The search's limit. |
+| `rerank` | `boolean` | no | `true`: a second model reorders the best 100, charged per search. |
+| `preferNewer` | `object` | no | Moves newer records up by a date field; by meaning, without rerank. |
 
 **Response `200`**
 
@@ -862,9 +866,57 @@ Each item of `diagnostics`:
 | `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
 | `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
 
+### `POST /v1/records/compare-search`
+
+Ask one table one question on its two indexes while a new one is built beside the one searches use, or after a switch while the old one is kept: both lists with their scores, where each record stands in both, and what each minimum score the table's stored searches use keeps of each. `old` is what `POST /v1/records/query` answers before the switch, in its order before any rerank: a search profile that reranks by default reorders its answer, and compare does so only with `rerank: true`. The new index may still be filling (`newIndexComplete: false`). The question is turned into a vector once per model; `rerank: true` reorders each list, each a search that costs credits. 404 when the table is in no build. Writes nothing. To switch, `PATCH /v1/search-index-builds/{id}`; to keep a question and its record for later runs, `POST /v1/kept-questions`; one index in every way it finds, `POST /v1/records/try-search`.
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The project's node id — the id `POST /v1/projects` answers and every `/v1/projects/{nodeId}` path takes. |
+| `table` | `string` | yes | The table to ask, by its key. |
+| `build` | `string` | no | The build to compare with. Omit for the table's open build, or else its switched one. |
+| `text` | `string` | yes | The question, as a search would ask it. |
+| `field` | `string` | no | The searched field to read. Omit for the table's default. |
+| `findBy` | `"meaning" \| "keywords" \| "both"` | no | Omit for the search profile's default. |
+| `clauses` | `object[]` | no | Conditions the results must meet, as in `POST /v1/records/query`. No `search` clause: the question is `text`. |
+| `limit` | `integer` | no | How many results each index lists. |
+| `rerank` | `boolean` | no | `true` reranks each list, charged once per list. Omitted: neither list is reranked, whatever the search profile's default. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `build` | `string` | yes | The build compared with. |
+| `findBy` | `"meaning" \| "keywords" \| "both"` | yes | How both lists were found. |
+| `live` | `"old" \| "new"` | yes | Which of the two lists searches use now: `old` before a switch, `new` after it. |
+| `newIndexComplete` | `boolean` | yes | False while the new index is still being written: its list can miss records it will hold. |
+| `old` | `object` | yes | The old index: the one in use before a switch, the kept one after it. |
+| `new` | `object` | yes | The new index. |
+| `charged` | `object` | yes | What this compare spent, each charged as a search's own: an embedding, and a rerank's flat price per list. |
+| `moves` | `object[]` | yes | Each record of either list, with where it stands in both. |
+| `minimumScoreEffect` | `object[]` | yes | For each minimum score the table's stored searches use: how many of each list it keeps. Empty when none uses one. |
+
+Each item of `moves`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | A record in either list. |
+| `oldPlace` | `integer \| null` | yes | Its place in the old list, from 1; null when absent. |
+| `newPlace` | `integer \| null` | yes | Its place in the new list, from 1; null when absent. |
+
+Each item of `minimumScoreEffect`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `minScore` | `number` | yes | A minimum score a stored search on this table uses. |
+| `oldCount` | `integer` | yes | Records of the old list at or above it. |
+| `newCount` | `integer` | yes | Records of the new list at or above it. |
+
 ### `POST /v1/records/query`
 
-Ask a project's records one question: a conjunction of clauses — `field` (`eq` `lt` `lte` `gt` `gte` `in`), `term`, `link` (with link filters, a count and one hop of peer clauses), `stream`, and at most one `search` — in the grammar a flow's `record.query` step authors, run by the same executor. `tables` in place of `table` ranks several tables on one embedding model in one answer, each score naming its record's table; this route reads as every user, so a table that keeps each user's records apart refuses the whole query. `fields` names the columns each row carries; empty means all of them. Leave `clauses` out to list the table's records, newest first. `linked` brings each record's linked records with it, each in this same row shape — the option a flow's `record.query` takes; a `linked` refusal is 422 `VALIDATION_FAILED` with its rule in `details.reason`. Writes nothing. For a page with the table's declared columns and a filter the address can spell, `GET /v1/records` is the simpler read.
+Ask a project's records one question: a conjunction of clauses — `field` (`eq` `lt` `lte` `gt` `gte` `in`), `term`, `link` (with link filters, a count and one hop of peer clauses), `stream`, and at most one `search` (which may `rerank` its best results, costing credits for each such search, or `preferNewer`) — in the grammar a flow's `record.query` step authors, run by the same executor. `tables` in place of `table` ranks several tables on one embedding model in one answer, each score naming its record's table; this route reads as every user, so a table that keeps each user's records apart refuses the whole query. `fields` names the columns each row carries; empty means all of them. Leave `clauses` out to list the table's records, newest first. `linked` brings each record's linked records with it, each in this same row shape — the option a flow's `record.query` takes; a `linked` refusal is 422 `VALIDATION_FAILED` with its rule in `details.reason`. Writes nothing. For a page with the table's declared columns and a filter the address can spell, `GET /v1/records` is the simpler read.
 
 **Request body**
 
@@ -933,7 +985,7 @@ Each item of `scores`:
 
 ### `POST /v1/records/try-search`
 
-Ask one table one question in every way its search profile is indexed for: by meaning, by keywords, and by both when it has the two. Each way answers what `POST /v1/records/query` answers for the same question, conditions and limit, with the words of the question marked in each record's searched text. While keywords are still being added, every way that uses them answers `ready: false` and no records, where a query by both would answer by meaning. It reads the index in use, never settings not saved yet. The question is turned into a vector once for all the ways, and not at all by keywords alone. Writes nothing. To search in one way, `POST /v1/records/query`; to learn why one record is or is not in a search, `POST /v1/records/{id}/explain-search`.
+Ask one table one question in every way its search profile is indexed for: by meaning, by keywords, and by both when it has the two. Each way answers what `POST /v1/records/query` answers for the same question, conditions and limit, with the words of the question marked in each record's searched text. While keywords are still being added, every way that uses them answers `ready: false` and no records, where a query by both would answer by meaning. It reads the index in use, never settings not saved yet. The question is turned into a vector once for all the ways, and not at all by keywords alone. `rerank: true` reorders each way listed, and each is a search that costs credits; left out, the search profile's saved default decides. Writes nothing. To search in one way, `POST /v1/records/query`; to learn why one record is or is not in a search, `POST /v1/records/{id}/explain-search`; to see how a table's records split into pieces, `POST /v1/search-profiles/{id}/split-preview`.
 
 **Request body**
 
@@ -945,6 +997,7 @@ Ask one table one question in every way its search profile is indexed for: by me
 | `field` | `string` | no | The searched field to read. Omit for the table's default. |
 | `clauses` | `object[]` | no | Conditions the results must meet, as in `POST /v1/records/query`. No `search` clause: the question is `text`. |
 | `limit` | `integer` | no | How many results each way lists. |
+| `rerank` | `boolean` | no | `true` has each way listed reranked, charged once per way; `false` lists each in its own order. Omit for the search profile's saved default. |
 
 **Response `200`**
 

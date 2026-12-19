@@ -58,7 +58,6 @@ takes up to 20 subjects by key — `field:review.stars`, `config:club.digestHour
 outline path) or the endpoint, schedule, trigger or declaration, its `role` and the `path` inside it. Read
 `certainty` before you act: `declared` and `typed` are certain; `named` is a name matched inside an expression
 or on a value of unknown type, and `whole` means the whole record is read or written, so check those by hand.
-Narrow a long answer with `&certainty=declared&certainty=typed` or `&role=writes`.
 
 **Read `contractChanges` in every dry run first**: which endpoints and tables the change breaks
 (`references/change-order.md`, "A change callers meet").
@@ -138,6 +137,7 @@ the class decides the sequence, and every sequence is written out once, in
 ## What refuses, and what cascades instead
 
 Which destructive changes are refused, which cascade instead, what each carries, and what a changed output does to stored records: `references/refusals-and-cascades.md`.
+A new search model, split or profile move builds an index beside the live one: `kipory-model`.
 
 ## Rolling back
 

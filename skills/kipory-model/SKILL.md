@@ -17,7 +17,7 @@ Five resources, four packs, and an order the packs do not state because each ans
 
 - Fetch the judgment for the resource you are about to touch: `references/packs/tables-and-types.md`, `vocabularies.md`, `relations-and-links.md`, `search-profiles.md` (served live under `GET /v1/capability-packs/{id}`).
 - Read `GET /v1/bootstrap?project={nodeId}&sections=schema,relations,project` first: everything modelled so far, in one call. Do not author what already exists.
-- Every write here is EDITOR, except activating a search profile generation, minting one and every delete, which are ADMIN.
+- Every write here is EDITOR, except changing a search index build (switch, setting, discard, back) and every delete, which are ADMIN.
 
 ## The order, and why it is not arbitrary
 
@@ -33,13 +33,14 @@ project:
 ```
 
 ```
-POST /v1/search-profiles                    { project, key, model, indexedFor?, splitting?, search?, … }   → inert until a table names it
-PATCH /v1/search-profiles/{id}              { version, label?, indexedFor?, splitting?, search? } — adding keywords is free; a new splitting indexes again
-POST /v1/search-profiles/{id}/generations   { model?, indexedFor? } — mint the next generation; changes nothing until activated
-POST /v1/search-profiles/{id}/activate      { version } — move every table on the key to this generation and index again
+POST /v1/search-profiles           { project, key, model, indexedFor?, splitting?, search?, … } → inert until a table names it
+PATCH /v1/search-profiles/{id}     { version, label?, model?, indexedFor?, splitting?, search?, indexSwitch? } — keywords free; a new model or split builds a second index that switches by itself when ready (`by-hand` waits)
+POST /v1/records/compare-search    { project, table, text } — one question on both indexes
+PATCH /v1/search-index-builds/{id} { version, live: "new" | "old" } switches or goes back for 7 days
+DELETE /v1/search-index-builds/{id} discards
 ```
 
-**The profile's fields, and activation** — what each takes, what a change costs, and what is fixed once a table uses it: `references/search-profile-setup.md`.
+**The profile's fields and a new index** (cost, compare, switch, back): `references/search-profile-setup.md`.
 
 **2. Types, then tables.** A table references its type, so the type is authored first.
 
@@ -69,7 +70,7 @@ PATCH /v1/tables/{id} definition         rewrite the definition of the type the 
 
 A field in `uses` is named bare when it is submitted data; a field the record does not submit is `{ field, family }`, the family `processed` (an output of the flow bound to the table — how a searchable `body` extracted from a file is named) or `computed`. `search` and `filter` take either; a relation's source field may be processed too; **`key` takes a submitted field only** (on a processed one it is refused `USES_KEY_NOT_SUBMITTED`). A `filter` on a processed field lets you filter, order and count on a value the flow computes, with no copy into the submitted data: it holds the record's stored flow output (what the last finished run wrote, or a flow's later `record.update` of it), and moves when that output changes. One refusal is its own: a submitted and a processed field of the same name cannot both be filters (`TABLE_QUERYABLE_INVALID`, `QUERYABLE_FIELD_NAME_CLASH`). A table's processed fields are its flow's outputs as they are now; a flow change needs no table save. While a filter, a search field, a relation or a stream use names a processed field, a flow or type change that removes it, or gives it a type that use cannot take, is refused with the declaration's own code (`TABLE_QUERYABLE_INVALID`, `TABLE_SEARCHABLE_INVALID`, `TABLE_RELATIONS_INVALID`, `TABLE_USES_INVALID`) whatever `acceptBreaks` holds, until the use goes (one project document may change both); a type a filter can still take is saved, and the stored records are re-stamped (a `restamp` consequence on the table's `contractChanges` row). What else such a change does to stored records: `kipory-evolve`.
 
-`uses` is grouped by use: `{ key: sku, filter: [sku, price], search: [body], vocabularies: [cuisine] }`; a key that is also filtered is listed under both; `search` takes `{ fields, profile?, indexWhen?, isolationGroup? }` for settings; `filter` order means nothing. The `tables-and-types` pack has the whole statement.
+`uses` is grouped by use: `{ key: sku, filter: [sku, price], search: [body], vocabularies: [cuisine] }`; a filtered key is listed under both; `search` takes `{ fields, profile?, indexWhen?, title?, isolationGroup? }` for settings; `filter` order means nothing. The `tables-and-types` pack has the whole statement.
 
 The natural key is the `key` use on a field in `uses`: the save verifies every existing record first and refuses the whole PATCH with `409 TABLE_NATURAL_KEY_UNSATISFIED` if two share a value or any record cannot supply the field. **On a per-user table a key is unique per owner**: "each user follows a source once" is a `key` use on the source field, with no user id in the key. For a value unique to everyone (a handle) use `key: { field: handle, scope: project }`: another person's value is refused `409 RECORD_NATURAL_KEY_TAKEN` without their record; `onKeyTaken: "skip"` answers `keyTaken: true`, no `recordId`. A `uses` refusal is `422 TABLE_USES_INVALID` with every issue and its remedy in `details.issues`.
 
@@ -126,7 +127,7 @@ GET  /v1/vocabularies/{id}?expand=readiness
 | `references/packs/relations-and-links.md`                                                                     | relations, their ends, the declaration on the table, linked records in one read                                                                |
 | `references/packs/search-profiles.md`                                                                         | how tables are indexed and searched, and what a change costs                                                                                   |
 | `references/classification-runtime.md`                                                                        | the resolver flow's own functions: the threshold gate's two kinds, the browse tree; re-classifying a record; a term write the provider refuses |
-| `references/search-profile-setup.md`                                                                          | a profile's `indexedFor`, `model`, `splitting` and `search`; activation and rollback                                                           |
+| `references/search-profile-setup.md`                                                                          | a profile's `indexedFor`, `model`, `splitting` and `search`; a new index: compare, switch, go back                                             |
 | `references/vocabulary-setup.md`                                                                              | the table's vocabulary list, a parent's cardinality, term writes, resolvers and term edits                                                     |
 | `references/api/tables.md` · `types.md` · `vocabularies-and-terms.md` · `relations.md` · `search-profiles.md` | every route's fields                                                                                                                           |
 

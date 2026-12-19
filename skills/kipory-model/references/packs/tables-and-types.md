@@ -331,9 +331,11 @@ A statement naming one fails request validation (`422 VALIDATION_FAILED`), not a
 `TABLE_USES_INVALID` issue.
 
 `search` is either a list of fields or an object carrying them with the table's search settings:
-`{ fields, profile?, indexWhen?, isolationGroup? }` — `profile` is the key of the search profile to
+`{ fields, profile?, title?, indexWhen?, isolationGroup? }` — `profile` is the key of the search profile to
 index with (left out, the project's default; see Search profiles (capability pack `search-profiles` — `GET /v1/capability-packs/search-profiles`)). The profile
-says what is indexed, the model and how records split; a table has no splitting of its own. A search
+says what is indexed, the model and how records split; a table has no splitting of its own. `title`
+names a text field put before each piece indexed for meaning, or `null` for none (see "A title on each
+piece" below). A search
 naming a profile the project lacks is reported `SEARCHABLE_PROFILE_UNKNOWN` in the table's
 diagnostics. `indexWhen` names one true/false field, and only a record whose field is exactly `true`
 is indexed (there is no condition form), and a record without the field is left out. Beside the
@@ -403,7 +405,22 @@ A field keeps its place in the index across saves that leave it marked, so a sea
 keeps ranking on it. That does not make the change free: marking or unmarking ANY `search` field
 changes the table's index declaration, and every record of the table is indexed again — all its
 `search` fields, not only the one you changed — and billed. Send the save with `validateOnly: true`
-first: `derived.effects.reembed: true` says the save would do it.
+first: `derived.effects.reembed: true` says the save would do it, and
+`derived.effects.reembedRecords` how many records it embeds again.
+
+**A title on each piece.** A long text is cut into pieces, and a piece found alone can lose what it
+is about. `uses.search.title` names a text field of the table's own data whose value is put before
+every piece when it is indexed for meaning — never into keywords, and never into the `passage` a
+search returns. Left out on a later save, the stored title stays; on the save that first makes the
+table's search, it defaults to the field named `title`, else `name`, when that is text and not the
+only searched field. `null` says none. The title counts inside the profile's longest piece. Setting,
+changing or removing it indexes again, in place and billed, only the records whose title is not
+empty (`reembedRecords` counts them). A field that cannot be a title is refused
+`TABLE_SEARCH_TITLE_INVALID` (a `422 VALIDATION_FAILED` whose issue is on `uses.search.title`). The
+read shows `title` only when one is set. A project document reads it the same way: a table's search that leaves `title` out keeps the stored one, `title: null` removes it, and a table the document creates gets the default. No piece is longer than the model reads, title included:
+a record split into more than 200 pieces is searched in its first 200, and
+`?expand=searchIndex` counts those records as `searchIndex.searchedInPart`. To see how records would
+split before saving, use the search profile's split preview (Search profiles (capability pack `search-profiles` — `GET /v1/capability-packs/search-profiles`)).
 
 The `searchable` document you read back is derived from that: the profile, how records split (the
 profile's `splitting`), and which fields travel with each entry (every `filter` field, and only
@@ -430,16 +447,31 @@ Three consequences that catch people out, and only the last two are _silent_:
   removes them later.
 
 ⚠️ **Moving the derived searchable declaration indexes every existing record again, and embedding
-costs credits.** Marking or unmarking a field `search`, moving the table to another profile, or
-changing the profile's `splitting` makes every stored record's index entries stale, and the
-background reconcile re-runs each record. The save itself is instant; the spend arrives record by
-record. Four changes that look adjacent spend nothing on embedding: **adding keywords** to the
-profile (the records are written again, no record is embedded); adding or removing a `filter` (each
+costs credits.** Marking or unmarking a field `search` makes every stored record's index entries
+stale, and the background reconcile re-runs each record. Moving the table to another profile, or
+changing the profile's `splitting`, builds a new index beside the one searches use: the save is
+instant, searches stay on the old index until the switch (by itself once ready, unless the save asks
+`indexSwitch: "by-hand"`), and the spend arrives record by
+record (see the search profiles pack, "A change that needs a new index builds one"). Four changes that look adjacent spend nothing on embedding: **adding keywords** to the
+profile (the records are written again, no record is embedded, and the writes are charged as vector
+writes: the profile's dry run says `piecesWritten` and `writeCredits`); adding or removing a `filter` (each
 stored record's payload is rewritten in place — see "Making fields filterable"); dropping the last
 `search` use (the entries are deleted); and re-pointing the bound flow or the referenced type, which
 diverges nothing at the save — those records are indexed again later, each as it is next
 reprocessed. The trigger is the **diff of the derived document**, not the edit: re-sending the same
 `uses` derives the same document and enqueues nothing.
+
+**A table save that starts a new index says so.** A move to another profile, or a new `title`, on a
+table holding records: the `validateOnly` answer carries `estimate` (records, credits — `null` when
+the model has no price, never free —, the second index's size, `storage.creditsPerDay` and
+`storage.writeCredits` (writing its pieces, beside the embedding), and
+`sentences` when the profile splits by meaning: the long records whose sentences are read, already
+in `credits`, with `exact: false`), and the save answers the same in `build: { id, state, estimate }`.
+Compare and switch with that `id` on `/v1/search-index-builds/{id}`. While it is written,
+`expand=searchIndex` answers `building: { build, profileKey, state, done, of, failed, switchWhenReady,
+held, stoppedReason }` — `switchWhenReady: false` means a person switches; a non-null `held` says why
+a switch by itself waits for a person; a non-null `stoppedReason` says why writing paused (it
+resumes when the reason is gone).
 
 **The cost is estimable before you save, from measurements:
 `GET /v1/tables/{id}?expand=searchProfile`** carries the profile's embedding model, its current rate
@@ -712,7 +744,8 @@ answer that say how complete it is. One grammar, two places to state it: the `wi
 `record.query` step inside a flow, and the body of `POST /v1/records/query` (with `project`) from
 outside one. A body, not query-string parameters, because clauses nest. The records list
 (`GET /v1/records?project=&table=`) speaks the same operator words in its `field=name:op:value`
-conditions — `eq`, `gt`, `gte`, `lt`, `lte`. The examples here are request bodies, where every value
+conditions — `eq`, `gt`, `gte`, `lt`, `lte` — and, beside `mode=search`, takes `rerank=true|false`
+(left out, the profile's default, which its answer's `searchable.defaultRerank` says). The examples here are request bodies, where every value
 is fixed as written; in a step the table is `table`, a fixed text is `{ "literal": "…" }` and a bare
 text is a path to a value (below).
 
@@ -782,7 +815,14 @@ Each kind of clause is answered by the store its use routed the field to, so eac
   `findBy` is `meaning`, `keywords` or `both`; left out, the search profile's default at the time of
   the search (Search profiles (capability pack `search-profiles` — `GET /v1/capability-packs/search-profiles`) says when to use each). A way the profile does
   not index is refused `QUERY_FIND_BY_NOT_INDEXED`. The query's `limit` is how many come back. At
-  most one `search` per query, counting one inside a `peer`.
+  most one `search` per query, counting one inside a `peer`. Two members change only the ORDER:
+  `rerank: true` has a second model reorder the best 100 found (charged per search at the platform's
+  price, none on the project's own key: Search profiles (capability pack `search-profiles` — `GET /v1/capability-packs/search-profiles`) says where to read it;
+  left out, the profile's `search.rerank`), and `preferNewer: { field, halvesAfterDays }`
+  moves newer records up by a date or date-time field, the push halving every `halvesAfterDays` (1 to 365) days of age. Scores and `minScore` stay the meaning scores. Refusals:
+  `QUERY_RERANK_LIKE_RECORD` (rerank with `likeRecordId`), `QUERY_PREFER_NEWER_NEEDS_MEANING` (with
+  `findBy` keywords or both), `QUERY_PREFER_NEWER_WITH_RERANK` (both at once),
+  `QUERY_PREFER_NEWER_FIELD_NOT_DATE`. A `peer` search takes neither.
 
 Up to sixteen clauses. **How it is answered:** the exact clauses run first, cheapest first, each
 one narrowing the next; their intersection is then pushed into the search index and scored
@@ -847,6 +887,9 @@ table. Every clause must be answerable by each table (`QUERY_CLAUSE_UNROUTED` na
 cannot), and the query must hold a `search` clause (`QUERY_TABLES_NEED_SEARCH`). It is ordered by
 rank and has no cursor. `limit` is one total: no table is guaranteed a place.
 
+With `tables`, the clause's `rerank` decides for the merged answer; left out, it reranks only when
+every table's profile has `search.rerank` on. `preferNewer` pushes after the merge.
+
 `minScore`, `passage` and `likeRecordId` do not belong on a `peer` clause (`QUERY_PEER_SCORE_MEMBER`): a peer's phrase chooses
 which records are in reach and gives the answer no scores.
 
@@ -909,7 +952,8 @@ to two `groupBy` keys — a field, a date by `day`/`week`/`month` in a `timeZone
 a vocabulary's terms, the status. Each measure and each key names a field with a `filter` use. The
 answer is `{ "groups": [ { "region": "north", "loans": 41, "principal": 1203000 } ], "complete": true }`;
 records with no value form one group keyed `null`, and a count or sum of nothing is `0`. ⛔ A
-`search` clause is refused: a ranking is a top few, not a set to total. From outside a flow,
+`search` clause is refused: a ranking is a top few, not a set to total — so a count never reranks
+or prefers newer. From outside a flow,
 `POST /v1/records/aggregate` takes the same fields (without `userId`), each clause value given as
 itself (no `{literal}` or `{expr}`), as `POST /v1/records/query` takes it, and reads every user's
 records, as the query route does; `clauses: []` totals all. A term, link or stream clause is read a
@@ -989,7 +1033,9 @@ typed, among the guides they follow" is one step.
   with `candidatesCapped: true` — at least that many), and its `freshness`; and `pushdown` with the
   `ids` pushed, the `cap` in force and the `mode`. An exact clause is `transactional`. The `search`
   clause also says `findBy` (how it found), and `keywordsNotReady` or `noWords` when keywords could
-  not take part. Its freshness is `{ eventual: true, watermark, unindexed }`: a ready record not yet
+  not take part; `rerank` when it reranked — `{ ran: true, candidates }`, or `{ ran: false, reason }`
+  (`failed`, `invalid-answer`, `no-text`, `one-candidate`: the answer kept its meaning order and nothing was charged);
+  and `preferNewer: { field, halvesAfterDays, undated }` when it preferred newer. Its freshness is `{ eventual: true, watermark, unindexed }`: a ready record not yet
   in the index is absent from it, `watermark` is the instant the index is current to, and `unindexed`
   is how many of the table's ready records it cannot see yet — the number to read when a record is in
   an exact answer and missing from a searched one.

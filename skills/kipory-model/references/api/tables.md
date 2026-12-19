@@ -240,6 +240,7 @@ Each item of `renames`:
 | `computedState` | `object` | no | How the table's computed fields are kept. Present when `expand=computedState` was requested on `GET /v1/tables/{id}`. |
 | `migration` | `object` | no | Present when `expand=migration` was requested. |
 | `warnings` | `object[]` | no | Present when the write removed something a use the platform only guessed may still read (`REMOVED_MAY_BE_USED`): each names the user and where. The write went through; check each by hand. |
+| `build` | `object` | no | Present when this save moved the table to another search profile or changed its title while it holds records: a new index is built beside the one in use, and `uses.search` names the profile and title searches use until the switch. |
 | `renames` | `object[]` | no | Present when a PATCH changed `key`: the table renamed, the configuration references rewritten, the expression candidates and how each was resolved, and every external caller the rename breaks (`exposures`). Absent on an edit that renames nothing. |
 | `touched` | `object[]` | yes | Rows of OTHER resources whose `version` this write moved, with the version each holds now. Empty when the write moved only the resource it addressed. Update the copies you hold before their next PATCH. |
 | `contractChanges` | `object[]` | yes | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`. |
@@ -516,6 +517,7 @@ Update one table: its key, description, shape (`dataTypeId` to point at another 
 | `reprocessOn` | `object[] \| null` | no | Replace when the table's processing runs again because related records changed. Omit to keep; null for never. |
 | `sharing` | `boolean` | no | Turn sharing records with people and teams on or off. A `user` table only. Omit to keep. |
 | `renameComputed` | `object` | no | Rename computed fields: old name → new name. Send `computed` with the field under its new name; its kept values and every computed field of another table reading it move with it, without a recompute. |
+| `indexSwitch` | `"by-hand" \| "when-ready"` | no | When searches move to a new index this change builds. `when-ready` (the default): they move by themselves once every table is written and the tables' kept questions, run once on the new index and charged, find their records; a missed question, a run that could not be made, or a stored search the switch would break makes it wait for a person instead (`held` on the build). `by-hand`: they stay on the index in use until someone switches with `PATCH /v1/search-index-builds/{id}`, after comparing with `POST /v1/records/compare-search`. A table moved into an open build of other tables takes that build's setting; asking the other one is refused. A change that needs no new index ignores it. |
 | `version` | `integer` | yes | The version you last read. REQUIRED; a stale one is refused 409. A write on another resource can move this version; the response of that write lists the rows it touched under `touched`. |
 | `acceptBreaks` | `object` | no | Accept that this write breaks the callers of the endpoints, tables and tools, and the written pages, named here, by key. Needed for every row of `contractChanges` that is `breaking`; only an admin of the project may send it for one. A name whose contract this write does not break is answered in `acceptBreaksNotNeeded`, and a name the project does not have is refused. A statement about this write only, never stored. |
 | `validateOnly` | `boolean` | no | Check this patch against the stored table and answer what would happen, writing nothing. 200 with a verdict — see the validate response. ⚠️ THAT IS A VERDICT ABOUT THE BODY, NOT ABOUT EVERY FAILURE: a 4xx still answers 4xx. A refusal the platform makes ABOUT YOUR DRAFT rides the 200; a request it could not look at — an id that addresses nothing, a role it will not serve — answers the status it always did. Default false. |
@@ -571,6 +573,7 @@ Shape 1, with `id`, `dataTypeId`, `dataTypeKey`, `project`, `key`, `description`
 | `computedState` | `object` | no | How the table's computed fields are kept. Present when `expand=computedState` was requested on `GET /v1/tables/{id}`. |
 | `migration` | `object` | no | Present when `expand=migration` was requested. |
 | `warnings` | `object[]` | no | Present when the write removed something a use the platform only guessed may still read (`REMOVED_MAY_BE_USED`): each names the user and where. The write went through; check each by hand. |
+| `build` | `object` | no | Present when this save moved the table to another search profile or changed its title while it holds records: a new index is built beside the one in use, and `uses.search` names the profile and title searches use until the switch. |
 | `renames` | `object[]` | no | Present when a PATCH changed `key`: the table renamed, the configuration references rewritten, the expression candidates and how each was resolved, and every external caller the rename breaks (`exposures`). Absent on an edit that renames nothing. |
 | `touched` | `object[]` | yes | Rows of OTHER resources whose `version` this write moved, with the version each holds now. Empty when the write moved only the resource it addressed. Update the copies you hold before their next PATCH. |
 | `contractChanges` | `object[]` | yes | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`. |
@@ -1061,7 +1064,7 @@ Delete a query. Refused (422, `REMOVED_STILL_USED`) while a step, a query, a sel
 
 ### `POST /v1/tables/{id}/queries/{key}/preview`
 
-Read one page of a query as a chosen member of the project (`asUserId`), or as the project for a query that reads no person's records, with its params, a cursor and a limit. Answers the page, the JSON Schema of one item, every table the read reaches and the clauses it ran with params and its base merged in. Writes, charges and runs nothing. A query endpoint answers the same page to a caller; `record.query` with `query: <table>.<key>` reads it in a flow. Reads the saved query: write it first to preview a new or edited one.
+Read one page of a query as a chosen member of the project (`asUserId`), or as the project for a query that reads no person's records, with its params, a cursor and a limit. Answers the page, the JSON Schema of one item, every table the read reaches and the clauses it ran with params and its base merged in. Writes and runs nothing; a search in it is charged as the endpoint's would be, a search that reranks included; send `rerank: false` to read it unreranked, with no rerank charge (`rerankSkipped` says one was skipped). A query endpoint answers the same page to a caller; `record.query` with `query: <table>.<key>` reads it in a flow. Reads the saved query: write it first to preview a new or edited one.
 
 **Path parameters**
 
@@ -1085,6 +1088,7 @@ Read one page of a query as a chosen member of the project (`asUserId`), or as t
 | `after` | `string` | no | A `nextCursor` from an earlier preview, for the page after it. |
 | `before` | `string` | no | A `prevCursor` from an earlier preview, for the page before it. |
 | `limit` | `integer` | no | Rows in the page; the query's page size when absent. |
+| `rerank` | `boolean` | no | `false`: a search that reranks answers in its unreranked order and no rerank is charged. Absent or `true`: it reranks, as the endpoint does. |
 
 **Response `200`**
 
@@ -1097,6 +1101,7 @@ Read one page of a query as a chosen member of the project (`asUserId`), or as t
 | `itemSchema` | `object` | yes | The JSON Schema of one row. |
 | `tables` | `string[]` | yes | Every table the read reaches: its own, its sets', its base's and linked ones. |
 | `clauses` | `object[]` | yes | The clauses the read ran, with params and the base merged in: its literal clauses, then each set it compared with. |
+| `rerankSkipped` | `boolean` | yes | True when the query's search reranks and this read did not, because `rerank: false` was sent. |
 
 Each item of `clauses`:
 
@@ -1120,6 +1125,8 @@ Each item of `clauses`:
 | `likeTable` | `string` | no | The table of the record to resemble, if not the queried one. |
 | `minScore` | `number` | no | Leave out records whose meaning score is below this, −1 to 1. |
 | `passage` | `boolean` | no | `true` also returns the text of each record's best-matching part. |
+| `rerank` | `boolean` | no | `true`: a second model reorders the best 100, charged per search. |
+| `preferNewer` | `object` | no | Moves newer records up by a date field; by meaning, without rerank. |
 | `of` | `object[]` | no | 2 to 8 field, term, link or stream clauses. |
 | `set` | `object` | no | The values of one field across another query's rows, read in the same statement. Empty values are left out of the set. |
 

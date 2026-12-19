@@ -53,8 +53,11 @@
 //                              --plain: no basedOn, no ids (a portable copy; its read
 //                              is kept beside it); --defaults: every default stated,
 //                              inherited values as comments; --fingerprints: reserved
-//   plan <doc> [--seen <version>]
-//                              plan a document: one line per error, warnings counted
+//   plan <doc> [--seen <version>] [--index-switch <when-ready|by-hand>]
+//                              plan a document: one line per error, warnings counted.
+//                              --index-switch: when searches move to a new search index it
+//                              builds, by themselves (the default) or when a person
+//                              switches; the apply of that plan keeps it. Also on ship
 //   apply [<doc>] [--note <text>]
 //                              apply the plan `plan` made for that document (or the only one)
 //   ship <doc> [--check <spec>] [--note <text>]
@@ -205,6 +208,7 @@ const VALUED = new Set([
   "page-param",
   "schedule",
   "seen",
+  "index-switch",
   "pair",
   "base",
   "agent",
@@ -978,6 +982,9 @@ const againLine = (command, file, extra) =>
     ...(command === "ship" && typeof flags.get("check") === "string"
       ? ["--check", flags.get("check")]
       : []),
+    ...(typeof flags.get("index-switch") === "string"
+      ? ["--index-switch", flags.get("index-switch")]
+      : []),
     ...(extra === undefined ? [] : [extra]),
   ].join(" ");
 
@@ -990,6 +997,13 @@ const seenRead = (id) => {
   throw usage(
     `--seen takes a version of this project, as a refused plan prints it: --seen 12; not ${v}`,
   );
+};
+
+/** `--index-switch`: when searches move to a search index the document builds. */
+const indexSwitchAsked = () => {
+  const v = flags.get("index-switch");
+  if (v === undefined || v === "when-ready" || v === "by-hand") return v;
+  throw usage(`--index-switch takes when-ready or by-hand; not ${v}`);
 };
 
 const GENERATOR_READ = (file) =>
@@ -1010,14 +1024,19 @@ const plan = async (file, command = "plan") => {
     );
   const carried = carriedRead(doc.basedOn);
   const seen = seenRead(id);
+  const indexSwitch = indexSwitchAsked();
   const entry = reads.get(id, key);
   const read = seen ?? carried ?? entry?.read;
   // A first plan with no read sends none, and the engine decides: it keeps
   // such a plan only on a project with nothing authored, and refuses it 422
   // everywhere else.
+  const query = new URLSearchParams({
+    ...(read === undefined ? {} : { basedOn: read }),
+    ...(indexSwitch === undefined ? {} : { indexSwitch }),
+  }).toString();
   const res = await api(
     "POST",
-    `/v1/projects/${encodeURIComponent(id)}/document/plan${read === undefined ? "" : `?${new URLSearchParams({ basedOn: read })}`}`,
+    `/v1/projects/${encodeURIComponent(id)}/document/plan${query === "" ? "" : `?${query}`}`,
     doc.body,
     doc.contentType,
   );
@@ -1090,6 +1109,7 @@ const plan = async (file, command = "plan") => {
     read: p.basedOn ?? read ?? null,
     carried: (text !== doc.text ? seen : carried) ?? null,
     sent: sha(text === undefined ? readFileSync(file) : Buffer.from(text)),
+    ...(indexSwitch === undefined ? {} : { indexSwitch }),
   });
   if (asJson) {
     out(JSON.stringify(p, null, 2));
@@ -1162,18 +1182,26 @@ const apply = async (named, rerun) => {
     typeof flags.get("note") === "string"
       ? flags.get("note")
       : "applied with kipory";
+  // As planned, unless the apply asks: the plan said when searches move.
+  const indexSwitch = indexSwitchAsked() ?? last.indexSwitch;
   const res = await api(
     "POST",
     `/v1/projects/${encodeURIComponent(id)}/document`,
-    { planId: last.planId, note },
+    {
+      planId: last.planId,
+      note,
+      ...(indexSwitch === undefined ? {} : { indexSwitch }),
+    },
   );
   const code = res.json?.code;
+  // A new plan keeps the setting only when the line that asks for it says so.
+  const again = `kipory plan ${last.path}${indexSwitch === undefined ? "" : ` --index-switch ${indexSwitch}`}`;
   if (res.status === 404 && code === "PLAN_UNKNOWN") {
     plans.drop(id, key);
     if (asJson) out(res.text);
     else {
       out(`apply refused: ${refusal(res)}`);
-      out(`plan again: kipory plan ${last.path}`);
+      out(`plan again: ${again}`);
     }
     throw refused("");
   }
@@ -1187,13 +1215,11 @@ const apply = async (named, rerun) => {
         );
       else if (code === "PLAN_STALE")
         out(
-          `the project changed since this plan was made: plan again (kipory plan ${last.path})`,
+          `the project changed since this plan was made: plan again (${again})`,
         );
       else if (code === "VERSION_CONFLICT") {
         printMoved(res.json?.details?.moved ?? []);
-        out(
-          `plan again (kipory plan ${last.path}): it says what to do about each`,
-        );
+        out(`plan again (${again}): it says what to do about each`);
       }
       // Any other conflict says what to do in its own message, printed above.
     }
@@ -3686,6 +3712,13 @@ const freshness = () => {
     lines.push(
       `${bundle} is AHEAD of the deployment: it describes skill changes its build does not run yet; the live answer wins, and there is nothing to update`,
     );
+  else if (res.status === 1 && !BUNDLE)
+    // A copy with no VERSION is not an installed bundle: it cannot say which
+    // side moved, and installing from GitHub may not be what it is a copy of.
+    lines.push(
+      `${bundle}: a copy, not an installed bundle. Its generated references differ from the deployment's, and the live answer wins.`,
+      `  which pages to read live instead: node ${JSON.stringify(relative(process.cwd(), syncPath) || syncPath)}`,
+    );
   else if (res.status === 1)
     lines.push(
       `${bundle} DIFFERS from the deployment — the live answer wins; to update these skills:`,
@@ -4374,9 +4407,9 @@ const HELP = (() => {
 
 /** The flags each command takes beyond --json, --env and --help: any other is refused, not ignored. */
 const COMMAND_FLAGS = {
-  plan: ["all", "seen"],
-  apply: ["note", "all"],
-  ship: ["check", "note", "all", "seen"],
+  plan: ["all", "seen", "index-switch"],
+  apply: ["note", "all", "index-switch"],
+  ship: ["check", "note", "all", "seen", "index-switch"],
   check: ["all"],
   user: [],
   call: [
