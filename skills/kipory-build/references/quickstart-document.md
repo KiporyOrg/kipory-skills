@@ -297,4 +297,4 @@ schedules:
 - What a project already holds, in a few KB: `kipory summary` (`GET /v1/projects/{nodeId}/document/summary`).
 - A question this page does not answer: `answers.md`, then `kipory docs <words>`.
 - Search by meaning, files, outside APIs: `kipory-retrieve`, `kipory-extract`, `kipory-gather`.
-- Every rule of the document: `document.md`.
+- See [the project document reference](document.md) for every rule.

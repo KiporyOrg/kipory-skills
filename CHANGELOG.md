@@ -2,6 +2,23 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261219.232758 — 2026-12-19
+
+Synced from the Kipory monorepo at `55a9b0713`.
+
+Functions added: `document.read-page`.
+
+- changed: `skills/kipory-build/references/first-flow.md`
+- changed: `skills/kipory-build/references/functions/README.md`
+- added: `skills/kipory-build/references/functions/document.read-page.md`
+- changed: `skills/kipory-build/references/quickstart-document.md`
+- changed: `skills/kipory-build/references/which-function.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-extract/SKILL.md`
+
 ## 1.20261219.223735 — 2026-12-19
 
 Synced from the Kipory monorepo at `dbe7e022d`.

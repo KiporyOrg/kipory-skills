@@ -1,7 +1,8 @@
 {
-  "source": "dbe7e022d57a4267be83ba86da78b771e1ed6877",
+  "source": "55a9b0713f5f766a1f68c2fe235dbbebb79ccdc7",
   "since": "2026-08-25",
   "history": [
+    {"sha":"55a9b0713f5f","skills":"Flows can read documents in pages and resume at the same source locations (#3927)"},
     {"sha":"dbe7e022d57a","skills":"The Overview leads with what needs you and how the project works, and features keep what a person chose (453) (#3930)"},
     {"sha":"0024b146b246"},
     {"sha":"25c31dbb9a48","skills":"A search profile's model, split or title changes beside the index in use: priced first, compared, and switched by itself once its kept questions pass (459, parts 2 to 5) (#3926)"},
@@ -1000,7 +1001,6 @@
     {"sha":"4b60e2cb87d9"},
     {"sha":"5df68757c272"},
     {"sha":"fa9dc3811abb"},
-    {"sha":"8abbfdf44cb6"},
-    {"sha":"8874a6d6f980"}
+    {"sha":"8abbfdf44cb6"}
   ]
 }

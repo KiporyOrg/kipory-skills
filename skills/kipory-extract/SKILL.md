@@ -35,21 +35,27 @@ vision model read it — which is the whole reason `pdf.screenshot` exists.
 
 ## What each one is for
 
-| Function            | Takes    | Gives back                                | Reach for it when                          |
-| ------------------- | -------- | ----------------------------------------- | ------------------------------------------ |
-| `pdf.parse`         | a PDF    | embedded text + the document's properties | the PDF was generated, not scanned         |
-| `pdf.screenshot`    | a PDF    | one page rendered as an image file        | the text is in the pixels                  |
-| `file.read-text`    | any file | UTF-8 contents                            | it is text already                         |
-| `audio.transcribe`  | audio    | the spoken words                          | a recording has to become searchable       |
-| `audio.metadata`    | audio    | duration, codec, tags                     | you need length or format without decoding |
-| `image.metadata`    | an image | dimensions, EXIF, IPTC, XMP               | when and where a photo was taken           |
-| `image.resize`      | an image | a smaller image file                      | before a vision model, or before storing   |
-| `image.decode-qr`   | an image | what the code encodes                     | a ticket, a label, a scanned link          |
-| `file.stats`        | any file | size, content hash, last-modified         | de-duplicating, or detecting a change      |
-| `file.download-url` | any file | a signed link                             | a client has to fetch the bytes itself     |
-| `file.copy`         | any file | a new file holding the same bytes         | a record needs its own copy of a file      |
+| Function             | Takes                            | Gives back                                | Reach for it when                                |
+| -------------------- | -------------------------------- | ----------------------------------------- | ------------------------------------------------ |
+| `document.read-page` | TXT, Markdown, PDF, EPUB or DOCX | ordered entries with source locations     | read large documents in batches or cite passages |
+| `pdf.parse`          | a PDF                            | embedded text + the document's properties | the PDF was generated, not scanned               |
+| `pdf.screenshot`     | a PDF                            | one page rendered as an image file        | the text is in the pixels                        |
+| `file.read-text`     | any file                         | UTF-8 contents                            | it is text already                               |
+| `audio.transcribe`   | audio                            | the spoken words                          | a recording has to become searchable             |
+| `audio.metadata`     | audio                            | duration, codec, tags                     | you need length or format without decoding       |
+| `image.metadata`     | an image                         | dimensions, EXIF, IPTC, XMP               | when and where a photo was taken                 |
+| `image.resize`       | an image                         | a smaller image file                      | before a vision model, or before storing         |
+| `image.decode-qr`    | an image                         | what the code encodes                     | a ticket, a label, a scanned link                |
+| `file.stats`         | any file                         | size, content hash, last-modified         | de-duplicating, or detecting a change            |
+| `file.download-url`  | any file                         | a signed link                             | a client has to fetch the bytes itself           |
+| `file.copy`          | any file                         | a new file holding the same bytes         | a record needs its own copy of a file            |
 
 ## Reading a document
+
+For a long file, start `document.read-page` with just `file`. Save the entries and `nextCursor`
+together. While `done` is false, pass that cursor as `cursor` with the same file. In entry order,
+join only the `text` entries without adding separators. Check `summary.coverage` on the last page
+before treating the document as complete. A batch can cross printed pages.
 
 The decision is one question — **is the text in the file, or in the picture?**
 

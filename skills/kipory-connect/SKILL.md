@@ -373,6 +373,7 @@ schedules:
 **Files** (`files`) — What a file holds, a new file made from it, or a link to it.
 
 - **Read a file** — The text of a text file or a PDF; QR codes in an image
+  - document.read-page — Read a document page · file* format cursor maxEntries maxCharacters → kipory.DocumentPage
   - file.read-text — Read a text file · file* maxBytes → string
   - image.decode-qr — Scan QR codes · image* requireUrl → string[]
   - pdf.parse — Extract text from a PDF · file* maxPages → kipory.PdfDocument

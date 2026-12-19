@@ -258,7 +258,7 @@ POST /v1/projects/{nodeId}/document
 }
 ```
 
-`200` with `applied: true`, `appliedVersion` and `basedOn` — the read to plan your next change from. Read the project again (`GET /v1/projects/{nodeId}/document?section=flows,endpoints`) for the ids: `flows.write-slip.id` for preview, `endpoints.write-slip.id` to read `invokeUrl` with `GET /v1/api-endpoints/{id}`. `document.md` has the rest.
+`200` with `applied: true`, `appliedVersion` and `basedOn` — the read to plan your next change from. Read the project again (`GET /v1/projects/{nodeId}/document?section=flows,endpoints`) for the ids: `flows.write-slip.id` for preview, `endpoints.write-slip.id` to read `invokeUrl` with `GET /v1/api-endpoints/{id}`. See [the project document reference](document.md) for the remaining rules.
 
 ## What this page does not fix
 

@@ -99,6 +99,10 @@
       "hash": "be8edbf1fab9",
       "page": "kipory-build/references/functions/audio.transcribe.md"
     },
+    "document.read-page": {
+      "hash": "9504c6a5ee08",
+      "page": "kipory-build/references/functions/document.read-page.md"
+    },
     "email.send": {
       "hash": "0e157eeec5fb",
       "page": "kipory-build/references/functions/email.send.md"
@@ -2166,7 +2170,7 @@
   },
   "codes": {
     "refusal-codes": {
-      "hash": "5632afcb1247",
+      "hash": "7598d0b44924",
       "page": "kipory-connect/references/refusal-codes.md"
     }
   }
