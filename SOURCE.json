@@ -1,7 +1,8 @@
 {
-  "source": "55a9b0713f5f766a1f68c2fe235dbbebb79ccdc7",
+  "source": "ccf8b7e2bc6077c3a2f84e1690e5823bc5020a1c",
   "since": "2026-08-25",
   "history": [
+    {"sha":"ccf8b7e2bc60","skills":"Staff see each offer as a card, a plan says how long run history is kept, and each email a project sends costs 500 credits (#3928)"},
     {"sha":"55a9b0713f5f","skills":"Flows can read documents in pages and resume at the same source locations (#3927)"},
     {"sha":"dbe7e022d57a","skills":"The Overview leads with what needs you and how the project works, and features keep what a person chose (453) (#3930)"},
     {"sha":"0024b146b246"},
@@ -1000,7 +1001,6 @@
     {"sha":"799be0fba49f"},
     {"sha":"4b60e2cb87d9"},
     {"sha":"5df68757c272"},
-    {"sha":"fa9dc3811abb"},
-    {"sha":"8abbfdf44cb6"}
+    {"sha":"fa9dc3811abb"}
   ]
 }

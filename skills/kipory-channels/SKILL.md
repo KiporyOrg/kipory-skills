@@ -34,6 +34,8 @@ Then, in the flow, an `email.send` step reads `to`, `subject` and `text` as argu
 
 Who you send _as_ is a design-time decision a reviewer can read off the document; who you send _to_ is per-run data.
 
+Each email the mail server accepts costs 500 credits, paid by whoever pays for the run; one it refuses costs nothing. A project can send 5,000 a day (UTC), on every plan, unless Kipory set another number.
+
 **A channel to watch.**
 
 ```yaml

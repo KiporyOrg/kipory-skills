@@ -157,7 +157,7 @@ Events carry the charge you incurred and never the platform's own vendor cost: y
 were charged, not what it cost us to serve you.
 
 Filtering is by event type (a lowercase kebab word — `llm-call`, `embedding`, `function-run`,
-`push-delivery` for one push delivered to one device, …), request id, and a time range: `from` is an inclusive instant, `to` an exclusive one.
+`push-delivery` for one push delivered to one device, `mail-delivery` for one email the mail relay accepted, …), request id, and a time range: `from` is an inclusive instant, `to` an exclusive one.
 
 ## The statement walks in both directions and refuses to number itself
 
