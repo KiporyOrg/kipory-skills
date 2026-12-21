@@ -2,6 +2,35 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261221.214746 — 2026-12-21
+
+Synced from the Kipory monorepo at `f89bcb6e5`.
+
+- changed: `skills/kipory-build/references/action-fields.md`
+- changed: `skills/kipory-build/references/api/functions-and-models.md`
+- changed: `skills/kipory-build/references/api/project-document.md`
+- changed: `skills/kipory-build/references/document.md`
+- changed: `skills/kipory-build/references/functions/x.posts.md`
+- changed: `skills/kipory-build/references/packs/flows-and-actions.md`
+- changed: `skills/kipory-build/references/packs/project-document.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/templates.md`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-data/references/api/ingest.md`
+- changed: `skills/kipory-expose/references/packs/api-endpoints-anatomy.md`
+- changed: `skills/kipory-gather/SKILL.md`
+- changed: `skills/kipory-gather/references/api/services.md`
+- changed: `skills/kipory-gather/references/pitfalls.md`
+- changed: `skills/kipory-gather/references/services.md`
+- changed: `skills/kipory-model/references/packs/search-profiles.md`
+- changed: `skills/kipory-operate/references/packs/schedules.md`
+- changed: `skills/kipory-operate/references/packs/triggers.md`
+- changed: `skills/kipory-operate/references/when-a-run-fails.md`
+- changed: `skills/kipory-ui/SKILL.md`
+- changed: `skills/kipory-ui/references/checks.md`
+- changed: `skills/kipory-ui/references/pages-and-values.md`
+
 ## 1.20261221.102130 — 2026-12-21
 
 Synced from the Kipory monorepo at `a4831ad2d`.

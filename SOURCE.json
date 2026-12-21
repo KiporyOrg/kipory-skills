@@ -1,7 +1,10 @@
 {
-  "source": "a4831ad2dee72ab3091f28972f38e9a28343201c",
+  "source": "f89bcb6e58ed8acaeddd680ce7c0151f95660e98",
   "since": "2026-08-26",
   "history": [
+    {"sha":"f89bcb6e58ed","skills":"A vendor and a shared function are each written in one file, carried forward by one command, with real availability, the builder's choice of vendor and a public list (460) (#3945)"},
+    {"sha":"d01cd1873b6b"},
+    {"sha":"58827810099d"},
     {"sha":"a4831ad2dee7","skills":"A search through the design API is charged to the project, and an editor may change how a building search index will switch (459) (#3933)"},
     {"sha":"7e63027239ae"},
     {"sha":"679e406ac036"},
@@ -998,9 +1001,6 @@
     {"sha":"095e48816870"},
     {"sha":"3377fa122edc"},
     {"sha":"14599f0593e5"},
-    {"sha":"5b3b71f7d7a9"},
-    {"sha":"5878d63d283a"},
-    {"sha":"38f3324b3767"},
-    {"sha":"9046a9f7c8f1"}
+    {"sha":"5b3b71f7d7a9"}
   ]
 }

@@ -264,6 +264,8 @@ user's address —
 about to start a run again after one of its own failures, the invocation is `pending` and carries
 `waiting` — a `reason`, the `attempt` number and `notBefore` — instead; schedules (capability pack `schedules` — `GET /v1/capability-packs/schedules`) says what that
 means. `replayOf` points a replayed row at the decision it re-ran.
+A step whose function no vendor was tried for fails with reason `FUNCTION_UNAVAILABLE`, naming
+each vendor and why; nothing was charged.
 
 The log itself, `GET /v1/project-events`, is where you find an `eventId` to replay. Its `source`
 column says who wrote the row: `run` for a flow's own emission, or the provider for a source's —

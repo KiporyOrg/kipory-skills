@@ -75,10 +75,11 @@ step's; `when-kipory-account-fails` — only when every one of Kipory's accounts
 that vendor failed (out of credit, key refused); `when-vendor-fails` — also when the
 vendor itself fails. Nothing moves on an answer about the thing asked for (a post
 not found). Each post's `provider` says which vendor answered. A key of your own
-the chosen vendor refuses fails the step. A switched step is billed by the
-vendor that answered: with your own key for one vendor only, a switch spends
-Kipory's key at the next. Store a key for each vendor you allow, or leave
-`vendor.switch` at `never`.
+the chosen vendor refuses fails the step.
+
+Which vendors a step may use (`vendor.only`, `vendor.avoid`, the project's
+`project.vendors`) and whether a function can be served now
+(`here.availability`, `FUNCTION_UNAVAILABLE`): `references/services.md`.
 
 ² `youtube.transcript` runs on Supadata unless a step names ScrapeCreators
 (`vendor.use: "scrapecreators"`). With `vendor.switch` other than `never`, a vendor

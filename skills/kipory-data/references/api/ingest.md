@@ -81,7 +81,7 @@ Each item of `quotaDay`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `resource` | `string` | yes | Pool identity. One pool is shared by every function declaring it: the three YouTube Data API v3 functions draw on ONE budget, and `youtube.transcript` shares the subject but not the pool. |
+| `resource` | `string` | yes | Pool identity: a daily pool a vendor declares. One pool is shared by every function declaring it, and a function of the same subject on another vendor shares the subject but not the pool. |
 | `unitsUsed` | `integer` | yes | What THIS project has drawn in the current quota-day, from the enforcement counter rather than from the job log. Exact. |
 | `resetsAt` | `string` | yes | When the pool's day rolls over, in the PROVIDER's zone. ⚠️ The window is not UTC. |
 

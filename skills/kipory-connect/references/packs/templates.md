@@ -104,7 +104,7 @@ Four things to know about the result:
 
 - The create call's `name` wins. The `name` and `description` in a template's own `project`
   section are ignored; the rest of its `project` section (config namespaces, built-in routes it
-  switches off, its `ai`, `identity`, `credits` and `mail`) applies.
+  switches off, its `ai`, `identity`, `credits`, `vendors` and `mail`) applies.
 - A schedule or trigger lands enabled unless the template states `enabled: off` on it —
   the same field the document carries, so an exported project's switched-off rows stay off. A
   row carries `failurePolicy` across too; a `paused` marker the platform put on the source row

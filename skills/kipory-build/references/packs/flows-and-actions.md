@@ -1132,7 +1132,10 @@ sets none runs with the function's own behaviour.
   first (null: the platform's order), and `switch`, when the step may move to the next:
   `never` (the default), `when-kipory-account-fails` or `when-vendor-fails`. A vendor that cannot keep
   the step's settings is refused (`VENDOR_DOES_NOT_COVER`); on a function whose vendors the platform does
-  not route between the setting is refused (`STEP_VENDOR_SETTING_UNUSED`). `maxCredits` caps
+  not route between the setting is refused (`STEP_VENDOR_SETTING_UNUSED`). `only` and `avoid`, lists of
+  vendor names as `servedBy` gives them, narrow the vendors the step may use; the
+  project section's `vendors` holds `{ switch, only, avoid }` for every step, and a step's own `switch` wins.
+  A step left no allowed vendor is refused (`VENDOR_NOT_ALLOWED`). `maxCredits` caps
   what one run of the step may spend, in whole credits, its own `tries` included (else the
   platform's limit for the function, or none): before each request (each page, each element) the
   step checks the most that request can cost would not take it past the limit, and if it would, it

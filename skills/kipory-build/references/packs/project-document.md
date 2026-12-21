@@ -124,14 +124,15 @@ project:
   credits:
     userLimit: { credits: 200, per: day }
     publicEndpointsLimit: off # off (the default) = public endpoints are unlimited
+  vendors: { switch: when-vendor-fails, avoid: [scrapecreators] } # every step's default
   mail:
     senders: { support: support@club.example.com }
   config: … # namespaced runtime tunables
 ```
 
-- ⛔ **In `identity` and `credits` a setting left out is KEPT**, not reset: only an explicit value
+- ⛔ **In `identity`, `credits` and `vendors` a setting left out is KEPT**, not reset: only an explicit value
   such as `off` clears it, and the plan lists each setting the project holds that the document
-  does not state as `kept`. Changing either needs ADMIN. `ai.defaultSearchProfile` is kept the same
+  does not state as `kept`. Changing `identity` or `credits` needs ADMIN. `ai.defaultSearchProfile` is kept the same
   way: `ai` stated without it keeps the pointer, and `defaultSearchProfile: default` moves it back.
   Everywhere else a left-out field is its default.
 - `identity.signUp: invite-only` lets only people invited by email, and people who are already

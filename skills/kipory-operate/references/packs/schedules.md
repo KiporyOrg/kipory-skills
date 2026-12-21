@@ -236,6 +236,8 @@ run's invocation. Reach for them in this order:
     `recipient-is-a-test-user` for a mail recipient that is a test user's address, which no mail reaches, or
     `project-mail-cap-reached` past the project's daily mail cap, or `project-push-cap-reached` past
     its daily push allowance; `statusError` then names it too.
+  - A step whose function no vendor was tried for fails with reason `FUNCTION_UNAVAILABLE`,
+    naming each vendor and why; nothing was charged.
   - `limitKey` — set when a limit refused the run: the limit's key, which
     `GET /v1/projects/{nodeId}/limits` lists (limits (capability pack `limits` — `GET /v1/capability-packs/limits`)).
   - `refusalStatus` — set when a step of the flow refused the call (`phase: "refused"`, a

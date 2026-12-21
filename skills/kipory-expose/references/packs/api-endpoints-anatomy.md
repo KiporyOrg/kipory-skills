@@ -465,6 +465,8 @@ Three kinds, exactly one per endpoint:
   cannot differ; a throttled account is run again and waits with `reason: "platform-account"`. The
   same holds for a save that ran past its time budget (cause `timed-out`, with `budgetMs`): the
   same changes would take as long, so the run fails once and is not started again.
+  A step whose function no vendor was tried for fails the run with reason
+  `FUNCTION_UNAVAILABLE`, naming each vendor and why; nothing was charged.
 - **`stream: <key>`** — server-sent events, naming in `delta` which output streams as deltas (left
   out, none), with an optional allowlist of events to surface. Deltas come only from a `text.generate`
   step with structured output whose text field carries the same name as that output; any other

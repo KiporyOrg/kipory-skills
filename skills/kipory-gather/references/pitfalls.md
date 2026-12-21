@@ -44,7 +44,9 @@ Each bullet is a trap met while bringing data in from outside: what happens, and
   one of Kipory's accounts at its vendor is refused: the next vendor answers, at its own price,
   and the result carries a `PROVIDER_FALLBACK` warning whose message says Kipory's key was
   refused — the step fails on Kipory's account only when `vendor.switch` is `never` (the
-  default) or no vendor answers. A key of your **own** that the chosen vendor refuses still fails
+  default) or no vendor answers. When no vendor is left to try (each switched off or left
+  out by your lists), the step fails `FUNCTION_UNAVAILABLE` naming each vendor's reason;
+  read `servedBy` before spending a run. A key of your **own** that the chosen vendor refuses still fails
   the step, whatever `vendor.switch` says; a later vendor that refuses is one more miss and
   the next is tried. A vendor's passing failure (a timeout, a rate limit, a vendor that is down)
   fails the step unless it sets `onTransient: "retry-later"` (accepted only on a function whose

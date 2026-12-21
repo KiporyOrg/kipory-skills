@@ -566,7 +566,7 @@ Each item of `services`:
 | `account` | `"none" \| "kipory" \| "own-key" \| "sign-in" \| "mixed"` | yes | The account its functions run on, when they all share one — `none`, `kipory` (Kipory's account), `own-key`, `sign-in` — else `mixed`. |
 | `from` | `object \| null` | yes | The lowest price among its functions on Kipory's account, per call or per 100 items; null when none has a Kipory price (its functions run on the customer's own account, which the vendor bills, or the price is not known). A charge per call on top of a price per item is not in it: the function's own card says it (`cost.onKipory.plusPerCall`). |
 | `functions` | `integer` | yes | How many of its functions are shown. |
-| `here` | `object` | no | With `project`: `ready` when every function is, `switched-off` when the project or Kipory switched it off, else `needs-setup` with its first missing need. Absent without `project`. |
+| `here` | `object` | no | With `project`: `ready` when every function is, `switched-off` when the project or Kipory switched it off, else `needs-setup` with its first missing need. `availability`: `unavailable` when none of its functions can be served now, `limited` when some cannot, else `working`; absent when no vendor serves them. Absent without `project`. |
 
 Each item of `vendors`:
 
@@ -606,7 +606,7 @@ One service's line, then its functions by key, each with its needs card (its acc
 | `summary` | `string` | yes | What the service does, in one line. |
 | `account` | `"none" \| "kipory" \| "own-key" \| "sign-in" \| "mixed"` | yes | The account its functions run on, when they all share one — `none`, `kipory` (Kipory's account), `own-key`, `sign-in` — else `mixed`. |
 | `from` | `object \| null` | yes | The lowest price among its functions on Kipory's account, per call or per 100 items; null when none has a Kipory price (its functions run on the customer's own account, which the vendor bills, or the price is not known). A charge per call on top of a price per item is not in it: the function's own card says it (`cost.onKipory.plusPerCall`). |
-| `here` | `object` | no | With `project`: `ready` when every function is, `switched-off` when the project or Kipory switched it off, else `needs-setup` with its first missing need. Absent without `project`. |
+| `here` | `object` | no | With `project`: `ready` when every function is, `switched-off` when the project or Kipory switched it off, else `needs-setup` with its first missing need. `availability`: `unavailable` when none of its functions can be served now, `limited` when some cannot, else `working`; absent when no vendor serves them. Absent without `project`. |
 | `events` | `object[]` | yes | The events it reports that a trigger can listen to; none when it reports none. |
 | `functions` | `object[]` | yes | This page of its shown functions, by key, each with its needs card; with `project`, each card says whether the project can run it now. `paging.total` counts them all. |
 | `proofs` | `object[]` | yes | Each function on this page of a Kipory service, in the same order: how it is tested and how often, its last passing test, and how often its real calls succeeded over 30 days. Empty for a connection: its tests are its organization's. |

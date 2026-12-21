@@ -332,6 +332,10 @@ Each item of `servedBy`:
 | `version` | `integer` | yes | The version of the vendor's definition serving now. |
 | `keeps` | `object` | yes | What this vendor keeps of a step's settings, per setting: the values or the prefixes it serves. A setting it does not name it serves whatever its value. A step naming this vendor with a setting outside it is refused at save (`VENDOR_DOES_NOT_COVER`). |
 | `why` | `object` | yes | Per setting it limits, what this vendor does not do, in words. |
+| `leaves` | `string[]` | yes | The output fields this vendor leaves empty. Every other field it fills; a step that needs one of these names another vendor in `vendor.use`. |
+| `serves` | `boolean` | no | Whether this vendor can serve the project read now. Absent when read without a project. |
+| `reason` | `"switched-off" \| "paused" \| "kipory-account-empty" \| "kipory-account-refused" \| "needs-your-key" \| "not-allowed-here"` | no | Why it cannot serve now; absent when it can. |
+| `retryAt` | `string` | no | When it may serve again, where known. |
 | `ceiling` | `object \| null` | yes | The most one step can cost at this vendor, derived from its definition. Each answer's count is compared with its request's share of it. Null when it cannot be derived. |
 
 ### `GET /v1/functions/search`

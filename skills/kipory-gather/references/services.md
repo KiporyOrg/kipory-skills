@@ -106,3 +106,31 @@ read and kept here; no answer ever carries a token.
 - `GET /v1/nodes/{nodeId}/accounts`, `POST /v1/nodes/{nodeId}/accounts/{service}/authorizations`
   and `DELETE /v1/nodes/{nodeId}/accounts/{service}` — the same for the organization's own accounts,
   which a project under it uses when it holds none of its own.
+
+## Which vendors a step may use, and whether one can serve it now
+
+A switched step is billed by the vendor that answered: with your own key for one vendor only, a switch spends Kipory's key at the next. Store a key for each vendor you allow, or leave `vendor.switch` at `never`.
+
+A step's `vendor.only` and `vendor.avoid` (lists of vendor names, as `servedBy`
+gives them) narrow which vendors it may use; the project's `project.vendors`
+holds the same three settings for every step: `{ switch, only, avoid }`. A step's
+own `switch` wins, else the project's, else `never`. The vendors a step may use
+are those both `only` lists allow (a list left out allows every vendor), less both
+`avoid` lists; that set is applied before the platform's order, to every vendor and
+every route. A step with no allowed vendor, or a `vendor.use` the lists leave out,
+is refused at save with `VENDOR_NOT_ALLOWED`. A plan notes
+`STEP_STAYS_ON_ONE_VENDOR` for a step that tries one vendor while the project
+allows others: it names them, each one's price and who processes the data, and the
+line that lets the step move on. The note never stops a plan.
+
+Whether a function's vendors can serve it now, for your project, is read before a
+run: `GET /v1/functions/{key}?project=` gives the needs card's `here.availability`
+(`working`, `limited`, `unavailable`) and, on each `servedBy` entry, `serves`, a
+`reason` when it cannot (`switched-off`, `paused`, `kipory-account-empty`,
+`kipory-account-refused`, `needs-your-key`, `not-allowed-here`) and `retryAt` where
+known. A plan warns `FUNCTION_UNAVAILABLE_NOW` for a function none can serve; it
+still applies. A run whose step has no vendor to try — each switched off or left
+out by your lists — fails `FUNCTION_UNAVAILABLE` with each vendor's reason, not
+charged. A step that tried a vendor keeps that vendor's own failure, as before. A
+project that ran the function in the last 7 days is told once by
+`platform/function.unavailable` and once by `platform/function.available`.

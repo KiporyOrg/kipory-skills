@@ -354,6 +354,9 @@ searchable (`records-not-searchable`). The cause is in the AI-call list:
 for the message. Failed records are retried, at the latest by the daily sweep (08:00 UTC). To move
 to a working model, change `model`: that builds a new index, which you compare and switch to.
 
+A record whose processing step found no vendor to try fails with reason
+`FUNCTION_UNAVAILABLE`; nothing was charged.
+
 ## Asking before you write — `validateOnly`
 
 Create and PATCH (of a profile, a table or a build) take `validateOnly: true` in the body; a delete takes `?validateOnly=true`. The
