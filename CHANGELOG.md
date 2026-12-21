@@ -2,6 +2,29 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261221.32905 — 2026-12-21
+
+Synced from the Kipory monorepo at `e5cd2beb9`.
+
+- changed: `.agents/plugins/marketplace.json`
+- changed: `.claude-plugin/marketplace.json`
+- changed: `.claude-plugin/plugin.json`
+- changed: `.codex-plugin/plugin.json`
+- changed: `README.md`
+- changed: `skills/kipory-build/references/functions/file.read-text.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/turn-zero.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+- changed: `skills/kipory-data/references/api/records.md`
+- changed: `skills/kipory-extract/SKILL.md`
+- added: `skills/kipory-fit/SKILL.md`
+- changed: `skills/kipory-model/references/packs/search-profiles.md`
+- changed: `skills/kipory-model/references/packs/tables-and-types.md`
+- changed: `skills/kipory-plan/SKILL.md`
+- changed: `skills/kipory-plan/references/packs/planning-protocol.md`
+- changed: `skills/kipory-retrieve/references/pitfalls.md`
+
 ## 1.20261220.13212 — 2026-12-20
 
 Synced from the Kipory monorepo at `ccf8b7e2b`.

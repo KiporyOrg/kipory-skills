@@ -135,6 +135,9 @@ put before each piece when it is indexed for meaning, so a piece found alone sti
   `TABLE_SEARCH_TITLE_INVALID`, naming the field and why.
 - `GET /v1/tables/{id}?expand=searchIndex` answers `searchedInPart`: records whose text makes more
   than 200 pieces. A search reads the first 200 of them.
+  A record names its fields that were cut: `indexCutFields` on a record read, and on each record a
+  search trial or a comparison answers. It is written when the record is indexed, so a record last
+  indexed before the field existed reads empty until it is indexed again.
 
 ### See how records split, before you save
 

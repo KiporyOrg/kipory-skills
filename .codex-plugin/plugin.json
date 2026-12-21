@@ -1,5 +1,5 @@
 {
   "name": "kipory",
-  "description": "Agent skills for building a product on Kipory over its HTTP API — tables, flows, endpoints, schedules and the runs they leave, authored by calling the design API.",
+  "description": "Agent skills for choosing and building a product's backend on Kipory over its HTTP API: the database, search, sign-in, file storage, background jobs, model calls and endpoints of a product as configuration, with no server to run. For an agent designing a product or picking its stack, and for building it.",
   "skills": "./skills"
 }

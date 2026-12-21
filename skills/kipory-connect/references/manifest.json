@@ -34,7 +34,7 @@
       "page": "kipory-connect/references/packs/limits.md"
     },
     "planning-protocol": {
-      "hash": "6ed559404a7b",
+      "hash": "bd1c16d4c099",
       "page": "kipory-plan/references/packs/planning-protocol.md"
     },
     "project-config": {
@@ -62,7 +62,7 @@
       "page": "kipory-operate/references/packs/schedules.md"
     },
     "search-profiles": {
-      "hash": "02c0fb71e748",
+      "hash": "2b369a3c4b49",
       "page": "kipory-model/references/packs/search-profiles.md"
     },
     "secrets": {
@@ -74,7 +74,7 @@
       "page": "kipory-channels/references/packs/sources.md"
     },
     "tables-and-types": {
-      "hash": "7cf78715c91f",
+      "hash": "dcce3d150f73",
       "page": "kipory-model/references/packs/tables-and-types.md"
     },
     "templates": {
@@ -140,7 +140,7 @@
       "page": "kipory-build/references/functions/file.from-base64.md"
     },
     "file.read-text": {
-      "hash": "7b88d6fac0a9",
+      "hash": "f643edbca1c8",
       "page": "kipory-build/references/functions/file.read-text.md"
     },
     "file.stats": {
@@ -764,10 +764,10 @@
       "hash": "dc6189151c1b"
     },
     "GET /v1/_ui/admin/records": {
-      "hash": "ae9b3d744138"
+      "hash": "c4ce29f1e5c8"
     },
     "GET /v1/_ui/admin/records/{id}": {
-      "hash": "15f896cec1f7"
+      "hash": "ffc363803020"
     },
     "GET /v1/_ui/admin/records/{id}/changes": {
       "hash": "513f7002f22e"
@@ -1332,11 +1332,11 @@
       "page": "kipory-data/references/api/records.md"
     },
     "GET /v1/records/": {
-      "hash": "54f18ad6b291",
+      "hash": "c543b94e9351",
       "page": "kipory-data/references/api/records.md"
     },
     "GET /v1/records/{id}": {
-      "hash": "d0f7ec0b9015",
+      "hash": "7ed700436e44",
       "page": "kipory-data/references/api/records.md"
     },
     "GET /v1/records/{id}/changes": {
@@ -1982,15 +1982,15 @@
       "page": "kipory-data/references/api/records.md"
     },
     "POST /v1/records/compare-search": {
-      "hash": "e54becab22e9",
+      "hash": "8daa8f2c5e8d",
       "page": "kipory-data/references/api/records.md"
     },
     "POST /v1/records/query": {
-      "hash": "31ada5576308",
+      "hash": "6ecda2311b27",
       "page": "kipory-data/references/api/records.md"
     },
     "POST /v1/records/try-search": {
-      "hash": "8921b949005c",
+      "hash": "04b5c1751274",
       "page": "kipory-data/references/api/records.md"
     },
     "POST /v1/records/{id}/explain-search": {

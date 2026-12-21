@@ -141,9 +141,9 @@ none — the platform splits a `search` field itself (`kipory-model`).
   run's own project, person or preview; any other fails `FILE_OUT_OF_SCOPE`, and a reference whose
   file is gone fails `FILE_NOT_STORED`. The copy keeps the type stored with the bytes. So keep the
   file reference on the record next to any link you make to it.
-- **`file.read-text` fails on a file over the size cap rather than truncating it.** That is the
-  intended behaviour: a silently shortened document is a wrong answer with no symptom. Check the
-  size with `file.stats` first if the input is unbounded.
+- **`file.read-text` cuts a long text, and fails only on a file over its size cap.** One step value
+  holds 500,000 characters: a longer text is cut there, ends in `[TRUNCATED]`, and the run carries a
+  warning but succeeds. Read a long document in pages with `document.read-page` instead.
 - **`file.stats` downloads the object to hash it.** It is not a metadata peek; it costs a read of the
   whole file. Use it when the hash is the point, not as a cheap existence check.
 - **`image.metadata` does not fail on a corrupt image.** It comes back with `byteSize` and nothing

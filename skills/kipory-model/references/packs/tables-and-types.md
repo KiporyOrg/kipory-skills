@@ -419,7 +419,9 @@ empty (`reembedRecords` counts them). A field that cannot be a title is refused
 `TABLE_SEARCH_TITLE_INVALID` (a `422 VALIDATION_FAILED` whose issue is on `uses.search.title`). The
 read shows `title` only when one is set. A project document reads it the same way: a table's search that leaves `title` out keeps the stored one, `title: null` removes it, and a table the document creates gets the default. No piece is longer than the model reads, title included:
 a record split into more than 200 pieces is searched in its first 200, and
-`?expand=searchIndex` counts those records as `searchIndex.searchedInPart`. To see how records would
+`?expand=searchIndex` counts those records as `searchIndex.searchedInPart`. A record read, and each
+record a records query answers, names the fields that were cut as `indexCutFields`: empty when none
+was, and on a record last indexed before the field existed. To see how records would
 split before saving, use the search profile's split preview (Search profiles (capability pack `search-profiles` — `GET /v1/capability-packs/search-profiles`)).
 
 The `searchable` document you read back is derived from that: the profile, how records split (the

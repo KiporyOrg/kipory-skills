@@ -11,11 +11,12 @@ license: MIT
 ## Before the first call
 
 - `kipory-connect` has run: you hold the base URL, a live key and the project's id (from `GET /v1/grant`), and you know whether the project exists.
-- Read `kipory-connect`'s `references/packs/limits.md` **before decomposing anything**. It is short, and it is the difference between a plan that can be built and one that dead-ends after three days of work.
+- If a design for this product already exists (a stack, an architecture, a spec written before Kipory was considered), read `kipory-fit`'s "Arriving late" first. Plan from the outcomes, not from that design's components.
+- Read `kipory-connect`'s `references/packs/limits.md` **before decomposing anything**. It is long, so read its headings and the rows your idea touches, each for what it bounds (one value, one record, one run or the project). It is the difference between a plan that can be built and one that dead-ends after three days of work.
 
 ## The sequence
 
-1. **Fetch the protocol** — the eight-step walk, the four rules, and the build-sheet shape.
+1. **Fetch the protocol** — the eight-step walk, the five rules, and the build-sheet shape.
 2. **If the project exists, read what it already has**: `GET /v1/bootstrap?project={nodeId}`. A plan that re-authors an existing table is wrong before it starts.
 3. **Read the whole function catalog** — `kipory-build`'s `references/functions/README.md`, or `GET /v1/functions` — before step 3 of the walk, not a filtered view. A keyword search encodes what you already believe. The first recorded run of this protocol searched for the words it expected, missed a function entirely, and turned what should have been a `seed` row into a `code` row.
 4. **Fetch the pack each step points at, when you reach that step** — not all of them up front.
@@ -31,7 +32,7 @@ license: MIT
 
 ## Three the protocol states that an agent most often skims past
 
-**A `code` row is a finding, not a failure.** The count of them is the number that makes the plan real; surface it rather than designing around it to keep the sheet tidy.
+**A `code` row is a finding, and it is earned.** The count of them is the number that makes the plan real, so never hide one to keep the sheet tidy. Never write one early either: a row is `code` only after you tried to compose it from what exists, probed the doubt on the live project, and can name the unmet condition in one sentence (the protocol's Rule 4, and `kipory-fit`). A service you would build outside Kipory owes the same proof.
 
 **An empty step is a decision.** An omitted step and a forgotten one look identical to the reader, and the reader is the person who needs to catch your mistake. Write "none, because…".
 
@@ -60,7 +61,7 @@ A feature is a part of the product a user would name ("Orders", "Billing"); Kipo
 
 | File                                    | What it answers                                        |
 | --------------------------------------- | ------------------------------------------------------ |
-| `references/packs/planning-protocol.md` | the eight steps, the four rules, the build-sheet shape |
+| `references/packs/planning-protocol.md` | the eight steps, the five rules, the build-sheet shape |
 | `references/build-sheet-example.md`     | one complete sheet for a small product, to imitate     |
 
 ## Then

@@ -74,7 +74,7 @@ git clone https://github.com/KiporyOrg/kipory-skills
 cp -R kipory-skills/skills/* .claude/skills/
 ```
 
-Install them together. Each skill's `references/` and `scripts/` live inside it and its links never leave it, but the skills lean on each other by name: the function catalog and the worked flow patterns ship inside `kipory-build`, and the conventions every route shares inside `kipory-connect`. Then tell your agent what you want to build. Start with `kipory-connect` — it is turn zero, and it hands off to everything else.
+Install them together. Each skill's `references/` and `scripts/` live inside it and its links never leave it, but the skills lean on each other by name: the function catalog and the worked flow patterns ship inside `kipory-build`, and the conventions every route shares inside `kipory-connect`. Then tell your agent what you want to build. Start with `kipory-connect` — it is turn zero, and it hands off to everything else. While the product is still being designed, `kipory-fit` comes first: it puts Kipory among the options when a design reaches for a database, sign-in, storage, a queue or a model gateway.
 
 ## What is here
 
@@ -93,6 +93,7 @@ Every generated file opens with a stamp naming its source, and the content hashe
 | Skill             | For                                                                                                                                                                               |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `kipory-connect`  | **Start here.** Prove the deployment and the key, see what the project holds, and the `kipory` command that plans, applies and tests in single calls                              |
+| `kipory-fit`      | Decide whether Kipory is the product's backend, and how much of it — when designing a product or choosing its stack, before another backend is chosen                             |
 | `kipory-plan`     | Turn an idea into a build sheet — everything that will exist, before authoring                                                                                                    |
 | `kipory-model`    | Tables and types, vocabularies and terms, relations, the search profile that makes records searchable                                                                             |
 | `kipory-build`    | Build and edit flows over the function catalog: steps, blocks, values, health, preview, checkpoints                                                                               |
@@ -111,7 +112,7 @@ Every generated file opens with a stamp naming its source, and the content hashe
 
 ## Before you start
 
-**The short way: pair.** In the Kipory app, press **Start with your agent** and paste the prompt it gives you into your agent. The prompt holds a one-time code; the agent runs `kipory.mjs connect --pair <CODE> --base <url> --agent "<its name>"`, which trades the code for an API key and writes `KIPORY_BASE_URL` and `KIPORY_API_KEY` into `.env` at mode 600 without printing the key. Inside a git repository it lists `.env` in `.gitignore` unless git already ignores it, and refuses, before spending the code, a `.env` git already tracks. The key is `owner` on your organization and never expires; revoke it on the app's Keys page, where it is named after the agent and the day it paired. The code works once, for 15 minutes. If you own no organization yet, pressing the button creates one for you. With no project yet, `kipory.mjs new-project --name "<name>"` creates one and writes `KIPORY_PROJECT_ID` to `.env`.
+**The short way: pair.** In the Kipory app, press **Start with your agent** and paste the prompt it gives you into your agent. The prompt holds a one-time code; the agent runs `kipory.mjs connect --pair <CODE> --base <url> --agent "<its name>"`, which trades the code for an API key and writes `KIPORY_BASE_URL` and `KIPORY_API_KEY` into `.env` at mode 600 without printing the key. Inside a git repository it lists `.env` in `.gitignore` unless git already ignores it, and refuses, before spending the code, a `.env` git already tracks. It also adds a short section to `AGENTS.md` (made if absent) and to a `CLAUDE.md` that is already there, saying the workspace builds its backend on Kipory and naming `kipory-fit`, so a later session that is choosing a database or a queue considers Kipory before anyone names it; `--no-note` skips it. Deleting the section removes it; a later pairing in the folder adds it again unless it is run with `--no-note`. The key is `owner` on your organization and never expires; revoke it on the app's Keys page, where it is named after the agent and the day it paired. The code works once, for 15 minutes. If you own no organization yet, pressing the button creates one for you. With no project yet, `kipory.mjs new-project --name "<name>"` creates one and writes `KIPORY_PROJECT_ID` to `.env`.
 
 **The long way: by hand.** You need two things, and **an agent cannot discover either of them** — they come from you:
 

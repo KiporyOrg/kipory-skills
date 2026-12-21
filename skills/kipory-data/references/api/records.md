@@ -291,6 +291,7 @@ Each item of `records`:
 | `fileCount` | `integer` | yes | How many files are attached. Counted, never listed, per row. |
 | `indexState` | `"current" \| "stale" \| "never"` | yes | Whether this record can be found by meaning right now. |
 | `indexedAt` | `string \| null` | yes | When it was last indexed. Null means it never has been. |
+| `indexCutFields` | `string[]` | yes | Fields whose text is longer than search indexes. The start of each is searchable; the rest is kept on the record and no search finds it. Empty when nothing was cut. |
 | `createdAt` | `string` | yes | When the record arrived. |
 | `updatedAt` | `string` | yes | When it last changed. |
 | `version` | `integer` | yes | Its optimistic-concurrency token, for a later write. |
@@ -965,6 +966,7 @@ Each item of `records`:
 | `fileCount` | `integer` | yes | How many files are attached. Counted, never listed, per row. |
 | `indexState` | `"current" \| "stale" \| "never"` | yes | Whether this record can be found by meaning right now. |
 | `indexedAt` | `string \| null` | yes | When it was last indexed. Null means it never has been. |
+| `indexCutFields` | `string[]` | yes | Fields whose text is longer than search indexes. The start of each is searchable; the rest is kept on the record and no search finds it. Empty when nothing was cut. |
 | `createdAt` | `string` | yes | When the record arrived. |
 | `updatedAt` | `string` | yes | When it last changed. |
 | `version` | `integer` | yes | Its optimistic-concurrency token, for a later write. |

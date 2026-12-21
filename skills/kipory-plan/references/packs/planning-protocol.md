@@ -81,6 +81,31 @@ A step with nothing in it is recorded as **"none, because…"**, never omitted. 
 a forgotten one are indistinguishable to the reader, and the reader is the person you need to
 catch your mistake.
 
+## Rule 4 — a `code` row is earned, and so is a service of your own
+
+The catalog lists functions one at a time, and most outcomes are several of them together with a
+table and a schedule. So a missing function is not a missing capability. Before a row is marked
+`code`, or a part of the product is placed in a service outside Kipory:
+
+1. **Start from the outcome**, in the user's words, not from the component you would have built.
+   "Finishes after the person closed the browser" is an outcome; "a job queue" is a component.
+2. **Try to compose it.** Work that outlives one run is records that hold progress plus runs that
+   each read what is left: on a clock for everyone, or once per person with
+   `flow.start-per-person`. Something larger than one value is many records, read back in order.
+   Publishing once is a `record.update` after the counts are checked.
+3. **Run the smallest probe that could change the answer** on the live project: a short document,
+   planned, applied and called. A probe settles what reading cannot.
+4. **Read each limit for what it bounds** — one value, one record, one run or the project
+   (Limits (capability pack `limits` — `GET /v1/capability-packs/limits`)). A limit on one value is not a limit on the job.
+5. **Name the unmet condition** in one sentence. That sentence is the row's note.
+6. **Ask the same proof of the alternative.** A service of your own has to be run, paid for and
+   kept; say which requirement forces it.
+
+And one for later: **when a requirement is dropped, walk the sheet again.** A decision outlives
+the constraint that justified it unless someone goes back for it. The same holds when Kipory is
+raised after a design already exists: plan from the outcomes, list the constraints that design
+carries, and ask which of them the person still needs.
+
 ---
 
 ## The walk
@@ -202,7 +227,8 @@ One row per object to be built:
   (software has to be written: either a platform capability Kipory does not have, or a service of
   your own that Kipory calls).
 - **Notes** — for a `seed` row, the function keys or type that matter. For a `code` row, what
-  would have to exist, and why no existing primitive covers it.
+  would have to exist and the unmet condition Rule 4 asks for: what was composed or probed, and
+  the one sentence that is still not satisfied.
 
 Follow the table with:
 
