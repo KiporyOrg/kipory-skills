@@ -46,7 +46,7 @@ A fifth code is answered only by a **public endpoint** — one saved `auth: "non
 
 Amounts inside `details` are decimal strings, not numbers — unlike the integers on every read.
 
-**Design-time work** is flow previews (inline and queued), step previews (`POST /v1/flows/{id}/steps/{key}/preview`) and eval runs. A reprocess, a record's processing and a schedule or trigger run are not design-time work, and the design-time ceiling never refuses them — with one exception: a record a preview or an eval run hands to its processing flow — by a `record.enqueue-process` step, or by a `record.create` on a table with a processing flow that does not say `process: "later"` — is charged as design-time work, counts toward the ceiling, and is refused by it when a worker takes the job.
+**Design-time work** is flow previews (inline and queued), step previews (`POST /v1/flows/{id}/steps/{key}/preview`), eval runs, and searches of records over the API or in the console that embed their question or rerank (`POST /v1/records/query`, `GET /v1/records?mode=search`, `try-search`, `explain-search`, `compare-search`, `POST /v1/kept-questions/run`, a stored query's preview). A search by keywords that does not rerank costs nothing and is never refused. A reprocess, a record's processing and a schedule or trigger run are not design-time work, and the design-time ceiling never refuses them — with one exception: a record a preview or an eval run hands to its processing flow — by a `record.enqueue-process` step, or by a `record.create` on a table with a processing flow that does not say `process: "later"` — is charged as design-time work, counts toward the ceiling, and is refused by it when a worker takes the job.
 
 Which can reach which caller:
 

@@ -153,6 +153,13 @@ sentences and see its pieces (`read: true`); it is charged to the project and ne
 that moved since is refused on `read`, and nothing is charged. `credits` is null when the model has
 no price yet; `read` then sends `credits: null` back.
 
+**A search is charged to the project, whoever asks.** By meaning or by both it embeds the question
+(a repeated one is answered from the cache), and a rerank is charged; by keywords with no rerank
+it costs nothing. Asked over the API or in
+the console (any search of records under `/v1/records`, a run of kept questions, a stored query's preview) it is design-time work: an empty
+wallet refuses it 402 `BALANCE_BELOW_SOFT_CAP`, and a project at its design limit 402
+`DESIGN_SPEND_CAP_EXCEEDED`, before any model is called.
+
 ## Rerank and prefer newer
 
 **Rerank.** A second model reads the best 100 results and puts them in a better order. State
@@ -270,7 +277,8 @@ move the second once searches switched to the first build.
    save that starts a build answers it in `build`, with its estimate; `uses.search` keeps naming what
    searches use. A table moved into an open build of other tables takes that build's setting; asking
    the other one is refused (`SEARCH_INDEX_BUILD_OPEN`). The build's own setting changes with
-   `PATCH /v1/search-index-builds/{id}` `{ version, switchWhenReady }`.
+   `PATCH /v1/search-index-builds/{id}` `{ version, switchWhenReady }`: an EDITOR may, while the
+   index is being written. On a ready build `true` switches now, so it needs ADMIN.
 3. **Watch.** `GET /v1/search-index-builds/{id}` gives `searchProfileId`, `state` (`building`,
    `ready`, `switched`), each table's `done` of `of`, `stoppedReason` and `held`. A build that
    stopped for `no-credits` goes on when credits are added; searches use the old index meanwhile.

@@ -42,7 +42,8 @@ call, and it is the wallet, which `status` summarises. For an end-user session t
 apply.
 
 ⚠️ **A key's design-time calls meet a different second gate.** Flow previews,
-`POST /v1/flows/{id}/steps/{key}/preview` and eval runs are bounded
+`POST /v1/flows/{id}/steps/{key}/preview`, eval runs and searches of records that call a model
+(`POST /v1/records/query` by meaning, a rerank) are bounded
 by the project's design-time ceiling (`402 DESIGN_SPEND_CAP_EXCEEDED`), which the balance does not
 show: read `designSpend` on `GET /v1/projects/{nodeId}/settings` for what the current window has
 consumed, and `designLimit: { credits, per }` beside it for the ceiling. A

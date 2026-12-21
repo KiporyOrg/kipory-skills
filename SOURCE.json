@@ -1,7 +1,12 @@
 {
-  "source": "ed94cf5712c2ad1bb0718e874b6347f135679649",
+  "source": "a4831ad2dee72ab3091f28972f38e9a28343201c",
   "since": "2026-08-26",
   "history": [
+    {"sha":"a4831ad2dee7","skills":"A search through the design API is charged to the project, and an editor may change how a building search index will switch (459) (#3933)"},
+    {"sha":"7e63027239ae"},
+    {"sha":"679e406ac036"},
+    {"sha":"9268d2e971d9"},
+    {"sha":"ffacf85a91c9"},
     {"sha":"ed94cf5712c2","skills":"Pairing leaves its note where each agent reads it, and never makes a CLAUDE.md (#3939)"},
     {"sha":"c9cebbe3b9eb","skills":"A run stopped by your own empty account says so, the Secrets page stops promising a platform key that does not exist, and a list is shown by its maxItems (#3935)"},
     {"sha":"7f7912b8c9d4","skills":"One shared component package draws the Kipory app and the project UI: theme, parts and three views (458) (#3931)"},
@@ -996,11 +1001,6 @@
     {"sha":"5b3b71f7d7a9"},
     {"sha":"5878d63d283a"},
     {"sha":"38f3324b3767"},
-    {"sha":"9046a9f7c8f1"},
-    {"sha":"499a0bea781e"},
-    {"sha":"a1b676716229"},
-    {"sha":"b03f18e570c1"},
-    {"sha":"7d2970e9a07c"},
-    {"sha":"a36da7a833e1"}
+    {"sha":"9046a9f7c8f1"}
   ]
 }

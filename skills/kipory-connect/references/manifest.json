@@ -10,7 +10,7 @@
       "page": "kipory-build/references/packs/authoring-order.md"
     },
     "credits": {
-      "hash": "05a6818b5ffd",
+      "hash": "65ec1ff43f0c",
       "page": "kipory-operate/references/packs/credits.md"
     },
     "evals": {
@@ -62,7 +62,7 @@
       "page": "kipory-operate/references/packs/schedules.md"
     },
     "search-profiles": {
-      "hash": "2b369a3c4b49",
+      "hash": "1a143866aa62",
       "page": "kipory-model/references/packs/search-profiles.md"
     },
     "secrets": {
@@ -1660,7 +1660,7 @@
       "page": "kipory-operate/references/api/schedules.md"
     },
     "PATCH /v1/search-index-builds/{id}": {
-      "hash": "d7fa5a6e3e5b",
+      "hash": "ad88438cc06e",
       "page": "kipory-model/references/api/search-profiles.md"
     },
     "PATCH /v1/search-profiles/{id}": {
@@ -1986,7 +1986,7 @@
       "page": "kipory-data/references/api/records.md"
     },
     "POST /v1/records/query": {
-      "hash": "6ecda2311b27",
+      "hash": "a3a0e3348907",
       "page": "kipory-data/references/api/records.md"
     },
     "POST /v1/records/try-search": {
@@ -2062,7 +2062,7 @@
       "page": "kipory-model/references/api/tables.md"
     },
     "POST /v1/tables/{id}/queries/{key}/preview": {
-      "hash": "dad693eaa1ab",
+      "hash": "f0c570047a56",
       "page": "kipory-model/references/api/tables.md"
     },
     "POST /v1/tables/{id}/selections": {

@@ -1068,7 +1068,7 @@ Delete a query. Refused (422, `REMOVED_STILL_USED`) while a step, a query, a sel
 
 ### `POST /v1/tables/{id}/queries/{key}/preview`
 
-Read one page of a query as a chosen member of the project (`asUserId`), or as the project for a query that reads no person's records, with its params, a cursor and a limit. Answers the page, the JSON Schema of one item, every table the read reaches and the clauses it ran with params and its base merged in. Writes and runs nothing; a search in it is charged as the endpoint's would be, a search that reranks included; send `rerank: false` to read it unreranked, with no rerank charge (`rerankSkipped` says one was skipped). A query endpoint answers the same page to a caller; `record.query` with `query: <table>.<key>` reads it in a flow. Reads the saved query: write it first to preview a new or edited one.
+Read one page of a query as a chosen member of the project (`asUserId`), or as the project for a query that reads no person's records, with its params, a cursor and a limit. Answers the page, the JSON Schema of one item, every table the read reaches and the clauses it ran with params and its base merged in. Writes and runs nothing; a search in it that embeds or reranks is charged to the project as design-time work, refused 402 like any (`BALANCE_BELOW_SOFT_CAP`, `DESIGN_SPEND_CAP_EXCEEDED`); send `rerank: false` to read it unreranked, with no rerank charge (`rerankSkipped` says one was skipped). A query endpoint answers the same page to a caller; `record.query` with `query: <table>.<key>` reads it in a flow. Reads the saved query: write it first to preview a new or edited one.
 
 **Path parameters**
 
