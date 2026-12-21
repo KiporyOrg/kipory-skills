@@ -14,7 +14,8 @@
 //                              in .gitignore inside a git repository, refused while git
 //                              tracks it), never prints the key, then connects as above;
 //                              adds a short Kipory section to AGENTS.md (made when absent)
-//                              and to a CLAUDE.md that is there, unless --no-note
+//                              and, where the agent reads another file, to a CLAUDE.md or
+//                              GEMINI.md (see writeStandingNote), unless --no-note
 //   new-project --name <name> [--slug <slug>]
 //                              create a project with an organization key and write its id
 //                              to .env as KIPORY_PROJECT_ID
@@ -3525,7 +3526,10 @@ const pair = async () => {
   delete dotEnv.KIPORY_PROJECT_ID;
   grantCache = undefined;
   const warning = shellWarning(shellOverrides());
-  const note = flags.get("no-note") === true ? undefined : writeStandingNote();
+  const note =
+    flags.get("no-note") === true
+      ? undefined
+      : writeStandingNote(runningAgent(flags.get("agent")));
   const result = {
     ...(note ? { standingNote: note } : {}),
     organization: { id: j.nodeId, name: j.organizationName },
@@ -3546,7 +3550,11 @@ const pair = async () => {
     );
     if (note?.written.length)
       out(
-        `noted: ${note.written.join(" and ")} now ${note.written.length > 1 ? "say" : "says"} this workspace builds its backend on Kipory, so a later session considers it first (--no-note skips this)`,
+        `noted: ${note.written.length > 2 ? `${note.written.slice(0, -1).join(", ")} and ${note.written.at(-1)}` : note.written.join(" and ")} now ${note.written.length > 1 ? "say" : "says"} this workspace builds its backend on Kipory, so a later session considers it first (--no-note skips this)`,
+      );
+    if (note?.unread)
+      out(
+        `note: ${note.unread} does not read AGENTS.md: add a CLAUDE.md holding the line @AGENTS.md, or update Claude Code`,
       );
     if (note?.failed.length)
       out(
@@ -3575,23 +3583,93 @@ const NOTE_TEXT = [
 ].join("\n");
 
 /**
+ * Which agent runs this pairing, and its version when it says one. The name
+ * the person chose (`--agent`) comes first when it is one known here, then
+ * `AI_AGENT` (a slug such as `claude-code_2-1-353_agent`), then each agent's
+ * own shell variable; a shell may inherit an outer agent's variable, so the
+ * slug outranks them. A name that is none known here leaves the question to
+ * the shell. Every one is a hint: it picks which extra file gets the note and
+ * the one line to an old Claude Code, never whether AGENTS.md gets it.
+ */
+const AGENT_WORDS = [
+  ["claude-code", /claude/],
+  ["gemini", /gemini/],
+  ["codex", /codex/],
+  ["other", /grok|cursor|copilot|opencode/],
+];
+const AGENT_VARS = [
+  ["gemini", "GEMINI_CLI"],
+  ["codex", "CODEX_THREAD_ID"],
+  ["claude-code", "CLAUDECODE"],
+];
+const runningAgent = (named) => {
+  const env = process.env;
+  const slug = (env.AI_AGENT ?? "").toLowerCase();
+  const wordIn = (text) => AGENT_WORDS.find(([, re]) => re.test(text))?.[0];
+  const on = (v) => !["", "0", "false"].includes((env[v] ?? "").toLowerCase());
+  const name =
+    wordIn(typeof named === "string" ? named.toLowerCase() : "") ??
+    (slug === "" ? undefined : (wordIn(slug) ?? "other")) ??
+    AGENT_VARS.find(([, v]) => on(v))?.[0];
+  const v = /^claude-code_(\d+)-(\d+)-(\d+)/.exec(slug);
+  return {
+    name,
+    version: name === "claude-code" && v ? v.slice(1).map(Number) : undefined,
+  };
+};
+
+/** Claude Code reads AGENTS.md by itself from this version on. */
+const CLAUDE_READS_AGENTS = [2, 1, 277];
+const olderThan = (a, b) => {
+  for (let i = 0; i < b.length; i += 1) if (a[i] !== b[i]) return a[i] < b[i];
+  return false;
+};
+/**
+ * Whether a CLAUDE.md brings AGENTS.md in (`@AGENTS.md`, `@./AGENTS.md`, or
+ * `@../AGENTS.md` from `.claude/`): the note there then covers both. A
+ * mention inside a code fence or a code span is text, not an import.
+ */
+const importsAgents = (text) =>
+  /(?:^|\s)@(?:\.\.?\/)?AGENTS\.md(?=$|[\s.,;:)])/m.test(
+    text
+      .replace(/^[ \t]*(```|~~~)[\s\S]*?^[ \t]*\1[^\n]*$/gm, "")
+      .replace(/`[^`\n]*`/g, ""),
+  );
+/** The files Claude Code reads in place of AGENTS.md, when one is there. */
+const CLAUDE_FILES = ["CLAUDE.md", join(".claude", "CLAUDE.md")];
+
+/**
  * The standing note: after a pairing, the folder's agent instructions say the
  * workspace builds on Kipory, so a later session that is choosing a database
- * or a queue meets Kipory before anyone names it. AGENTS.md is made when
- * absent; CLAUDE.md gets the note only when it is there already (a link to
- * AGENTS.md is one file, written once). A file that carries the note is left
- * alone; a link that leads out of this folder is another project's file and
- * is not written, nor is a file that is not UTF-8 text. The write is a
- * temporary file renamed into place, so a crash leaves the file as it was
- * (a file in a folder that takes no new file is therefore a warning). A
- * file that cannot be written is a warning, never a refusal: the key is in
- * place either way. Answers `{ written, kept, failed }` by name.
+ * or a queue meets Kipory before anyone names it. AGENTS.md always carries
+ * it (made when absent): most agents read it, and a teammate may open the
+ * folder with another one. CLAUDE.md (here or in `.claude/`) and GEMINI.md
+ * get it when they are there, since their agents then read them in place of
+ * AGENTS.md; one that imports or links to an AGENTS.md that has the note is
+ * covered already. GEMINI.md
+ * is also made when the pairing runs under Gemini, which reads no AGENTS.md
+ * unasked. No CLAUDE.md is ever made: one holding only this note would hide
+ * the folder's AGENTS.md from Claude Code. A Claude Code that says its
+ * version and is too old to read AGENTS.md, with no CLAUDE.md here, is named
+ * in `unread`. A CLAUDE.local.md, or a CLAUDE.md above this folder, also
+ * stops Claude Code reading AGENTS.md; neither is this folder's shared file,
+ * so neither is written.
+ *
+ * A file that carries the note is left alone; a link out of this folder is
+ * another project's file and is not written, nor is a file that is not UTF-8
+ * text. The write is a temporary file renamed into place. A file that cannot
+ * be written is a warning, never a refusal: the key is in place either way.
+ * Answers `{ written, kept, failed, unread? }`.
  */
-const writeStandingNote = () => {
+const writeStandingNote = (agent) => {
   const done = { written: [], kept: [], failed: [] };
   const seen = new Set();
   const here = realpathSync(process.cwd());
-  for (const name of ["AGENTS.md", "CLAUDE.md"]) {
+  const made = new Set([
+    "AGENTS.md",
+    ...(agent.name === "gemini" ? ["GEMINI.md"] : []),
+  ]);
+  for (const name of ["AGENTS.md", ...CLAUDE_FILES, "GEMINI.md"]) {
     const path = join(here, name);
     const there = existsSync(path);
     try {
@@ -3600,7 +3678,7 @@ const writeStandingNote = () => {
         done.failed.push(`${name} (a link to nothing)`);
         continue;
       }
-      if (!there && name !== "AGENTS.md") continue;
+      if (!there && !made.has(name)) continue;
       const real = there ? realpathSync(path) : path;
       if (seen.has(real)) continue;
       seen.add(real);
@@ -3615,6 +3693,12 @@ const writeStandingNote = () => {
         done.failed.push(`${name} (not UTF-8 text)`);
         continue;
       }
+      if (
+        name !== "AGENTS.md" &&
+        importsAgents(text) &&
+        [...done.written, ...done.kept].includes("AGENTS.md")
+      )
+        continue;
       if (text.includes(NOTE_MARK)) {
         done.kept.push(name);
         continue;
@@ -3639,6 +3723,15 @@ const writeStandingNote = () => {
       done.failed.push(`${name} (${err.code ?? err.message})`);
     }
   }
+  if (
+    agent.version !== undefined &&
+    olderThan(agent.version, CLAUDE_READS_AGENTS) &&
+    CLAUDE_FILES.every(
+      (name) =>
+        lstatSync(join(here, name), { throwIfNoEntry: false }) === undefined,
+    )
+  )
+    done.unread = `Claude Code ${agent.version.join(".")}`;
   return done;
 };
 

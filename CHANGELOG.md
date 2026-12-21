@@ -2,6 +2,14 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261221.65636 — 2026-12-21
+
+Synced from the Kipory monorepo at `ed94cf571`.
+
+- changed: `README.md`
+- changed: `skills/kipory-connect/references/turn-zero.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+
 ## 1.20261221.62611 — 2026-12-21
 
 Synced from the Kipory monorepo at `c9cebbe3b`.
