@@ -767,7 +767,7 @@
       "hash": "c4ce29f1e5c8"
     },
     "GET /v1/_ui/admin/records/{id}": {
-      "hash": "ffc363803020"
+      "hash": "ea1d1a2bed76"
     },
     "GET /v1/_ui/admin/records/{id}/changes": {
       "hash": "513f7002f22e"
@@ -1336,7 +1336,7 @@
       "page": "kipory-data/references/api/records.md"
     },
     "GET /v1/records/{id}": {
-      "hash": "7ed700436e44",
+      "hash": "71b7bb377e42",
       "page": "kipory-data/references/api/records.md"
     },
     "GET /v1/records/{id}/changes": {

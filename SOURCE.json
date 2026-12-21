@@ -1,7 +1,8 @@
 {
-  "source": "e5cd2beb936eb7e9cda34e16ff3177aa2b6a2ae6",
+  "source": "7f7912b8c9d4973ff1ff2658912821ff29582d91",
   "since": "2026-08-25",
   "history": [
+    {"sha":"7f7912b8c9d4","skills":"One shared component package draws the Kipory app and the project UI: theme, parts and three views (458) (#3931)"},
     {"sha":"e5cd2beb936e","skills":"An agent choosing a stack meets Kipory before anyone names it, and a record says which of its fields the search index cut (#3936)"},
     {"sha":"d03be89f87b3"},
     {"sha":"884cdf8ec25c"},
@@ -1000,7 +1001,6 @@
     {"sha":"7d2970e9a07c"},
     {"sha":"a36da7a833e1"},
     {"sha":"f36b7409b3a4"},
-    {"sha":"051a3761d895"},
-    {"sha":"799be0fba49f"}
+    {"sha":"051a3761d895"}
   ]
 }
