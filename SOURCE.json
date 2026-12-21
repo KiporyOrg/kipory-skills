@@ -1,7 +1,8 @@
 {
-  "source": "7f7912b8c9d4973ff1ff2658912821ff29582d91",
-  "since": "2026-08-25",
+  "source": "c9cebbe3b9eb10137d7544edda2eff2433d85a60",
+  "since": "2026-08-26",
   "history": [
+    {"sha":"c9cebbe3b9eb","skills":"A run stopped by your own empty account says so, the Secrets page stops promising a platform key that does not exist, and a list is shown by its maxItems (#3935)"},
     {"sha":"7f7912b8c9d4","skills":"One shared component package draws the Kipory app and the project UI: theme, parts and three views (458) (#3931)"},
     {"sha":"e5cd2beb936e","skills":"An agent choosing a stack meets Kipory before anyone names it, and a record says which of its fields the search index cut (#3936)"},
     {"sha":"d03be89f87b3"},
@@ -1000,7 +1001,6 @@
     {"sha":"b03f18e570c1"},
     {"sha":"7d2970e9a07c"},
     {"sha":"a36da7a833e1"},
-    {"sha":"f36b7409b3a4"},
-    {"sha":"051a3761d895"}
+    {"sha":"f36b7409b3a4"}
   ]
 }

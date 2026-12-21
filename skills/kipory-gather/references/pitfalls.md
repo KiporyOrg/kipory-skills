@@ -159,7 +159,8 @@ Each bullet is a trap met while bringing data in from outside: what happens, and
   your own key removes the vendor pass-through but not that charge.
 - **Falling through to the platform's key is silent and it succeeds.** When no node in the chain
   holds a credential for the vendor, the call runs on the platform's key at the platform's price.
-  You do not get an error; you get a charge. `kipory-secrets` explains the resolution order.
+  You do not get an error; you get a charge. A service that takes only your own key is the
+  exception: its step fails `api-key-missing`. `kipory-secrets` explains the resolution order.
 - **A site that answers 403 to Kipory may answer a browser.** `url.fetch`, `url.fetch-as-file` and
   `url.metadata` name Kipory in their User-Agent; some news sites refuse that and serve a browser.
   Set `userAgent: "browser"` on that step before reaching for `url.scrape`, which costs far more.

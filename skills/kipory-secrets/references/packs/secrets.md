@@ -24,13 +24,18 @@ A function that calls a paid vendor resolves its key in three tiers, in order:
 
 1. the vault at the run's own node,
 2. the nearest ancestor node that holds a matching credential,
-3. the platform's shared key.
+3. the platform's shared key, for a service the platform holds an account with.
 
 **The tier that answers decides who pays the vendor.** On the first two the vendor bills you
 directly. For a web-fetch vendor the platform then does not also pass its own vendor charge through
 for a call you have already paid for. For the two model vendors (`cohere`, `typesafe`) it still
 charges its model price — see below. On the third you are spending the platform's key at the
 platform's price.
+
+⚠️ **Some services take only your own key.** They have no third tier: with none of yours stored and
+switched on, the step fails `api-key-missing`. `GET /v1/secrets/resolution` marks them
+`fallback: "fails-closed"`. A service's plain request call (`<service>.request`) never runs on the
+platform's key either, whatever its key's `fallback` says.
 
 A request credential (`http_credential`, below) has only the first two tiers: the platform holds
 none, so with none stored and switched on a read fails `api-key-missing` and a `url.send` request
@@ -277,12 +282,14 @@ the row stored on the node itself (`null` when the node stores none), and, for a
 `billedBy` — `vendor-to-holder` when the vendor invoices the holder and the platform charges compute
 only, `vendor-and-kipory` when the vendor invoices the holder and the platform also charges its
 model price (the `cohere` and `typesafe` keys), `kipory` when the call runs on the platform's key
-at the platform's price, `null` on a key that is never billed (a sign-in credential). It is the same walk
+at the platform's price, `null` when nobody is billed (a sign-in credential, or a service that takes
+only your own key while none resolves, since no call is made). It is the same walk
 resolution performs, effective-status gate included, and nothing in it is decrypted.
 
 Each key also says what happens when nothing of yours resolves, as `fallback`: `platform-key` — the
-call runs on the platform's key and the platform bills it (every vendor key); `fails-closed` —
-nothing takes over: the platform's own credential is never substituted (a sign-in credential: one
+call runs on the platform's key and the platform bills it (most vendor keys); `fails-closed` —
+nothing takes over: the platform's own credential is never substituted (a service that takes only
+your own key, whose step fails; or a sign-in credential: one
 project's users are never signed in through another's client). Google sign-in is then refused;
 Apple still signs people in and loses only the later revocation of the grant.
 
@@ -297,7 +304,7 @@ as the one in use when resolution admits nothing at all.
 
 ⚠️ **`present` is not proof the value works.** A record that fails to decrypt, or whose value is
 not the shape its function expects, still yields nothing of yours at run time — the call runs on the
-platform's key instead — and a metadata read cannot see either. And a holder above your own reach is withheld — its node and name come back null beside a
+platform's key instead, or fails for a service that takes only yours — and a metadata read cannot see either. And a holder above your own reach is withheld — its node and name come back null beside a
 `present` state — because whether a credential resolves for your node is yours to know and who
 holds it above you is not.
 

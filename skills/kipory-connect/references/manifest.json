@@ -66,7 +66,7 @@
       "page": "kipory-model/references/packs/search-profiles.md"
     },
     "secrets": {
-      "hash": "7ea677aabc26",
+      "hash": "6bec60674817",
       "page": "kipory-secrets/references/packs/secrets.md"
     },
     "sources": {
@@ -1448,7 +1448,7 @@
       "page": "kipory-secrets/references/api/secrets.md"
     },
     "GET /v1/secrets/resolution": {
-      "hash": "d9793ab8ef48",
+      "hash": "7bb0f81c627b",
       "page": "kipory-secrets/references/api/secrets.md"
     },
     "GET /v1/services/": {
@@ -2170,7 +2170,7 @@
   },
   "codes": {
     "refusal-codes": {
-      "hash": "7598d0b44924",
+      "hash": "25823b67aa35",
       "page": "kipory-connect/references/refusal-codes.md"
     }
   }
