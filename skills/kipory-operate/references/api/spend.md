@@ -15,8 +15,10 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `GET` | [`/v1/ai-calls/rollup`](#get-v1-ai-calls-rollup) |  |
 | `GET` | [`/v1/credits/balance`](#get-v1-credits-balance) |  |
 | `GET` | [`/v1/organizations/{nodeId}/billing`](#get-v1-organizations-nodeid-billing) |  |
+| `GET` | [`/v1/organizations/{nodeId}/billing/missed`](#get-v1-organizations-nodeid-billing-missed) |  |
 | `GET` | [`/v1/organizations/{nodeId}/ledger`](#get-v1-organizations-nodeid-ledger) |  |
 | `GET` | [`/v1/organizations/{nodeId}/quota`](#get-v1-organizations-nodeid-quota) |  |
+| `GET` | [`/v1/organizations/{nodeId}/standing`](#get-v1-organizations-nodeid-standing) |  |
 | `GET` | [`/v1/organizations/{nodeId}/usage`](#get-v1-organizations-nodeid-usage) |  |
 | `GET` | [`/v1/projects/{nodeId}/limits`](#get-v1-projects-nodeid-limits) |  |
 | `GET` | [`/v1/projects/{nodeId}/usage`](#get-v1-projects-nodeid-usage) |  |
@@ -251,6 +253,7 @@ The organization's balance, what it can buy, and its credits in and out (purchas
 | `offers` | `object[]` | yes | What can be bought now, packs first. |
 | `purchase` | `object \| null` | yes | How credits are bought by the amount; null when none are on sale now, or the payment provider did not give their price. |
 | `payAsYouGo` | `object` | yes | Pay as you go: the saved card is charged for more credits when they run low. |
+| `settings` | `object` | yes | When the organization's admins are warned about its credits. |
 | `movements` | `object[]` | yes | Credits in and out of the wallet from purchases, plan credits (the Free plan's monthly credits included), credits Kipory gave, expiry, refunds and corrections, newest first, whichever direction the page was walked. Usage is not listed here. |
 | `checkout` | `object \| null` | yes | The checkout named by `checkout`; null when none was named. |
 | `paging` | `null` | yes | Always `null`: walk by the cursors. |
@@ -280,6 +283,58 @@ Each item of `movements`:
 | `credits` | `string` | yes | Signed: positive when credits were added, negative when taken back. |
 | `label` | `string` | yes | What it was: the offer's name, `Pay as you go`, what was taken back, which credits were given, or why Kipory corrected the balance. |
 | `payment` | `string \| null` | yes | The payment that added these credits: what to name in `POST /v1/organizations/{nodeId}/billing/invoices` for its invoice. Null when no payment did (the Free plan's credits, a grant, an expiry, a correction) and on a refund. |
+
+### `GET /v1/organizations/{nodeId}/billing/missed`
+
+What did not run while the organization was out of credits, from when an admin last left it (or thirty days ago) to now: trigger events not run since, schedule times skipped, and runs stopped (newest 100). Requires **ADMIN**. To run the trigger events now, `POST /v1/organizations/{nodeId}/billing/missed/replays`; to leave them, `PATCH /v1/organizations/{nodeId}/billing/settings` with `missedSeenUntil` set to `to`. One trigger's own decisions are `GET /v1/triggers/{id}/runs`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `nodeId` | `string` | yes | The organization's node id — the same id `/v1/nodes/{nodeId}` takes. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `from` | `string` | yes | The window's start: when an admin last left what was missed, or thirty days ago, whichever is later. |
+| `to` | `string` | yes | The window's end, now (exclusive). Pass it as `missedSeenUntil` to leave these. |
+| `triggers` | `object[]` | yes | Triggers that did not run for an event because the organization was out of credits, most events first. |
+| `schedules` | `object[]` | yes | Schedules that did not run because the organization was out of credits, most times first. A schedule goes on by itself at its next time. |
+| `runs` | `object[]` | yes | Runs stopped because the organization was out of credits, newest first, at most 100. |
+| `truncated` | `boolean` | yes | Whether more runs stopped than the 100 listed. |
+| `replayable` | `integer` | yes | Trigger events `POST /v1/organizations/{nodeId}/billing/missed/replays` would run now. |
+| `estimate` | `object \| null` | yes | About what running them would cost, from each trigger's recent runs; `null` when that was not measured. |
+
+Each item of `triggers`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `triggerId` | `string` | yes | The trigger's id. |
+| `name` | `string` | yes | The trigger's name. |
+| `project` | `object` | yes | The project it belongs to. |
+| `events` | `integer` | yes | Events it did not run for while out of credits and has not run for since. |
+| `last` | `string` | yes | When the latest one came. |
+
+Each item of `schedules`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `scheduleId` | `string` | yes | The schedule's id. |
+| `name` | `string` | yes | The schedule's name. |
+| `project` | `object` | yes | The project it belongs to. |
+| `times` | `integer` | yes | Times it was due and did not run. |
+| `last` | `string` | yes | The latest time it was due. |
+
+Each item of `runs`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `runId` | `string` | yes | The run's id. |
+| `flow` | `object` | yes | The flow it ran. |
+| `project` | `object` | yes | The project it belongs to. |
+| `at` | `string` | yes | When it stopped. |
 
 ### `GET /v1/organizations/{nodeId}/ledger`
 
@@ -351,6 +406,23 @@ Each item of `resources`:
 | `countedAtNodeId` | `string` | yes | The node whose counter `used` belongs to — not necessarily the node you asked about. |
 | `resetsAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
 | `projects` | `object[]` | yes | Per-project split of `used`, summing exactly to it. |
+
+### `GET /v1/organizations/{nodeId}/standing`
+
+Who pays for this organization's work and how close that wallet is to refusing it: whether it is low or out, whether to warn, whom to ask for credits, and — for its admins — the days left and the plan's next grant. Light enough to ask on every page. Requires membership of the organization. The same for one project is `GET /v1/projects/{nodeId}/usage/standing`; what was spent is `GET /v1/organizations/{nodeId}/usage`; to buy, `GET /v1/organizations/{nodeId}/billing`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `nodeId` | `string` | yes | The organization's node id — the same id `/v1/nodes/{nodeId}` takes. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `payer` | `object \| null` | yes | The wallet the organization's work settles to: its own, or one above it. `null` when no wallet resolves. |
+| `money` | `object \| null` | yes | The paying wallet's standing; `null` when nobody pays. |
 
 ### `GET /v1/organizations/{nodeId}/usage`
 
@@ -721,7 +793,7 @@ _No fields._
 
 ### `GET /v1/projects/{nodeId}/usage/standing`
 
-Who pays for this project's work and its ceilings, without the window's spend: the same `payer` as `GET /v1/projects/{nodeId}/usage`, and its `caps` without naming the end user nearest the per-user ceiling. It reads no spend, so it is light enough to ask on every page; when the balance is shown, its runway still sums the wallet's last thirty and seven days of debits. The balance is shown only to an ADMIN of the wallet's holder or to staff; others get the payer with `wallet: null`. The window's spend, by kind, and who is nearest the per-user ceiling are `GET /v1/projects/{nodeId}/usage`.
+Who pays for this project's work and its ceilings, without the window's spend: the same `payer` as `GET /v1/projects/{nodeId}/usage`, and its `caps` without naming the end user nearest the per-user ceiling. It reads no spend, so it is light enough to ask on every page; when the balance is shown, its runway still sums the wallet's last thirty and seven days of debits. The balance is shown only to an ADMIN of the wallet's holder or to staff; others get the payer with `wallet: null`. `money` says, to every reader, whether the paying wallet is low or out and whom to ask; its days left and next plan grant follow the balance's rule. The same for an organization is `GET /v1/organizations/{nodeId}/standing`. The window's spend, by kind, and who is nearest the per-user ceiling are `GET /v1/projects/{nodeId}/usage`.
 
 **Path parameters**
 
@@ -735,6 +807,7 @@ Who pays for this project's work and its ceilings, without the window's spend: t
 | --- | --- | --- | --- |
 | `payer` | `object \| null` | yes | The wallet this project's work settles to, as `payer` on `GET /v1/projects/{nodeId}/usage`. `null` when no wallet resolves anywhere above it. |
 | `caps` | `object` | yes | The project's spend ceilings and how close the design-time one is. Measured on the ceilings' own windows. |
+| `money` | `object \| null` | yes | How close the paying wallet is to refusing work, for the line on every page; `null` when nobody pays. |
 
 ### `GET /v1/runs/{runId}/spend`
 

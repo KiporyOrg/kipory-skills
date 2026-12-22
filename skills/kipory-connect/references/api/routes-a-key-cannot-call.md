@@ -104,13 +104,16 @@ Seating a person is a human act: a credential that could invite someone could bu
 - `GET /v1/nodes/{…}/invites`
 - `POST /v1/nodes/{…}/invites`
 
-Buying credits or a plan, changing or cancelling the plan, pay as you go, its invoices and its card are for an admin signed in to the Kipory app, on the organization's Billing page. Read what was bought on `GET /v1/organizations/{nodeId}/billing`.
+Buying credits or a plan, changing or cancelling the plan, pay as you go, its invoices and its card, the warning settings, running again what was missed while out of credits, and asking an admin for credits are for a person signed in to the Kipory app, on the organization's Billing page. Read what was bought on `GET /v1/organizations/{nodeId}/billing`, and what was missed on `GET /v1/organizations/{nodeId}/billing/missed`.
 
 - `GET /v1/organizations/{…}/billing/card`
 - `PATCH /v1/organizations/{…}/billing/plan`
+- `PATCH /v1/organizations/{…}/billing/settings`
+- `POST /v1/organizations/{…}/billing/ask`
 - `POST /v1/organizations/{…}/billing/card-form`
 - `POST /v1/organizations/{…}/billing/checkout`
 - `POST /v1/organizations/{…}/billing/invoices`
+- `POST /v1/organizations/{…}/billing/missed/replays`
 - `POST /v1/organizations/{…}/billing/portal`
 - `PUT /v1/organizations/{…}/billing/pay-as-you-go`
 

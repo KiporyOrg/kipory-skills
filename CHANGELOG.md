@@ -2,6 +2,18 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261222.121705 — 2026-12-22
+
+Synced from the Kipory monorepo at `7b1a9993a`.
+
+Routes added: `GET /v1/organizations/{nodeId}/billing/missed`, `GET /v1/organizations/{nodeId}/standing`, `PATCH /v1/organizations/{nodeId}/billing/settings`, `POST /v1/organizations/{nodeId}/billing/ask`, `POST /v1/organizations/{nodeId}/billing/missed/replays`.
+
+- changed: `skills/kipory-connect/references/api/routes-a-key-cannot-call.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-operate/references/api/spend.md`
+- changed: `skills/kipory-operate/references/balance.md`
+
 ## 1.20261222.65314 — 2026-12-22
 
 Synced from the Kipory monorepo at `fb98eba29`.

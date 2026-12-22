@@ -73,6 +73,10 @@ Four more answer what an organization does, not what a call spends:
 
 An organization buys credits on its Billing page in the Kipory app: any whole-dollar amount from $10 to $1,000, or a monthly plan. With pay as you go turned on there, its saved card is charged $10 for more credits whenever they run low, up to the monthly limit its admin sets; it stops, and says why on that page, when the card is refused. A plan's credits for a period expire at the period's end. A plan may also limit how many projects and organizations the customer holds. Buying is a person's act; a key never buys. A key granted at the top-level organization reads the result on `GET /v1/organizations/{nodeId}/billing`: the balance, the plan, what can be bought, and every purchase, plan credit, expiry and refund. A nested organization's billing read answers 409 and names the top-level one in `details.organization`.
 
+### Before and after the credits run out
+
+`GET /v1/organizations/{nodeId}/standing` says, to any member, whether the paying wallet is low or out (`money.state`), whether to warn now (`money.warn`, by the warning the organization's admins set on its Billing page), and which admins to ask; the project's own `GET /v1/projects/{nodeId}/usage/standing` carries the same `money`. The days left and the plan's next credits are shown only to its admins. Once credits are added, `GET /v1/organizations/{nodeId}/billing/missed` (ADMIN) lists the trigger events, schedule times and runs that did not run while the organization was out; running them again is a person's act on the Billing page.
+
 ## The ceilings
 
 Both live on project settings and are ADMIN: `PATCH /v1/projects/{nodeId}/settings`. That PATCH has no `version` lock. In the project document the per-person ceiling is `project.credits.userLimit: { credits, per }` and the public one `project.credits.publicEndpointsLimit: { credits, per: day }`; a setting the document leaves out is kept (the plan lists it as `kept`) and `off` removes it. The design-time ceiling is not in the document.
