@@ -1,7 +1,9 @@
 {
-  "source": "7b1a9993a85f4d6a7b7216a325dcd80486e095fb",
-  "since": "2026-08-26",
+  "source": "d0f8dc2132545efdd4a4130dd493c108a3b49739",
+  "since": "2026-08-27",
   "history": [
+    {"sha":"d0f8dc213254","skills":"Where payments are not set up, no page offers to buy credits (#3952)"},
+    {"sha":"3a8c5ccd6373"},
     {"sha":"7b1a9993a85f","skills":"An organization short of credits is told so on every page, with the way to fix it beside it (#3944)"},
     {"sha":"aae197c701ea"},
     {"sha":"ed6ac71b490f"},
@@ -999,8 +1001,6 @@
     {"sha":"8ca3e4258c63"},
     {"sha":"6d75bf3e6c85"},
     {"sha":"b62b913069b5"},
-    {"sha":"7dcfc6e82a5b"},
-    {"sha":"e4fe07caa0d3"},
-    {"sha":"e89d9df8ab75"}
+    {"sha":"7dcfc6e82a5b"}
   ]
 }
