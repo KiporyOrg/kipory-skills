@@ -13,6 +13,6 @@ Every page under `references/api/`, `references/functions/` and `references/pack
 
 Function pages: 117 customer functions, key set `f3f95a9f2036`; platform-only, listed live and not documented: `description.brief`, `description.plan`, `description.write`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`, `term.threshold-gate`.
 
-Kipory's seeded abilities: 59 rows, set `7d606a496e57`; their pages say `Origin: ability`.
+Kipory's seeded abilities: 59 rows, set `500ff0f05515`; their pages say `Origin: ability`.
 
 Document format: `14` — the `kipory:` version these skills write. The deployment serves the one it reads as `documentFormat.version` on `GET /v1/platform-status`; when they differ, every document in this bundle's format is refused with `DOCUMENT_VERSION_UNSUPPORTED`.

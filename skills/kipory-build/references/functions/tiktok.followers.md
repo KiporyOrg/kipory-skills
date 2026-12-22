@@ -13,6 +13,9 @@ Give a handle or profile link. Each follower comes with handle, name, bio and co
 - **Also found as:** follower list, fans, tiktok fans
 - **Reads:** One TikTok handle, with or without `@`, or a profile link. Results are cached for a day. _(shape hint: `string`)_
 - **Emits:** A list of `kipory.SocialProfile`. Empty when the list is hidden or the account cannot be read.
+- **Use it:** When a flow needs to see who follows an account: to study its fans, find leads or compare two accounts.
+- **When not:** Not for the accounts it follows itself: use tiktok.following. Not for where its followers live: use tiktok.audience.
+- **Returns:** One profile per follower: handle, name, bio, link and counts. 25 unless you ask for more; empty when the list is hidden.
 - **Softens these failures:** `vendor-refused`, `rate-limited`, `not-found`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `source`
 - **External dependency:** ScrapeCreators — Reads TikTok through ScrapeCreators. Uses a ScrapeCreators API key: the project's own, stored in its secrets, or Kipory's.
@@ -25,7 +28,7 @@ Give a handle or profile link. Each follower comes with handle, name, bio and co
 
 | Field | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `maxItems` | integer, more than 0, at most 500 | no | `50` | How many accounts to return, up to 500. ⚠️ Each page read is a separate paid request, so a higher bound costs more. |
+| `maxItems` | integer, more than 0, at most 500 | no | `25` | How many accounts to return, up to 500. ⚠️ Each page read is a separate paid request, so a higher bound costs more. |
 | `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example

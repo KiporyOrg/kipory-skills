@@ -1,7 +1,8 @@
 {
-  "source": "d0f8dc2132545efdd4a4130dd493c108a3b49739",
+  "source": "fcd437667c691d7dabcd3756789a52fda7cde33e",
   "since": "2026-08-27",
   "history": [
+    {"sha":"fcd437667c69","skills":"A service's refusal names the field and fails the step, pyannoteAI ships as a pack, and TikTok followers and following default to 25 (#3955)"},
     {"sha":"d0f8dc213254","skills":"Where payments are not set up, no page offers to buy credits (#3952)"},
     {"sha":"3a8c5ccd6373"},
     {"sha":"7b1a9993a85f","skills":"An organization short of credits is told so on every page, with the way to fix it beside it (#3944)"},
@@ -1000,7 +1001,6 @@
     {"sha":"deddaa7b83fe"},
     {"sha":"8ca3e4258c63"},
     {"sha":"6d75bf3e6c85"},
-    {"sha":"b62b913069b5"},
-    {"sha":"7dcfc6e82a5b"}
+    {"sha":"b62b913069b5"}
   ]
 }

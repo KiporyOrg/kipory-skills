@@ -2,7 +2,7 @@
 
 # `tiktok.following` — Fetch who a TikTok account follows
 
-List the accounts a TikTok account follows.
+List the accounts that a TikTok account follows.
 
 Give a handle or profile link. Each account comes with handle, name, bio and counts.
 
@@ -13,6 +13,9 @@ Give a handle or profile link. Each account comes with handle, name, bio and cou
 - **Also found as:** followed accounts, following list, who they follow
 - **Reads:** One TikTok handle, with or without `@`, or a profile link. Results are cached for a day. _(shape hint: `string`)_
 - **Emits:** A list of `kipory.SocialProfile`. Empty when the list is hidden or the account cannot be read.
+- **Use it:** When a flow needs to see whom an account follows: its interests, partners or the circle around it.
+- **When not:** Not for the people who follow it: use tiktok.followers. Not for the account itself: use tiktok.profile.
+- **Returns:** One profile per account followed: handle, name, bio, link and counts. 25 unless you ask for more; empty when the list is hidden.
 - **Softens these failures:** `vendor-refused`, `rate-limited`, `not-found`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
 - **Inputs (`with`):** `source`
 - **External dependency:** ScrapeCreators — Reads TikTok through ScrapeCreators. Uses a ScrapeCreators API key: the project's own, stored in its secrets, or Kipory's.
@@ -25,7 +28,7 @@ Give a handle or profile link. Each account comes with handle, name, bio and cou
 
 | Field | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `maxItems` | integer, more than 0, at most 500 | no | `50` | How many accounts to return, up to 500. ⚠️ Each page read is a separate paid request, so a higher bound costs more. |
+| `maxItems` | integer, more than 0, at most 500 | no | `25` | How many accounts to return, up to 500. ⚠️ Each page read is a separate paid request, so a higher bound costs more. |
 | `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ## Worked example

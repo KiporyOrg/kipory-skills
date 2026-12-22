@@ -2,6 +2,15 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261222.151442 — 2026-12-22
+
+Synced from the Kipory monorepo at `fcd437667`.
+
+- changed: `skills/kipory-build/references/functions/tiktok.followers.md`
+- changed: `skills/kipory-build/references/functions/tiktok.following.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/versions.md`
+
 ## 1.20261222.142551 — 2026-12-22
 
 Synced from the Kipory monorepo at `d0f8dc213`.
