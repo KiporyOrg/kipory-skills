@@ -2,6 +2,19 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261222.65314 — 2026-12-22
+
+Synced from the Kipory monorepo at `fb98eba29`.
+
+- changed: `skills/kipory-build/references/functions/url.scrape.md`
+- changed: `skills/kipory-build/references/functions/url.screenshot.md`
+- changed: `skills/kipory-build/references/functions/web.search.md`
+- changed: `skills/kipory-build/references/functions/youtube.search.md`
+- changed: `skills/kipory-build/references/functions/youtube.transcript.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-gather/SKILL.md`
+- changed: `skills/kipory-gather/references/sources.md`
+
 ## 1.20261221.214746 — 2026-12-21
 
 Synced from the Kipory monorepo at `f89bcb6e5`.

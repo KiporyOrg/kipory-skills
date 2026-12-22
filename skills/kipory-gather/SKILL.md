@@ -37,9 +37,9 @@ mentions.
 | `url.fetch`                                                     | raw text or JSON, nothing rendered                                                      | the site       | `outbound-request` | 24h    |
 | `url.fetch-as-file`                                             | the bytes, saved as a file                                                              | the site       | `outbound-request` | 24h    |
 | `url.metadata`                                                  | title, description, icon, social preview                                                | the site       | `url.metadata`     | 24h    |
-| `url.scrape`                                                    | the rendered page as clean markdown                                                     | Firecrawl      | `firecrawl`        | 24h    |
-| `url.screenshot`                                                | a full-page image file                                                                  | Firecrawl      | `firecrawl`        | 24h    |
-| `web.search`                                                    | organic search results, ten to a page                                                   | Apify          | `apify`            | 24h    |
+| `url.scrape`                                                    | the rendered page as clean markdown                                                     | Firecrawl ³    | `firecrawl`        | 24h    |
+| `url.screenshot`                                                | a full-page image file                                                                  | Firecrawl ³    | `firecrawl`        | 24h    |
+| `web.search`                                                    | organic search results, ten to a page                                                   | Apify ³        | `apify`            | 24h    |
 | `web.rankings`                                                  | a country's most-visited sites, ranked                                                  | Apify          | `apify`            | 30d    |
 | `web.traffic`                                                   | one site's visits, ranking and audience                                                 | Apify          | `apify`            | 7d     |
 | `x.posts`                                                       | a tweet, profile or search URL as posts                                                 | several ¹      | each vendor's ¹    | 24h    |
@@ -51,8 +51,8 @@ mentions.
 | `youtube.video`                                                 | a video's metadata and stats                                                            | YouTube        | `youtube`          | 7d     |
 | `youtube.channel`                                               | a channel's metadata and stats                                                          | YouTube        | `youtube`          | 7d     |
 | `youtube.trending`                                              | the channels behind a region's trending videos                                          | YouTube        | `youtube`          | 6h     |
-| `youtube.transcript`                                            | a video's captions as text                                                              | Supadata ²     | `supadata` ²       | 24h    |
-| `youtube.posts` · `youtube.comments` · `youtube.search`         | a channel's videos, a video's comments, a video search                                  | ScrapeCreators | `scrapecreators`   | 24h    |
+| `youtube.transcript`                                            | a video's captions as text                                                              | Supadata ² ³   | `supadata` ²       | 24h    |
+| `youtube.posts` · `youtube.comments` · `youtube.search` ³       | a channel's videos, a video's comments, a video search                                  | ScrapeCreators | `scrapecreators`   | 24h    |
 | `x.profile` · `x.transcript`                                    | an X account; a video post's transcript                                                 | ScrapeCreators | `scrapecreators`   | 24h    |
 | `tiktok.*` (10 <!-- count: functions-in-family-tiktok -->)      | profile, posts, post, comments, search, followers, following, audience, transcript, ads | ScrapeCreators | `scrapecreators`   | 24h    |
 | `instagram.*` (7 <!-- count: functions-in-family-instagram -->) | profile, posts, post, comments, search, search-profiles, transcript                     | ScrapeCreators | `scrapecreators`   | 24h    |
@@ -83,9 +83,10 @@ Which vendors a step may use (`vendor.only`, `vendor.avoid`, the project's
 
 ² `youtube.transcript` runs on Supadata unless a step names ScrapeCreators
 (`vendor.use: "scrapecreators"`). With `vendor.switch` other than `never`, a vendor
-that fails hands the video to the other; a key of your own the chosen vendor
-refuses fails the step instead. A video with no captions is an answer, and is
-not retried on the second vendor. A switch is billed as in ¹.
+that fails hands the video to the other. A video with no captions is an answer,
+never retried. A switch is billed as in ¹.
+
+³ Also on ScrapingBee, on your own key only: `references/sources.md`.
 
 The social reads return shared types — `kipory.SocialProfile`, `kipory.SocialPost`,
 `kipory.SocialComment`, `kipory.SocialAd`, `kipory.SocialAudience` — whatever the platform, so

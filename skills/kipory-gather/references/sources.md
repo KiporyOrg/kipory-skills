@@ -48,6 +48,8 @@ apify      30/min   web.search · web.rankings · web.traffic · telegram.search
 youtube    60/min   youtube.video · youtube.channel · youtube.trending    + a daily unit quota
 firecrawl  10/min   url.scrape · url.screenshot
 supadata   30/min   youtube.transcript
+scrapingbee 60/min  url.scrape · url.screenshot · web.search · youtube.transcript · youtube.search,
+                    when a step names ScrapingBee (your own key only)
 scrapecreators 120/min   every tiktok.*, instagram.*, linkedin.*, reddit.*, threads.*, facebook.*, google.* read;
                     x.profile · x.transcript · youtube.posts · youtube.comments · youtube.search;
                     youtube.transcript when ScrapeCreators serves it
@@ -55,6 +57,12 @@ scrapecreators 120/min   every tiktok.*, instagram.*, linkedin.*, reddit.*, thre
 
 `x.posts` spends the budget of the vendor that serves the call; which vendors those are is
 `servedBy` on `GET /v1/functions/{key}` (key `x.posts`).
+
+**ScrapingBee runs on your own key only.** `url.scrape`, `url.screenshot`, `web.search`,
+`youtube.transcript` and `youtube.search` can run on it when a step names it
+(`vendor.use: "scrapingbee"`), on a ScrapingBee key stored at the project or its organization
+(purpose `scrapingbee`). Kipory has no account there: ScrapingBee bills its credits to yours, and
+Kipory charges nothing for the call.
 
 The functions with no vendor are far wider. `url.metadata` has its own bucket at 120 a minute and
 `location.resolve` its own at 60. `url.fetch`, `url.fetch-as-file` and `url.send` share one budget,

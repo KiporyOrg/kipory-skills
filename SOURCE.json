@@ -1,7 +1,10 @@
 {
-  "source": "f89bcb6e58ed8acaeddd680ce7c0151f95660e98",
+  "source": "fb98eba29979e7ffffc8486d120c00751de52f2b",
   "since": "2026-08-26",
   "history": [
+    {"sha":"fb98eba29979","skills":"The pack sync judges each version instead of each file and fills a service's unset listing, and ScrapingBee ships as a pack file (460) (#3948)"},
+    {"sha":"d7df2c006015"},
+    {"sha":"df9203856202"},
     {"sha":"f89bcb6e58ed","skills":"A vendor and a shared function are each written in one file, carried forward by one command, with real availability, the builder's choice of vendor and a public list (460) (#3945)"},
     {"sha":"d01cd1873b6b"},
     {"sha":"58827810099d"},
@@ -998,9 +1001,6 @@
     {"sha":"9240f44a230f"},
     {"sha":"8e8e16ed592b"},
     {"sha":"b6102c6a4acf"},
-    {"sha":"095e48816870"},
-    {"sha":"3377fa122edc"},
-    {"sha":"14599f0593e5"},
-    {"sha":"5b3b71f7d7a9"}
+    {"sha":"095e48816870"}
   ]
 }

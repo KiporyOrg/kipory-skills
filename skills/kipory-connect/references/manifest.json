@@ -480,11 +480,11 @@
       "page": "kipory-build/references/functions/url.metadata.md"
     },
     "url.scrape": {
-      "hash": "ae438acb2f4e",
+      "hash": "a866dce3a716",
       "page": "kipory-build/references/functions/url.scrape.md"
     },
     "url.screenshot": {
-      "hash": "159242ae2c1e",
+      "hash": "689e3750acbc",
       "page": "kipory-build/references/functions/url.screenshot.md"
     },
     "url.send": {
@@ -512,7 +512,7 @@
       "page": "kipory-build/references/functions/web.rankings.md"
     },
     "web.search": {
-      "hash": "44e1e6199b55",
+      "hash": "a91e44d351e5",
       "page": "kipory-build/references/functions/web.search.md"
     },
     "web.traffic": {
@@ -544,11 +544,11 @@
       "page": "kipory-build/references/functions/youtube.posts.md"
     },
     "youtube.search": {
-      "hash": "0ac6f56f173a",
+      "hash": "5236e2dd8316",
       "page": "kipory-build/references/functions/youtube.search.md"
     },
     "youtube.transcript": {
-      "hash": "3e8f026be952",
+      "hash": "4a6272da5ce8",
       "page": "kipory-build/references/functions/youtube.transcript.md"
     },
     "youtube.trending": {
