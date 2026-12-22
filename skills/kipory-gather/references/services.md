@@ -8,10 +8,16 @@ project cannot run yet still plans, with one warning per missing need naming the
 
 ## Find a service
 
-`kipory services` lists every service, one line each: what it does, the account its functions
-run on, its lowest price on Kipory's account, how many functions it has, and whether this project
-can use it now. `kipory services <slug>` lists that service's functions, each with what it does and
-the one thing missing, or `ready`. `kipory find "<what>"` searches every service at once and
+`kipory services` lists every service you can use, one line each: what it does, the account its
+functions run on, its lowest price on Kipory's account, how many functions it serves, and whether
+this project can use it now. A service that serves only **shared functions** — `url.scrape`,
+`x.posts`, a function several services can answer — is a line too, counted with its own key, price
+and state for each. `kipory services <slug>` lists the functions that service serves, each with
+what it does and the one thing missing, or `ready`; a shared one says which other services serve
+it (`shared.alsoServedBy`), and its needs card is this service's.
+
+A project whose `project.vendors` leaves a service out still sees its line, with
+`here.availability: unavailable`: a step's run will not use it there. `kipory find "<what>"` searches every service at once and
 answers in two parts: **Ready now** (the project can run these) and **Needs setup** (each with its
 first missing need and where to fix it).
 
@@ -21,7 +27,8 @@ can do now:
 - `GET /v1/services` — the directory, by name; `q` keeps the services whose name or summary holds
   the words; `nextCursor` goes in `after` for the next page. With `project`, the project's own
   connections are lines too (`kind: connection`).
-- `GET /v1/services/{slug}` — one service's line, then its functions by key, each with `needs`.
+- `GET /v1/services/{slug}` — one service's line, then the functions it serves by key, each with
+  `needs` and `shared` (null for the service's own).
 - `GET /v1/services/{slug}/icon` — the service's mark, an SVG.
 
 ## Read a needs card

@@ -204,4 +204,4 @@ _Reach a person or a system. Nothing leaves until the run is saved._
 
 _An outside service's own functions, one family per service._
 
-Every service with its account and price: `kipory services`. A service's functions, each with what it needs: `kipory services <slug>`, or `kipory find "<what>"`. Nothing is turned on first: a step on one this project cannot run yet still plans, with a warning naming what to set up.
+Every service with its account and price, shared-function vendors too: `kipory services`. A service's functions, own and shared, each with what it needs: `kipory services <slug>`, or `kipory find "<what>"`. Nothing is turned on first: a step on one this project cannot run yet still plans, with a warning naming what to set up.

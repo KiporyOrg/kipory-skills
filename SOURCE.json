@@ -1,7 +1,10 @@
 {
-  "source": "fcd437667c691d7dabcd3756789a52fda7cde33e",
+  "source": "7721a2eb92f10b69404b99a348d94c8293a0af9a",
   "since": "2026-08-27",
   "history": [
+    {"sha":"7721a2eb92f1","skills":"The service directory lists every vendor a customer can use, and ScrapingBee's pack carries its recorded answers (460) (#3954)"},
+    {"sha":"c47dee86ebc9"},
+    {"sha":"b9c067cdda52"},
     {"sha":"fcd437667c69","skills":"A service's refusal names the field and fails the step, pyannoteAI ships as a pack, and TikTok followers and following default to 25 (#3955)"},
     {"sha":"d0f8dc213254","skills":"Where payments are not set up, no page offers to buy credits (#3952)"},
     {"sha":"3a8c5ccd6373"},
@@ -998,9 +1001,6 @@
     {"sha":"e0bda8bf3562"},
     {"sha":"3a1e80074d26"},
     {"sha":"93173dc3c906"},
-    {"sha":"deddaa7b83fe"},
-    {"sha":"8ca3e4258c63"},
-    {"sha":"6d75bf3e6c85"},
-    {"sha":"b62b913069b5"}
+    {"sha":"deddaa7b83fe"}
   ]
 }

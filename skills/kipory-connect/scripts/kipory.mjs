@@ -3096,7 +3096,7 @@ const serviceLineOf = (s) =>
     ...(s.here ? [hereWords(s.here)] : []),
   ].join(" · ");
 
-/** A function's line under its service: key, title, what it does outside, what it lacks. */
+/** A function's line under its service: key, title, whether others serve it too, what it does outside, what it lacks. */
 const serviceFunctionLineOf = (f) => {
   const here = f.needs?.here;
   const first = here?.missing?.[0];
@@ -3108,8 +3108,14 @@ const serviceFunctionLineOf = (f) => {
         : first
           ? `needs: ${first.says} ${first.fix?.text ?? ""}`.trimEnd()
           : here.says;
+  const shared = f.shared
+    ? f.shared.alsoServedBy?.length
+      ? `shared, also served by ${f.shared.alsoServedBy.join(", ")}`
+      : "shared"
+    : "";
   return [
     `  ${f.key} — ${f.title}`,
+    ...(shared ? [shared] : []),
     ...(f.needs?.effect?.says ? [f.needs.effect.says] : []),
     ...(f.needs?.cost?.says ? [f.needs.cost.says] : []),
     ...(state ? [state] : []),

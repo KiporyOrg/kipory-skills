@@ -2,6 +2,18 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261222.235147 — 2026-12-22
+
+Synced from the Kipory monorepo at `7721a2eb9`.
+
+- changed: `skills/kipory-build/references/functions/README.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+- changed: `skills/kipory-gather/references/api/services.md`
+- changed: `skills/kipory-gather/references/services.md`
+
 ## 1.20261222.151442 — 2026-12-22
 
 Synced from the Kipory monorepo at `fcd437667`.
