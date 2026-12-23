@@ -131,8 +131,8 @@ them so — gating it would lock them out of the explanation. So a `402` elsewhe
 is the expected pairing, not a contradiction.
 
 No call a key makes adds credits. An organization's admin buys credits ($10 to $1,000 at a time)
-or a plan on its Billing page, and can turn on pay as you go there, which buys $10 of credits
-whenever they run low; a refusal names it as `details.billingPath`. When the wallet refuses, tell the
+or a plan on its Billing page; where that page offers pay as you go, an admin can turn it on to buy
+$10 of credits whenever they run low. A refusal names it as `details.billingPath`. When the wallet refuses, tell the
 human which wallet needs credit — the `name` and `nodeId` of `payer` on the balance — and hand
 them that page.
 
