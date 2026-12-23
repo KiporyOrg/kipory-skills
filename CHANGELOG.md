@@ -2,6 +2,21 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261223.90227 — 2026-12-23
+
+Synced from the Kipory monorepo at `dcdb8bb16`.
+
+- changed: `skills/kipory-build/references/api/functions-and-models.md`
+- changed: `skills/kipory-build/references/models.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-diagnose/references/api/platform-status.md`
+- changed: `skills/kipory-model/references/packs/search-profiles.md`
+- changed: `skills/kipory-model/references/pitfalls.md`
+- changed: `skills/kipory-model/references/search-profile-setup.md`
+- changed: `skills/kipory-operate/references/api/spend.md`
+- changed: `skills/kipory-secrets/SKILL.md`
+
 ## 1.20261223.65441 — 2026-12-23
 
 Synced from the Kipory monorepo at `1b457af94`.

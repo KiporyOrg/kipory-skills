@@ -1,7 +1,11 @@
 {
-  "source": "1b457af945b8fc41e84d66491b43544d449de50e",
+  "source": "dcdb8bb16122f9f975670aa1f2be12c427448b6c",
   "since": "2026-08-27",
   "history": [
+    {"sha":"dcdb8bb16122","skills":"A spend limit moves the call to Kipory's next account, and a raised limit is noticed within about a minute (#3961)"},
+    {"sha":"7d82987d7c20"},
+    {"sha":"e16b5322c59a"},
+    {"sha":"6bb3dea95e9d"},
     {"sha":"1b457af945b8","skills":"A decision or re-ranking call on a customer's own key costs no model price (#3973)"},
     {"sha":"b6d5fafb3a3d","skills":"A flow generates images, and decision and image models each have a default (463) (#3969)"},
     {"sha":"c24a71d70a09"},
@@ -997,10 +1001,6 @@
     {"sha":"5682708808bf"},
     {"sha":"502a6f179ae3"},
     {"sha":"9fd3b28100c3"},
-    {"sha":"0e2d26ec061d"},
-    {"sha":"8a9fa5f28dd2"},
-    {"sha":"d23b148acd40"},
-    {"sha":"ff9d51f238fb"},
-    {"sha":"1a24d97811f3"}
+    {"sha":"0e2d26ec061d"}
   ]
 }

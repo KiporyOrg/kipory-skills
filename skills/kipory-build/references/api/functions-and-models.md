@@ -441,7 +441,7 @@ Each item of `policies`:
 | --- | --- | --- | --- |
 | `modelId` | `string` | yes | The model routed, `creator/slug`. |
 | `providerOrder` | `string[]` | yes | Provider accounts, first choice first. |
-| `failover` | `"none" \| "on-exhaustion"` | yes | `none` — a call uses the first enabled offer and fails if that account cannot serve it. `on-exhaustion` — when the account is out of quota or credit, the call is retried once through each next offer in order; each attempt is its own AI call, billed at the offer that served it. |
+| `failover` | `"none" \| "on-exhaustion"` | yes | `none` — a call uses the first enabled offer and fails if that account cannot serve it. `on-exhaustion` — when the account is out of credit, at a spend limit set on it, or refuses the call for quota, the call is retried once through each next offer in order; each attempt is its own AI call, billed at the offer that served it. A monthly spend cap the provider itself sets is not moved past. |
 | `setHere` | `boolean` | yes | Set on THIS node. False when inherited from an ancestor — `decidedAt` names which. |
 | `decidedAt` | `object` | yes | The node whose policy applies here. |
 
@@ -461,7 +461,7 @@ Set this node's routing policy for one model — the provider order and failover
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `providerOrder` | `string[]` | yes | The provider accounts to use for this model, first choice first. Each must offer the model and have that offer switched on. Only the accounts listed serve the model: with `failover` `none` the first one alone, and a call fails when it is switched off. |
-| `failover` | `"none" \| "on-exhaustion"` | yes | `none` — a call uses the first enabled offer and fails if that account cannot serve it. `on-exhaustion` — when the account is out of quota or credit, the call is retried once through each next offer in order; each attempt is its own AI call, billed at the offer that served it. |
+| `failover` | `"none" \| "on-exhaustion"` | yes | `none` — a call uses the first enabled offer and fails if that account cannot serve it. `on-exhaustion` — when the account is out of credit, at a spend limit set on it, or refuses the call for quota, the call is retried once through each next offer in order; each attempt is its own AI call, billed at the offer that served it. A monthly spend cap the provider itself sets is not moved past. |
 
 **Response `200`**
 
@@ -476,7 +476,7 @@ Each item of `policies`:
 | --- | --- | --- | --- |
 | `modelId` | `string` | yes | The model routed, `creator/slug`. |
 | `providerOrder` | `string[]` | yes | Provider accounts, first choice first. |
-| `failover` | `"none" \| "on-exhaustion"` | yes | `none` — a call uses the first enabled offer and fails if that account cannot serve it. `on-exhaustion` — when the account is out of quota or credit, the call is retried once through each next offer in order; each attempt is its own AI call, billed at the offer that served it. |
+| `failover` | `"none" \| "on-exhaustion"` | yes | `none` — a call uses the first enabled offer and fails if that account cannot serve it. `on-exhaustion` — when the account is out of credit, at a spend limit set on it, or refuses the call for quota, the call is retried once through each next offer in order; each attempt is its own AI call, billed at the offer that served it. A monthly spend cap the provider itself sets is not moved past. |
 | `setHere` | `boolean` | yes | Set on THIS node. False when inherited from an ancestor — `decidedAt` names which. |
 | `decidedAt` | `object` | yes | The node whose policy applies here. |
 
@@ -506,7 +506,7 @@ Each item of `policies`:
 | --- | --- | --- | --- |
 | `modelId` | `string` | yes | The model routed, `creator/slug`. |
 | `providerOrder` | `string[]` | yes | Provider accounts, first choice first. |
-| `failover` | `"none" \| "on-exhaustion"` | yes | `none` — a call uses the first enabled offer and fails if that account cannot serve it. `on-exhaustion` — when the account is out of quota or credit, the call is retried once through each next offer in order; each attempt is its own AI call, billed at the offer that served it. |
+| `failover` | `"none" \| "on-exhaustion"` | yes | `none` — a call uses the first enabled offer and fails if that account cannot serve it. `on-exhaustion` — when the account is out of credit, at a spend limit set on it, or refuses the call for quota, the call is retried once through each next offer in order; each attempt is its own AI call, billed at the offer that served it. A monthly spend cap the provider itself sets is not moved past. |
 | `setHere` | `boolean` | yes | Set on THIS node. False when inherited from an ancestor — `decidedAt` names which. |
 | `decidedAt` | `object` | yes | The node whose policy applies here. |
 
@@ -538,7 +538,7 @@ Each item of `tasks`:
 | `task` | `string` | yes | The task kind — what a step names in `taskKey` to select a model by role rather than by id. |
 | `modelId` | `string` | yes | The model a step with this `taskKey` actually runs on. |
 | `offer` | `object \| null` | yes | WHERE the model is obtained for this task: one model as served by one provider. ⛔ `null` MEANS NOTHING SERVES IT: a binding names `modelId` and every offer of that model is switched off, so an AI call following this task FAILS rather than running on some other model. Rebind or clear the task on `decidedAt`, or enable an offer of the model. |
-| `failover` | `"none" \| "on-exhaustion"` | yes | Whether a call following this task may be retried through the model's next offer when the first account is out of quota or credit — the nearest routing policy's (`/v1/nodes/{nodeId}/routing`), `none` without one. |
+| `failover` | `"none" \| "on-exhaustion"` | yes | Whether a call following this task may be retried through the model's next offer when the first account is out of credit, at a spend limit set on it, or refuses the call for quota — the nearest routing policy's (`/v1/nodes/{nodeId}/routing`), `none` without one. |
 | `retirement` | `object \| null` | yes | The model is on its way out — move this binding before its sunset. Null for a model in service. |
 | `source` | `"node" \| "environment" \| "code-default"` | yes | WHICH layer decided. `node` — a binding on the ownership tree, and `decidedAt` says which node set it. `environment` — a deployment env var. `code-default` — the platform's built-in, which means nobody has bound this task anywhere. |
 | `decidedAt` | `object \| null` | yes | The node that decided, or null when no binding on the chain answered and the env var or the built-in supplied the model. Present exactly when `source` is `node`. |
@@ -588,7 +588,7 @@ Each item of `tasks`:
 | `task` | `string` | yes | The task kind — what a step names in `taskKey` to select a model by role rather than by id. |
 | `modelId` | `string` | yes | The model a step with this `taskKey` actually runs on. |
 | `offer` | `object \| null` | yes | WHERE the model is obtained for this task: one model as served by one provider. ⛔ `null` MEANS NOTHING SERVES IT: a binding names `modelId` and every offer of that model is switched off, so an AI call following this task FAILS rather than running on some other model. Rebind or clear the task on `decidedAt`, or enable an offer of the model. |
-| `failover` | `"none" \| "on-exhaustion"` | yes | Whether a call following this task may be retried through the model's next offer when the first account is out of quota or credit — the nearest routing policy's (`/v1/nodes/{nodeId}/routing`), `none` without one. |
+| `failover` | `"none" \| "on-exhaustion"` | yes | Whether a call following this task may be retried through the model's next offer when the first account is out of credit, at a spend limit set on it, or refuses the call for quota — the nearest routing policy's (`/v1/nodes/{nodeId}/routing`), `none` without one. |
 | `retirement` | `object \| null` | yes | The model is on its way out — move this binding before its sunset. Null for a model in service. |
 | `source` | `"node" \| "environment" \| "code-default"` | yes | WHICH layer decided. `node` — a binding on the ownership tree, and `decidedAt` says which node set it. `environment` — a deployment env var. `code-default` — the platform's built-in, which means nobody has bound this task anywhere. |
 | `decidedAt` | `object \| null` | yes | The node that decided, or null when no binding on the chain answered and the env var or the built-in supplied the model. Present exactly when `source` is `node`. |

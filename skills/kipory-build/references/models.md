@@ -193,7 +193,7 @@ Bind a task with `PUT /v1/nodes/{nodeId}/task-models/{task} { "modelId": "<creat
 
 - Pinning `modelId` on one step does the same for that step only, and stops it following the next change.
 - An exhausted account refuses the same call the same way, so the step fails at the first refusal and is not tried again. `tries` does not help until the task is moved or the account is topped up.
-- **Routing is not an alternative model.** `PUT /v1/nodes/{nodeId}/routing/{modelId} { providerOrder, failover: "on-exhaustion" }` (ADMIN) retries the SAME model through the next account in `providerOrder`. Naming an account that does not offer the model is refused with `PROVIDER_HAS_NO_OFFER`.
+- **Routing is not an alternative model.** `PUT /v1/nodes/{nodeId}/routing/{modelId} { providerOrder, failover: "on-exhaustion" }` (ADMIN) retries the SAME model through the next account in `providerOrder` when one is out of credit or at a spend limit set on it. Naming an account that does not offer the model is refused with `PROVIDER_HAS_NO_OFFER`.
 - **This recipe moves chat tasks only.** Term writes and a semantic vocabulary's resolution embed on the platform's shared term model, which a project cannot rebind (`kipory-model`).
 
 **A sync endpoint over `text.generate` can 504 while the model is fast.** `text.generate` and the other ingest-phase functions queue on the platform's worker, and the wait counts against the endpoint's `timeoutMs` (default 30 s). Raise it (up to 120 000) for a flow with a model step, or make the endpoint `async: true`. The timeline's `durationMs` includes the wait; `GET /v1/ai-calls?project={nodeId}` `latencyMs` is the model's own time, so the difference is queue.

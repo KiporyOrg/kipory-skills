@@ -215,7 +215,7 @@ and move only that table. The others are not indexed again.
 model's catalog row. The model is an id from `GET /v1/ai-models?type=embedding`. Listed is not the
 same as working: a provider whose account is out of quota refuses every call. Before you choose,
 read `GET /v1/ai-calls?project={nodeId}&origins=all&outcome=error` for recent rows whose `errorCode`
-is `quota-exhausted` or `quota-refused`, and prefer a model with none.
+is `quota-exhausted`, `quota-refused` or `account-held`, and prefer a model with none.
 
 ## When you need a second profile
 
