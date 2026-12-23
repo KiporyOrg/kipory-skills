@@ -1,7 +1,8 @@
 {
-  "source": "b6d5fafb3a3dd19f1dffa3acc33c041634bf1045",
+  "source": "1b457af945b8fc41e84d66491b43544d449de50e",
   "since": "2026-08-27",
   "history": [
+    {"sha":"1b457af945b8","skills":"A decision or re-ranking call on a customer's own key costs no model price (#3973)"},
     {"sha":"b6d5fafb3a3d","skills":"A flow generates images, and decision and image models each have a default (463) (#3969)"},
     {"sha":"c24a71d70a09"},
     {"sha":"e0a43fdd10ec"},
@@ -1000,7 +1001,6 @@
     {"sha":"8a9fa5f28dd2"},
     {"sha":"d23b148acd40"},
     {"sha":"ff9d51f238fb"},
-    {"sha":"1a24d97811f3"},
-    {"sha":"fb8b6f911690"}
+    {"sha":"1a24d97811f3"}
   ]
 }

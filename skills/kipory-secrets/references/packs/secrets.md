@@ -27,10 +27,9 @@ A function that calls a paid vendor resolves its key in three tiers, in order:
 3. the platform's shared key, for a service the platform holds an account with.
 
 **The tier that answers decides who pays the vendor.** On the first two the vendor bills you
-directly. For a web-fetch vendor the platform then does not also pass its own vendor charge through
-for a call you have already paid for. For the two model vendors (`cohere`, `typesafe`) it still
-charges its model price — see below. On the third you are spending the platform's key at the
-platform's price.
+directly, and the platform does not also charge its own price for a call you have already paid for —
+for a web-fetch vendor and for the two model vendors (`cohere`, `typesafe`) alike. On the third you
+are spending the platform's key at the platform's price.
 
 ⚠️ **Some services take only your own key.** They have no third tier: with none of yours stored and
 switched on, the step fails `api-key-missing`. `GET /v1/secrets/resolution` marks them
@@ -44,8 +43,7 @@ is not delivered.
 ⚠️ **This removes the vendor pass-through, not the whole cost of the run.** The run's
 compute is charged either way — the time its steps ran, in milliseconds, summed and charged once
 per run, so bringing your own key changes who the vendor invoices and does not make the run
-free. Do not try to confirm the saving by reading your charges: the suppression is a silent absence,
-deliberately not a zero-priced line, so it is invisible in a spend breakdown either way — and
+free. A model call or a vendor fetch on your own key is recorded at 0 credits;
 `GET /v1/credits/events` answers `401` to an API key, which has no user to scope a statement to.
 
 So adding your own key is a billing decision as much as an isolation one, and it is the single
@@ -60,10 +58,8 @@ how plausible a catalog example value makes it look. Two model functions with on
 the exception and do resolve a key here: `text.rerank` (purpose `cohere`) and `text.decide`
 (purpose `typesafe`).
 
-⛔ **Your own `cohere` or `typesafe` key does not lower what the platform charges.** The call runs
-on your account, so that vendor invoices you, and the platform still charges its own model price
-for the same re-ranking or decision call, as well as the run's compute. Store one of these keys to
-use your own account's limits or terms, not to save money: you pay for the call twice.
+**On your own `cohere` or `typesafe` key the platform charges no model price.** The call runs on
+your account, so that vendor invoices you, and the platform charges the run's compute only.
 
 Which vendor a given function needs is part of that function's own description — confirm it against
 `GET /v1/functions`, never against a pack. The provider keys that resolve this way today are stored
@@ -280,8 +276,7 @@ credential the platform looks up — each vendor key a function resolves and eac
 `not-found`, `branch-inactive`), the node holding the record that state is about, `ownStatus` for
 the row stored on the node itself (`null` when the node stores none), and, for a vendor key,
 `billedBy` — `vendor-to-holder` when the vendor invoices the holder and the platform charges compute
-only, `vendor-and-kipory` when the vendor invoices the holder and the platform also charges its
-model price (the `cohere` and `typesafe` keys), `kipory` when the call runs on the platform's key
+only (the `cohere` and `typesafe` keys included), `kipory` when the call runs on the platform's key
 at the platform's price, `null` when nobody is billed (a sign-in credential, or a service that takes
 only your own key while none resolves, since no call is made). It is the same walk
 resolution performs, effective-status gate included, and nothing in it is decrypted.

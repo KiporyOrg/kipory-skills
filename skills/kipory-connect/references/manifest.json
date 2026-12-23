@@ -66,7 +66,7 @@
       "page": "kipory-model/references/packs/search-profiles.md"
     },
     "secrets": {
-      "hash": "6bec60674817",
+      "hash": "67a215cd90cc",
       "page": "kipory-secrets/references/packs/secrets.md"
     },
     "sources": {
@@ -1460,7 +1460,7 @@
       "page": "kipory-secrets/references/api/secrets.md"
     },
     "GET /v1/secrets/resolution": {
-      "hash": "7bb0f81c627b",
+      "hash": "c8038f7fb946",
       "page": "kipory-secrets/references/api/secrets.md"
     },
     "GET /v1/services/": {

@@ -203,5 +203,5 @@ Each item of `keys`:
 | `status` | `"active" \| "disabled" \| null` | yes | The status of that record — `active` for `present`, `disabled` for `disabled`. Null when there is no such record. |
 | `updatedAt` | `string \| null` | yes | When that record last changed, a status flip included. Null exactly when `holderNodeId` is null. |
 | `ownStatus` | `"active" \| "disabled" \| null` | yes | The status of the record stored on the requested node ITSELF, whether or not it is the one that resolves. Null when the node stores none. A `disabled` here beside a `present` held elsewhere is a key you switched off that an ancestor's is now standing in for. |
-| `billedBy` | `"vendor-to-holder" \| "vendor-and-kipory" \| "kipory" \| null` | yes | Who pays for a call on this key. Null when nobody does: a sign-in credential is never billed, and a service that takes only your own key (`fallback` `fails-closed`) is not called until one resolves. |
+| `billedBy` | `"vendor-to-holder" \| "kipory" \| null` | yes | Who pays for a call on this key. Null when nobody does: a sign-in credential is never billed, and a service that takes only your own key (`fallback` `fails-closed`) is not called until one resolves. |
 | `keyNote` | `string` | no | What a key for this service may still lack after it was accepted, such as credit on its account. Absent when there is nothing to say. |
