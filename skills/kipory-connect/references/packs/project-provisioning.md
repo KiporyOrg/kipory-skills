@@ -182,6 +182,15 @@ correct request at the wrong moment.
   `GET /v1/grant`; a host assembled from the slug is right only until the first rename, and wrong
   from the start on a deployment whose host you guessed.
 - **Flow-provider seeding is best-effort**, so a 201 does not prove it ran.
+- **Pausing stops a project without closing it.** `PATCH /v1/projects/{nodeId}` with
+  `{ "paused": true }` (ADMIN) stops its flows, schedules, triggers, endpoints, test runs and evals:
+  a run in progress stops after the step it is on, and only that step can still be charged. Queued
+  runs, mail and pushes wait; a run it stopped must be started again; events are recorded but start
+  nothing (replay one afterwards), and the file of a message that arrives meanwhile is not copied;
+  endpoint calls and uploads answer `403 PROJECT_PAUSED`, a public endpoint
+  `402 PUBLIC_ENDPOINT_UNAVAILABLE`. Stored files and search data are still charged by the day. Editing stays
+  open. `{ "paused": false }` continues it: what waited starts within about five minutes.
+  `GET /v1/projects/{nodeId}/work` counts what runs and what waits.
 - **Deletion is not the inverse of creation.** `DELETE /v1/projects/{nodeId}` retires the project
   and a daily sweep destroys it after `purgeAfter`, unless it is restored first. Ask with
   `?validateOnly=true` before — the same route, writing nothing, answering what a purge would

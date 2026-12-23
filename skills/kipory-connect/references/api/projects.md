@@ -39,6 +39,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `POST` | [`/v1/projects/{nodeId}/rewind`](#post-v1-projects-nodeid-rewind) |  |
 | `GET` | [`/v1/projects/{nodeId}/settings`](#get-v1-projects-nodeid-settings) |  |
 | `PATCH` | [`/v1/projects/{nodeId}/settings`](#patch-v1-projects-nodeid-settings) |  |
+| `GET` | [`/v1/projects/{nodeId}/work`](#get-v1-projects-nodeid-work) |  |
 | `GET` | [`/v1/projects/address-availability`](#get-v1-projects-address-availability) |  |
 
 ### `GET /v1/descriptions`
@@ -525,12 +526,12 @@ One project: its id, slug, name, description, address label, base URL, kind and 
 | `subdomain` | `string` | yes | The project's address label: the first label of the host its own API is served at. A label, not a host and not a URL — call `baseUrl`. |
 | `baseUrl` | `string \| null` | yes | The base URL this project's own API is served at, e.g. `https://<subdomain>.<installation host>`. Endpoints you author, the end-user session routes and the credit balance are reachable here, NOT on the design API's host. Read it; do not build it from `subdomain`. Null when this installation publishes no public host (a local API on `localhost`). |
 | `kind` | `"product" \| "fixture"` | yes | `product` is a real tenant project; `fixture` is platform scaffolding. Worth checking when you read a project by id: the LIST returns only `product`, while reading one directly returns either, so an id that never appeared in a listing can still resolve here. |
-| `lifecycle` | `object` | yes | Whether this project is live or retired. Grouped because the two dates are one fact — `purgeAfter` means nothing without `retiredAt`, and a live project has neither. |
+| `lifecycle` | `object` | yes | Whether this project is live, retired or paused. `purgeAfter` means nothing without `retiredAt`, and a live project has neither. A pause is separate: a project paused and then retired is still paused when it is restored. |
 | `createdAt` | `string` | yes | When the project was created (ISO). |
 
 ### `PATCH /v1/projects/{nodeId}`
 
-Rename a project or change its description. The slug never changes; the address is `PUT /v1/projects/{nodeId}/address`, and spend ceilings are `PATCH /v1/projects/{nodeId}/settings`.
+Rename a project, change its description, or pause and continue it (`paused`, ADMIN). The slug never changes; the address is `PUT /v1/projects/{nodeId}/address`, and spend ceilings are `PATCH /v1/projects/{nodeId}/settings`.
 
 **Path parameters**
 
@@ -544,6 +545,7 @@ Rename a project or change its description. The slug never changes; the address 
 | --- | --- | --- | --- |
 | `name` | `string` | no | The project's new display name. Trimmed, and NOT required to be unique — the slug is the unique identity, and it is not changed by this. Absent = unchanged. |
 | `description` | `string` | no | What the project is for, in your own words. Trimmed; an empty string clears it. Absent = unchanged. |
+| `paused` | `boolean` | no | `true` pauses the project (ADMIN): no run starts, a run in progress stops after its current step, and queued runs, mail and pushes wait. Stored files and search data are still charged. `false` continues it: waiting work starts within about five minutes, and schedule times that passed meanwhile are skipped. Absent = unchanged. |
 
 **Response `200`**
 
@@ -556,7 +558,7 @@ Rename a project or change its description. The slug never changes; the address 
 | `subdomain` | `string` | yes | The project's address label: the first label of the host its own API is served at. A label, not a host and not a URL — call `baseUrl`. |
 | `baseUrl` | `string \| null` | yes | The base URL this project's own API is served at, e.g. `https://<subdomain>.<installation host>`. Endpoints you author, the end-user session routes and the credit balance are reachable here, NOT on the design API's host. Read it; do not build it from `subdomain`. Null when this installation publishes no public host (a local API on `localhost`). |
 | `kind` | `"product" \| "fixture"` | yes | `product` is a real tenant project; `fixture` is platform scaffolding. Worth checking when you read a project by id: the LIST returns only `product`, while reading one directly returns either, so an id that never appeared in a listing can still resolve here. |
-| `lifecycle` | `object` | yes | Whether this project is live or retired. Grouped because the two dates are one fact — `purgeAfter` means nothing without `retiredAt`, and a live project has neither. |
+| `lifecycle` | `object` | yes | Whether this project is live, retired or paused. `purgeAfter` means nothing without `retiredAt`, and a live project has neither. A pause is separate: a project paused and then retired is still paused when it is restored. |
 | `createdAt` | `string` | yes | When the project was created (ISO). |
 
 ### `DELETE /v1/projects/{nodeId}`
@@ -1227,6 +1229,23 @@ Change the project's credits settings as `project.credits` names them (`userLimi
 | `publicSpend` | `object \| null` | yes | What calls to the project's public endpoints have cost since 00:00 UTC today — the figure `publicEndpointsLimit` is enforced against, measured whether or not a cap is set. Null when the measurement could not be read this time; the settings themselves are still current. |
 | `sources` | `object` | yes | For each `project.credits` setting, whether this project set it (`set-here`) or the platform default stands (`platform-default`: no limit, wallets off, no grant). |
 | `searchProfiles` | `object \| null` | no | The project's search profiles (`project.ai.searchProfiles`), answered only when asked with `include=search-profiles`. Null when they could not be read this time; the settings themselves are still current. |
+
+### `GET /v1/projects/{nodeId}/work`
+
+How much the project runs now and how much waits in its queues: what a pause stops, and what starts when it is continued. Pause and continue with `PATCH /v1/projects/{nodeId}`; the runs themselves are `GET /v1/runs?project=`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `nodeId` | `string` | yes | The project's id — its node in the org tree, the id `POST /v1/projects` answers and every `?project=` takes. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `running` | `integer` | yes | Runs executing now, the processing of records included. |
+| `waiting` | `integer` | yes | Runs and records queued and not started, and mail and outbound requests not sent yet. A record kept for later is not counted. While the project is paused they wait, and start once it is continued. |
 
 ### `GET /v1/projects/address-availability`
 

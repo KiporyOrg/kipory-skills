@@ -1389,7 +1389,9 @@ vocabulary's (which also carries `assignedTerms`); anything else in the query is
   platform to start them again, or created held with `process: "later"`) and those being
   processed now. Records are processed on the platform's shared
   worker slots, so how many run at once rises and falls with the load on them; each record run's
-  `queued` (on `GET /v1/runs/{runId}`) says how long it waited and what held it. Item-route only.
+  `queued` (on `GET /v1/runs/{runId}`) says how long it waited and what held it. While
+  the project is paused its records stay pending, and one whose run the pause stopped is failed
+  with `closing` `project-paused`: start it again once the project is continued. Item-route only.
 - **Records that break their own type.** A field the table's type marks required that some stored records have
   no value for — records written before it was required, or before a write checked it — is a finding:
   `GET /v1/tables/{id}?expand=diagnostics` lists it as `declaration: "records"`,

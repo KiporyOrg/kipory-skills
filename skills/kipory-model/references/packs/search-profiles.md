@@ -173,6 +173,8 @@ wallet refuses it 402 `BALANCE_BELOW_SOFT_CAP`, and a project at its design limi
   order stays as it was and the answer says so (`rerank.ran: false`); nothing is charged.
 - Not for records like another (`QUERY_RERANK_LIKE_RECORD`). A search inside a linked table, and
   `record.aggregate`, do not rerank.
+- On a paused project a search that calls a model is refused `403 PROJECT_PAUSED`, both trying
+  routes included, and new embeddings wait until it is continued.
 - `try-search` reranks each list when `rerank: true`: up to three searches, each charged.
   `explain-search` reranks only when asked.
 

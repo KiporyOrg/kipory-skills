@@ -245,7 +245,7 @@ run's invocation. Reach for them in this order:
 - **`queued`** (on the runs list and `GET /v1/runs/{runId}`) — how long the latest attempt waited
   before a worker started it, `ms`, and `waitedFor`: each thing that held it, with its `ms` and how
   many `times` the run was put back for it — `project-limit` (a run started per person, as many
-  of those going as `runs.started-at-once` allows), `person-limit`, `rename-hold`,
+  of those going as `runs.started-at-once` allows), `person-limit`, `rename-hold`, `project-paused`,
   `database-outage`, `restart` (started again after one of the platform's own failures, or after
   the worker running it stopped) — and `worker-slots`, the rest of the time: every worker slot busy
   with other runs, the run waiting its project's turn while the projects waiting take the free
@@ -338,6 +338,11 @@ before it. (Switching on does recompute the next run forward from now, so a sche
 a window still fires no backlog — that is a different thing.) On a retired project, a PATCH whose
 only change is `enabled: false` is still accepted, so a closed project's schedules can be stopped;
 every other write waits for a restore.
+
+**A paused project's schedules do not fire.** Pausing the project (`PATCH /v1/projects/{nodeId}` with
+`{paused: true}`) leaves each schedule's `enabled` and its version alone. Continuing recomputes every
+next run forward from now, so the times missed during the pause are skipped, never fired late; a
+schedule whose `endsAt` passed meanwhile does not fire again.
 
 ## Asking when it would fire — `validateOnly`
 

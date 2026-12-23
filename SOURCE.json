@@ -1,7 +1,9 @@
 {
-  "source": "be07f482cd1dde660c84b3af80a2e1291a55c148",
+  "source": "a98217f106bce294573f9a87578f46e60d253a3b",
   "since": "2026-08-28",
   "history": [
+    {"sha":"a98217f106bc","skills":"An admin can pause a whole project: nothing runs and only storage is charged until it is continued (#3984)"},
+    {"sha":"a704b89bfbf8"},
     {"sha":"be07f482cd1d"},
     {"sha":"36b00316df97"},
     {"sha":"5640d5e3daf0","skills":"ScrapingBee runs on Kipory's account when the customer has no key of their own (460) (#3964)"},
@@ -999,8 +1001,6 @@
     {"sha":"eaafa2f039bc"},
     {"sha":"1d7739a15a31"},
     {"sha":"328b9b104524"},
-    {"sha":"24d34c2668b5"},
-    {"sha":"b375e9838f9b"},
-    {"sha":"643e60174c6e"}
+    {"sha":"24d34c2668b5"}
   ]
 }

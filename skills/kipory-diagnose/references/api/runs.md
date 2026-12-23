@@ -23,7 +23,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 
 ### `GET /v1/activity/stream`
 
-Server-Sent Events. Emits `open` with the project's current activity counter, `changed` when that counter advances, and `close` with a reason before closing. Frames name which page-questions moved — `eval-runs`, `flow-runs`, `schedule-runs`, `endpoint-calls`, `record-ingestion` — and carry no run, suite or record ids. Answer a frame by re-reading whatever you are showing.
+Server-Sent Events. Emits `open` with the project's current activity counter, `changed` when that counter advances, and `close` with a reason before closing. Frames name which page-questions moved — `eval-runs`, `flow-runs`, `schedule-runs`, `endpoint-calls`, `record-ingestion`, `project-pause` — and carry no run, suite or record ids. Answer a frame by re-reading whatever you are showing.
 
 **Streams.** The success response is `text/event-stream`, not JSON. Event names: `open`, `changed`, `close`.
 
@@ -52,7 +52,7 @@ Shape 2, with `project`, `version`, `sections`:
 | `type` | `"changed"` | yes | Always `changed`. One frame per counter advance, no matter how many domains moved. |
 | `project` | `string` | yes | The project's node id, as on the `open` frame. |
 | `version` | `string` | yes | The counter this change advanced to. |
-| `sections` | `string[]` | yes | Which page-questions moved — `eval-runs`, `flow-runs`, `schedule-runs`, `endpoint-calls`, `record-ingestion`. Refetch only what you are showing. Treat an unrecognised word as a signal to refetch nothing, not as an error. |
+| `sections` | `string[]` | yes | Which page-questions moved — `eval-runs`, `flow-runs`, `schedule-runs`, `endpoint-calls`, `record-ingestion`, `project-pause` (an admin paused or continued it). Refetch only what you are showing. Treat an unrecognised word as a signal to refetch nothing, not as an error. |
 
 Shape 3, with `reason`:
 

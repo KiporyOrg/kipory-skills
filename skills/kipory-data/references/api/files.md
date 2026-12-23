@@ -176,7 +176,7 @@ Resolve a signed file URL: a 302 to a short-lived storage URL for the bytes. The
 
 ### `POST /v1/files/upload-url`
 
-Ask for somewhere to put a file: answers the file's id and a presigned URL to PUT the bytes to, then `POST /v1/files/{id}/confirm`. Send the file's exact `size`: the URL takes exactly that many bytes. Without `project` the file is yours, at most 100 MB. With `project` (EDITOR, api host only) the project owns it, so it outlives your account and any run of the project can read it — at most 25 MB. Platform staff on a project's team with no seat on it upload from the project's host into the project, at most 25 MB, without `project`. A member of the team with a seat does the same for a form of the management pages with `forTeam: true` (editor or above).
+Ask for somewhere to put a file: answers the file's id and a presigned URL to PUT the bytes to, then `POST /v1/files/{id}/confirm`. Send the file's exact `size`: the URL takes exactly that many bytes. Without `project` the file is yours, at most 100 MB. With `project` (EDITOR, api host only) the project owns it, so it outlives your account and any run of the project can read it — at most 25 MB. Platform staff on a project's team with no seat on it upload from the project's host into the project, at most 25 MB, without `project`. A member of the team with a seat does the same for a form of the management pages with `forTeam: true` (editor or above). A paused project takes no uploads (403 `PROJECT_PAUSED`).
 
 **Request body**
 

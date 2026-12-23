@@ -258,7 +258,8 @@ A project's id is its node id — the `id` its create answered — so for a proj
   restrictive over the node and every ancestor, so a suspended or archived organisation anywhere
   up the chain admits no secret at all. While it is not active, every live run — an endpoint
   call, a record's processing, a schedule or trigger run — is refused `403 WORKLOAD_SUSPENDED`
-  before any step; a design-time preview is not behind that gate. `GET /v1/secrets/resolution`
+  before any step; a design-time preview is not behind that gate. (A project an admin **paused**
+  refuses `403 PROJECT_PAUSED` instead, previews included, and its secrets still resolve.) `GET /v1/secrets/resolution`
   reports `branch-inactive`. Check the branch before you go looking
   for a deleted credential.
 - **A secret that cannot be used is skipped, not substituted from an ancestor.** If the applicable
