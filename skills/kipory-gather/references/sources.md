@@ -49,7 +49,7 @@ youtube    60/min   youtube.video · youtube.channel · youtube.trending    + a 
 firecrawl  10/min   url.scrape · url.screenshot
 supadata   30/min   youtube.transcript
 scrapingbee 60/min  url.scrape · url.screenshot · web.search · youtube.transcript · youtube.search,
-                    when a step names ScrapingBee (your own key only)
+                    when ScrapingBee serves the step
 scrapecreators 120/min   every tiktok.*, instagram.*, linkedin.*, reddit.*, threads.*, facebook.*, google.* read;
                     x.profile · x.transcript · youtube.posts · youtube.comments · youtube.search;
                     youtube.transcript when ScrapeCreators serves it
@@ -58,11 +58,15 @@ scrapecreators 120/min   every tiktok.*, instagram.*, linkedin.*, reddit.*, thre
 `x.posts` spends the budget of the vendor that serves the call; which vendors those are is
 `servedBy` on `GET /v1/functions/{key}` (key `x.posts`).
 
-**ScrapingBee runs on your own key only.** `url.scrape`, `url.screenshot`, `web.search`,
-`youtube.transcript` and `youtube.search` can run on it when a step names it
-(`vendor.use: "scrapingbee"`), on a ScrapingBee key stored at the project or its organization
-(purpose `scrapingbee`). Kipory has no account there: ScrapingBee bills its credits to yours, and
-Kipory charges nothing for the call.
+**ScrapingBee is never a step's first vendor unless the step names it**
+(`vendor.use: "scrapingbee"`), avoids every other one, or you hold a ScrapingBee key. It serves
+`url.scrape`, `url.screenshot`, `web.search`, `youtube.transcript` and `youtube.search`, and a
+step whose `vendor.switch` is not `never` may move on to it when the others fail. With a
+ScrapingBee key stored at the project or its organization (purpose `scrapingbee`), ScrapingBee
+bills its credits to your account and Kipory charges nothing for the call. With no key of yours,
+it runs on Kipory's account and is charged in Kipory credits: a page, a screenshot or a YouTube
+read takes 5 ScrapingBee credits, each page of a web search 10. A `web.search` or
+`youtube.search` it answers is not cached, so asking again is charged again.
 
 The functions with no vendor are far wider. `url.metadata` has its own bucket at 120 a minute and
 `location.resolve` its own at 60. `url.fetch`, `url.fetch-as-file` and `url.send` share one budget,

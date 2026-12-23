@@ -64,7 +64,7 @@ your account, so that vendor invoices you, and the platform charges the run's co
 Which vendor a given function needs is part of that function's own description — confirm it against
 `GET /v1/functions`, never against a pack. The provider keys that resolve this way today are stored
 under a purpose matching the vendor's slug, as the function's own description names it. The external
-web-fetch vendors today are Firecrawl, Apify, twitterapi.io, the YouTube Data API, Supadata and
+web-fetch vendors today are Firecrawl, Apify, twitterapi.io, the YouTube Data API, Supadata, ScrapingBee and
 ScrapeCreators (`scrapecreators`) — the last for every social-platform
 read (`tiktok.profile`, `tiktok.posts`, `tiktok.post`, `tiktok.comments`, `tiktok.search`,
 `tiktok.followers`, `tiktok.following`, `tiktok.audience`, `instagram.profile`, `instagram.posts`,

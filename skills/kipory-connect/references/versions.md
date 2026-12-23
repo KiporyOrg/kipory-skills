@@ -6,7 +6,7 @@ Every page under `references/api/`, `references/functions/` and `references/pack
 
 | Source | Version | Served live as |
 | --- | --- | --- |
-| packs | `b088f8db3993` | `version` on `GET /v1/capability-packs` |
+| packs | `dbc6aca3c713` | `version` on `GET /v1/capability-packs` |
 | functions | `2492642fddf1f22223477bb42f925d93be95cae404055205d71601de517ad9d0` | `version` on `GET /v1/functions` |
 | api | `233842d34a1e` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
 | codes | `26340fd2b942` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |

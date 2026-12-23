@@ -81,12 +81,12 @@ Which vendors a step may use (`vendor.only`, `vendor.avoid`, the project's
 `project.vendors`) and whether a function can be served now
 (`here.availability`, `FUNCTION_UNAVAILABLE`): `references/services.md`.
 
-² `youtube.transcript` runs on Supadata unless a step names ScrapeCreators
-(`vendor.use: "scrapecreators"`). With `vendor.switch` other than `never`, a vendor
-that fails hands the video to the other. A video with no captions is an answer,
-never retried. A switch is billed as in ¹.
+² `youtube.transcript` runs on Supadata unless a step names another vendor
+(`vendor.use: "scrapecreators"` or `"scrapingbee"`) or you hold a key at
+one. With `vendor.switch` other than `never`, a vendor that fails hands the video to
+the next. A video with no captions is an answer, never retried. A switch is billed as in ¹.
 
-³ Also on ScrapingBee, on your own key only: `references/sources.md`.
+³ Also on ScrapingBee: `references/sources.md`.
 
 The social reads return shared types — `kipory.SocialProfile`, `kipory.SocialPost`,
 `kipory.SocialComment`, `kipory.SocialAd`, `kipory.SocialAudience` — whatever the platform, so
