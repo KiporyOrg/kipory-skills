@@ -2,6 +2,25 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261223.60537 — 2026-12-23
+
+Synced from the Kipory monorepo at `b6d5fafb3`.
+
+Functions added: `image.generate`.
+
+- changed: `skills/kipory-build/SKILL.md`
+- changed: `skills/kipory-build/references/api/functions-and-models.md`
+- changed: `skills/kipory-build/references/functions/README.md`
+- added: `skills/kipory-build/references/functions/image.generate.md`
+- changed: `skills/kipory-build/references/functions/text.decide.md`
+- changed: `skills/kipory-build/references/models.md`
+- added: `skills/kipory-build/references/pictures.md`
+- changed: `skills/kipory-build/references/which-function.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+
 ## 1.20261222.235147 — 2026-12-22
 
 Synced from the Kipory monorepo at `7721a2eb9`.

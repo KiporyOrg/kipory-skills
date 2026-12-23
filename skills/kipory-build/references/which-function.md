@@ -13,6 +13,7 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
   - Generate text: `text.generate`
   - Rank by relevance: `text.rerank`
   - Transcribe audio: `audio.transcribe`
+  - Generate an image: `image.generate`
 - **Shape values and text** (`values`) — judgment: `references/utilities.md` (`text.interpolate`), `kipory-extract`, `kipory-retrieve`
   - Reshape a value: `list.concat`, `value.build`, `value.transform`
   - Fill a template: `text.interpolate`

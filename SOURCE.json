@@ -1,7 +1,14 @@
 {
-  "source": "7721a2eb92f10b69404b99a348d94c8293a0af9a",
+  "source": "b6d5fafb3a3dd19f1dffa3acc33c041634bf1045",
   "since": "2026-08-27",
   "history": [
+    {"sha":"b6d5fafb3a3d","skills":"A flow generates images, and decision and image models each have a default (463) (#3969)"},
+    {"sha":"c24a71d70a09"},
+    {"sha":"e0a43fdd10ec"},
+    {"sha":"578480e773c7"},
+    {"sha":"fcf57c96d319"},
+    {"sha":"f2249b16b5e6"},
+    {"sha":"be4761b0bb0e"},
     {"sha":"7721a2eb92f1","skills":"The service directory lists every vendor a customer can use, and ScrapingBee's pack carries its recorded answers (460) (#3954)"},
     {"sha":"c47dee86ebc9"},
     {"sha":"b9c067cdda52"},
@@ -994,13 +1001,6 @@
     {"sha":"d23b148acd40"},
     {"sha":"ff9d51f238fb"},
     {"sha":"1a24d97811f3"},
-    {"sha":"fb8b6f911690"},
-    {"sha":"ea40fb899417"},
-    {"sha":"d68b0945691c"},
-    {"sha":"f8505e09b398"},
-    {"sha":"e0bda8bf3562"},
-    {"sha":"3a1e80074d26"},
-    {"sha":"93173dc3c906"},
-    {"sha":"deddaa7b83fe"}
+    {"sha":"fb8b6f911690"}
   ]
 }

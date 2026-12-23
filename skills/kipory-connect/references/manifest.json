@@ -171,6 +171,10 @@
       "hash": "e3756f2e070e",
       "page": "kipory-build/references/functions/image.decode-qr.md"
     },
+    "image.generate": {
+      "hash": "4e3731baff12",
+      "page": "kipory-build/references/functions/image.generate.md"
+    },
     "image.metadata": {
       "hash": "388ece7ee108",
       "page": "kipory-build/references/functions/image.metadata.md"
@@ -384,7 +388,7 @@
       "page": "kipory-build/references/functions/text.csv.md"
     },
     "text.decide": {
-      "hash": "857842f3d665",
+      "hash": "a03f8afcb5c5",
       "page": "kipory-build/references/functions/text.decide.md"
     },
     "text.detect-language": {
@@ -667,7 +671,7 @@
       "page": "kipory-gather/references/api/services.md"
     },
     "DELETE /v1/nodes/{nodeId}/task-models/{task}": {
-      "hash": "b7a81aebe2f3",
+      "hash": "ba7cd124d6c0",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "DELETE /v1/project-config/{id}": {
@@ -798,7 +802,7 @@
       "page": "kipory-operate/references/api/spend.md"
     },
     "GET /v1/ai-models/": {
-      "hash": "f1e88ac61759",
+      "hash": "aed2e020884d",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "GET /v1/api-endpoints/": {
@@ -956,7 +960,7 @@
       "page": "kipory-build/references/api/flow-checkpoints.md"
     },
     "GET /v1/flows/": {
-      "hash": "0b987b65ff09",
+      "hash": "54894a77bc0a",
       "page": "kipory-build/references/api/flows.md"
     },
     "GET /v1/flows/conditions": {
@@ -964,7 +968,7 @@
       "page": "kipory-build/references/api/steps.md"
     },
     "GET /v1/flows/{id}": {
-      "hash": "eb324205c0ef",
+      "hash": "c30854bc12c7",
       "page": "kipory-build/references/api/flows.md"
     },
     "GET /v1/flows/{id}/coverage": {
@@ -1000,7 +1004,7 @@
       "page": "kipory-build/references/api/flows.md"
     },
     "GET /v1/functions/": {
-      "hash": "7a400a90e384",
+      "hash": "d389d80e64c3",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "GET /v1/functions/search": {
@@ -1008,7 +1012,7 @@
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "GET /v1/functions/{key}": {
-      "hash": "52e7e9ad4089",
+      "hash": "bbc57974a4c1",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "GET /v1/grant/": {
@@ -1109,7 +1113,7 @@
       "hash": "4831ae57dc02"
     },
     "GET /v1/nodes/{nodeId}/model-prices": {
-      "hash": "44a42dccae5e",
+      "hash": "5cb4b5f69174",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "GET /v1/nodes/{nodeId}/routing": {
@@ -1125,7 +1129,7 @@
       "page": "kipory-gather/references/api/services.md"
     },
     "GET /v1/nodes/{nodeId}/task-models": {
-      "hash": "e6d5a5c18c90",
+      "hash": "1db4ecaf3a5b",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "GET /v1/nodes/{nodeId}/vendor-prices": {
@@ -1464,7 +1468,7 @@
       "page": "kipory-gather/references/api/services.md"
     },
     "GET /v1/services/{slug}": {
-      "hash": "a2459463a7c2",
+      "hash": "3e121748f0c6",
       "page": "kipory-gather/references/api/services.md"
     },
     "GET /v1/services/{slug}/icon": {
@@ -1595,7 +1599,7 @@
       "page": "kipory-build/references/api/flow-checkpoints.md"
     },
     "PATCH /v1/flows/{id}": {
-      "hash": "536e5101492b",
+      "hash": "a32f34542bef",
       "page": "kipory-build/references/api/flows.md"
     },
     "PATCH /v1/flows/{id}/value-recording": {
@@ -1804,7 +1808,7 @@
       "page": "kipory-build/references/api/flow-checkpoints.md"
     },
     "POST /v1/flows/": {
-      "hash": "cd3cb47c6e0e",
+      "hash": "43a441c559ec",
       "page": "kipory-build/references/api/flows.md"
     },
     "POST /v1/flows/{id}/preview": {
@@ -2147,7 +2151,7 @@
       "page": "kipory-gather/references/api/services.md"
     },
     "PUT /v1/nodes/{nodeId}/task-models/{task}": {
-      "hash": "1cb9d18f7bb7",
+      "hash": "672c33958094",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "PUT /v1/organizations/{nodeId}/billing/pay-as-you-go": {
@@ -2187,7 +2191,7 @@
   },
   "codes": {
     "refusal-codes": {
-      "hash": "4462928edb78",
+      "hash": "26340fd2b942",
       "page": "kipory-connect/references/refusal-codes.md"
     }
   }

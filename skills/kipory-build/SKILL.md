@@ -49,6 +49,7 @@ First check you need a flow at all; usually you don't. A vocabulary whose `match
 | `references/record-query.md`                                       | `record.query`: a per-user feed, the clause grammar, totals                   |
 | `references/queries.md`, `references/query-endpoints.md`           | queries under a table; a named query in a flow and the query endpoint         |
 | `references/models.md`                                             | which model function, `text.decide` questions, task bindings, prices          |
+| `references/pictures.md`                                           | drawing a picture with `image.generate`: its settings, its limits, a refusal  |
 | `references/checking.md`                                           | the save-time proof and its fixes, dry runs, previews, what needs ADMIN       |
 | `references/first-flow.md` · `references/row-by-row.md`            | one flow built step by step; the step kinds and the step routes               |
 | `references/functions/README.md` · `references/functions/<key>.md` | every function in a line; one function's settings and a worked example        |

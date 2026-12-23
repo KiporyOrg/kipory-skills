@@ -22,7 +22,7 @@ Each question is a probability (yes/no), a choice, or a number with levels; text
 
 | Field | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `model` | string | no | `"typesafe/jev-latest"` | Which decision model answers, by its catalog id. ⚠️ Only a decision model can answer; a chat model is refused on save. |
+| `model` | string | no | `""` | Which decision model answers; empty uses the project's Decision setting. ⚠️ Only a decision model can answer; a chat model is refused on save. |
 | `outputSchema` | union | no | — | The answer's type: one question per field. ⚠️ Add a `kipory.DecisionConfidence` field; check its `lowest` to catch guesses. |
 
 ### `outputSchema` — one of

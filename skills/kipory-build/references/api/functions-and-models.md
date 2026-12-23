@@ -31,7 +31,7 @@ The AI models this deployment supports and what each can do, optionally narrowed
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `type` | `"chat" \| "embedding" \| "transcription" \| "rerank" \| "decision"` | no | Narrow to one capability class. Omit for the whole catalog. |
+| `type` | `"chat" \| "embedding" \| "transcription" \| "rerank" \| "decision" \| "image"` | no | Narrow to one capability class. Omit for the whole catalog. |
 
 **Response `200`**
 
@@ -48,7 +48,7 @@ Each item of `models`:
 | `displayName` | `string` | yes | Human label for a picker, e.g. “GPT-4o mini”. |
 | `description` | `string \| null` | yes | When to reach for this model, when the catalog row says. Null when no guidance has been written. |
 | `offers` | `object[]` | yes | Where this deployment can obtain the model. A model served by its creator and by a gateway lists both; the platform chooses, and the choice does not change what the model is or what you write. What you pay is `GET /v1/nodes/{nodeId}/model-prices`. |
-| `type` | `"chat" \| "embedding" \| "transcription" \| "rerank" \| "decision"` | yes | Capability class. Determines which steps can run on the model, and whether the embedding fields below are populated. |
+| `type` | `"chat" \| "embedding" \| "transcription" \| "rerank" \| "decision" \| "image"` | yes | Capability class. Determines which steps can run on the model, and whether the embedding fields below are populated. |
 | `contextWindow` | `integer \| null` | yes | Total token budget the model accepts (prompt + completion). Null when the vendor declares none in tokens — audio models are priced per minute and have no token budget. |
 | `maxOutputTokens` | `integer \| null` | yes | Maximum completion tokens. Null when undeclared, and always null on embedding and rerank models, which produce no completion. |
 | `knowledgeCutoff` | `string \| null` | yes | Training-data cutoff as `YYYY-MM`; null when the vendor has not declared one. |
@@ -66,6 +66,7 @@ Each item of `models`:
 | `defaultReasoningEffort` | `string \| null` | yes | What the model runs at when NO effort is sent — a step and its binding that leave `reasoningEffort` out get this, and its reasoning is billed as output tokens. In the vendor's words; `none` for a model that does not reason unless asked. `null` when the platform does not know it. |
 | `embeddingDimensions` | `integer \| null` | yes | Output dimension count. Non-null exactly on embedding models. |
 | `embeddingDistance` | `"Cosine" \| "Dot" \| "Euclid" \| null` | yes | Distance metric the embedding space was trained for. A search profile derives its collection geometry from this and `embeddingDimensions`, so null means the row is not yet complete enough for a search profile to use. |
+| `image` | `object \| null` | yes | What an image model accepts: read it before you set an `image.generate` step. Null on every other type. |
 | `status` | `string` | yes | `active`, or `deprecated` when the vendor has announced a retirement. A model this deployment has decided to stop serving is absent from the catalog rather than labelled here. |
 | `deprecatedAt` | `string \| null` | yes | The retirement date the vendor published, as `YYYY-MM-DD` — possibly in the future. Non-null means: still runnable and still referenced by existing steps, but going away — migrate off it. A model that is no longer usable at all is absent from this catalog rather than dated here. Null when the vendor has announced nothing. |
 | `successorModelId` | `string \| null` | yes | What to migrate to, once somebody has named one — an id from this same catalog. Null when no successor has been chosen, which is the usual state even for a deprecated model. |
@@ -297,7 +298,7 @@ Each item of `config`:
 | `valueType` | `string` | no | For a setting that takes a value of the run: the type that value must have, as the type system names it (`string`, `number`, `string[]`, or a library type). Absent when any value is taken, or the type depends on the project. |
 | `fallback` | `string` | no | What the function uses when a step leaves this setting unset, as its own code decides, JSON-ENCODED like `default`. Unlike `default` it is never written into the step's config. Absent when unset means something the setting's description says instead. |
 | `unit` | `"bytes" \| "milliseconds" \| "seconds" \| "minutes" \| "pixels" \| "characters" \| "tokens"` | no | What a number setting counts: bytes, milliseconds, seconds, minutes, pixels, characters or tokens. Absent for a plain count. |
-| `modelType` | `"chat" \| "embedding" \| "transcription" \| "rerank" \| "decision"` | no | The kind of catalog model this setting names, by its model id (`GET /v1/ai-models?type=`). Absent when it names no model. |
+| `modelType` | `"chat" \| "embedding" \| "transcription" \| "rerank" \| "decision" \| "image"` | no | The kind of catalog model this setting names, by its model id (`GET /v1/ai-models?type=`). Absent when it names no model. |
 | `required` | `boolean` | yes | Whether a step using this function must set the field. |
 | `default` | `string` | no | The default, JSON-ENCODED — so a string default arrives quoted, e.g. "\"auto\"". Absent when the field has no default. |
 | `description` | `string` | no | What the field does, when the function's author wrote it down. |
@@ -406,7 +407,7 @@ Each item of `prices`:
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `modelId` | `string` | yes | The model this price is for — an id from `GET /v1/ai-models`. |
-| `operation` | `string` | yes | The billable operation — `tokens-in`, `tokens-out`, `embed-tokens`, `transcribe-minutes` or `rerank`. A model bills the ones its TYPE declares, never the ones that happen to carry a non-zero rate. |
+| `operation` | `string` | yes | The billable operation — `tokens-in`, `tokens-out`, `tokens-image-in`, `tokens-image-out`, `embed-tokens`, `transcribe-minutes` or `rerank`. A model bills the ones its TYPE declares, never the ones that happen to carry a non-zero rate. |
 | `unit` | `"million-tokens" \| "minute" \| "search"` | yes | What `credits` is the price OF. Token operations quote a million tokens, audio a minute and rerank a search. |
 | `credits` | `number \| null` | yes | The charged price in credits (1 credit = 1 µUSD) for one `unit`. Always a POSITIVE integer or null; zero is never published. Null means no single per-unit figure describes this address — nothing prices it, the price is zero with no rule choosing that, the price carries a unit allowance or floor the charge applies, or the rate is too small to word at this unit. None of them is a claim that the operation is free. |
 
@@ -415,7 +416,7 @@ Each item of `tiers`:
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `modelId` | `string` | yes | The model rated — an id from `GET /v1/ai-models`. |
-| `tier` | `integer` | yes | 1 is the cheapest third of the models billed the same way (chat, embedding, transcription, rerank), 3 the priciest, on a log scale of their charged price here — a chat model by three parts input to one part output. A step is at least a doubling, so models that cost about the same share a rating. A model with no stated price, or alone of its kind, is not rated. |
+| `tier` | `integer` | yes | 1 is the cheapest third of the models billed the same way (chat, embedding, transcription, rerank, decision), 3 the priciest, on a log scale of their charged price here — a chat model by three parts input to one part output. A step is at least a doubling, so models that cost about the same share a rating. A model with no stated price, or alone of its kind, is not rated, and an image model never is: models spend very different token counts on one picture. |
 
 ### `GET /v1/nodes/{nodeId}/routing`
 
@@ -542,7 +543,7 @@ Each item of `tasks`:
 | `source` | `"node" \| "environment" \| "code-default"` | yes | WHICH layer decided. `node` — a binding on the ownership tree, and `decidedAt` says which node set it. `environment` — a deployment env var. `code-default` — the platform's built-in, which means nobody has bound this task anywhere. |
 | `decidedAt` | `object \| null` | yes | The node that decided, or null when no binding on the chain answered and the env var or the built-in supplied the model. Present exactly when `source` is `node`. |
 | `reasoningEffort` | `string \| null` | yes | The reasoning-effort override the deciding binding carried, or null when it carried none. ⚠️ It always comes from the same binding as the model. |
-| `assignableToStep` | `boolean` | yes | Whether a step may name this task in `taskKey`. The taxonomy is wider than what a step can select. ⚠️ THREE of the eight come back false today — `transcription` and `rerank`, resolved by their functions directly, plus `substrate-embedding`. Filter on THIS FIELD rather than on a remembered list of exceptions. |
+| `assignableToStep` | `boolean` | yes | Whether a step may name this task in `taskKey`. The taxonomy is wider than what a step can select: `transcription`, `rerank`, `decision` and `image`, resolved by their functions directly, and `substrate-embedding` come back false. Filter on THIS FIELD rather than on a remembered list of exceptions. |
 | `timeLimitMs` | `integer \| null` | yes | The per-call time limit this task's AI calls get when a step sets none of its own, or null when none is configured — an AI generation call then stops at `generationTimeLimitMs`, and an embed, rerank or transcribe call at its function's own wait. ⛔ THE DEPLOYMENT'S, AND THE ONE SETTING HERE THAT DOES NOT INHERIT. A write that sets one on a project is refused. |
 | `callable` | `boolean` | yes | Whether a call following this task would be served on this deployment: a switched-on account serves the model AND the deployment holds that account's key. False on an inherited row means the binding above cannot run here — bind the task at this node. Configuration only: whether that account is answering calls right now is `serving`. |
 | `inherited` | `object \| null` | yes | Present when `boundHere` is true and the node has a parent: what the task would resolve to without this node's binding. Null otherwise — an inherited row already IS that answer. |
@@ -560,7 +561,7 @@ Bind a task kind to a model at this node; every project beneath it follows unles
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `nodeId` | `string` | yes | The node whose bindings to read — a project (its id), an organization, or the root, whose bindings are the platform's defaults. |
-| `task` | `"embedding" \| "extraction" \| "reasoning" \| "summarization" \| "tiebreak" \| "transcription" \| "rerank" \| "substrate-embedding"` | yes | The pipeline task kind this binding is for. |
+| `task` | `"embedding" \| "extraction" \| "reasoning" \| "summarization" \| "tiebreak" \| "transcription" \| "rerank" \| "substrate-embedding" \| "decision" \| "image"` | yes | The pipeline task kind this binding is for. |
 
 **Request body**
 
@@ -592,7 +593,7 @@ Each item of `tasks`:
 | `source` | `"node" \| "environment" \| "code-default"` | yes | WHICH layer decided. `node` — a binding on the ownership tree, and `decidedAt` says which node set it. `environment` — a deployment env var. `code-default` — the platform's built-in, which means nobody has bound this task anywhere. |
 | `decidedAt` | `object \| null` | yes | The node that decided, or null when no binding on the chain answered and the env var or the built-in supplied the model. Present exactly when `source` is `node`. |
 | `reasoningEffort` | `string \| null` | yes | The reasoning-effort override the deciding binding carried, or null when it carried none. ⚠️ It always comes from the same binding as the model. |
-| `assignableToStep` | `boolean` | yes | Whether a step may name this task in `taskKey`. The taxonomy is wider than what a step can select. ⚠️ THREE of the eight come back false today — `transcription` and `rerank`, resolved by their functions directly, plus `substrate-embedding`. Filter on THIS FIELD rather than on a remembered list of exceptions. |
+| `assignableToStep` | `boolean` | yes | Whether a step may name this task in `taskKey`. The taxonomy is wider than what a step can select: `transcription`, `rerank`, `decision` and `image`, resolved by their functions directly, and `substrate-embedding` come back false. Filter on THIS FIELD rather than on a remembered list of exceptions. |
 | `timeLimitMs` | `integer \| null` | yes | The per-call time limit this task's AI calls get when a step sets none of its own, or null when none is configured — an AI generation call then stops at `generationTimeLimitMs`, and an embed, rerank or transcribe call at its function's own wait. ⛔ THE DEPLOYMENT'S, AND THE ONE SETTING HERE THAT DOES NOT INHERIT. A write that sets one on a project is refused. |
 | `callable` | `boolean` | yes | Whether a call following this task would be served on this deployment: a switched-on account serves the model AND the deployment holds that account's key. False on an inherited row means the binding above cannot run here — bind the task at this node. Configuration only: whether that account is answering calls right now is `serving`. |
 | `inherited` | `object \| null` | yes | Present when `boundHere` is true and the node has a parent: what the task would resolve to without this node's binding. Null otherwise — an inherited row already IS that answer. |
@@ -610,7 +611,7 @@ Stop binding a task at this node. The task then falls to the nearest binding abo
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `nodeId` | `string` | yes | The node whose bindings to read — a project (its id), an organization, or the root, whose bindings are the platform's defaults. |
-| `task` | `"embedding" \| "extraction" \| "reasoning" \| "summarization" \| "tiebreak" \| "transcription" \| "rerank" \| "substrate-embedding"` | yes | The pipeline task kind this binding is for. |
+| `task` | `"embedding" \| "extraction" \| "reasoning" \| "summarization" \| "tiebreak" \| "transcription" \| "rerank" \| "substrate-embedding" \| "decision" \| "image"` | yes | The pipeline task kind this binding is for. |
 
 **Response `200`**
 

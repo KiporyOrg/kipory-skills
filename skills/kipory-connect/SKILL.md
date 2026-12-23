@@ -300,10 +300,11 @@ schedules:
   - e.g. `with: {"prompt":"Summarize in three sentences:\n\n{{article}}"}`
 - text.rerank — Rank by relevance · queryStreams* documentItems* model topN maxDocuments maxDocumentChars → kipory.RerankHit[]
 - audio.transcribe — Transcribe audio · audio* model language maxBytes → string
+- image.generate — Generate an image · prompt* images model aspectRatio resolution quality format → file
 
 **Shape values and text** (`values`) — No model and no outside call. Most value logic is an expression in any setting.
 
-- **Reshape a value** — One expression (transform), one expression per field (build), or join lists
+- **Reshape a value** — One expression (transform), one per field (build), or join lists
   - list.concat — Join into one list · inputs* strategy → a list of the first input's element type
   - value.build — Build a value field by field · fields* examples → object
   - value.transform — Reshape values → object
@@ -312,7 +313,7 @@ schedules:
     - gives: An object, a list or text; a flow output carrying a list is `list: true`. When it gives nothing, nothing is stored and later steps see it missing.
     - e.g. `with: {"expression":"$zip(ytHashtags, ytUrls).{\"tag\": $[0], \"url\": $[1]}","examples":[{"input":{"ytHashtags":["#a","#b"],"ytUrls":["u1","u2"]},"output":[{"tag":"#a","url":"u1"},{"tag":"#b","url":"u2"}]}]}`
 - text.interpolate — Fill a template · template* → string
-- **Work on text** — Split, match a pattern, detect the language, make safe for a prompt, make CSV
+- **Work on text** — Split, match, detect the language, make safe for a prompt, make CSV
   - text.chunk — Split text into chunks · text* encoding chunkTokens overlapTokens maxChunks → string[]
   - text.csv — Make CSV text · rows* columns* defuseFormulas bom → CSV text
   - text.detect-language — Detect language · text* minAccuracy minLetters minScriptShare minMinorityScriptShare minScriptMargin → string
@@ -321,7 +322,7 @@ schedules:
 
 **Web and maps** (`web`) — Read public pages, search the web, look up places. Can be slow and cost money.
 
-- **Read a web page** — Raw JSON, text or a feed (fetch); a page rendered in a browser (scrape); its head (metadata); a picture; its file
+- **Read a web page** — Raw JSON, text or a feed (fetch); a rendered page (scrape); its head (metadata); a picture; its file
   - url.fetch — Fetch text from a web address · url* timeoutMs maxBytes maxRedirects method query headers body bodyAs contentType secret userAgent responseAs maxItems → string
   - url.fetch-as-file — Fetch a web address as a file · url* maxBytes timeoutMs maxRedirects allowedMimePatterns failureMode method query headers body bodyAs contentType secret userAgent → file
   - url.metadata — Fetch a page's title and preview · url* timeoutMs maxBytes maxRedirects userAgent → kipory.UrlMeta
@@ -337,7 +338,7 @@ schedules:
   - place.reviews — Fetch place reviews · place* maxReviews sort since language origin includeReviewerDetails fields → kipory.PlaceReviews
   - place.search — Search for places · query* maxItems language location includeClosed detail fields → kipory.PlaceCard[]
 
-**Social and channels** (`social`) — Public accounts, posts, comments and ads on a network. Paid, cached. Pick the family, then the network.
+**Social and channels** (`social`) — Public accounts, posts, comments and ads on a network. Paid, cached. Pick a family, then a network.
 
 - **Posts of an account** — Recent posts of one account, page or channel
   - `<network>.posts` · source* maxItems fields → kipory.SocialPost[] · facebook, instagram, linkedin, reddit +sort +timeframe, threads, tiktok +region, x +sort → kipory.XPost[], youtube +content +sort
@@ -349,7 +350,7 @@ schedules:
   - facebook.page — Fetch a Facebook page · source* withLastPost fields → kipory.FacebookPage
   - linkedin.company — Fetch a LinkedIn company page · source* fields → kipory.SocialProfile
   - youtube.channel — Fetch a YouTube channel · channel* parts listUploads uploadsLimit fields → kipory.YoutubeChannel
-- **Followers and audience** — Who follows, whom it follows, where its audience is
+- **Followers and audience** — Who follows, whom it follows, where they are
   - tiktok.audience — Fetch a TikTok account's audience · source* fields → kipory.SocialAudience
   - tiktok.followers — Fetch a TikTok account's followers · source* maxItems fields → kipory.SocialProfile[]
   - tiktok.following — Fetch who a TikTok account follows · source* maxItems fields → kipory.SocialProfile[]
@@ -364,13 +365,13 @@ schedules:
   - `<network>.ad` · source* fields → kipory.SocialAd · facebook, google, linkedin
   - `<network>.ads` · source* maxItems fields → kipory.SocialAd[] · facebook +by +activeOnly +country, google +details +format +country, linkedin +by, tiktok +by
 - youtube.trending — Fetch trending YouTube channels · region* maxResults videoCategoryIds includeChannelDetails fields → kipory.YoutubeTrendingChannels
-- **Telegram channels** — Find channels, look one up, watch it or stop watching
+- **Telegram channels** — Find, look up, watch or unwatch one
   - source.unwatch — Stop watching a source · provider* holder* channel service event params userId → kipory.SourceUnwatch
   - source.watch — Watch a source · provider* holder* channel service event params userId → kipory.SourceWatch
   - telegram.resolve-channel — Fetch a Telegram channel · handle* freshnessMinutes maxWaitMs pollIntervalMs → kipory.TelegramChannelResolution
   - telegram.search-channels — Search Telegram channels · terms* maxChannels maxChannelsPerSearchTerm minMembers skipScam fields → kipory.TelegramChannelSearchResults
 
-**Files** (`files`) — What a file holds, a new file made from it, or a link to it.
+**Files** (`files`) — What a file holds, a new file from it, or a link to it.
 
 - **Read a file** — The text of a text file or a PDF; QR codes in an image
   - document.read-page — Read a document page · file* format cursor maxEntries maxCharacters → kipory.DocumentPage
@@ -388,7 +389,7 @@ schedules:
   - pdf.screenshot — Save a PDF page as an image · file* page format jpegQuality viewportScale maxInputBytes maxOutputBytes → file
 - file.download-url — Create a download link · file* neverExpires ttlSeconds keep → string
 
-**Records** (`records`) — Read and change the project's records: their fields, links and shares. Tagging one with terms is in Vocabularies.
+**Records** (`records`) — Read and change the project's records: their fields, links and shares. Tagging is in Vocabularies.
 
 - **Read records** — By id (read), or by fields, terms, links, meaning or a table's query (query)
   - record.query — Query records → kipory.RecordQueryPage
@@ -541,7 +542,7 @@ schedules:
   - gives: `true` once queued, not a receipt; it leaves after the run saves. No flow reads the answer: to act on one, the receiver calls an endpoint back.
   - e.g. `with: {"url":"targetUrl","method":"POST","body":"notice","secret":"harbour-office","idempotencyKey":"notice.id","timeoutMs":15000}`
 
-**Services** (`services`) — An outside service's own functions, one family per service.
+**Services** (`services`) — An outside service's own functions, one family each.
 
 Every service with its account and price, shared-function vendors too: `kipory services`. A service's functions, own and shared, each with what it needs: `kipory services <slug>`, or `kipory find "<what>"`. Nothing is turned on first: a step on one this project cannot run yet still plans, with a warning naming what to set up.
 

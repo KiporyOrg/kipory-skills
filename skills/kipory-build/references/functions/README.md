@@ -2,18 +2,18 @@
 
 # Function catalog
 
-117 customer functions, one page each, listed under the group the catalog files them in. An action in a flow is one of these plus its config. `GET /v1/functions` lists 10 more, marked `run.platformOnly: true`: `description.brief`, `description.plan`, `description.write`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`, `term.threshold-gate`. They run only inside the platform's own flows; a project flow naming one is refused at save, so they have no page here. Confirm the key against `GET /v1/functions` on your deployment before you author an action — the catalog's `version` this was generated from is in kipory-connect/references/versions.md; if the live one differs, the live one wins.
+118 customer functions, one page each, listed under the group the catalog files them in. An action in a flow is one of these plus its config. `GET /v1/functions` lists 10 more, marked `run.platformOnly: true`: `description.brief`, `description.plan`, `description.write`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`, `term.threshold-gate`. They run only inside the platform's own flows; a project flow naming one is refused at save, so they have no page here. Confirm the key against `GET /v1/functions` on your deployment before you author an action — the catalog's `version` this was generated from is in kipory-connect/references/versions.md; if the live one differs, the live one wins.
 
 Each line carries the function's phase, then what an action on it spends:
 
-- `ingest` (77) — the heavy, paid, IO-bound actions: cached, retried, and run inside the run that waits on them.
+- `ingest` (78) — the heavy, paid, IO-bound actions: cached, retried, and run inside the run that waits on them.
 - `inline` (39) — runs synchronously inside the flow engine, in order.
 - `control` (1) — steers the run rather than carrying data: branch, fan out, merge, call a sub-flow.
 - vendor key — spends a vendor credential: the project's own from its secrets, or the platform's.
 - model — calls an AI model.
 - model (when it embeds) — calls an embedding model only on a run that has text to embed; the function's page says when.
 
-## Ask a model (`ai`, 4)
+## Ask a model (`ai`, 5)
 
 _Model calls. Paid; the answer is cached unless told not to._
 
@@ -21,17 +21,18 @@ _Model calls. Paid; the answer is cached unless told not to._
 - [`text.generate`](text.generate.md) — Generate text · `ingest` · model · `any+` → `the step's outputSchema`
 - [`text.rerank`](text.rerank.md) — Rank by relevance · `ingest` · vendor key · model · `a question + documents` → `kipory.RerankHit[]`
 - [`audio.transcribe`](audio.transcribe.md) — Transcribe audio · `ingest` · model · `file` → `string`
+- [`image.generate`](image.generate.md) — Generate an image · `ingest` · model · `any+` → `file`
 
 ## Shape values and text (`values`, 9)
 
 _No model and no outside call. Most value logic is an expression in any setting._
 
-- **Reshape a value** — One expression (transform), one expression per field (build), or join lists
+- **Reshape a value** — One expression (transform), one per field (build), or join lists
   - [`list.concat`](list.concat.md) — Join into one list · `inline` · `list+` → `a list of the first input's element type`
   - [`value.build`](value.build.md) — Build a value field by field · `inline` · `any+` → `object`
   - [`value.transform`](value.transform.md) — Reshape values · `inline` · `any+` → `object`
 - [`text.interpolate`](text.interpolate.md) — Fill a template · `inline` · `any+` → `string`
-- **Work on text** — Split, match a pattern, detect the language, make safe for a prompt, make CSV
+- **Work on text** — Split, match, detect the language, make safe for a prompt, make CSV
   - [`text.chunk`](text.chunk.md) — Split text into chunks · `inline` · `string` → `string[]`
   - [`text.csv`](text.csv.md) — Make CSV text · `inline` · `list` → `CSV text`
   - [`text.detect-language`](text.detect-language.md) — Detect language · `inline` · `string` → `string`
@@ -42,7 +43,7 @@ _No model and no outside call. Most value logic is an expression in any setting.
 
 _Read public pages, search the web, look up places. Can be slow and cost money._
 
-- **Read a web page** — Raw JSON, text or a feed (fetch); a page rendered in a browser (scrape); its head (metadata); a picture; its file
+- **Read a web page** — Raw JSON, text or a feed (fetch); a rendered page (scrape); its head (metadata); a picture; its file
   - [`url.fetch`](url.fetch.md) — Fetch text from a web address · `ingest` · `string` → `string`
   - [`url.fetch-as-file`](url.fetch-as-file.md) — Fetch a web address as a file · `ingest` · `string` → `file`
   - [`url.metadata`](url.metadata.md) — Fetch a page's title and preview · `ingest` · `string` → `kipory.UrlMeta`
@@ -60,7 +61,7 @@ _Read public pages, search the web, look up places. Can be slow and cost money._
 
 ## Social and channels (`social`, 51)
 
-_Public accounts, posts, comments and ads on a network. Paid, cached. Pick the family, then the network._
+_Public accounts, posts, comments and ads on a network. Paid, cached. Pick a family, then a network._
 
 - **Posts of an account** — Recent posts of one account, page or channel
   - [`facebook.posts`](facebook.posts.md) — Fetch a Facebook page's posts · `ingest` · vendor key · `string` → `kipory.SocialPost[]`
@@ -87,7 +88,7 @@ _Public accounts, posts, comments and ads on a network. Paid, cached. Pick the f
   - [`tiktok.profile`](tiktok.profile.md) — Fetch a TikTok profile · `ingest` · vendor key · `string` → `kipory.SocialProfile`
   - [`x.profile`](x.profile.md) — Fetch an X profile · `ingest` · vendor key · `string` → `kipory.SocialProfile`
   - [`youtube.channel`](youtube.channel.md) — Fetch a YouTube channel · `ingest` · vendor key · `string` → `kipory.YoutubeChannel`
-- **Followers and audience** — Who follows, whom it follows, where its audience is
+- **Followers and audience** — Who follows, whom it follows, where they are
   - [`tiktok.audience`](tiktok.audience.md) — Fetch a TikTok account's audience · `ingest` · vendor key · `string` → `kipory.SocialAudience`
   - [`tiktok.followers`](tiktok.followers.md) — Fetch a TikTok account's followers · `ingest` · vendor key · `string` → `kipory.SocialProfile[]`
   - [`tiktok.following`](tiktok.following.md) — Fetch who a TikTok account follows · `ingest` · vendor key · `string` → `kipory.SocialProfile[]`
@@ -117,7 +118,7 @@ _Public accounts, posts, comments and ads on a network. Paid, cached. Pick the f
   - [`linkedin.ads`](linkedin.ads.md) — Fetch LinkedIn ads · `ingest` · vendor key · `string` → `kipory.SocialAd[]`
   - [`tiktok.ads`](tiktok.ads.md) — Fetch TikTok ads · `ingest` · vendor key · `string` → `kipory.SocialAd[]`
 - [`youtube.trending`](youtube.trending.md) — Fetch trending YouTube channels · `ingest` · vendor key · `string` → `kipory.YoutubeTrendingChannels`
-- **Telegram channels** — Find channels, look one up, watch it or stop watching
+- **Telegram channels** — Find, look up, watch or unwatch one
   - [`source.unwatch`](source.unwatch.md) — Stop watching a source · `inline` · `channel and holder` → `kipory.SourceUnwatch`
   - [`source.watch`](source.watch.md) — Watch a source · `inline` · `channel and holder` → `kipory.SourceWatch`
   - [`telegram.resolve-channel`](telegram.resolve-channel.md) — Fetch a Telegram channel · `ingest` · `string` → `kipory.TelegramChannelResolution`
@@ -125,7 +126,7 @@ _Public accounts, posts, comments and ads on a network. Paid, cached. Pick the f
 
 ## Files (`files`, 12)
 
-_What a file holds, a new file made from it, or a link to it._
+_What a file holds, a new file from it, or a link to it._
 
 - **Read a file** — The text of a text file or a PDF; QR codes in an image
   - [`document.read-page`](document.read-page.md) — Read a document page · `ingest` · `file` → `kipory.DocumentPage`
@@ -145,7 +146,7 @@ _What a file holds, a new file made from it, or a link to it._
 
 ## Records (`records`, 17)
 
-_Read and change the project's records: their fields, links and shares. Tagging one with terms is in Vocabularies._
+_Read and change the project's records: their fields, links and shares. Tagging is in Vocabularies._
 
 - **Read records** — By id (read), or by fields, terms, links, meaning or a table's query (query)
   - [`record.query`](record.query.md) — Query records · `inline` · model (when it embeds) · `the values its clauses compare against` → `kipory.RecordQueryPage`
@@ -202,6 +203,6 @@ _Reach a person or a system. Nothing leaves until the run is saved._
 
 ## Services (`services`, 0)
 
-_An outside service's own functions, one family per service._
+_An outside service's own functions, one family each._
 
 Every service with its account and price, shared-function vendors too: `kipory services`. A service's functions, own and shared, each with what it needs: `kipory services <slug>`, or `kipory find "<what>"`. Nothing is turned on first: a step on one this project cannot run yet still plans, with a warning naming what to set up.
