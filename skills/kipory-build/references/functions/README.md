@@ -25,15 +25,15 @@ _Model calls. Paid; the answer is cached unless told not to._
 
 ## Shape values and text (`values`, 9)
 
-_No model and no outside call. Most value logic is an expression in any setting._
+_Most value logic is an expression in any setting._
 
 - **Reshape a value** — One expression (transform), one per field (build), or join lists
   - [`list.concat`](list.concat.md) — Join into one list · `inline` · `list+` → `a list of the first input's element type`
   - [`value.build`](value.build.md) — Build a value field by field · `inline` · `any+` → `object`
   - [`value.transform`](value.transform.md) — Reshape values · `inline` · `any+` → `object`
 - [`text.interpolate`](text.interpolate.md) — Fill a template · `inline` · `any+` → `string`
-- **Work on text** — Split, match, detect the language, make safe for a prompt, make CSV
-  - [`text.chunk`](text.chunk.md) — Split text into chunks · `inline` · `string` → `string[]`
+- **Work on text** — Split, match, detect language, sanitize, CSV
+  - [`text.chunk`](text.chunk.md) — Split text into chunks · `inline` · model · `string | kipory.DocumentPage | kipory.DocumentPage[]` → `string[]`
   - [`text.csv`](text.csv.md) — Make CSV text · `inline` · `list` → `CSV text`
   - [`text.detect-language`](text.detect-language.md) — Detect language · `inline` · `string` → `string`
   - [`text.match`](text.match.md) — Pull out matching text · `inline` · `string+` → `string[]`

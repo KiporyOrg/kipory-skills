@@ -1,7 +1,9 @@
 {
-  "source": "a98217f106bce294573f9a87578f46e60d253a3b",
+  "source": "72438b8acfd88c3fd4b75119318a8ca1dcda2c19",
   "since": "2026-08-28",
   "history": [
+    {"sha":"72438b8acfd8","skills":"text.chunk cuts by structure and by meaning, reads a document's pages, and says where each chunk sits (#3963)"},
+    {"sha":"9c43577c2aa9"},
     {"sha":"a98217f106bc","skills":"An admin can pause a whole project: nothing runs and only storage is charged until it is continued (#3984)"},
     {"sha":"a704b89bfbf8"},
     {"sha":"be07f482cd1d"},
@@ -999,8 +1001,6 @@
     {"sha":"d0634f1537e1"},
     {"sha":"5b729c340a64"},
     {"sha":"eaafa2f039bc"},
-    {"sha":"1d7739a15a31"},
-    {"sha":"328b9b104524"},
-    {"sha":"24d34c2668b5"}
+    {"sha":"1d7739a15a31"}
   ]
 }

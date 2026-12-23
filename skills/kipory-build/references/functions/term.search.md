@@ -12,7 +12,7 @@ Results come best first, each with a similarity score. Use it to check for a ter
 - **Also found as:** similar terms, find term, synonym, closest tag
 - **Reads:** Reads the phrase from `text`, and the vocabulary and a parent term from `vocabulary` and `parentTermId` when those are set. _(shape hint: `phrase + vocabulary`)_
 - **Emits:** A list of `kipory.TermHit`, best first, at most `topK`: each term's id, slug and closeness. Empty when the phrase is empty or the vocabulary has no terms.
-- **Rate limit:** 300 per min in bucket `ai-embed`, counted per project — shared with `record.query`
+- **Rate limit:** 300 per min in bucket `ai-embed`, counted per project — shared with `record.query`, `text.chunk`
 
 ## Config
 

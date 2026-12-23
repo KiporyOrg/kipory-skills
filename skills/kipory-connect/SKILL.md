@@ -302,7 +302,7 @@ schedules:
 - audio.transcribe — Transcribe audio · audio* model language maxBytes → string
 - image.generate — Generate an image · prompt* images model aspectRatio resolution quality format → file
 
-**Shape values and text** (`values`) — No model and no outside call. Most value logic is an expression in any setting.
+**Shape values and text** (`values`) — Most value logic is an expression in any setting.
 
 - **Reshape a value** — One expression (transform), one per field (build), or join lists
   - list.concat — Join into one list · inputs* strategy → a list of the first input's element type
@@ -313,8 +313,8 @@ schedules:
     - gives: An object, a list or text; a flow output carrying a list is `list: true`. When it gives nothing, nothing is stored and later steps see it missing.
     - e.g. `with: {"expression":"$zip(ytHashtags, ytUrls).{\"tag\": $[0], \"url\": $[1]}","examples":[{"input":{"ytHashtags":["#a","#b"],"ytUrls":["u1","u2"]},"output":[{"tag":"#a","url":"u1"},{"tag":"#b","url":"u2"}]}]}`
 - text.interpolate — Fill a template · template* → string
-- **Work on text** — Split, match, detect the language, make safe for a prompt, make CSV
-  - text.chunk — Split text into chunks · text* encoding chunkTokens overlapTokens maxChunks → string[]
+- **Work on text** — Split, match, detect language, sanitize, CSV
+  - text.chunk — Split text into chunks · text* by encoding chunkTokens overlapTokens maxChunks splitAtHeadings headingsInText details model fitModel → string[]
   - text.csv — Make CSV text · rows* columns* defuseFormulas bom → CSV text
   - text.detect-language — Detect language · text* minAccuracy minLetters minScriptShare minMinorityScriptShare minScriptMargin → string
   - text.match — Pull out matching text · text* pattern flags dedupe group → string[]

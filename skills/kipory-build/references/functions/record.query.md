@@ -13,7 +13,7 @@ Exact clauses narrow first; `search` ranks by meaning, keywords or both. Every a
 - **Reads:** The values its clauses compare against, each a slot, a fixed value or an expression; optionally a `cursor`; and on a user-owned type the `userId`. _(shape hint: `the values its clauses compare against`)_
 - **Emits:** A `kipory.RecordQueryPage`: the records satisfying every clause, a `nextCursor` when an exact-only query has more, and `bounded` plus `explanation` on every answer.
 - **Softens these failures:** `vendor-unavailable`, `error` — the step does not fail: the run's warnings carry the code with the step's key, and the step may give nothing (`checking.md` §6).
-- **Rate limit:** 300 per min in bucket `ai-embed`, counted per project — shared with `term.search`
+- **Rate limit:** 300 per min in bucket `ai-embed`, counted per project — shared with `term.search`, `text.chunk`
 
 ## Config
 

@@ -14,7 +14,7 @@
       "page": "kipory-operate/references/packs/credits.md"
     },
     "evals": {
-      "hash": "805172298a9c",
+      "hash": "acb5fb25df7c",
       "page": "kipory-prove/references/packs/evals.md"
     },
     "events": {
@@ -316,7 +316,7 @@
       "page": "kipory-build/references/functions/record.merge.md"
     },
     "record.query": {
-      "hash": "3bd98dd6b5de",
+      "hash": "e4742a5fff4c",
       "page": "kipory-build/references/functions/record.query.md"
     },
     "record.read": {
@@ -372,7 +372,7 @@
       "page": "kipory-build/references/functions/telegram.search-channels.md"
     },
     "term.search": {
-      "hash": "e88cf821b3c4",
+      "hash": "eb65f99d1aec",
       "page": "kipory-build/references/functions/term.search.md"
     },
     "term.upsert": {
@@ -380,7 +380,7 @@
       "page": "kipory-build/references/functions/term.upsert.md"
     },
     "text.chunk": {
-      "hash": "3fe8a88c5fa6",
+      "hash": "cc9a80972756",
       "page": "kipory-build/references/functions/text.chunk.md"
     },
     "text.csv": {
@@ -900,7 +900,7 @@
       "page": "kipory-prove/references/api/evals.md"
     },
     "GET /v1/eval-suites/{id}/readiness": {
-      "hash": "59815a9b83d0",
+      "hash": "f5b3ef982287",
       "page": "kipory-prove/references/api/evals.md"
     },
     "GET /v1/eval-suites/{id}/runs": {

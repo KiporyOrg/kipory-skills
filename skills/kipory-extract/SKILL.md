@@ -102,8 +102,11 @@ Three text functions matter more than their size suggests:
   is costly, ask a `text.decide` enum field the same question and keep the detector's answer only
   when both agree.
 
-`text.chunk` cuts a long text into pieces for a step that handles one at a time; indexing needs
-none — the platform splits a `search` field itself (`kipory-model`).
+`text.chunk` cuts a long text into pieces for a step that handles one at a time: at headings and
+paragraphs (`by: structure`), where the subject changes (`by: meaning`, a model call), or every so
+many tokens. It can give each piece its headings and pages: `references/document-flows.md`,
+"Splitting a long text". Indexing needs none — the platform splits a `search` field itself
+(`kipory-model`).
 
 ## What will bite you
 

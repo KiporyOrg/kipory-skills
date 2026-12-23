@@ -103,19 +103,77 @@ Reach past that only when the route does not fit:
 
 - **`record.update`** writes the text onto a record the flow did not get as its input.
 - **`text.chunk`** cuts a long text into parts when a step should handle one part at a time —
-  summarising a transcript part by part, say. Indexing needs none of it: the platform splits a
-  `search` field itself.
+  summarising a transcript part by part, say ("Splitting a long text", below). Indexing needs
+  none of it: the platform splits a `search` field itself.
+
+## Splitting a long text
+
+`text.chunk` gives a list an `each` goes through. `by` says where it cuts:
+
+| `by`               | Cuts                                                       | Costs        | For                                                    |
+| ------------------ | ---------------------------------------------------------- | ------------ | ------------------------------------------------------ |
+| `tokens` (default) | every `chunkTokens`, mid-sentence too                      | no model     | a text whose pieces are only counted or joined again   |
+| `structure`        | at headings, then paragraphs, then sentences               | no model     | almost everything: articles, manuals, scraped pages    |
+| `meaning`          | where the subject changes, in a text longer than one chunk | a model call | a text with no paragraphs: a transcript, a flat export |
+
+By `structure` or `meaning`, `chunkTokens` is the longest a chunk may be, a text that fits stays
+whole, and a Markdown table or fenced code block is not cut when it fits in what the overlap and
+the headings in front leave of a chunk; a longer table is cut between its rows. `overlapTokens` then
+carries whole sentences over, none by default. Small neighbouring sections share a chunk unless
+`splitAtHeadings` says which heading level always starts a new one.
+
+**One record per section** of a scraped page or a handbook, each knowing where it stood:
+
+```yaml
+- key: sections
+  function: text.chunk
+  with: { text: page.content, by: structure, splitAtHeadings: 2, details: true }
+- key: saved
+  each: sections
+  as: section
+  steps:
+    - key: article
+      function: record.create
+      with:
+        table: article
+        fields:
+          {
+            title: { expr: '$join(section.headings, " › ")' },
+            body: section.text,
+            position: section.index,
+          }
+```
+
+`details: true` gives each chunk as a `kipory.TextPiece`: `index`, `text`, `start`, `end`, `tokens`,
+`headings` (outermost first) and, for a paged document, `pages`. Without it the list holds plain text.
+A section longer than `chunkTokens` gives several chunks under the same `headings`: raise it when each
+section must stay one record.
+
+**Asking a model about each part.** `headingsInText: true` puts the headings a chunk sits under in
+front of it, so a prompt over one part still says which chapter it is reading. `fitModel` sizes
+chunks to half of what a model reads, in place of `chunkTokens`; the other half is for the prompt
+and the answer.
+
+**A stored file.** `text` also takes what `document.read-page` gives: one page, or a list of them in
+the order they were read; pages out of order or of two documents are refused. The chunks then follow the document's own headings, `start` and `end` count in the document's
+text, and a PDF's chunks name their printed pages. A PDF holds no headings, so its chunks have none:
+cut it by `structure` for its sentences, or by `meaning` for its topics. Chunks never join text from
+two calls, so give all the pages in one list when a section may run across them.
+
+A text longer than `maxChunks` (30) loses its tail, and the step warns `CHUNK_CAP_HIT` with how much:
+raise it for a book. An `each` goes through at most 1,000 items.
 
 ## Costs worth knowing before you build
 
-| Step                                    | What it costs                                                                                        |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| every step that runs                    | its compute: the time it ran, to the millisecond, in the run's one compute charge (`kipory-operate`) |
-| `pdf.parse`, `*.metadata`, `file.stats` | compute only — no model, no vendor                                                                   |
-| `file.stats`                            | plus a full read of the object, because it hashes the bytes                                          |
-| `pdf.screenshot`, `image.resize`        | compute, then whatever the model that reads the image costs                                          |
-| `audio.transcribe`                      | a model call sized by the recording's length                                                         |
-| `text.match`, `text.detect-language`    | deterministic — no model call at all                                                                 |
+| Step                                    | What it costs                                                                                         |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| every step that runs                    | its compute: the time it ran, to the millisecond, in the run's one compute charge (`kipory-operate`)  |
+| `pdf.parse`, `*.metadata`, `file.stats` | compute only — no model, no vendor                                                                    |
+| `file.stats`                            | plus a full read of the object, because it hashes the bytes                                           |
+| `pdf.screenshot`, `image.resize`        | compute, then whatever the model that reads the image costs                                           |
+| `audio.transcribe`                      | a model call sized by the recording's length                                                          |
+| `text.match`, `text.detect-language`    | deterministic — no model call at all                                                                  |
+| `text.chunk`                            | compute only; `by: meaning` adds a model reading the text, kept unless `maxChunks` dropped some of it |
 
 The deterministic functions are the ones to reach for first. A regex that finds invoice numbers
 costs only its step fee — no model, no vendor — and is repeatable and never hallucinates; asking a
