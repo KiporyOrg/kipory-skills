@@ -569,7 +569,7 @@ Each item of `limits`:
 | `unit` | `string` | yes | What is counted: `requests`, `messages`, `bytes`, `days`, `per-thousand-runs`, … |
 | `period` | `object` | yes | The span the limit is counted over. |
 | `scope` | `"key" \| "person" \| "address" \| "project" \| "organization" \| "endpoint" \| "run" \| "step" \| "process" \| "installation"` | yes | What one count is kept for. `process` means each api process counts on its own; the number is not multiplied by how many there are. |
-| `atLimit` | `"refused" \| "waits" \| "cut" \| "dropped" \| "deleted" \| "needs-plan"` | yes | `refused` — the call or step fails; `waits` — it waits its turn; `cut` — the excess is cut off; `dropped` — the excess is dropped; `deleted` — the thing kept is deleted; `needs-plan` — nothing is refused: what is created past it starts on no plan until one is bought for it. |
+| `atLimit` | `"refused" \| "waits" \| "cut" \| "dropped" \| "deleted" \| "moved" \| "needs-plan"` | yes | `refused` — the call or step fails; `waits` — it waits its turn; `cut` — the excess is cut off; `dropped` — the excess is dropped; `deleted` — the thing kept is deleted; `moved` — it goes to the archive, where it is read more slowly; `needs-plan` — nothing is refused: what is created past it starts on no plan until one is bought for it. |
 | `refusal` | `string` | no | The error code or run reason a refusal at this limit carries. |
 | `valueNote` | `string` | no | Said beside the number where the number alone misleads. |
 | `applied` | `integer \| null` | yes | The number in force; null is no limit. |

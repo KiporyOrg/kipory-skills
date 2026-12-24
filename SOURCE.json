@@ -1,7 +1,8 @@
 {
-  "source": "db11a339e54cb6684dec774c4501ce2716db92bb",
+  "source": "281332d439db5dc8480d3173ef43cc0f8b173bdf",
   "since": "2026-09-05",
   "history": [
+    {"sha":"281332d439db","skills":"The old run log is gone, and older step details move to ClickHouse (466) (#4047)"},
     {"sha":"db11a339e54c"},
     {"sha":"4326ddc8ec4c","skills":"The customer skills say that $trim joins paragraphs, and name two things Kipory lacks (461) (#4056)"},
     {"sha":"c60c562b7ada","skills":"text.decide runs on Google's, OpenAI's and OpenRouter's decision models too, not only TypeSafe's (#4055)"},
@@ -1000,7 +1001,6 @@
     {"sha":"46ed9254702e"},
     {"sha":"b362f4011f4a"},
     {"sha":"9998978fa509"},
-    {"sha":"8b58c80b6574"},
-    {"sha":"bff49d5d4808"}
+    {"sha":"8b58c80b6574"}
   ]
 }
