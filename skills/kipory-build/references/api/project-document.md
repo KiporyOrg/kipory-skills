@@ -153,6 +153,7 @@ Apply a kept plan: `{planId, note}`, the plan from `POST …/document/plan` with
 | `acceptBreaksNotNeeded` | `object` | no | Names in `acceptBreaks` that were not needed: their contract does not break. They do not refuse the write; drop them next time. |
 | `brokenPages` | `string[]` | no | The written pages of the `ui` section that are broken in the state this plan leaves: each still uses an endpoint, input or field the project no longer has, and visitors see it as unavailable until a plan makes it whole. A plan that breaks one is refused until `acceptBreaks.pages` names it. Absent when the project has no written page. |
 | `costs` | `object[]` | no | On a plan: each function the document's steps call that runs on Kipory's account at a price, once, with the steps that call it. Absent when none does. |
+| `reaches` | `object[]` | no | On a plan: which steps of the document reach someone outside the project, whom, and on whose key. A function whose steps differ by their settings is listed once for each answer. A step that is not listed, or is switched off, reaches nobody itself. What it sets going is not counted: the steps of a flow it runs, and work that follows the save (a record's processing, its search index, a flow an event starts), may still reach someone. Absent when no step reaches anyone. |
 | `permissions` | `object` | no | What the caller's role lets an apply of this document do. |
 | `applied` | `true` | yes | The plan is now the project's configuration. Also true when it changed nothing — nothing was written, and the project already says what the document says. |
 | `appliedVersion` | `string` | yes | The project's structure version after the apply and the writes it owed after its commit (seeding or relabelling a vocabulary's terms, each a version of its own): above `version` when anything moved — by more than one when such writes ran — and equal to it when nothing did. When someone else's write landed among those, it is the apply's own version. |
@@ -263,6 +264,16 @@ Each item of `costs`:
 | `mostPerRun` | `number \| null` | yes | The most credits one run of these steps can cost on Kipory's account: each step's most, times its `each` or `repeat` bound; null when any of those is not known. |
 | `says` | `string` | yes | The cost, in one sentence. |
 
+Each item of `reaches`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `function` | `string` | yes | The function's key. |
+| `steps` | `string[]` | yes | Every step that calls it and reaches what `outside` says, as `<flow>.<step>`. |
+| `outside` | `object[]` | yes | Whom these steps reach outside the project. |
+| `servedBy` | `"platform" \| "vendor-in-code" \| "vendors" \| "connection"` | yes | `platform`: Kipory does the work itself. `vendor-in-code`: one outside company does it, as the maker of the model you choose. `vendors`: one of several outside services, by the order and the choices your project makes. `connection`: the service your project connected. |
+| `pays` | `"none" \| "kipory" \| "project" \| "either"` | yes | Whose key the outside work may run on: `none` (it needs no key), `kipory` (Kipory's), `project` (your project's own, which it must have), `either` (your project's if it has one, otherwise Kipory's). What your project uses today is in the function's `needs.account`. |
+
 ### `POST /v1/projects/{nodeId}/document/plan`
 
 What applying this document would change — the rows that change, each update field by field — and how the health of the flows it reaches moves; nothing in the project is written. It binds to the read you made the document from: `basedOn` from the query, else the `basedOn` the export wrote into the document as `<nodeId>@<version>` (a plan you mean to apply needs one, or it is a 422 — except on a project still as created, whose export states nothing but its own name, where it binds to the version it was planned on). A document read from another project is refused 422 `VALIDATION_FAILED` with `details.reason` `BASED_ON_OTHER_PROJECT`, naming both projects; to apply it here, plan it with this project's current version as `?basedOn=<version>`. Elements it changes that someone else changed after that read are listed under `moved`, with who, why and what, and make `ok` false. The answer's `planId` is what you apply with `POST /v1/projects/{nodeId}/document`, and `GET …/document/plans/{planId}` reads it back. `keep=false` plans a preview and keeps nothing. A read older than the history the project keeps is 409 `PLAN_STALE`. A row the plan rehearses held by another write for more than a second, or more plans of the project at once than it works out together, is 409 `DESIGN_BUSY` with `Retry-After`: your read is still good, send the same plan again after it. A caller who may not apply (below EDITOR) gets what the document would change and `DOCUMENT_APPLY_FORBIDDEN`, not rehearsed or judged. The plan lists in `contractChanges` every endpoint and table whose callers' contract the document changes, judged once over the state it leaves; a break the document's top-level `acceptBreaks` does not name is a `CONTRACT_BREAK_NOT_ACCEPTED` finding, a break by a caller below ADMIN is a `CONTRACT_BREAK_FORBIDDEN` finding whatever it names, a name the project does not have is a `VALIDATION_FAILED` finding, and `permissions.mayAcceptBreaks` says whether you may accept. To change one row, its own write is simpler (`PATCH /v1/flows/{id}`, `POST /v1/flows/{id}/steps/edit`, …), and each takes `validateOnly` for the same kind of dry run on that one row; pick this when several rows must change together and be judged as one.
@@ -310,6 +321,7 @@ _No fields._
 | `acceptBreaksNotNeeded` | `object` | no | Names in `acceptBreaks` that were not needed: their contract does not break. They do not refuse the write; drop them next time. |
 | `brokenPages` | `string[]` | no | The written pages of the `ui` section that are broken in the state this plan leaves: each still uses an endpoint, input or field the project no longer has, and visitors see it as unavailable until a plan makes it whole. A plan that breaks one is refused until `acceptBreaks.pages` names it. Absent when the project has no written page. |
 | `costs` | `object[]` | no | On a plan: each function the document's steps call that runs on Kipory's account at a price, once, with the steps that call it. Absent when none does. |
+| `reaches` | `object[]` | no | On a plan: which steps of the document reach someone outside the project, whom, and on whose key. A function whose steps differ by their settings is listed once for each answer. A step that is not listed, or is switched off, reaches nobody itself. What it sets going is not counted: the steps of a flow it runs, and work that follows the save (a record's processing, its search index, a flow an event starts), may still reach someone. Absent when no step reaches anyone. |
 | `permissions` | `object` | no | What the caller's role lets an apply of this document do. |
 
 Each item of `changes`:
@@ -418,6 +430,16 @@ Each item of `costs`:
 | `mostPerRun` | `number \| null` | yes | The most credits one run of these steps can cost on Kipory's account: each step's most, times its `each` or `repeat` bound; null when any of those is not known. |
 | `says` | `string` | yes | The cost, in one sentence. |
 
+Each item of `reaches`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `function` | `string` | yes | The function's key. |
+| `steps` | `string[]` | yes | Every step that calls it and reaches what `outside` says, as `<flow>.<step>`. |
+| `outside` | `object[]` | yes | Whom these steps reach outside the project. |
+| `servedBy` | `"platform" \| "vendor-in-code" \| "vendors" \| "connection"` | yes | `platform`: Kipory does the work itself. `vendor-in-code`: one outside company does it, as the maker of the model you choose. `vendors`: one of several outside services, by the order and the choices your project makes. `connection`: the service your project connected. |
+| `pays` | `"none" \| "kipory" \| "project" \| "either"` | yes | Whose key the outside work may run on: `none` (it needs no key), `kipory` (Kipory's), `project` (your project's own, which it must have), `either` (your project's if it has one, otherwise Kipory's). What your project uses today is in the function's `needs.account`. |
+
 ### `GET /v1/projects/{nodeId}/document/plans/{planId}`
 
 A plan kept by `POST …/document/plan`, as it answered, with whether it was applied and when it expires — for a reviewer reading what an agent planned. Apply it with `POST /v1/projects/{nodeId}/document` and its `planId`.
@@ -453,6 +475,7 @@ A plan kept by `POST …/document/plan`, as it answered, with whether it was app
 | `acceptBreaksNotNeeded` | `object` | no | Names in `acceptBreaks` that were not needed: their contract does not break. They do not refuse the write; drop them next time. |
 | `brokenPages` | `string[]` | no | The written pages of the `ui` section that are broken in the state this plan leaves: each still uses an endpoint, input or field the project no longer has, and visitors see it as unavailable until a plan makes it whole. A plan that breaks one is refused until `acceptBreaks.pages` names it. Absent when the project has no written page. |
 | `costs` | `object[]` | no | On a plan: each function the document's steps call that runs on Kipory's account at a price, once, with the steps that call it. Absent when none does. |
+| `reaches` | `object[]` | no | On a plan: which steps of the document reach someone outside the project, whom, and on whose key. A function whose steps differ by their settings is listed once for each answer. A step that is not listed, or is switched off, reaches nobody itself. What it sets going is not counted: the steps of a flow it runs, and work that follows the save (a record's processing, its search index, a flow an event starts), may still reach someone. Absent when no step reaches anyone. |
 | `permissions` | `object` | no | What the caller's role lets an apply of this document do. |
 | `state` | `"open" \| "applied"` | yes | `open` until it is applied; an applied plan cannot be applied again. |
 | `plannedBy` | `string` | yes | Who planned it: `user:<id>`, `key:<id>`. |
@@ -564,6 +587,16 @@ Each item of `costs`:
 | `price` | `object \| "unknown"` | yes | Its price on Kipory's account; `unknown` when it is metered and has no price yet. |
 | `mostPerRun` | `number \| null` | yes | The most credits one run of these steps can cost on Kipory's account: each step's most, times its `each` or `repeat` bound; null when any of those is not known. |
 | `says` | `string` | yes | The cost, in one sentence. |
+
+Each item of `reaches`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `function` | `string` | yes | The function's key. |
+| `steps` | `string[]` | yes | Every step that calls it and reaches what `outside` says, as `<flow>.<step>`. |
+| `outside` | `object[]` | yes | Whom these steps reach outside the project. |
+| `servedBy` | `"platform" \| "vendor-in-code" \| "vendors" \| "connection"` | yes | `platform`: Kipory does the work itself. `vendor-in-code`: one outside company does it, as the maker of the model you choose. `vendors`: one of several outside services, by the order and the choices your project makes. `connection`: the service your project connected. |
+| `pays` | `"none" \| "kipory" \| "project" \| "either"` | yes | Whose key the outside work may run on: `none` (it needs no key), `kipory` (Kipory's), `project` (your project's own, which it must have), `either` (your project's if it has one, otherwise Kipory's). What your project uses today is in the function's `needs.account`. |
 
 ### `GET /v1/projects/{nodeId}/document/summary`
 

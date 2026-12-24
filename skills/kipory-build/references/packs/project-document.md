@@ -203,7 +203,10 @@ A plan reads each function's needs on the project as it stands: what the project
 `FUNCTION_NEEDS_SETUP` warning per service and need, naming the steps and the fix; a step on a
 function the project switched off is the error `FUNCTION_SWITCHED_OFF`, naming who switched it off
 and the call that switches it on; and the plan's `costs` names each function that runs on Kipory's
-account at a price, once, with the steps that call it and the most one run of them can cost. A flow
+account at a price, once, with the steps that call it and the most one run of them can cost. The plan's `reaches` lists the
+steps that reach someone outside the project: whom (`address`, `vendor`, `model`, `person`, `feed`),
+who serves the function and whose key pays; a step it does not list reaches nobody itself, though a flow it
+runs or work that follows the save may. A flow
 that hands content written outside Kipory to a model step and sends the model's answer outside is
 the warning `OUTSIDE_CONTENT_TO_SEND`: text in that content can steer what is sent.
 

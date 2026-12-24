@@ -887,7 +887,8 @@ is not a healthier flow. `ok: true` is a snapshot, not a promise: another write 
 
 ## Reading a flow
 
-- `GET /v1/flows/{id}` — the flow with `steps` in written order and its `version`.
+- `GET /v1/flows/{id}` — the flow with `steps` in written order and its `version`; `creates` names
+  the steps that save a new record or record an event.
   `?include=reads` adds `reads`: every step's place (`path`, `parentKey`, `branch`, `position`), each
   path it reads with its tolerance (`required`, `optional`, `default`, `expr`) and what its name is
   there (`from`: a `step`, a flow `input`, a `block`'s own name — an `each`'s item, a `repeat`'s var,

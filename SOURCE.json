@@ -1,7 +1,9 @@
 {
-  "source": "0491d76594149e0247cb8fa783ddb83387cdf5b8",
+  "source": "a91138aefd3795ba4ce485467d35abfeb408647f",
   "since": "2026-08-29",
   "history": [
+    {"sha":"a91138aefd37","skills":"A function states what it is, and no rule reads its name (462) (#3971)"},
+    {"sha":"b0350ed0de9f"},
     {"sha":"0491d7659414"},
     {"sha":"ee748985d520"},
     {"sha":"2422fe2f933f"},
@@ -999,8 +1001,6 @@
     {"sha":"f10e957ae7c4"},
     {"sha":"5be8a689548a"},
     {"sha":"b370552e1360"},
-    {"sha":"91f3f66a4ff5"},
-    {"sha":"3542a0668f5b"},
-    {"sha":"f0b817a207b1"}
+    {"sha":"91f3f66a4ff5"}
   ]
 }

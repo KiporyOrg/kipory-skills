@@ -116,6 +116,7 @@ Each item of `functions`:
 | `family` | `string` | yes | The family it belongs to, a key of its group's `families` (`posts-of-an-account`). A family with one member is drawn as that function. |
 | `phase` | `"ingest" \| "inline" \| "control"` | yes | When in a run this function executes. It constrains where a step using it can sit in a flow. |
 | `effectClass` | `"read" \| "idempotent-side-effect" \| "record-mutation"` | yes | What kind of effect running it has — whether it writes anything durable, and what. Whether a re-run repeats the write is `run.retry`. |
+| `facts` | `object` | yes | What the function says of itself. Read it, not the function's key, to know what a step on it does. |
 | `editor` | `object` | yes | What a step editor must ask the operator for this function: which work surface to show, whether a prompt and a model are required, and where this function's inputs and output slot come from. Always fully populated — a function that declares nothing is served the platform defaults, so a client never applies a default of its own. |
 | `glance` | `object` | yes | What goes in, what the step does, what comes out — in plain words. |
 | `groupWord` | `string` | yes | The word this function's group is shown by ("Records" for `records`), the same as on `groups[]`. |
@@ -229,6 +230,7 @@ Any authenticated caller; with `project`, VIEWER on it.
 | `family` | `string` | yes | The family it belongs to, a key of its group's `families` (`posts-of-an-account`). A family with one member is drawn as that function. |
 | `phase` | `"ingest" \| "inline" \| "control"` | yes | When in a run this function executes. It constrains where a step using it can sit in a flow. |
 | `effectClass` | `"read" \| "idempotent-side-effect" \| "record-mutation"` | yes | What kind of effect running it has — whether it writes anything durable, and what. Whether a re-run repeats the write is `run.retry`. |
+| `facts` | `object` | yes | What the function says of itself. Read it, not the function's key, to know what a step on it does. |
 | `editor` | `object` | yes | What a step editor must ask the operator for this function: which work surface to show, whether a prompt and a model are required, and where this function's inputs and output slot come from. Always fully populated — a function that declares nothing is served the platform defaults, so a client never applies a default of its own. |
 | `glance` | `object` | yes | What goes in, what the step does, what comes out — in plain words. |
 | `groupWord` | `string` | yes | The word this function's group is shown by ("Records" for `records`), the same as on `groups[]`. |

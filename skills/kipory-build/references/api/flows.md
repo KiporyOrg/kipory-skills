@@ -64,6 +64,7 @@ Each item of `flows`:
 | `timeLimits` | `object` | no | Each function step's time limit as a run applies it, keyed by step key, present only when you pass `expand=timeLimits` to `GET /v1/flows/{id}`. The deployment's task limits and generation default move it without bumping `structureVersion`, and the bootstrap's flows section does not carry it. Null for a step whose function is not registered. |
 | `calls` | `object[]` | yes | This project's flows that this flow's `flow.invoke` steps target, one entry per invoking step (switched-off ones included), sorted by flow id, then step key. Each target's own row gives its inputs and outputs. |
 | `calledBy` | `object[]` | yes | This project's flows whose `flow.invoke` steps target this flow, one entry per invoking step, sorted by flow id, then step key. Flows that reach this one through others are the bootstrap's `invokedBy`. |
+| `creates` | `object[]` | yes | The steps of this flow that create a record or an event, switched-off ones included, sorted by step key. A step that names a table and is not here only reads or changes what the table holds. |
 
 ### `POST /v1/flows`
 
@@ -224,6 +225,7 @@ Read one flow: its signature, its steps in the order they run, its `version` (th
 | `timeLimits` | `object` | no | Each function step's time limit as a run applies it, keyed by step key, present only when you pass `expand=timeLimits` to `GET /v1/flows/{id}`. The deployment's task limits and generation default move it without bumping `structureVersion`, and the bootstrap's flows section does not carry it. Null for a step whose function is not registered. |
 | `calls` | `object[]` | yes | This project's flows that this flow's `flow.invoke` steps target, one entry per invoking step (switched-off ones included), sorted by flow id, then step key. Each target's own row gives its inputs and outputs. |
 | `calledBy` | `object[]` | yes | This project's flows whose `flow.invoke` steps target this flow, one entry per invoking step, sorted by flow id, then step key. Flows that reach this one through others are the bootstrap's `invokedBy`. |
+| `creates` | `object[]` | yes | The steps of this flow that create a record or an event, switched-off ones included, sorted by step key. A step that names a table and is not here only reads or changes what the table holds. |
 | `steps` | `object[]` | yes | The flow's steps in the order they run, as you wrote them. Save a whole new list with `PUT /v1/flows/{id}/steps`, or change a few with `POST /v1/flows/{id}/steps/edit`. |
 | `reads` | `object[]` | no | Present only with `include=reads`: one entry per step, nested ones included, with its place and the paths it reads. |
 | `expressions` | `object[]` | no | Present only with `include=expressions`: one entry per expression the saved steps hold, in written order, each step's function expressions first, with where it sits and its TypeScript and Python. For reading only; to check an edit of one, send it as `typescript` or `python` on a steps write with `validateOnly: true`. |
@@ -243,6 +245,13 @@ Each item of `calledBy`:
 | --- | --- | --- | --- |
 | `flowId` | `string` | yes | The other flow's id. |
 | `stepKey` | `string` | yes | The key of the `flow.invoke` step that makes the call, in the calling flow. |
+
+Each item of `creates`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `stepKey` | `string` | yes | The key of the step. |
+| `what` | `"record" \| "event"` | yes | `record`: it saves a new record in the table its settings name. `event`: it records the event its settings name. |
 
 Each item of `steps`:
 
