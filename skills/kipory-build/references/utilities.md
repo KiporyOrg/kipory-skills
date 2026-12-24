@@ -32,5 +32,6 @@ One JSONata `expression`; nothing else in a flow computes. Its value may be noth
   - `[xs][0].id` is nothing: index an array constructor in parentheses, `([$filter(xs, f)])[0].id` (`JSONATA_INDEXED_LIST_FIELD_READS_NOTHING`).
 - **A search inside a loop reads the whole list for every item**: build the index once (`$indexBy`, `$groupBy`) and `$lookup` inside; `$chunk(ids, 10)` cuts a list in one pass. The save hints these (`JSONATA_USE_BUILTIN`).
 - **Five functions are refused** (`JSONATA_FORBIDDEN_FUNCTION`): `$now`, `$millis`, `$random` and `$shuffle` (they break caching; read `runInfo.now`), and `$eval`.
+- **`$trim` joins paragraphs**: it turns every run of spaces and line breaks inside the text into one space, not only those at the ends. To clean the ends and keep the lines, write `$replace(text, /^\s+|\s+$/, "")`.
 - **A regex is read as a regex**; one that never ends is refused `JSONATA_SYNTAX_ERROR` naming it.
 - **To refuse an endpoint call with your words**, end the flow with `fail` ([endpoint-answers.md](endpoint-answers.md), §8).

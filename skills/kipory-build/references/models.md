@@ -53,12 +53,13 @@ The other model functions answer no question of yours: `text.rerank` orders a li
 - **`text.decide` has no prompt.** `with.message` is the value it judges — text, or a JSON object or list (a file fails the step: extract its text first) — and an empty one fails the step, so feed it a value proven `filled`.
 - **`with.outputSchema`** names the answer's type by its key, `{kind: "ref", ref: "TicketTriage"}`, or `{kind: "list", element: {kind: "ref", ref: "TicketTriage"}}`; an unknown key is refused at save, with a fix per near key. Only these two functions take it. Left out on `text.generate`, the answer is text. The save types the step's value by it, so `triage.refund` is a typed read — and only with it: without `outputSchema`, a required read of a field of the answer is not proved and needs a guard, and the run checks the answer against it at the step: an answer that does not fit fails the step `OUTPUT_TYPE_MISMATCH`.
 - **One value per step.** Everything the function answers is a field of that one value: `text.decide`'s confidence field, `text.generate`'s `vocabularyFields` (an answer field resolved into terms of a vocabulary).
+- **A question the model refuses fails the step**; it never reads as "no". Another model may answer it.
 - **`text.decide` may answer nothing** (an empty message answers nothing): read its value under `if has triage`, or `optional`/`default`.
 - **Run settings sit on the step**, beside `function`: `modelId`, `timeoutMs`, `tries`, `tryDelayMs`, `reuseResultsForMinutes` (`0` always asks fresh), `onOversize`. `text.generate`'s `temperature` and `reasoningEffort` are part of its cache key: changing either discards every cached answer for the same prompt.
 
 ### Try one step without running the flow
 
-- `POST /v1/flows/{id}/steps/{key}/interpolate` with `values` (keyed by the names the step reads) answers `interpolatedPrompt` — exactly what the model would receive. Free, at EDITOR.
+- `POST /v1/flows/{id}/steps/{key}/interpolate` with `values` (keyed by the names the step reads) answers `interpolatedPrompt` — what the model would receive. Free, at EDITOR.
 - `POST /v1/flows/{id}/steps/{key}/preview` renders the prompt and calls the model: `interpolatedPrompt`, `response`, `tokensIn`, `tokensOut`, `latencyMs`. Billed, at ADMIN. `modelId` tries another model; `attachments` gives files the step reads, by name, as file ids this project holds.
 - Both take `step`, the step as you are writing it, to try a draft before you save it; its `key` must be the key in the path.
 
@@ -107,18 +108,19 @@ The other model functions answer no question of yours: `text.rerank` orders a li
   - a level or an `x-criteria` side with no words;
   - a choice with one option, more than 255, or an option that is not text;
   - a type that is not an object with at least one field;
-  - a second field typed `kipory.DecisionConfidence`.
+  - a second field typed `kipory.DecisionConfidence`;
+  - more questions, or longer options, than the named model takes.
 - **A probability is not a truth value.** Branch on it by comparing with a threshold: `{gte: [triage.refund, 0.5]}`.
 
 ### Catching a guess: the confidence field
 
-**A choice always answers; an `unknown` option is not an abstention.** The model picks one option for every question, whatever the input, so junk text still comes back with a language and a category. To get "unsure" instead of a guess, give the type one more field typed `kipory.DecisionConfidence`:
+**A choice always answers; an `unknown` option is not an abstention.** The model picks one option for every question, so junk text still comes back with a language and a category. To get "unsure" instead of a guess, give the type one more field typed `kipory.DecisionConfidence`:
 
 ```json
 "sureness": { "$ref": "#/$defs/<id of kipory.DecisionConfidence>" }
 ```
 
-That field is no question: the step writes how sure the model was into it, beside the answers, in its one value (`triage.sureness`). It holds:
+The step writes how sure the model was into that field (`triage.sureness`). It holds:
 
 | Field                     | Holds                                                                                                                                                   |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -129,7 +131,7 @@ That field is no question: the step writes how sure the model was into it, besid
 | `answers[].confidence`    | how sure the model was, 0 to 1. For a yes/no it is the larger of the chance of yes and the chance of no, so it is never below 0.5                       |
 | `answers[].probabilities` | the chance of every possible answer: keyed by option for a choice, by level index (`"0"`, `"1"`, …) for a score, by `"true"` and `"false"` for a yes/no |
 
-- **Gate on `lowest`** with an `if`: the steps that use the answers in the sure branch, the unsure case (write `unknown`, send it to a person) in `else`.
+- **Gate on `lowest`** with an `if`: the steps that use the answers in the sure branch, the unsure case (write `unknown`, ask a person) in `else`.
 
   ```yaml
   - key: route
@@ -146,16 +148,17 @@ That field is no question: the step writes how sure the model was into it, besid
           with: { recordId: ticket.id, fields: { team: { literal: unknown } } }
   ```
 
-  `triage` itself may be nothing (an empty message answers nothing): when the message is not proven `filled`, put this under `if has triage` too.
+  When the message is not proven `filled`, put this under `if has triage` too.
 
+- The step fails when its model reports no confidence.
 - **To gate one question rather than all**, compute it in a `value.transform` from `triage.sureness.answers`, matching on `question`.
-- **Pick the threshold from previews of real inputs**, good and junk. A yes/no never reports below 0.5, so a threshold at or under 0.5 never catches one.
+- **Pick the threshold from previews**, good and junk. One at or under 0.5 never catches a yes/no.
 
 ## 4. Which model a step runs on
 
 An AI step's model resolves in this order: `text.generate`'s `with.model` at run time → the step's `modelId` → the binding for the step's task on the nearest node that has one (the project, or an ancestor) → the environment → the code default. A `text.generate` step names its AI task in `with.task` — the task routing picks that task's model; it never pins one — and with no `with.task` it runs as the function's default task, `extraction` (its `llm.defaultTask`). A task the project's routing has none of is refused at save, with a fix to the nearest task. Leaving `modelId` out inherits, and inheriting is a real answer.
 
-- **`text.decide`, `audio.transcribe` and `vocabulary.resolve` carry an optional `with.model`**; left empty they take the project's `decision`, `transcription` and `extraction` model. `text.rerank` names its own, with a fixed default. `text.decide` runs only on a decision model (`GET /v1/ai-models?type=decision`): the save refuses another (`FUNCTION_MODEL_UNUSABLE`). Another decision model gives other probabilities: check the thresholds you branch on after a change.
+- **`text.decide`, `audio.transcribe` and `vocabulary.resolve` carry an optional `with.model`**; left empty they take the project's `decision`, `transcription` and `extraction` model. `text.rerank` names its own, with a fixed default. `text.decide` runs only on a decision model (`GET /v1/ai-models?type=decision`): the save refuses another (`FUNCTION_MODEL_UNUSABLE`). Another decision model gives other probabilities: check your thresholds after a change.
 - **Pinning `modelId` opts the step out of the project's next model change, silently.** An unrecognised `modelId` is refused at the save.
 - **A model that cannot read images is refused for a step that hands it files** (`LLM_MODEL_LACKS_VISION`): a step of any function that hands its model files, whose own model (`modelId` or a fixed `with.model`) the catalog marks without vision, and whose prompt, system prompt or inputs read a value typed a file or a list of files. `details.visionModelIds` lists the models that can; pick one, or stop handing it the files. A model the catalog does not know, or a step that follows the project's binding, is not judged at save.
 - **A `text.generate` step's `with.model` naming an unknown or disabled model fails the run** with no fallback.

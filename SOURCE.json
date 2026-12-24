@@ -1,7 +1,15 @@
 {
-  "source": "63af54857edf29d73047b896bc263c69b4d0c666",
-  "since": "2026-09-04",
+  "source": "db11a339e54cb6684dec774c4501ce2716db92bb",
+  "since": "2026-09-05",
   "history": [
+    {"sha":"db11a339e54c"},
+    {"sha":"4326ddc8ec4c","skills":"The customer skills say that $trim joins paragraphs, and name two things Kipory lacks (461) (#4056)"},
+    {"sha":"c60c562b7ada","skills":"text.decide runs on Google's, OpenAI's and OpenRouter's decision models too, not only TypeSafe's (#4055)"},
+    {"sha":"d96d5ac3f40a","skills":"A flow save warns where the run would catch it, and kipory check says why a run failed (#4053)"},
+    {"sha":"edc53a6e052a"},
+    {"sha":"d2f4cea3177c"},
+    {"sha":"f8db44df4749"},
+    {"sha":"c3a8a5f324b1"},
     {"sha":"63af54857edf"},
     {"sha":"46a19d76a041"},
     {"sha":"1ceaea40755e"},
@@ -993,14 +1001,6 @@
     {"sha":"b362f4011f4a"},
     {"sha":"9998978fa509"},
     {"sha":"8b58c80b6574"},
-    {"sha":"bff49d5d4808"},
-    {"sha":"815dc88b1024"},
-    {"sha":"a24e3f598bf5"},
-    {"sha":"321ae08996ac"},
-    {"sha":"6dd615e16aeb"},
-    {"sha":"2e5bb23fd1f6"},
-    {"sha":"af36be7fe201"},
-    {"sha":"af5fb3977fcf"},
-    {"sha":"ceedf5c4b572"}
+    {"sha":"bff49d5d4808"}
   ]
 }

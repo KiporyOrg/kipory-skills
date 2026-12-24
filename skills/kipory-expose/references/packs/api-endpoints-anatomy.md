@@ -754,14 +754,14 @@ leaves a required output without a value is caught by a backstop before its writ
 `422 FLOW_OUTPUT_MISSING`, with a `missing` list in `details` naming the outputs (the endpoint's own
 response fields, never a step). A stream ends with an `error` frame of that code, and an async
 invocation, schedule or trigger ends `FAILED` with it. Either way nothing the run staged lands. The save proves most of this
-first: a path with no `return` is `FLOW_PATH_HAS_NO_END`, and a `return` of a required output that
-may be nothing is `FLOW_OUTPUT_MAY_BE_NOTHING`, each with a ready fix.
+first: a path with no `return` is refused `FLOW_PATH_HAS_NO_END`, and a `return` of a required output that
+may be nothing is the warning `FLOW_OUTPUT_MAY_BE_NOTHING`, each with a ready fix.
 
 ⛔ **Test under the caller's principal.** A flow fired by a **schedule** or a **trigger** resolves
 no end user, so `userInfo` is absent: a step that needs a person refuses, and a read of a
 person-owned table reaches every person's records. The
-save already refuses a required read of `userInfo` that no `if` with `{has: userInfo}` guards
-(`STEP_INPUT_MAY_BE_ABSENT`). A preview run as yourself resolves you; preview such a flow with
+save already warns of a required read of `userInfo` that no `if` with `{has: userInfo}` guards
+(`STEP_INPUT_MAY_BE_ABSENT`); at run that step fails `STEP_INPUT_ABSENT`. A preview run as yourself resolves you; preview such a flow with
 `"principal": "no-end-user"` or you are testing a different run. See the preview section of
 flows-and-actions (capability pack `flows-and-actions` — `GET /v1/capability-packs/flows-and-actions`).
 

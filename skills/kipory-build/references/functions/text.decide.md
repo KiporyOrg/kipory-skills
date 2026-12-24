@@ -13,16 +13,15 @@ Each question is a probability (yes/no), a choice, or a number with levels; text
 - **Reads:** The value to judge — text, or a JSON object or list. Every question is answered against the same value.
 - **Emits:** The step's output type, each field answered: a chance of yes, a chosen option, or a score. Optionally a `kipory.DecisionConfidence` too. Empty when the input was empty.
 - **Inputs (`with`):** `message`
-- **External dependency:** TypeSafe AI — Answers through TypeSafe's decision model, Jev. Uses a TypeSafe AI API key: the project's own, stored in its secrets, or Kipory's.
-- **Credential:** resolved from the secrets vault as type `api_key`, purpose `typesafe` (vendor: TypeSafe AI); falls through to the platform's own key when no node holds one.
-- **Rate limit:** 600 per min in bucket `typesafe`, counted per project
+- **External dependency:** a model provider — Whichever provider hosts the decision model this step is set to. The key is resolved per model, so changing the model can change which key it needs.
+- **Rate limit:** 600 per min in bucket `text.decide`, counted per project
 - **Queue:** 2 attempts, exponential from 1 s; waits up to 1 min; cache 1 day — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh)
 
 ## Config
 
 | Field | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `model` | string | no | `""` | Which decision model answers; empty uses the project's Decision setting. ⚠️ Only a decision model can answer; a chat model is refused on save. |
+| `model` | string | no | `""` | Which decision model answers; empty uses the project's Decision setting. ⚠️ Another model gives other probabilities; check the values you compare with. |
 | `outputSchema` | union | no | — | The answer's type: one question per field. ⚠️ Add a `kipory.DecisionConfidence` field; check its `lowest` to catch guesses. |
 
 ### `outputSchema` — one of

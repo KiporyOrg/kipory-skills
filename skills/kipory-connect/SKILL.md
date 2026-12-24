@@ -49,7 +49,7 @@ kipory docs record query cursor         the best-matching section of the deeper 
 
 ## Check: prove it as people, in one call
 
-A check file lists requests to the project's host as test users, in order, with what each should answer. Test users are made once and remembered in `.kipory/` (20 a project).
+A check file lists requests to the project's host as test users, in order, and what each should answer. Users live in `.kipory/` (20 a project).
 
 <!-- prettier-ignore -->
 ```json
@@ -70,8 +70,8 @@ A check file lists requests to the project's host as test users, in order, with 
 - **A request**: `as`, the method as a key with the path, then `headers`, `body` (JSON), `bodyText`, or `bodyFile` with `contentType`; `sign: {"header", "secret", "value": "sha256={{signature}}"}` adds an HMAC of the exact body sent. `{{name}}` reads a value an earlier request saved (`save` takes a dotted path into its answer, as `items[0].id`), `{{user.bob.id}}` a test user's id, `{{nonce}}` a value new to each run, `{{i}}` the index inside `times`.
 - **Running**: in order; `{"parallel": [...]}` runs its requests at once; `times: n` sends it n times at once; `{"wait": 2000}` pauses; `pages: true` follows `nextCursor` with `?after=` and joins the list as `items` (a named query's `items`, or the `records` of a flow returning a `record.query` page; `{"param": "cursor"}` for that flow's own cursor input), up to 20 pages; `eventually: ms` asks a GET again each second until it holds (a record that failed ends it). `{{timestamp}}` is in seconds; redirects are not followed.
 - **What it should answer**: `status` (a number, a list, or `"4xx"`; a 2xx when left out), `statuses` (counts across `times`), `body` (a subset: each key given must match, a list item by item), `has` and `absent` (paths), `count` (`{path: n}`), `includes` (`{path: {fields}}`: the list holds an item like it), `unique` and `sorted` (`{path: "field"}`, `"-field"` for descending), `contains` (text in the raw body), `headers` (each contains the text), `bytes`, `type`. With `times`, bodies are judged on the 2xx answers.
-- **Repeatable**: test users and their writes persist between runs, so assert what this run made: a saved id (`has`, `body`), `includes`, values carrying `{{nonce}}`; never a `count` over a remembered user's whole list.
-- Pass the file to every `ship`: each change is proved with all before it.
+- **Repeatable**: users and writes persist, so assert what it made: a saved id (`has`, `body`), `includes`, values carrying `{{nonce}}`; never a `count` of a whole list.
+- Pass the file to every `ship`: each change is proved with all before it. A failure prints its run's failing step and message.
 
 ## The document
 
@@ -266,8 +266,8 @@ schedules:
 ## Rules that keep the first plan clean
 
 1. **`kipory: 14`** at the top; send the document alone, never an export's `{ version, document }` envelope. A document is partial: an element you leave out is untouched, but each element you state is whole, and a flow's `steps` are its whole list. Removal is `delete: true` on the element, by an ADMIN key. In `project.identity` and `project.credits` a setting you leave out is kept (the plan says `kept`); only an explicit `off` clears it. `off` means `false`, and `google:` means `google: {}`.
-2. **Every required read is proved present.** A signed-in-only flow states `caller: user`: a run with no user is refused, so `userInfo.userId` is always there (a schedule on it is refused). An optional input, or `userInfo` in a flow without it: fail first with your own code (`if` on `{ not: { has: x } }`), run the step under `{ filled: x }`, or read it `{ path: x, optional: true }` (the setting is left out). An item of a list or query result (`rows.records[0]`) needs an `if` on `{ not: { filled: rows.records } }` that fails first (`STEP_INPUT_MAY_BE_ABSENT`); a `record.read` with `failIfEmpty: true` proves its first row (not under `onOversize: cut`), as `get-note` reads `found[0]`. A default only for a real fallback (`[]`, 0, a label), never an id, owner, amount or status; `x ?? …` and `$exists(x) ? x : …` keep a `null` and are refused.
-3. **A required output is proved like a required read** (`FLOW_OUTPUT_MAY_BE_NOTHING`). A create's `recordId` is always there: `return { noteId: save.recordId }` needs no guard.
+2. **Guard a required read that may be nothing**: it only warns, and the run fails 502, not 4xx. A signed-in-only flow states `caller: user`: a run with no user is refused, so `userInfo.userId` is always there (a schedule on it is refused). An optional input, or `userInfo` in a flow without it: fail first with your own code (`if` on `{ not: { has: x } }`), run the step under `{ filled: x }`, or read it `{ path: x, optional: true }` (the setting is left out). An item of a list or query result (`rows.records[0]`) needs an `if` on `{ not: { filled: rows.records } }` that fails first (`STEP_INPUT_MAY_BE_ABSENT`); a `record.read` with `failIfEmpty: true` proves its first row (not under `onOversize: cut`), as `get-note` reads `found[0]`. A default only for a real fallback (`[]`, 0, a label), never an id, owner, amount or status; `x ?? …` and `$exists(x) ? x : …` keep a `null`.
+3. **A required output is guarded the same way** (`FLOW_OUTPUT_MAY_BE_NOTHING`). A create's `recordId` is always there: `return { noteId: save.recordId }` needs no guard.
 4. **`fail.status` is 400–499**, but not 405, 408 or 426 (left out, 422); there is no 5xx of your own (`FAIL_STATUS_INVALID`). `fail.code` is capitals, digits and underscores, starting with a capital (`BOX_PACKED`); the caller gets it as `details.reason`.
 5. **Text is `{ literal: … }`**: a bare string is always a path, and an unknown one is `STEP_READS_UNKNOWN`. A `text.interpolate` `template` fills `{{x}}`, `{{x.field}}` from an input or earlier step.
 6. **A function's settings are its own** (its catalog lines below): one it does not take is `STEP_SETTING_UNKNOWN`; `record.delete` takes `ids`, not `table`.

@@ -299,7 +299,7 @@ only when the run succeeds. What does work on a pool table:
   `POST /v1/records` itself has no file field.
 
 A pool processing run carries no user at all, so `userInfo` is absent from it. `userInfo` is an
-optional value: a required read of it is refused at save (`STEP_INPUT_MAY_BE_ABSENT`) — guard it
+optional value: a required read of it is a save warning (`STEP_INPUT_MAY_BE_ABSENT`; at run the step fails `STEP_INPUT_ABSENT`) — guard it
 with an `if` testing `{ "has": "userInfo" }`, or read it with `optional` or `default` — and a per-user
 read reaches every person's records. Read configuration through the project attribute instead.
 Billing lands on the project's payer.
@@ -997,7 +997,7 @@ A search behind an endpoint is the same move on the phrase — `{ "kind": "searc
 typed, among the guides they follow" is one step.
 
 - ⛔ **Every value a clause reads as required must be there.** The save proves it: a required read
-  of a value that may be nothing on some path is refused `STEP_INPUT_MAY_BE_ABSENT`, with a fix that
+  of a value that may be nothing on some path is the warning `STEP_INPUT_MAY_BE_ABSENT`, with a fix that
   guards the step with `if` + `has`. At run, a required value that is missing fails the step
   (`STEP_INPUT_ABSENT`) — a query with one condition missing is a wider question, and it is never
   asked. There is no optional clause in an inline query: an optional filter is a table query's

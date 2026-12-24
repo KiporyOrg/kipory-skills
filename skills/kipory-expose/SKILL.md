@@ -11,7 +11,7 @@ A **dynamic endpoint** is a `/v1/…` route you author for your product, served 
 ## Before the first call
 
 - Fetch `references/packs/api-endpoints-anatomy.md`: the request lifecycle end to end, the contract and target model, the error table. Most failures here are indistinguishable by status code alone.
-- Give the flow's outputs with a `return` first (`kipory-build`). The save refuses a path that ends with no `return` (`FLOW_PATH_HAS_NO_END`) and a required output that may be nothing (`FLOW_OUTPUT_MAY_BE_NOTHING`), each with the fix.
+- Give the flow's outputs with a `return` first (`kipory-build`). The save refuses a path that ends with no `return` (`FLOW_PATH_HAS_NO_END`) and warns of a required output that may be nothing (`FLOW_OUTPUT_MAY_BE_NOTHING`), each with the fix.
 - Check the path is free: `GET /v1/coded-routes` (with your key — anonymous is a 401) lists every path the platform itself occupies on every host. A coded route always wins, and its **first path word is reserved whole**: an endpoint under a word any row starts with is refused at the save, in one of two ways, checked in this order. A method and path a coded route itself serves (a GET on `/v1/records/mine`, which `GET /v1/records/{id}` serves) is `409 CONFLICT`, its message ending `(ENDPOINT_PATH_CONFLICT)`; any other path under the word (`/v1/docs/add`) is a `422` issue `ENDPOINT_PATH_RESERVED_WORD`, naming the word and its group, enabled or not. Start your paths with a word no row uses.
 
 ## The sequence
@@ -62,7 +62,7 @@ The endpoint read returns `invokeUrl`, the project-host URL with its `{param}` p
 **Who calls it.** A caller presents one of two things on the project host:
 
 - **A signed-in user's session** — the cookie in a browser, or the opaque `session` token a native app or an app on your own domain sends as a Bearer. The flow sees the person as the ambient value `userInfo`: `userId`, plus `profile` once a profile schema is connected (`references/sign-in.md`, The end-user profile).
-- **An API key** whose grant reaches the project; with `auth: key`, the only caller (a person gets 403); `auth: team` admits the project's team, as the project (`references/pitfalls.md`). A key has no `userInfo`: an endpoint whose flow acts for the signed-in user answers it 403 before the flow runs (`access.requiresUser` says so beforehand), while a read that names nobody answers it everyone's records. So `userInfo` is optional: a step that reads `userInfo.userId` as required is refused at save (`STEP_INPUT_MAY_BE_ABSENT`) until it sits inside an `if` that tests `{has: userInfo}` or reads it `optional` or with a `default`.
+- **An API key** whose grant reaches the project; with `auth: key`, the only caller (a person gets 403); `auth: team` admits the project's team, as the project (`references/pitfalls.md`). A key has no `userInfo`: an endpoint whose flow acts for the signed-in user answers it 403 before the flow runs (`access.requiresUser` says so beforehand), while a read that names nobody answers it everyone's records. So `userInfo` is optional: a step that reads `userInfo.userId` as required warns (`STEP_INPUT_MAY_BE_ABSENT`) and fails a key until it sits inside an `if` that tests `{has: userInfo}` or reads it `optional` or with a `default`.
 
 Minting a key is a signed-in person's act on the api host, and a key is VIEWER unless a role was asked for (`kipory-connect`). `references/consumer.md`: the order credentials resolve in, and what a VIEWER may call.
 

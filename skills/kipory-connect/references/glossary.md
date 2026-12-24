@@ -10,7 +10,7 @@ Kipory reuses several ordinary words with a specific meaning, and a few of them 
 
 **Flow.** A named list of steps with its own typed signature — `inputs` and `outputs`, maps by name. Steps run in the order written; a step can read only what a step above it gave, and the flow's outputs come only from a `return` step. `PUT /v1/flows/{id}/steps` writes the whole list; `POST /v1/flows/{id}/steps/edit` changes steps by key.
 
-**Nothing vs. empty.** `null` and a missing value are _nothing_; `[]`, `""` and `{}` are values. A required read of a value that may be nothing is refused at save; at run, a step whose required input is missing fails with a typed error — nothing is skipped silently.
+**Nothing vs. empty.** `null` and a missing value are _nothing_; `[]`, `""` and `{}` are values. A required read of a value that may be nothing is a save warning; at run, a step whose required input is missing fails with a typed error — nothing is skipped silently.
 
 **Project vs. node.** A **project** is your product's container. It lives at a **node** in the ownership tree under an **organisation** node, and the node's id is the project's id — the one `POST /v1/projects` answers and every route takes (a bare cuid such as `cmukzzjhc0001hlq36d38bun1`; ids are opaque, so never tell them apart by prefix).
 

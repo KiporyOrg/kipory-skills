@@ -2,7 +2,7 @@
   "$note": "Generated: one content hash per item the reference pages were built from, and the page that documents it. The deployment serves the same hashes live; scripts/sync.mjs in this skill compares them and names the items that differ. Regenerated on every publish, so an edit here is overwritten.",
   "packs": {
     "api-endpoints-anatomy": {
-      "hash": "f620ccc5d0d1",
+      "hash": "a1ee56f67b96",
       "page": "kipory-expose/references/packs/api-endpoints-anatomy.md"
     },
     "authoring-order": {
@@ -26,11 +26,11 @@
       "page": "kipory-build/references/packs/flow-checkpoints.md"
     },
     "flows-and-actions": {
-      "hash": "f246a5fd3baa",
+      "hash": "30462b5b5ce1",
       "page": "kipory-build/references/packs/flows-and-actions.md"
     },
     "limits": {
-      "hash": "376a1d8c9982",
+      "hash": "e37829e6c18d",
       "page": "kipory-connect/references/packs/limits.md"
     },
     "planning-protocol": {
@@ -58,7 +58,7 @@
       "page": "kipory-model/references/packs/relations-and-links.md"
     },
     "schedules": {
-      "hash": "9ae4beab9e3e",
+      "hash": "3949ce1e4868",
       "page": "kipory-operate/references/packs/schedules.md"
     },
     "search-profiles": {
@@ -74,7 +74,7 @@
       "page": "kipory-channels/references/packs/sources.md"
     },
     "tables-and-types": {
-      "hash": "2a940f52fd6e",
+      "hash": "b6af6ca5d6cb",
       "page": "kipory-model/references/packs/tables-and-types.md"
     },
     "templates": {
@@ -82,7 +82,7 @@
       "page": "kipory-connect/references/packs/templates.md"
     },
     "triggers": {
-      "hash": "fcc4a1fdb50b",
+      "hash": "1d809a3b5970",
       "page": "kipory-operate/references/packs/triggers.md"
     },
     "vocabularies": {
@@ -388,7 +388,7 @@
       "page": "kipory-build/references/functions/text.csv.md"
     },
     "text.decide": {
-      "hash": "83cc4a0fa4a0",
+      "hash": "4dc673e78a17",
       "page": "kipory-build/references/functions/text.decide.md"
     },
     "text.detect-language": {
@@ -2195,7 +2195,7 @@
   },
   "codes": {
     "refusal-codes": {
-      "hash": "3aad4115a7fc",
+      "hash": "6be170391d31",
       "page": "kipory-connect/references/refusal-codes.md"
     }
   }

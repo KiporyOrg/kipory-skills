@@ -81,7 +81,7 @@ Each bullet is a trap met while bringing data in from outside: what happens, and
   `reuseResultsForMinutes` on that step (or `0`), and treats an empty search as "not known" rather
   than "none".
 - **"This source must answer" is a rule you put on the steps after it.** A search that found
-  nothing gives nothing, and the save already makes every reader of it say what then
+  nothing gives nothing, and the save warns about every reader that does not say what then
   (`STEP_INPUT_MAY_BE_ABSENT`). Two answers:
   - **Keep what you have.** Put the step that saves inside an `if` that tests `{has: hits}`, so an
     empty answer never overwrites a better record. The run still succeeds.

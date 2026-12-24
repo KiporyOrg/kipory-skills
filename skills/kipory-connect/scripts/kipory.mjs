@@ -674,6 +674,19 @@ const printContractChanges = (answer) => {
     );
 };
 
+/**
+ * What a save warns about and the run catches: a read or output that may be
+ * nothing or empty, a read past the page limit. Always printed whole, with its
+ * first fix: unguarded, the caller gets a 502.
+ */
+const RUN_CATCHES = new Set([
+  "STEP_INPUT_MAY_BE_ABSENT",
+  "STEP_INPUT_FIELD_MAY_BE_ABSENT",
+  "STEP_INPUT_MAY_BE_EMPTY",
+  "FLOW_OUTPUT_MAY_BE_NOTHING",
+  "READ_PAGES_OVER_LIMIT",
+]);
+
 const printDiagnostics = (diagnostics) => {
   const list = Array.isArray(diagnostics) ? diagnostics : [];
   const errors = list.filter((d) => d.severity === "error");
@@ -730,16 +743,28 @@ const printDiagnostics = (diagnostics) => {
           warnings.length <= WARNINGS_WHOLE ||
           d.fails !== undefined ||
           d.code.startsWith("JSONATA_") ||
-          d.code === "ENDPOINT_ACCEPTS_NEW_INPUT",
+          d.code === "ENDPOINT_ACCEPTS_NEW_INPUT" ||
+          (RUN_CATCHES.has(d.code) && d.introduced !== false),
       ),
       ...(notes.length <= NOTES_WHOLE ? notes : []),
     ];
     // Warnings first, whole then counted; then the notes, the same way.
     for (const severity of ["warning", "info"]) {
-      for (const d of whole.filter((w) => w.severity === severity))
+      for (const d of whole.filter((w) => w.severity === severity)) {
         out(
           `${levelOf(d)} ${d.code} ${d.field ?? d.at ?? "-"}:${alreadyThere(d)} ${oneLine(d.message)}`,
         );
+        const fix =
+          RUN_CATCHES.has(d.code) && Array.isArray(d.fixes)
+            ? d.fixes[0]
+            : undefined;
+        if (fix) {
+          out(`  fix: ${oneLine(fix.title)}`);
+          if (fix.edit)
+            out(`    edit: ${cut(oneLine(JSON.stringify(fix.edit)), 300)}`);
+        } else if (RUN_CATCHES.has(d.code) && d.decision)
+          out(`  decide: ${oneLine(d.decision)}`);
+      }
       const found = rest.filter(
         (d) => d.severity === severity && !whole.includes(d),
       );
@@ -2476,6 +2501,9 @@ const settledAt = (want, got, path = "") => {
     return {
       path: path ? `${path}.status` : "status",
       status: got.status,
+      ...(typeof (got.id ?? got.recordId) === "string"
+        ? { recordId: got.id ?? got.recordId }
+        : {}),
       ...(got.statusError ? { statusError: got.statusError } : {}),
       ...(got.processing?.lastFailureClass
         ? { failureClass: got.processing.lastFailureClass }
@@ -2540,6 +2568,23 @@ const secs = (ms) => {
 
 /** A note while `eventually` polls, to stderr every 30 s: a call cut off or backgrounded shows where it was. */
 const PROGRESS_EVERY = 30_000;
+
+/**
+ * The runs behind these answers: a refused or failed answer's `x-request-id`
+ * is its run's id, and an asynchronous call's status that says `failed`
+ * carries its run's as `id`. An id that never became a run reads as none.
+ */
+const runIdsOf = (answers) =>
+  [
+    ...new Set(
+      answers.flatMap((a) => [
+        ...(a.status >= 400 ? [a.headers?.["x-request-id"]] : []),
+        ...(FAILED_STATUS.test(String(a.json?.status ?? ""))
+          ? [a.json.id]
+          : []),
+      ]),
+    ),
+  ].filter((id) => typeof id === "string" && id !== "");
 
 /** One item: sent (n times at once, or every page), judged, polled while `eventually` lasts. */
 const runItem = async (base, item, vars, n) => {
@@ -2638,6 +2683,7 @@ const runItem = async (base, item, vars, n) => {
             ? bodyWords(answers[0], asJson ? undefined : 300)
             : undefined,
         saves,
+        ...(misses.length > 0 ? { runIds: runIdsOf(answers) } : {}),
         tries,
         ms: Date.now() - started,
         ...(stopped ? { stopped } : {}),
@@ -2734,6 +2780,7 @@ const check = async (items) => {
   const skipped = results.filter((r) => r.skipped);
   const failed = results.filter((r) => !r.ok && !r.skipped);
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
+  await explainFailures(failed);
   if (asJson) {
     out(
       JSON.stringify(
@@ -2741,7 +2788,7 @@ const check = async (items) => {
           passed: results.length - failed.length - skipped.length,
           failed: failed.length,
           skipped: skipped.length,
-          results: results.map(({ saves: _, ...r }) => r),
+          results: results.map(({ saves: _, runIds: __, ...r }) => r),
         },
         null,
         2,
@@ -2759,6 +2806,7 @@ const check = async (items) => {
       if (r.skipped) continue;
       out(`FAIL ${r.n} ${r.label} → ${got}: ${r.misses.join("; ")}`);
       if (r.body) out(`     body: ${oneLine(r.body)}`);
+      for (const why of r.runs ?? []) out(`     ${runFailureWords(why)}`);
     }
     // One line per value a failed request did not save, naming every request
     // that needed it.
@@ -2778,6 +2826,96 @@ const check = async (items) => {
     );
   }
   if (failed.length > 0) throw refused("");
+};
+
+/** How many runs one failed check explains: a burst usually fails for one cause. */
+const RUN_FAILURES_SHOWN = 5;
+
+/** A run's own read, once it has closed: the answer may arrive a moment before its close is written. */
+const closedRun = async (id) => {
+  for (let tries = 1; ; tries++) {
+    const res = await api("GET", `/v1/runs/${encodeURIComponent(id)}`);
+    if (res.status !== 200) return undefined;
+    const run = res.json?.run;
+    if (run?.closing || run?.lifecycle !== "in-flight" || tries === 5)
+      return run;
+    await sleep(500);
+  }
+};
+
+/**
+ * Why the run `id` failed, or undefined when it did not fail or left no run:
+ * its flow, the step that ended it, that step's function, the code (a run
+ * rule's own, as `STEP_INPUT_ABSENT`, before the general one) and the step's
+ * words. Read-only, with the builder's key.
+ */
+const runFailure = async (id) => {
+  const run = await closedRun(id);
+  const f = run?.closing?.failure;
+  if (!f) return undefined;
+  const failure = {
+    runId: id,
+    flow: run.flow?.key ?? null,
+    step: f.stepKey ?? null,
+    function: f.functionKey ?? null,
+    code: f.reason ?? f.code ?? f.cause ?? f.phase ?? f.class ?? null,
+    owner: f.owner ?? null,
+  };
+  if (!f.stepKey) return failure;
+  const res = await api("GET", `/v1/runs/${encodeURIComponent(id)}/timeline`);
+  const rows = (res.status === 200 ? res.json?.timeline : undefined) ?? [];
+  // The last failure of that step ended the run; an earlier one a `try`
+  // caught. A repeat of one message keeps its words on the first entry.
+  const said = rows
+    .filter(
+      (r) =>
+        r.state === "failed" &&
+        r.stepKey === f.stepKey &&
+        (!f.flowId || r.flowId === f.flowId) &&
+        r.detail?.message,
+    )
+    .at(-1);
+  return said ? { ...failure, message: said.detail.message } : failure;
+};
+
+/** The latest run that processed a record whose processing failed: none names it on the record. */
+const recordRunIds = async (recordId) => {
+  if (recordId === undefined) return [];
+  const query = new URLSearchParams({
+    project: await projectId(),
+    record: recordId,
+    limit: "1",
+  });
+  const res = await api("GET", `/v1/runs?${query}`);
+  return res.status === 200
+    ? (res.json?.runs ?? []).map((run) => run.runId)
+    : [];
+};
+
+/**
+ * After a failed check, each failed request's own run, so the cause is on the
+ * screen without a preview or a request sent again. Never throws: the check's result stands without it.
+ */
+const explainFailures = async (failed) => {
+  let left = RUN_FAILURES_SHOWN;
+  for (const r of failed)
+    for (const id of [
+      ...(r.runIds ?? []),
+      ...(await recordRunIds(r.stopped?.recordId).catch(() => [])),
+    ]) {
+      if (left === 0) return;
+      const why = await runFailure(id).catch(() => undefined);
+      if (!why) continue;
+      left -= 1;
+      r.runs = [...(r.runs ?? []), why];
+    }
+};
+
+const runFailureWords = (w) => {
+  const where = [w.step && `step ${w.step}`, w.function, w.code]
+    .filter(Boolean)
+    .join(" · ");
+  return `run ${w.runId} of ${w.flow ?? "a flow"} failed${where ? `: ${where}` : ""}${w.message ? ` — ${cut(oneLine(w.message), 300)}` : ""}`;
 };
 
 // ── preview ─────────────────────────────────────────────────────────────────

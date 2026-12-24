@@ -24,9 +24,9 @@ Every write of steps — `PUT /v1/flows/{id}/steps`, `POST /v1/flows/{id}/steps/
 What it proves:
 
 - **Every read has a giver above it.** A name nothing gives is `STEP_READS_UNKNOWN`; a value only a step below gives is `STEP_READS_LATER`; a value made inside a block, read outside it, is `BLOCK_VALUE_ESCAPES` (hand it out through the block's `out`); a `parallel` child reading a sibling is `PARALLEL_READS_SIBLING`. Which names each step of a saved flow may read, as this same check decides it, is `GET /v1/flows/{id}?include=scope`. A field read as a path on a value whose type cannot hold it (the type takes only the fields it declares, or the value is text, a number, a yes/no or a list) is `STEP_READS_NO_SUCH_FIELD`: an error when your change brings it, so a retype that strands a reader is refused naming each one, and the warning `STEP_READS_NO_SUCH_FIELD` marked `stored` on a flow that already held the read. A plan that changes something lists that warning only when it changes the step that holds it, marked `introduced: false`; a plan of a document that changes nothing lists every finding.
-- **Every required read is there on every path.** A value that may be nothing — an optional input, a step inside an `if` read after it, a function that may answer nothing, `userInfo` (a schedule has no person) — read as required is `STEP_INPUT_MAY_BE_ABSENT`; a field the type marks optional, `STEP_INPUT_FIELD_MAY_BE_ABSENT`; a field of a value nothing types is the warning `STEP_INPUT_FIELD_UNTYPED`.
-- **No input that must not be empty is fed an empty value.** `STEP_INPUT_MAY_BE_EMPTY`; guard with `{filled: x}`, or declare `minLength` ≥ 1 (text) or `minItems` ≥ 1 (a list) on the value's type — a `default` never covers `""`, `[]` or `{}`.
-- **Every path ends right.** A `return` of a required output that may be nothing is `FLOW_OUTPUT_MAY_BE_NOTHING`; a path that reaches the end without `return` or `fail` while outputs are required is `FLOW_PATH_HAS_NO_END`; a `return` inside `each`, `repeat` or `parallel` is `RETURN_IN_REPEATED_BLOCK`.
+- **Every required read is there on every path.** A value that may be nothing — an optional input, a step inside an `if` read after it, a function that may answer nothing, `userInfo` (a schedule has no person) — read as required is the warning `STEP_INPUT_MAY_BE_ABSENT`; a field the type marks optional, the warning `STEP_INPUT_FIELD_MAY_BE_ABSENT`; a field of a value nothing types, the warning `STEP_INPUT_FIELD_UNTYPED`. The save goes through; a run that meets the missing value fails that step `STEP_INPUT_ABSENT` before its function runs.
+- **No input that must not be empty is fed an empty value.** The warning `STEP_INPUT_MAY_BE_EMPTY` (at run, `STEP_INPUT_EMPTY`); guard with `{filled: x}`, or declare `minLength` ≥ 1 (text) or `minItems` ≥ 1 (a list) on the value's type — a `default` never covers `""`, `[]` or `{}`.
+- **Every path ends right.** A `return` of a required output that may be nothing is the warning `FLOW_OUTPUT_MAY_BE_NOTHING` (a run down that path fails at the `return`); a path that reaches the end without `return` or `fail` while outputs are required is `FLOW_PATH_HAS_NO_END`; a `return` inside `each`, `repeat` or `parallel` is `RETURN_IN_REPEATED_BLOCK`.
 - **Every step has its kind's shape and its function's settings.** A field the kind does not take is `FLOW_STEPS_INVALID`; a `with` key the function does not take, `STEP_SETTING_UNKNOWN`; a test against `{literal: null}`, `CONDITION_EQUALS_NULL` (write `{not: {has: x}}`); two steps sharing a key, `STEP_KEY_TAKEN`.
 
 At run time nothing is skipped: a step whose required input is missing fails with a typed error, and an empty value where one is refused fails `STEP_INPUT_EMPTY`.
@@ -38,7 +38,7 @@ A finding about steps carries where it is and what to do:
 ```json
 {
   "code": "STEP_INPUT_MAY_BE_ABSENT",
-  "severity": "error",
+  "severity": "warning",
   "message": "`save` reads `userInfo.userId` at `with.fields.owner` as required, and it may have no value.",
   "at": "steps[save].with.fields.owner",
   "fixes": [

@@ -31,7 +31,7 @@ list, and every error it finds arrives with a ready fix you can post as it is.
   steps read `userInfo.userId` with no guard. A schedule, a trigger, a public endpoint or
   tool, or a key-only endpoint (`auth: key`) on such a flow is refused at plan.
 - **A schedule has no user.** `userInfo` is absent on a scheduled run. In a flow that does not
-  state `caller: user`, a required read of it that you write is a save error until you guard it
+  state `caller: user`, a required read of it that you write is a save warning, and fails the run, until you guard it
   with `if` and `has`. A per-user table read that names no person reads every person's records.
 
 ## What a flow is
@@ -279,7 +279,7 @@ a guard (`if` + `has`, a `fail` first, `optional`) like any other unproved read.
 ⚠️ **`userInfo` and `tableInfo` are optional values.** `userInfo` is the signed-in person; a
 schedule, a key's call and most triggers have none, and it is then absent, not empty. `tableInfo`
 is there only when a table's record processing runs the flow. A required read of either that you
-write (`userId: userInfo.userId`) is `STEP_INPUT_MAY_BE_ABSENT`. A read of a per-user table that
+write (`userId: userInfo.userId`) is the warning `STEP_INPUT_MAY_BE_ABSENT`. A read of a per-user table that
 leaves `userId` out acts for the run's person, and on a run with no person it reaches every
 person's records (each row names its person as `ownerId`). Guard a required read of either:
 
@@ -447,7 +447,7 @@ The call is answered 403, not caught.
 ### `return` and `fail` — ending the flow
 
 `return` gives the flow's outputs and ends the run; it is the only way to give them. A required
-output given a value that may be nothing is `FLOW_OUTPUT_MAY_BE_NOTHING` (the fix fails the run with
+output given a value that may be nothing is the warning `FLOW_OUTPUT_MAY_BE_NOTHING` (the fix fails the run with
 NO_RESULT before the `return` when the value is missing). When the flow declares required outputs,
 every path must end in a `return` or a `fail` (`FLOW_PATH_HAS_NO_END`). A `return` inside an `each`,
 `repeat` or `parallel` is refused (`RETURN_IN_REPEATED_BLOCK`): hand the value out through `out` and
@@ -597,8 +597,8 @@ calls, endpoint fields. `""`, `[]` and `{}` are **values**:
   empty.
 - `$firstFile(list, typePrefix?)` answers the first file in a list or a list of lists, optionally
   of a media type: `$firstFile([post.images, post.attachments], "image/")`.
-- **An index read needs a test before it.** `found.records[0].id` is refused
-  (`STEP_INPUT_MAY_BE_ABSENT`) even after `has`, since a list may be `[]`: guard it with
+- **An index read needs a test before it.** `found.records[0].id` is a warning
+  (`STEP_INPUT_MAY_BE_ABSENT`, and a run with no records fails the step) even after `has`, since a list may be `[]`: guard it with
   `{filled: found.records}`, which proves `[0]`, `[first]` and `[last]`. `[1]` and beyond need
   `{has: found.records[1]}`. A `record.read` with `failIfEmpty: true` fails the run when nothing is
   found, so its `[0]`, `[first]` and `[last]` are proved with no test (not when the step says
@@ -617,7 +617,7 @@ calls, endpoint fields. `""`, `[]` and `{}` are **values**:
   ```
 
 - A function input that must not be empty (`email.send`'s `to`, `text.generate`'s prompt) fed a
-  value that may be empty is the save error `STEP_INPUT_MAY_BE_EMPTY`. A value whose type declares
+  value that may be empty is the save warning `STEP_INPUT_MAY_BE_EMPTY`. A value whose type declares
   `minLength` of 1 or more (text) or `minItems` of 1 or more (a list) counts as non-empty and needs no
   guard. The fix offers a `filled` guard or declaring that bound; a `default` never covers it. With
   `Member.email` a plain string:
@@ -643,22 +643,24 @@ calls, endpoint fields. `""`, `[]` and `{}` are **values**:
 Every save — `PUT /v1/flows/{id}/steps`, `POST /v1/flows/{id}/steps/edit`, a document plan — runs one
 decision over the whole list. It walks the steps in written order and, for every required read,
 proves the value is there on every path that reaches it; one row below, `STEP_READS_NO_SUCH_FIELD`,
-is about every path read, required or not.
+is about every path read, required or not. A value that may be nothing or empty is a warning: the
+save goes through, the finding carries its fix, and a run that meets it fails that step before its
+function runs (nothing is charged for it). Apply the fix unless that failure is what you want.
 
-| Code                             | Severity | What it says                                                                                                                                                    |
-| -------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `STEP_READS_UNKNOWN`             | error    | nothing gives that name                                                                                                                                         |
-| `STEP_READS_LATER`               | error    | only a step written below gives it                                                                                                                              |
-| `BLOCK_VALUE_ESCAPES`            | error    | it is given only inside a block the reader is not in                                                                                                            |
-| `STEP_INPUT_MAY_BE_ABSENT`       | error    | the value may be nothing: an optional input, a step inside an `if`, a function that may answer nothing, a switched-off step, `userInfo`/`tableInfo`             |
-| `STEP_INPUT_FIELD_MAY_BE_ABSENT` | error    | the value's type marks that field optional                                                                                                                      |
-| `STEP_INPUT_FIELD_UNTYPED`       | warning  | nothing declares the value's type, so the field cannot be proved; if it is missing at run, the step fails                                                       |
-| `STEP_READS_NO_SUCH_FIELD`       | error    | the value's type cannot hold that field: it states it takes only the fields it declares and this is not one, or the value is text, a number, a yes/no or a list |
-| `STEP_INPUT_MAY_BE_EMPTY`        | error    | a non-empty input may get `""`, `[]` or `{}`                                                                                                                    |
-| `FLOW_OUTPUT_MAY_BE_NOTHING`     | error    | a `return` gives a required output a value that may be nothing                                                                                                  |
-| `FLOW_PATH_HAS_NO_END`           | error    | a path ends without `return` or `fail` while outputs are required                                                                                               |
-| `CALL_INPUT_MISSING`             | error    | a `flow.invoke` leaves out a required input of the called flow                                                                                                  |
-| `CONDITION_EQUALS_NULL`          | error    | a test compares with `{literal: null}`                                                                                                                          |
+| Code                             | Severity | What it says                                                                                                                                                                                                     |
+| -------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `STEP_READS_UNKNOWN`             | error    | nothing gives that name                                                                                                                                                                                          |
+| `STEP_READS_LATER`               | error    | only a step written below gives it                                                                                                                                                                               |
+| `BLOCK_VALUE_ESCAPES`            | error    | it is given only inside a block the reader is not in                                                                                                                                                             |
+| `STEP_INPUT_MAY_BE_ABSENT`       | warning  | the value may be nothing: an optional input, a step inside an `if`, a function that may answer nothing, a switched-off step, `userInfo`/`tableInfo`; if it is nothing at run, the step fails `STEP_INPUT_ABSENT` |
+| `STEP_INPUT_FIELD_MAY_BE_ABSENT` | warning  | the value's type marks that field optional; if it is missing at run, the step fails `STEP_INPUT_ABSENT`                                                                                                          |
+| `STEP_INPUT_FIELD_UNTYPED`       | warning  | nothing declares the value's type, so the field cannot be proved; if it is missing at run, the step fails                                                                                                        |
+| `STEP_READS_NO_SUCH_FIELD`       | error    | the value's type cannot hold that field: it states it takes only the fields it declares and this is not one, or the value is text, a number, a yes/no or a list                                                  |
+| `STEP_INPUT_MAY_BE_EMPTY`        | warning  | a non-empty input may get `""`, `[]` or `{}`; if it is empty at run, the step fails `STEP_INPUT_EMPTY`                                                                                                           |
+| `FLOW_OUTPUT_MAY_BE_NOTHING`     | warning  | a `return` gives a required output a value that may be nothing; a run down that path fails at the `return`                                                                                                       |
+| `FLOW_PATH_HAS_NO_END`           | error    | a path ends without `return` or `fail` while outputs are required                                                                                                                                                |
+| `CALL_INPUT_MISSING`             | error    | a `flow.invoke` leaves out a required input of the called flow                                                                                                                                                   |
+| `CONDITION_EQUALS_NULL`          | error    | a test compares with `{literal: null}`                                                                                                                                                                           |
 
 The three codes for a name out of sight (and `PARALLEL_READS_SIBLING`, a `parallel` child reading a
 sibling) are raised in a `repeat`'s `next` and in a `default` too, whether or not the `default` is
@@ -704,7 +706,7 @@ value.
 ```json
 {
   "code": "STEP_INPUT_FIELD_MAY_BE_ABSENT",
-  "severity": "error",
+  "severity": "warning",
   "message": "…",
   "summary": "`to` may be empty: it reads `clubMember.email`, and its type says that field may be left out.",
   "at": "steps[perMember].steps[send].with.to",
@@ -1115,7 +1117,7 @@ sets none runs with the function's own behaviour.
 
 - **`enabled: false`** — the step stays in the flow and never runs; a block switched off takes its
   steps with it. Its value is nothing, so every required read of it becomes
-  `STEP_INPUT_MAY_BE_ABSENT` — the save tells you what switching it off breaks, before it saves.
+  `STEP_INPUT_MAY_BE_ABSENT` — the save warns you what switching it off breaks.
 - **`timeoutMs`** — the most time the step may take. What it bounds depends on the function; the
   catalog's `run.timeLimit` says which: each AI call, the queued job's run across every try, or the
   wait in the flow. Do not work out the fallback yourself: `GET /v1/flows/{id}?expand=timeLimits`

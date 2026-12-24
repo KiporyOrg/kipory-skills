@@ -28,7 +28,7 @@ skipped, blocked — is written down in its runs, and any decision can be replay
 changes every person's records of a person-owned table (each row names its person as `ownerId`),
 reads a project-wide table normally, and drops a `user`-scoped emit. A create on a person-owned
 table still names its person (`userId`). `userInfo` is optional
-everywhere: a required read of it is refused at save (`STEP_INPUT_MAY_BE_ABSENT`) until it sits under
+everywhere: a required read of it is a save warning (`STEP_INPUT_MAY_BE_ABSENT`), and fails the step at run, until it sits under
 `if` + `{has: userInfo}` or reads `{path: userInfo.userId, optional: true}`. Carry the person you mean as data in the event's payload,
 and preview the flow with `"principal": "no-end-user"`, which is the run a fire makes.
 

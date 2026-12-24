@@ -17,7 +17,7 @@ Each line carries the function's phase, then what an action on it spends:
 
 _Model calls. Paid; the answer is cached unless told not to._
 
-- [`text.decide`](text.decide.md) — Answer typed questions · `ingest` · vendor key · model · `any` → `the step's outputSchema`
+- [`text.decide`](text.decide.md) — Answer typed questions · `ingest` · model · `any` → `the step's outputSchema`
 - [`text.generate`](text.generate.md) — Generate text · `ingest` · model · `any+` → `the step's outputSchema`
 - [`text.rerank`](text.rerank.md) — Rank by relevance · `ingest` · vendor key · model · `a question + documents` → `kipory.RerankHit[]`
 - [`audio.transcribe`](audio.transcribe.md) — Transcribe audio · `ingest` · model · `file` → `string`

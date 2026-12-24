@@ -24,7 +24,7 @@ changes every person's records of a person-owned table (each row names its perso
 a clause on `ownerId` narrows to one), reads a project-wide table normally, and drops a
 `user`-scoped emit. A create on a person-owned table still names its person (`userId`).
 `record.query` with `clauses: []` pages through every record the fire reaches. `userInfo` is optional
-everywhere: a required read of it is refused at save (`STEP_INPUT_MAY_BE_ABSENT`) until it sits under
+everywhere: a required read of it is a save warning (`STEP_INPUT_MAY_BE_ABSENT`), and fails the step at run, until it sits under
 `if` + `{has: userInfo}` or reads `{path: userInfo.userId, optional: true}`. Carry the person you mean as an input, and preview the flow
 with `"principal": "no-end-user"`, which is the run a fire makes. There is no "run this schedule
 now": that preview, with the schedule's `inputs` and `"apply": true`, is it. It sends no mail,

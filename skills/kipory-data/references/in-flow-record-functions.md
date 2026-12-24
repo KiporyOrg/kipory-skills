@@ -39,8 +39,8 @@ A `record.query` with no `search` clause over one table answers ONE page
   `RECORD_READ_HAS_MORE`: the run's failure names it as `reason` (and `error` does, in a `catch`), and a
   flow endpoint answers `422 VALIDATION_FAILED` with it as `details.reason`. `"onMore": "stop"`
   instead answers what it read and a `nextCursor` to continue from — it covers the size bound as well as `max`, except when the first page alone passes that size, which fails whatever `onMore` says: lower `limit` or name fewer `fields`. `max` is at most the project's
-  read-pages limit (50 unless Kipory set another); above it the save is refused
-  `READ_PAGES_OVER_LIMIT`.
+  read-pages limit (50 unless Kipory set another); above it the save warns
+  `READ_PAGES_OVER_LIMIT` and the run reads at most that limit.
 - **With `cursor`, `pages` starts at that cursor**, not at the first page: `max` pages from there, and `"onMore": "stop"` answers the `nextCursor` to continue from.
 - **Which page a `cursor` asks for.** Only a path read ends a list: when the path's root is there
   and holds nothing at the path, the step answers an empty page and reads nothing. That is the
@@ -146,7 +146,7 @@ narrowing: `fieldFilters` (each entry's `value` a path, a `{literal}` or an
   as the fix, which is how a record's date-only value is stored. A value a path or an expression
   gives must be a full ISO time too (`runInfo.now`, never `$substring(runInfo.now, 0, 10)`): a
   date-only one fails the run.
-- **A filter value that may be missing is refused at save** (`STEP_INPUT_MAY_BE_ABSENT`, with the
+- **A filter value that may be missing is a save warning** (`STEP_INPUT_MAY_BE_ABSENT`, with the
   `if has` fix); one missing at run fails the step (`FILTER_VALUE_ABSENT`). It never counts
   without that filter. An empty list counts `0`.
 - **A per-user table is counted for one user**: the one `userId` names, else the run's. ⚠️ With no
