@@ -1,7 +1,8 @@
 {
-  "source": "5a3e3d0b75f3d50bf5d6e3c536d15288f29ef2b0",
+  "source": "d3e52925d6e0fc64ab48934d6e25b71e6c95280c",
   "since": "2026-09-02",
   "history": [
+    {"sha":"d3e52925d6e0","skills":"Service maps: what each vendor can do, checked every week; Firecrawl's credit at $2.00 per 1,000 (464) (#4016)"},
     {"sha":"5a3e3d0b75f3"},
     {"sha":"46f466ec1763"},
     {"sha":"349d07284f5b"},
@@ -1000,7 +1001,6 @@
     {"sha":"63033e6688e2"},
     {"sha":"7a9c5ac442bd"},
     {"sha":"3e32719ab634"},
-    {"sha":"c338e43348eb"},
-    {"sha":"e3bcd71d26d1"}
+    {"sha":"c338e43348eb"}
   ]
 }

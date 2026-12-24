@@ -2,6 +2,12 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261224.104611 — 2026-12-24
+
+Synced from the Kipory monorepo at `d3e52925d`.
+
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+
 ## 1.20261224.82017 — 2026-12-24
 
 Synced from the Kipory monorepo at `5a3e3d0b7`.
