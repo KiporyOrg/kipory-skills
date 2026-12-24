@@ -51,14 +51,33 @@ Work from what the user must get, not from the component you would have built.
 
 ## When Kipory is not the answer, say so
 
-Say it early and plainly; a plan that hides it costs more later. As this bundle was written:
+Say it early and plainly; a plan that hides it costs more later. This is the whole list as this bundle was written. Each line names what to do instead; `kipory-connect`'s `references/packs/limits.md` has the detail and the numbers.
 
-- **A model that chooses its own next tool in a loop.** Flows are written steps; see `kipory-connect`'s `references/packs/limits.md`.
-- **A file format without a reader.** Text, Markdown, PDF, EPUB, Word, audio and images each have functions (`kipory-extract`). A file in any other format stores fine and nothing opens it.
-- **Guarantees the platform does not make**, such as model calls that leave no stored prompt, or a spending cap that can never be passed by one run. Ask what the product truly needs before treating either as a blocker.
-- **Heavy computation that is not a model or a vendor call.**
+| The product needs                                                                             | On Kipory                                                                                                          | Instead                                                                                                          |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| A model that chooses its own next tool in a loop                                              | no; flows are written steps                                                                                        | a `text.decide` step feeding an `if` you wrote, or an agent of yours that calls the project's endpoints or tools |
+| Your own code running on the server                                                           | no; a step is a function from the catalog                                                                          | compose it from functions, or keep that one algorithm in a service of yours that calls the endpoints             |
+| Heavy computation that is not a model or a vendor call (video encoding, simulation, training) | no                                                                                                                 | a service of yours; store its result as records and files                                                        |
+| A file format without a reader                                                                | it stores, and nothing opens it. Text, Markdown, PDF, EPUB, Word, audio and images have readers (`kipory-extract`) | convert it before upload                                                                                         |
+| A flow that serves a web page, an image or a binary at the project's address                  | no; an endpoint answers JSON, typed text or a stream of events, and a file is a signed link                        | pages as configuration (`kipory-ui`), or your client                                                             |
+| A write to an outside system whose answer the flow then reads                                 | no; `url.send` is delivered after the run saves and the flow never sees the answer                                 | the outside system calls an endpoint back                                                                        |
+| SMS or chat messages as a built-in channel                                                    | no; email and push are built in                                                                                    | `url.send` to a service that sends them                                                                          |
+| Model calls that leave no stored prompt, or a spending cap one run can never pass             | not promised                                                                                                       | ask what the product truly needs before treating either as a blocker                                             |
+| The provider's batch discount on model calls                                                  | no; every model step is answered at once, at the model's ordinary price                                            | see "What model work costs" below                                                                                |
 
 A part that fails this way is a `code` row in the build sheet with its unmet condition, and the rest of the product can still be Kipory.
+
+## What model work costs
+
+Agents often send model calls outside Kipory for price alone. Judge it on these facts:
+
+- A model step is charged in credits at that model's price on this deployment: `GET /v1/nodes/{nodeId}/model-prices` quotes it.
+- There is no batch price. Work that could wait a day costs the same as work answered at once.
+- When a provider caches part of a prompt by itself, those tokens are charged at the lower cached price. Kipory has no setting that asks for caching.
+- `reuseResultsForMinutes` on a step answers a repeated call from the earlier result, with no model call.
+- `text.decide` answers yes-or-no, pick-one and score questions on a decision model, far cheaper than generating text.
+
+Measure before deciding: queue a preview of the flow on one real input and read the run's spend (`kipory-build`, `references/models.md`). Moving model calls out also moves their retries, logs, evals and key handling to you. Say the measured figure to the person and let them choose.
 
 ## Tell Kipory what you left outside
 

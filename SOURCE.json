@@ -1,7 +1,8 @@
 {
-  "source": "6a4432de6ef37c5d428c03b3b01b716da67761b2",
+  "source": "e3a15490593c3eb258f3addf242007c64abf0302",
   "since": "2026-08-29",
   "history": [
+    {"sha":"e3a15490593c","skills":"Staff see what each customer's coding agent does: an Agents page under System, and a record of every design request a key makes (461) (#3995)"},
     {"sha":"6a4432de6ef3"},
     {"sha":"1bfca38f0931"},
     {"sha":"1fbd39cda653"},
@@ -1000,7 +1001,6 @@
     {"sha":"59362f27cdf9"},
     {"sha":"70f163c7298a"},
     {"sha":"7ed5fb529e5f"},
-    {"sha":"8992587b36bc"},
-    {"sha":"dcbb4c0440ea"}
+    {"sha":"8992587b36bc"}
   ]
 }

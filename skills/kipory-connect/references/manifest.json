@@ -30,11 +30,11 @@
       "page": "kipory-build/references/packs/flows-and-actions.md"
     },
     "limits": {
-      "hash": "803e614f4f39",
+      "hash": "a4c4f86f01c1",
       "page": "kipory-connect/references/packs/limits.md"
     },
     "planning-protocol": {
-      "hash": "bd1c16d4c099",
+      "hash": "01e1aa7fe518",
       "page": "kipory-plan/references/packs/planning-protocol.md"
     },
     "project-config": {

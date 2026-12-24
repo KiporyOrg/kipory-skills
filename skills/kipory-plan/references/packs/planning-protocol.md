@@ -141,8 +141,9 @@ read Limits (capability pack `limits` — `GET /v1/capability-packs/limits`) bef
 Calling an outside service that has no function of its own is still configuration when it has an
 HTTP API and a static key: a `url.fetch` step reads from it, a `url.send` step tells it something
 (staged once per run, delivered after the run has saved, its answer never seen by the flow), and
-the key is a **secret** row of type `http_credential` that the step names. A request the platform
-would have to sign, or a write whose answer the flow needs, is a `code` row.
+the key is a **secret** row of type `http_credential` that the step names. A request signed
+with a private key or needing a token exchanged first, or a write whose answer the flow needs, is
+a `code` row; a body signed with a shared secret is `url.send`'s `sign` setting.
 
 → Flows & steps (capability pack `flows-and-actions` — `GET /v1/capability-packs/flows-and-actions`) · Limits (capability pack `limits` — `GET /v1/capability-packs/limits`)
 
