@@ -28,8 +28,8 @@ A function that calls a paid vendor resolves its key in three tiers, in order:
 
 **The tier that answers decides who pays the vendor.** On the first two the vendor bills you
 directly, and the platform does not also charge its own price for a call you have already paid for —
-for a web-fetch vendor and for the two model vendors (`cohere`, `typesafe`) alike. On the third you
-are spending the platform's key at the platform's price.
+for a web-fetch vendor and for an AI provider alike. On the third you are spending the platform's
+key at the platform's price.
 
 ⚠️ **Some services take only your own key.** They have no third tier: with none of yours stored and
 switched on, the step fails `api-key-missing`. `GET /v1/secrets/resolution` marks them
@@ -49,17 +49,35 @@ free. A model call or a vendor fetch on your own key is recorded at 0 credits;
 So adding your own key is a billing decision as much as an isolation one, and it is the single
 most common reason to touch this surface at all.
 
-⛔ **Most model calls are outside this surface, and that is where most of a project's vendor
-money goes.** Generation, embedding and transcription run through the platform's own model
-configuration, which has no access to this vault at all — it cannot read a stored credential even
-in principle.
-Storing a key for one of those vendors here changes nothing about who that vendor bills, no matter
-how plausible a catalog example value makes it look. Two model functions with one fixed vendor are
-the exception and do resolve a key here: `text.rerank` (purpose `cohere`) and `text.decide`
-(purpose `typesafe`).
+## Your own key at an AI provider
 
-**On your own `cohere` or `typesafe` key the platform charges no model price.** The call runs on
-your account, so that vendor invoices you, and the platform charges the run's compute only.
+**A stored `api_key` whose purpose is an AI provider's id serves every AI call that goes to that
+provider**: generation, extraction, embedding, transcription, image generation, re-ranking and
+decisions, in a flow step, a record's embedding and a search alike. `GET /v1/secrets/resolution`
+lists the purposes: `anthropic`, `openai`, `google`, `xai`, `openrouter`, `cohere`, `typesafe` and
+the rest. The provider invoices you, and the platform charges the run's compute only: no model
+price and no fee per call.
+
+- **The key follows the provider that serves the model, not the model's creator.** A model reached
+  through `openrouter` spends an `openrouter` key; an `anthropic` key does nothing for it. With no
+  routing policy, a provider you hold a key for is asked first when several offer the model. A
+  routing policy always wins.
+- **When your account runs out of money, the call goes on with the platform's account and your
+  credits.** That is the default, set per key as `whenEmpty: "kipory"`. Your own account is asked
+  again a few minutes later. `PATCH /v1/secrets/{id}` `{ "whenEmpty": "stop" }` makes the call
+  fail instead. Replacing the value keeps the choice. Where the platform holds no key for that
+  provider, the call fails either way.
+- ⛔ **Only an empty account moves a call.** A refused key, a spend limit you set at the provider,
+  a rate limit and an unknown model are yours to fix: the call fails and says so, and never spends
+  your credits instead. Google and xAI answer an empty account and a used-up quota in the same
+  words, so there the call stops rather than guessing.
+- **A `text.rerank` step whose key is refused keeps the original order** with the warning
+  `RERANK_API_FAILURE`, as it does for any failure at the provider. It does not fail.
+- **Work the platform pays for stays on the platform's key**: describing your project's elements,
+  a staff preview.
+- **A stored key the platform cannot read stops the call** (`platform-fault`). It never moves to
+  the platform's account without your word.
+- `whenEmpty` is for AI providers only; on another vendor's key it is a 422.
 
 Which vendor a given function needs is part of that function's own description — confirm it against
 `GET /v1/functions`, never against a pack. The provider keys that resolve this way today are stored
@@ -75,8 +93,7 @@ read (`tiktok.profile`, `tiktok.posts`, `tiktok.post`, `tiktok.comments`, `tikto
 `threads.profile`, `threads.posts`, `threads.post`, `threads.search`, `tiktok.transcript`,
 `tiktok.ads`, `instagram.transcript`, `x.profile`, `x.transcript`, `youtube.posts`,
 `youtube.comments`, `youtube.search`) and for `x.posts` and `youtube.transcript` on a step that
-chose it. The two model vendors: `cohere` and `typesafe`. Each is a credential of the catalog's
-plain bearer-key type.
+chose it. Each is a credential of the catalog's plain bearer-key type.
 
 **A secret is used only where the platform looks it up: a function that names its purpose, a step
 that names it in `secret`, or sign-in.** A vendor with no function of its own is reached with a
@@ -96,13 +113,11 @@ answer to "what do I store, and under what name". `requiredApiKey` beside it is 
 person** ("a Firecrawl API key"), not an address; deriving a purpose from it is a guess that has no
 reason to keep working.
 
-⚠️ **A function with neither `credential` nor `stepCredentials` cannot use a key you store, at any
-price.** Most model calls are
-the population that matters: text generation, embedding and transcription reach their provider
-through the platform's own configuration and never consult the vault, so a credential stored for
-one of those is a row nothing will ever read. Absence of both fields is the whole signal — there is
-no error, and every other sign the row is healthy will be present. (`stepCredentials` is the other
-way a function reads a key: see the request credential below.)
+⚠️ **A function with neither `credential` nor `stepCredentials` names no key of its own.** An AI
+function is one: its provider follows from the model, so it uses the key stored under that
+provider's id (above). Any other function without both fields uses no key you store, at any price;
+there is no error, and every other sign the row is healthy will be present. (`stepCredentials` is
+the other way a function reads a key: see the request credential below.)
 
 The `custom` type is in the same position: it stores a value under a name of your choosing, and no
 function reads it. Storing an outside service's API key as a `custom` secret does not make that
@@ -265,7 +280,8 @@ A project's id is its node id — the `id` its create answered — so for a proj
 - **A secret that cannot be used is skipped, not substituted from an ancestor.** If the applicable
   record exists but cannot be decrypted, it yields nothing of yours: the lookup does not move on to
   a different node's credential and never returns a value that is merely plausible. A vendor call
-  then runs on the platform's key at its price, while the resolution read still says `present`. A
+  then runs on the platform's key at its price, while the resolution read still says `present`; an
+  AI call fails instead. A
   Google sign-in client in that state refuses the sign-in; an Apple sign-in key in that state
   still signs people in, and only the later revocation of the Apple grant is lost.
 
@@ -277,7 +293,7 @@ credential the platform looks up — each vendor key a function resolves and eac
 `not-found`, `branch-inactive`), the node holding the record that state is about, `ownStatus` for
 the row stored on the node itself (`null` when the node stores none), and, for a vendor key,
 `billedBy` — `vendor-to-holder` when the vendor invoices the holder and the platform charges compute
-only (the `cohere` and `typesafe` keys included), `kipory` when the call runs on the platform's key
+only (an AI provider's key included), `kipory` when the call runs on the platform's key
 at the platform's price, `null` when nobody is billed (a sign-in credential, or a service that takes
 only your own key while none resolves, since no call is made). It is the same walk
 resolution performs, effective-status gate included, and nothing in it is decrypted.
@@ -300,7 +316,7 @@ as the one in use when resolution admits nothing at all.
 
 ⚠️ **`present` is not proof the value works.** A record that fails to decrypt, or whose value is
 not the shape its function expects, still yields nothing of yours at run time — the call runs on the
-platform's key instead, or fails for a service that takes only yours — and a metadata read cannot see either. And a holder above your own reach is withheld — its node and name come back null beside a
+platform's key instead, or fails for an AI call and for a service that takes only yours — and a metadata read cannot see either. And a holder above your own reach is withheld — its node and name come back null beside a
 `present` state — because whether a credential resolves for your node is yours to know and who
 holds it above you is not.
 
@@ -326,7 +342,7 @@ The `api_key` type's value is `{ "apiKey": "…" }`. A value that does not fit i
 names every failing field key, and whose `details.issues` carries each with its `path` under
 `value`. A type's `purposePlaceholder` is an example word for a form
 (`firecrawl` on `api_key`, a purpose the scrape functions read), not a list of vendors that read the
-vault — generation, embedding and transcription never use a stored key.
+vault: `GET /v1/secrets/resolution` is that list.
 
 The catalog is built to grow — a deployment may support a type this pack has never heard of — so
 read it rather than assuming a shape. A type absent from the catalog on your deployment is absent

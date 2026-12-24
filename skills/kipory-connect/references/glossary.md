@@ -48,7 +48,7 @@ Kipory reuses several ordinary words with a specific meaning, and a few of them 
 
 **Contract suite vs. scorer.** A flow's stored checks are **eval suites**. A suite with no scorer flows is a **contract suite** and asks "does this still work" — stored inputs and pass/fail assertions, and every run says whether its `contract` held. **Scorer flows** on a suite ask "is this any good" — each case scored by a flow, a billed model call. There is no separate test-case resource.
 
-**Secret.** A credential in the node-scoped vault, resolved nearest-wins up the ancestor chain, never read back: a vendor key a function reads, a request credential (`http_credential`) that a `url.fetch`, `url.fetch-as-file` or `url.send` step names in `secret`, or a sign-in client. Generation, embedding and transcription never use it; reranking (`text.rerank`) and `text.decide` do (`kipory-secrets`).
+**Secret.** A credential in the node-scoped vault, resolved nearest-wins up the ancestor chain, never read back: a vendor key a function reads, a request credential (`http_credential`) that a `url.fetch`, `url.fetch-as-file` or `url.send` step names in `secret`, or a sign-in client. An `api_key` stored under an AI provider's id serves every AI call to that provider (`kipory-secrets`).
 
 **Managed email address.** A sending identity attached to a node that the outbound mail step sends _as_. Not a mailbox the platform creates.
 

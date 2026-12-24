@@ -401,8 +401,7 @@ calls. Cohere and TypeSafe are reached only through `text.rerank` and `text.deci
 alone decide who is told. A refusal that only says "quota" — the account's credit, or one model's
 quota, is spent, and the provider does not say which — reaches the platform's staff, not projects.
 The message says whether the platform's account cannot serve or the provider itself is failing its
-calls; it says a project that stored its own key is not affected only when the account refuses and
-the vendor takes a project's own key (a function vendor, Cohere, TypeSafe). The platform checks every
+calls; it says a project that stored its own key is not affected only when the account refuses. The platform checks every
 minute, and an outage ends when its alert closes (an empty balance read again with credit on it, or a
 failing provider's calls answered again for 10 minutes), or, for one
 known only from refused calls, after at least an hour with none; `available` goes

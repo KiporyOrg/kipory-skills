@@ -66,7 +66,7 @@
       "page": "kipory-model/references/packs/search-profiles.md"
     },
     "secrets": {
-      "hash": "082c8301369d",
+      "hash": "64b63580bb3c",
       "page": "kipory-secrets/references/packs/secrets.md"
     },
     "sources": {
@@ -82,7 +82,7 @@
       "page": "kipory-connect/references/packs/templates.md"
     },
     "triggers": {
-      "hash": "fcea948be470",
+      "hash": "fd83ef8650ea",
       "page": "kipory-operate/references/packs/triggers.md"
     },
     "vocabularies": {
@@ -671,7 +671,7 @@
       "page": "kipory-gather/references/api/services.md"
     },
     "DELETE /v1/nodes/{nodeId}/task-models/{task}": {
-      "hash": "35a9755e105c",
+      "hash": "371a0a9dc4e6",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "DELETE /v1/project-config/{id}": {
@@ -1004,7 +1004,7 @@
       "page": "kipory-build/references/api/flows.md"
     },
     "GET /v1/functions/": {
-      "hash": "d389d80e64c3",
+      "hash": "bac9be2c386e",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "GET /v1/functions/search": {
@@ -1012,7 +1012,7 @@
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "GET /v1/functions/{key}": {
-      "hash": "bbc57974a4c1",
+      "hash": "628466100cf9",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "GET /v1/grant/": {
@@ -1129,7 +1129,7 @@
       "page": "kipory-gather/references/api/services.md"
     },
     "GET /v1/nodes/{nodeId}/task-models": {
-      "hash": "aee4268142e4",
+      "hash": "154b4fc76dcc",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "GET /v1/nodes/{nodeId}/vendor-prices": {
@@ -1456,7 +1456,7 @@
       "page": "kipory-model/references/api/search-profiles.md"
     },
     "GET /v1/secrets/": {
-      "hash": "2e680e6a6b06",
+      "hash": "04b0a9ef2974",
       "page": "kipory-secrets/references/api/secrets.md"
     },
     "GET /v1/secrets/catalog": {
@@ -1472,7 +1472,7 @@
       "page": "kipory-gather/references/api/services.md"
     },
     "GET /v1/services/{slug}": {
-      "hash": "3e121748f0c6",
+      "hash": "27a5fa94d949",
       "page": "kipory-gather/references/api/services.md"
     },
     "GET /v1/services/{slug}/icon": {
@@ -1687,7 +1687,7 @@
       "page": "kipory-model/references/api/search-profiles.md"
     },
     "PATCH /v1/secrets/{id}": {
-      "hash": "5809db986737",
+      "hash": "8c10a82c9d3f",
       "page": "kipory-secrets/references/api/secrets.md"
     },
     "PATCH /v1/tables/{id}": {
@@ -2071,7 +2071,7 @@
       "page": "kipory-model/references/api/search-profiles.md"
     },
     "POST /v1/secrets/": {
-      "hash": "f9a0e645781e",
+      "hash": "9de89b5b2c1a",
       "page": "kipory-secrets/references/api/secrets.md"
     },
     "POST /v1/sources/{id}/signing-secret": {
@@ -2155,7 +2155,7 @@
       "page": "kipory-gather/references/api/services.md"
     },
     "PUT /v1/nodes/{nodeId}/task-models/{task}": {
-      "hash": "dd5af9b70b06",
+      "hash": "6c144a3ff382",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "PUT /v1/organizations/{nodeId}/billing/pay-as-you-go": {
@@ -2189,13 +2189,13 @@
       "page": "kipory-data/references/api/records.md"
     },
     "PUT /v1/secrets/{id}": {
-      "hash": "131e6e34613c",
+      "hash": "1546d3526a8d",
       "page": "kipory-secrets/references/api/secrets.md"
     }
   },
   "codes": {
     "refusal-codes": {
-      "hash": "586969c04a33",
+      "hash": "d5b819c978f8",
       "page": "kipory-connect/references/refusal-codes.md"
     }
   }

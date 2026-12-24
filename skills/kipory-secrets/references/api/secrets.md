@@ -47,6 +47,7 @@ Each item of `secrets`:
 | `purpose` | `string` | yes | The second half of the vault's lookup key, `(type, purpose)` — e.g. "google". A credential is handed out only when something in this deployment looks up exactly this pair: sign-in reads `(oauth_client, google)` and `(apple_signin, apple)`, a function reads the service it calls. A purpose nothing reads is stored and never used — `GET /v1/secrets/resolution` lists every pair a stored credential can answer, so one absent from it is never handed out. A request credential (`http_credential`) and a signing secret (`signing_secret`) are the exception: a step names its purpose, and that read does not list it. So are the push keys: an `apns_key` or `fcm_service_account` purpose is the app's bundle id or package name (an `apns_key` may add `:sandbox` or `:production`), read when a push reaches a device of that app. Unique within a node and type. |
 | `publicMeta` | `object` | yes | The fields of this secret that are NOT secret, in the clear — an OAuth client id, say. Empty when the type declares none. Still tenant data even though it is readable. |
 | `status` | `"active" \| "disabled"` | yes | Whether this secret is currently usable. Disabling keeps the stored value and stops it being handed out, so it is reversible in a way deleting is not. |
+| `whenEmpty` | `"kipory" \| "stop"` | no | Only on the key of an AI model provider: what a call does when the account behind it is empty. Set it with `PATCH /v1/secrets/{id}`. |
 | `updatedAt` | `string` | yes | When the secret was last rotated or changed. |
 | `check` | `object` | no | Push keys only (`apns_key`, `fcm_service_account`). On a save: what Apple or Google said when asked once with this key; a refusal never fails the save. On a list: the verdict recorded in a project about a switched-on key, with `at` the moment it was recorded. `refused` comes from a save or a delivery and carries the service's `detail`; `accepted` comes from a save, or from the delivery that cleared a refusal, and carries none. A key whose save got no answer carries no `check`, however many pushes it delivers, until one is refused. |
 
@@ -74,6 +75,7 @@ Store a credential on a node (`node`, `type`, `purpose`, `value`). The value is 
 | `purpose` | `string` | yes | The second half of the vault's lookup key, `(type, purpose)` — e.g. "google". A credential is handed out only when something in this deployment looks up exactly this pair: sign-in reads `(oauth_client, google)` and `(apple_signin, apple)`, a function reads the service it calls. A purpose nothing reads is stored and never used — `GET /v1/secrets/resolution` lists every pair a stored credential can answer, so one absent from it is never handed out. A request credential (`http_credential`) and a signing secret (`signing_secret`) are the exception: a step names its purpose, and that read does not list it. So are the push keys: an `apns_key` or `fcm_service_account` purpose is the app's bundle id or package name (an `apns_key` may add `:sandbox` or `:production`), read when a push reaches a device of that app. Unique within a node and type. |
 | `publicMeta` | `object` | yes | The fields of this secret that are NOT secret, in the clear — an OAuth client id, say. Empty when the type declares none. Still tenant data even though it is readable. |
 | `status` | `"active" \| "disabled"` | yes | Whether this secret is currently usable. Disabling keeps the stored value and stops it being handed out, so it is reversible in a way deleting is not. |
+| `whenEmpty` | `"kipory" \| "stop"` | no | Only on the key of an AI model provider: what a call does when the account behind it is empty. Set it with `PATCH /v1/secrets/{id}`. |
 | `updatedAt` | `string` | yes | When the secret was last rotated or changed. |
 | `check` | `object` | no | Push keys only (`apns_key`, `fcm_service_account`). On a save: what Apple or Google said when asked once with this key; a refusal never fails the save. On a list: the verdict recorded in a project about a switched-on key, with `at` the moment it was recorded. `refused` comes from a save or a delivery and carries the service's `detail`; `accepted` comes from a save, or from the delivery that cleared a refusal, and carries none. A key whose save got no answer carries no `check`, however many pushes it delivers, until one is refused. |
 
@@ -104,12 +106,15 @@ Rotate a stored credential: replace its value in full. It never re-enables a swi
 | `purpose` | `string` | yes | The second half of the vault's lookup key, `(type, purpose)` — e.g. "google". A credential is handed out only when something in this deployment looks up exactly this pair: sign-in reads `(oauth_client, google)` and `(apple_signin, apple)`, a function reads the service it calls. A purpose nothing reads is stored and never used — `GET /v1/secrets/resolution` lists every pair a stored credential can answer, so one absent from it is never handed out. A request credential (`http_credential`) and a signing secret (`signing_secret`) are the exception: a step names its purpose, and that read does not list it. So are the push keys: an `apns_key` or `fcm_service_account` purpose is the app's bundle id or package name (an `apns_key` may add `:sandbox` or `:production`), read when a push reaches a device of that app. Unique within a node and type. |
 | `publicMeta` | `object` | yes | The fields of this secret that are NOT secret, in the clear — an OAuth client id, say. Empty when the type declares none. Still tenant data even though it is readable. |
 | `status` | `"active" \| "disabled"` | yes | Whether this secret is currently usable. Disabling keeps the stored value and stops it being handed out, so it is reversible in a way deleting is not. |
+| `whenEmpty` | `"kipory" \| "stop"` | no | Only on the key of an AI model provider: what a call does when the account behind it is empty. Set it with `PATCH /v1/secrets/{id}`. |
 | `updatedAt` | `string` | yes | When the secret was last rotated or changed. |
 | `check` | `object` | no | Push keys only (`apns_key`, `fcm_service_account`). On a save: what Apple or Google said when asked once with this key; a refusal never fails the save. On a list: the verdict recorded in a project about a switched-on key, with `at` the moment it was recorded. `refused` comes from a save or a delivery and carries the service's `detail`; `accepted` comes from a save, or from the delivery that cleared a refusal, and carries none. A key whose save got no answer carries no `check`, however many pushes it delivers, until one is refused. |
 
 ### `PATCH /v1/secrets/{id}`
 
 Switch a stored credential off (`{"enabled": false}`) or back on (`{"enabled": true}`). Off, it stops resolving for calls made at its node and below — an active credential of the same key on an ancestor node takes over, or the key falls back as `GET /v1/secrets/resolution` shows — and its value is kept. `enabled: true` is the only way back to active: rotating the value with `PUT /v1/secrets/{id}` never re-enables it.
+
+On the key of an AI model provider, `whenEmpty` says what a call does when the account behind the key is empty: `kipory` (the default) goes on with Kipory's account and credits, `stop` fails the call. On any other credential it is refused (422).
 
 To destroy the value instead, `DELETE /v1/secrets/{id}`. On a retired project only switching off is accepted (409 otherwise). Requires **ADMIN** at the node that holds the secret.
 
@@ -123,7 +128,8 @@ To destroy the value instead, `DELETE /v1/secrets/{id}`. On a retired project on
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `enabled` | `boolean` | yes | `false` stops the credential resolving — an active one on an ancestor node may take over — and keeps its value; `true` is the only way back to active (rotating the value with `PUT` never re-enables it). On a retired project only `false` is accepted. |
+| `enabled` | `boolean` | no | `false` stops the credential resolving — an active one on an ancestor node may take over — and keeps its value; `true` is the only way back to active (rotating the value with `PUT` never re-enables it). On a retired project only `false` is accepted. |
+| `whenEmpty` | `"kipory" \| "stop"` | no | For the key of an AI model provider: what a call does when the account behind the key has no money left. `kipory` (the default): the call goes on with Kipory's account and is charged in Kipory credits; your own account is tried again a few minutes later. `stop`: the call fails and nothing is charged for it beyond running time. A refused key or a limit set on your own account always stops the call. |
 
 **Response `200`**
 
@@ -131,6 +137,7 @@ To destroy the value instead, `DELETE /v1/secrets/{id}`. On a retired project on
 | --- | --- | --- | --- |
 | `id` | `string` | yes | The secret's id. |
 | `status` | `"active" \| "disabled"` | yes | Whether this secret is currently usable. Disabling keeps the stored value and stops it being handed out, so it is reversible in a way deleting is not. |
+| `whenEmpty` | `"kipory" \| "stop"` | no | For the key of an AI model provider: what a call does when the account behind the key has no money left. `kipory` (the default): the call goes on with Kipory's account and is charged in Kipory credits; your own account is tried again a few minutes later. `stop`: the call fails and nothing is charged for it beyond running time. A refused key or a limit set on your own account always stops the call. |
 
 ### `DELETE /v1/secrets/{id}`
 

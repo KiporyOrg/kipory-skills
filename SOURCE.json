@@ -1,7 +1,11 @@
 {
-  "source": "7369b4b46c165256cd4d47c7ba4a5d5791d2b297",
+  "source": "0491d76594149e0247cb8fa783ddb83387cdf5b8",
   "since": "2026-08-29",
   "history": [
+    {"sha":"0491d7659414"},
+    {"sha":"ee748985d520"},
+    {"sha":"2422fe2f933f"},
+    {"sha":"2a381b587b41","skills":"A customer's own AI key serves every AI call, and an empty account goes on with Kipory credits (own AI keys, part 2) (#3990)"},
     {"sha":"7369b4b46c16","skills":"An invitation's link accepts it, Kipory's emails wear its own design, and pay as you go is offered only where a card can be charged (#3989)"},
     {"sha":"e79f86a6f521"},
     {"sha":"34966ce8938c"},
@@ -997,10 +1001,6 @@
     {"sha":"b370552e1360"},
     {"sha":"91f3f66a4ff5"},
     {"sha":"3542a0668f5b"},
-    {"sha":"f0b817a207b1"},
-    {"sha":"03f4af1d72d6"},
-    {"sha":"20c3dffdb515"},
-    {"sha":"2ddd4e0a3f10"},
-    {"sha":"d1bbed722ba8"}
+    {"sha":"f0b817a207b1"}
   ]
 }
