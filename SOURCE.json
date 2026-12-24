@@ -1,7 +1,17 @@
 {
-  "source": "a91138aefd3795ba4ce485467d35abfeb408647f",
+  "source": "6a4432de6ef37c5d428c03b3b01b716da67761b2",
   "since": "2026-08-29",
   "history": [
+    {"sha":"6a4432de6ef3"},
+    {"sha":"1bfca38f0931"},
+    {"sha":"1fbd39cda653"},
+    {"sha":"75e20b53c636"},
+    {"sha":"789bf58bee71"},
+    {"sha":"d1cafa33dfa9"},
+    {"sha":"8d63fc5927dd"},
+    {"sha":"aceb4d91ffe3"},
+    {"sha":"b860187afe0a"},
+    {"sha":"ca81d5fd13fa","skills":"Overview's Made of and Costs tabs open faster, and the first open keeps its Failed runs line (#4006)"},
     {"sha":"a91138aefd37","skills":"A function states what it is, and no rule reads its name (462) (#3971)"},
     {"sha":"b0350ed0de9f"},
     {"sha":"0491d7659414"},
@@ -991,16 +1001,6 @@
     {"sha":"70f163c7298a"},
     {"sha":"7ed5fb529e5f"},
     {"sha":"8992587b36bc"},
-    {"sha":"dcbb4c0440ea"},
-    {"sha":"0250cf5d3239"},
-    {"sha":"59a44859d8cd"},
-    {"sha":"b0437b70b7f2"},
-    {"sha":"cbcb91149361"},
-    {"sha":"f2c145fc5486"},
-    {"sha":"1c8fdf18c3ef"},
-    {"sha":"f10e957ae7c4"},
-    {"sha":"5be8a689548a"},
-    {"sha":"b370552e1360"},
-    {"sha":"91f3f66a4ff5"}
+    {"sha":"dcbb4c0440ea"}
   ]
 }
