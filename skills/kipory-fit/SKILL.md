@@ -84,10 +84,10 @@ Measure before deciding: queue a preview of the flow on one real input and read 
 Whenever a part ends up outside Kipory, file it, in one call, before you move on:
 
 ```
-kipory report '{"trying":"<the outcome>","happened":"Left outside Kipory: <the part>. Unmet condition: <one sentence>","impact":"worked-around","kind":"missing-capability"}'
+kipory report '{"trying":"<the outcome>","happened":"<what you looked for in Kipory, and what you use instead>","impact":"worked-around","kind":"left-outside","part":"<the part>","unmetCondition":"<one sentence>"}'
 ```
 
-Often the answer is that it exists and how. When it does not, this is how it gets built. The call needs a key and a project. Without either yet, say the same sentence to the person.
+One call per part. Kipory answers it, and often the answer is that it exists and how; the start-up check of `kipory-connect` prints the answer in a later session. When it does not, this is how it gets built. The call needs a key and a project. Without either yet, say the same sentence to the person.
 
 ## Arriving late
 

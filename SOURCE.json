@@ -1,7 +1,17 @@
 {
-  "source": "71d1285ebc0911a1daf0758f3eafe9640c0e81ce",
-  "since": "2026-09-03",
+  "source": "63af54857edf29d73047b896bc263c69b4d0c666",
+  "since": "2026-09-04",
   "history": [
+    {"sha":"63af54857edf"},
+    {"sha":"46a19d76a041"},
+    {"sha":"1ceaea40755e"},
+    {"sha":"2152010bfec8","skills":"twitterapi.io, which closed on December 19, is out of Kipory's code (#4029)"},
+    {"sha":"e4a356c7fe96"},
+    {"sha":"c876bbfdf04a","skills":"Staff answer customers' reports, and a report can say what was built outside Kipory (461) (#4043)"},
+    {"sha":"d40edb2ab50b","skills":"A service's page says what else the service can do, folded into one line (464) (#4035)"},
+    {"sha":"0c016f09c45e"},
+    {"sha":"88eb1db66368"},
+    {"sha":"265def4f8a4f"},
     {"sha":"71d1285ebc09","skills":"Every run is one row, and every step of a run is one row (465) (#4027)"},
     {"sha":"8742e73ac9bc"},
     {"sha":"ad5789339bf3","skills":"A service's function says what an AI model does in its answer, and image.generate checks its own settings (462) (#4041)"},
@@ -991,16 +1001,6 @@
     {"sha":"2e5bb23fd1f6"},
     {"sha":"af36be7fe201"},
     {"sha":"af5fb3977fcf"},
-    {"sha":"ceedf5c4b572"},
-    {"sha":"1f27e2eb7e07"},
-    {"sha":"385c4e16355b"},
-    {"sha":"3959040508fe"},
-    {"sha":"97ca9c88ca1d"},
-    {"sha":"34795f907364"},
-    {"sha":"1da4352e655f"},
-    {"sha":"6d4d629a1098"},
-    {"sha":"c65d010ad66d"},
-    {"sha":"f5bc4a6c60ad"},
-    {"sha":"88fa89e66230"}
+    {"sha":"ceedf5c4b572"}
   ]
 }

@@ -409,7 +409,7 @@ to each project told `unavailable` of that outage. A project that starts using t
 an outage hears neither. A step that chooses another vendor, or falls back to one, or is
 disabled, does not count.
 `data` carries the `vendor` (the account's provider id, as `GET /v1/platform-status` names it,
-such as `twitterapi`), its `vendorName` (`twitterapi.io`), `functions` (the function keys this
+such as `apify`), its `vendorName` (`Apify`), `functions` (the function keys this
 project's flows use on that account, such as `["x.posts"]`), `since` (when the outage began: its alert's
 start, or the check that first saw the account unable to serve), `at` (on `available`, the check
 that found the outage over; on `unavailable`, the same as `since`), a `message` the platform writes, and `test` (true on a test event). A project

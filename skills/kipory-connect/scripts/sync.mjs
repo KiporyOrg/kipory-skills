@@ -301,9 +301,35 @@ const bundledDocumented = documentedMatch
 // base URL — comes back as `{ error }`, never as a thrown rejection: exit 2 is
 // the promise for "could not compare", and a stack trace is not an answer.
 const TIMEOUT_MS = 30_000;
+
+// The session `kipory.mjs` names on its requests, so these reads count as the
+// same one: KIPORY_SESSION, else a hash of Claude Code's session id, else the
+// one kept for this folder. None of them known: the reads go unlabelled.
+const session = (() => {
+  const label = (value) =>
+    typeof value === "string" && /^[\w-]{1,64}$/.test(value)
+      ? value
+      : undefined;
+  const claude = process.env.CLAUDE_CODE_SESSION_ID;
+  const given =
+    label(process.env.KIPORY_SESSION) ??
+    (claude
+      ? createHash("sha256").update(claude).digest("hex").slice(0, 16)
+      : undefined);
+  if (given !== undefined) return given;
+  try {
+    return label(
+      JSON.parse(readFileSync(resolve(".kipory", "session.json"), "utf8"))
+        .session,
+    );
+  } catch {
+    return undefined;
+  }
+})();
 const get = async (path, withKey) => {
   const headers = {
     ...(withKey && apiKey ? { authorization: `Bearer ${apiKey}` } : {}),
+    ...(session ? { "kipory-session-label": session } : {}),
     ...(/^(?=.{1,32}$)\d+(?:\.\d+){0,3}$/.test(bundleVersion)
       ? { "kipory-skills-bundle": bundleVersion }
       : {}),
@@ -359,6 +385,7 @@ console.log(
 // that reach it that it has not read. Printed right after the deployment line; a project with none of these
 // prints nothing. Each project the key reaches is read in turn (`GET /v1/grant`
 // lists them). None of it changes the exit code.
+const granted = [];
 const notices = await (async () => {
   if (!apiKey) return { why: "set KIPORY_API_KEY to read them" };
   const grant = await get("/v1/grant", true);
@@ -377,6 +404,7 @@ const notices = await (async () => {
       ),
     })),
   );
+  granted.push(...projects);
   const told = [];
   const failed = [];
   let answered = 0;
@@ -459,6 +487,55 @@ if (notices.told === undefined) {
 if (notices.failed?.length > 0) {
   console.log(`  (not read for ${notices.failed.join("; ")})`);
 }
+
+// What Kipory answered to the reports these projects filed (`GET
+// /v1/reports`): the ones whose answer or state moved in the last 14 days.
+// Prints nothing when there are none. It changes no exit code either.
+const ANSWERED_DAYS = 14;
+const oneLine = (text, max) => {
+  const flat = String(text ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
+};
+const reportReads = await Promise.all(
+  granted.map(async (project) => ({
+    project,
+    res: await get(
+      `/v1/reports?project=${encodeURIComponent(project.id)}&limit=200`,
+      true,
+    ),
+  })),
+);
+const since = Date.now() - ANSWERED_DAYS * 86_400_000;
+const answers = [];
+const reportsFailed = [];
+for (const { project, res } of reportReads) {
+  const filed = res.json?.reports;
+  if (!Array.isArray(filed)) {
+    reportsFailed.push(
+      `${project.slug}: ${res.error ?? "an answer with no reports list"}`,
+    );
+    continue;
+  }
+  for (const r of filed)
+    if (r.staffAnswer && Date.parse(r.updatedAt) >= since)
+      answers.push({ project, r });
+}
+if (answers.length > 0) {
+  console.log(
+    `reports: Kipory answered ${answers.length} of yours in the last ${ANSWERED_DAYS} days`,
+  );
+  for (const { project, r } of answers) {
+    console.log(`  ${project.slug}: ${r.state} — ${oneLine(r.trying, 100)}`);
+    console.log(`      ${oneLine(r.staffAnswer, 300)}`);
+    console.log(
+      `      read GET /v1/reports/${r.id}?project=${encodeURIComponent(project.id)}`,
+    );
+  }
+}
+if (reportsFailed.length > 0)
+  console.log(`reports: not read (${reportsFailed.join("; ")})`);
 
 // Whether these skills describe code the deployment does not run yet: its
 // build's place among the merges SOURCE.json records. Unknown changes no exit

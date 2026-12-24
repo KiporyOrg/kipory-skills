@@ -610,6 +610,7 @@ One service's line, then its functions by key, each with its needs card (its acc
 | `events` | `object[]` | yes | The events it reports that a trigger can listen to; none when it reports none. |
 | `functions` | `object[]` | yes | This page of the functions it serves, by key — its own and the shared ones — each with its needs card as this service serves it; with `project`, each card says whether the project can run it now. `paging.total` counts them all. |
 | `proofs` | `object[]` | yes | Each function on this page of a Kipory service, in the same order: how it is tested and how often, its last passing test, and how often its real calls succeeded over 30 days. Empty for a connection: its tests are its organization's. |
+| `alsoDoes` | `object[]` | yes | What else the service itself can do that none of its functions here does: read it before looking for a function that is not there. Empty when Kipory holds no list for it, and for a connection. |
 | `vendors` | `object[]` | yes | The name and mark of every vendor this answer names by id, by id. A model provider is not listed. |
 | `nextCursor` | `string \| null` | yes | Pass back as `after` for the NEXT page along the list's own ordering. NULL means there is nothing further — a short page on its own does not mean the end. |
 | `prevCursor` | `string \| null` | yes | Pass back as `before` for the page BEFORE this one. NULL means this is the first page. |
@@ -682,6 +683,13 @@ Each item of `proofs`:
 | `successRate` | `number \| null` | yes | The share of judged calls answered over the window; null under 20 judged calls. |
 | `judgedCalls` | `integer` | yes | Real calls counted over the window: a refused key, an empty account, a rate limit or a pause counts neither way. |
 | `windowDays` | `30` | yes | The window, in days. |
+
+Each item of `alsoDoes`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `says` | `string` | yes | What the service can do, in one line. |
+| `inKipory` | `string \| null` | yes | How the same job is done in Kipory, without this service's function. Null: not in Kipory yet. |
 
 Each item of `vendors`:
 

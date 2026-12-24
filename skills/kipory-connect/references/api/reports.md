@@ -51,7 +51,7 @@ Each item of `reports`:
 | `happened` | `string` | yes | What happened instead. Secrets, emails and phone numbers were replaced before it was kept. |
 | `expected` | `string \| null` | yes | What the reporter expected; null when not given. |
 | `impact` | `"blocked" \| "worked-around" \| "annoyance"` | yes | How badly it stopped you: `blocked` — you cannot go on; `worked-around` — you found another way, at a cost; `annoyance` — minor. |
-| `kind` | `"bug" \| "missing-capability" \| "docs-wrong" \| "unclear-message" \| "question" \| "praise" \| null` | yes | What kind of problem it is: `bug` — the platform did something wrong; `missing-capability` — something you need does not exist; `docs-wrong` — a doc or skill said something untrue or left out what you needed; `unclear-message` — an answer you could not act on; `question`; `praise` — something that worked well. |
+| `kind` | `"bug" \| "missing-capability" \| "docs-wrong" \| "unclear-message" \| "question" \| "praise" \| "left-outside" \| null` | yes | What kind of problem it is: `bug` — the platform did something wrong; `missing-capability` — something you need does not exist; `docs-wrong` — a doc or skill said something untrue or left out what you needed; `unclear-message` — an answer you could not act on; `question`; `praise` — something that worked well; `left-outside` — a part of the product was built outside Kipory, and `part` and `unmetCondition` say which and why. |
 | `surface` | `string \| null` | yes | Where it happened, as the reporter gave it. |
 | `timeLostMinutes` | `integer \| null` | yes | About how many minutes it cost, as the reporter gave it. |
 | `requestIds` | `string[]` | yes | Request ids the reporter quoted. |
@@ -59,6 +59,9 @@ Each item of `reports`:
 | `skill` | `string \| null` | yes | The skill the reporter was following. |
 | `agent` | `string \| null` | yes | The agent's model and host, as given. |
 | `staffAnswer` | `string \| null` | yes | Kipory's answer to this report; null until there is one. |
+| `part` | `string \| null` | yes | For `left-outside`: the part built outside Kipory. Null for every other kind. Secrets, emails and phone numbers were replaced before it was kept. |
+| `unmetCondition` | `string \| null` | yes | For `left-outside`: the condition Kipory did not meet. Null for every other kind. Secrets, emails and phone numbers were replaced before it was kept. |
+| `version` | `integer` | yes | Goes up by one each time Kipory answers or moves the report. |
 | `changelogLine` | `string \| null` | yes | When `state` is `fixed`: the line that announced the fix; null otherwise. |
 
 ### `POST /v1/reports`
@@ -73,7 +76,7 @@ File a report: something on Kipory stopped you — an unexpected error, a doc or
 | `trying` | `string` | yes | What you were trying to do, in a sentence or two — the goal, not the call. 10–2000 characters. |
 | `happened` | `string` | yes | What happened instead: the answer, the error code, what you tried next. One problem — file a second report for a second one. 10–4000 characters. |
 | `impact` | `"blocked" \| "worked-around" \| "annoyance"` | yes | How badly it stopped you: `blocked` — you cannot go on; `worked-around` — you found another way, at a cost; `annoyance` — minor. |
-| `kind` | `"bug" \| "missing-capability" \| "docs-wrong" \| "unclear-message" \| "question" \| "praise"` | no | What kind of problem it is: `bug` — the platform did something wrong; `missing-capability` — something you need does not exist; `docs-wrong` — a doc or skill said something untrue or left out what you needed; `unclear-message` — an answer you could not act on; `question`; `praise` — something that worked well. |
+| `kind` | `"bug" \| "missing-capability" \| "docs-wrong" \| "unclear-message" \| "question" \| "praise" \| "left-outside"` | no | What kind of problem it is: `bug` — the platform did something wrong; `missing-capability` — something you need does not exist; `docs-wrong` — a doc or skill said something untrue or left out what you needed; `unclear-message` — an answer you could not act on; `question`; `praise` — something that worked well; `left-outside` — a part of the product was built outside Kipory, and `part` and `unmetCondition` say which and why. |
 | `expected` | `string` | no | What you expected instead. Up to 2000 characters. |
 | `surface` | `string` | no | Where it happened: a route such as `POST /v1/records/query`, or a function key such as `url.fetch`. |
 | `timeLostMinutes` | `integer` | no | About how many minutes it cost you. |
@@ -81,6 +84,8 @@ File a report: something on Kipory stopped you — an unexpected error, a doc or
 | `runIds` | `string[]` | no | Run ids of runs that went wrong, up to 10. |
 | `skill` | `string` | no | The skill you were following, and the skills bundle version when you know it, e.g. `kipory-connect, skills bundle 1.42.0`. |
 | `agent` | `string` | no | When an agent files: its model and where it runs, e.g. `claude-sonnet-5-5 in Claude Code`. |
+| `part` | `string` | no | The part of the product built outside Kipory, e.g. `the video encoder`. Required with `kind: "left-outside"`, refused with any other. 3–200 characters. |
+| `unmetCondition` | `string` | no | The one condition Kipory did not meet for that part, in a sentence. Required with `kind: "left-outside"`, refused with any other. 10–500 characters. |
 
 **Response `200`**
 
@@ -132,7 +137,7 @@ One of your project's reports: what was filed, where it stands, and Kipory's ans
 | `happened` | `string` | yes | What happened instead. Secrets, emails and phone numbers were replaced before it was kept. |
 | `expected` | `string \| null` | yes | What the reporter expected; null when not given. |
 | `impact` | `"blocked" \| "worked-around" \| "annoyance"` | yes | How badly it stopped you: `blocked` — you cannot go on; `worked-around` — you found another way, at a cost; `annoyance` — minor. |
-| `kind` | `"bug" \| "missing-capability" \| "docs-wrong" \| "unclear-message" \| "question" \| "praise" \| null` | yes | What kind of problem it is: `bug` — the platform did something wrong; `missing-capability` — something you need does not exist; `docs-wrong` — a doc or skill said something untrue or left out what you needed; `unclear-message` — an answer you could not act on; `question`; `praise` — something that worked well. |
+| `kind` | `"bug" \| "missing-capability" \| "docs-wrong" \| "unclear-message" \| "question" \| "praise" \| "left-outside" \| null` | yes | What kind of problem it is: `bug` — the platform did something wrong; `missing-capability` — something you need does not exist; `docs-wrong` — a doc or skill said something untrue or left out what you needed; `unclear-message` — an answer you could not act on; `question`; `praise` — something that worked well; `left-outside` — a part of the product was built outside Kipory, and `part` and `unmetCondition` say which and why. |
 | `surface` | `string \| null` | yes | Where it happened, as the reporter gave it. |
 | `timeLostMinutes` | `integer \| null` | yes | About how many minutes it cost, as the reporter gave it. |
 | `requestIds` | `string[]` | yes | Request ids the reporter quoted. |
@@ -140,4 +145,7 @@ One of your project's reports: what was filed, where it stands, and Kipory's ans
 | `skill` | `string \| null` | yes | The skill the reporter was following. |
 | `agent` | `string \| null` | yes | The agent's model and host, as given. |
 | `staffAnswer` | `string \| null` | yes | Kipory's answer to this report; null until there is one. |
+| `part` | `string \| null` | yes | For `left-outside`: the part built outside Kipory. Null for every other kind. Secrets, emails and phone numbers were replaced before it was kept. |
+| `unmetCondition` | `string \| null` | yes | For `left-outside`: the condition Kipory did not meet. Null for every other kind. Secrets, emails and phone numbers were replaced before it was kept. |
+| `version` | `integer` | yes | Goes up by one each time Kipory answers or moves the report. |
 | `changelogLine` | `string \| null` | yes | When `state` is `fixed`: the line that announced the fix; null otherwise. |
