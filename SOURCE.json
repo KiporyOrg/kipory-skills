@@ -1,7 +1,19 @@
 {
-  "source": "d3e52925d6e0fc64ab48934d6e25b71e6c95280c",
-  "since": "2026-09-02",
+  "source": "8742e73ac9bca5984fcae2b507b8936e1c30163a",
+  "since": "2026-09-03",
   "history": [
+    {"sha":"8742e73ac9bc"},
+    {"sha":"ad5789339bf3","skills":"A service's function says what an AI model does in its answer, and image.generate checks its own settings (462) (#4041)"},
+    {"sha":"6e837bef1760"},
+    {"sha":"f9e22a1d5bf9"},
+    {"sha":"312c22a5fc7a"},
+    {"sha":"7216ba6810e5"},
+    {"sha":"e7e163c2a0be"},
+    {"sha":"7cda2b5e671d"},
+    {"sha":"7827a7eef97f"},
+    {"sha":"83fb9e587666"},
+    {"sha":"31a23d7ba608"},
+    {"sha":"3081b717ff49"},
     {"sha":"d3e52925d6e0","skills":"Service maps: what each vendor can do, checked every week; Firecrawl's credit at $2.00 per 1,000 (464) (#4016)"},
     {"sha":"5a3e3d0b75f3"},
     {"sha":"46f466ec1763"},
@@ -989,18 +1001,6 @@
     {"sha":"c65d010ad66d"},
     {"sha":"f5bc4a6c60ad"},
     {"sha":"88fa89e66230"},
-    {"sha":"2efeb1c0bd3c"},
-    {"sha":"4ab50fe061de"},
-    {"sha":"ee6b5d53f87b"},
-    {"sha":"31ef512432a1"},
-    {"sha":"46a5821bb29a"},
-    {"sha":"832a95aee867"},
-    {"sha":"d8f791e32a50"},
-    {"sha":"d7d2cbd626ac"},
-    {"sha":"24830d3b1c11"},
-    {"sha":"63033e6688e2"},
-    {"sha":"7a9c5ac442bd"},
-    {"sha":"3e32719ab634"},
-    {"sha":"c338e43348eb"}
+    {"sha":"2efeb1c0bd3c"}
   ]
 }
