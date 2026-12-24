@@ -1,7 +1,19 @@
 {
-  "source": "e3a15490593c3eb258f3addf242007c64abf0302",
-  "since": "2026-08-29",
+  "source": "5a3e3d0b75f3d50bf5d6e3c536d15288f29ef2b0",
+  "since": "2026-09-02",
   "history": [
+    {"sha":"5a3e3d0b75f3"},
+    {"sha":"46f466ec1763"},
+    {"sha":"349d07284f5b"},
+    {"sha":"96288495ddca"},
+    {"sha":"ee3c0a4ea814"},
+    {"sha":"9f048271ad46","skills":"Customers see and manage their own AI keys, and each key says when its account is empty or refused (own AI keys, part 3) (#4013)"},
+    {"sha":"23705408da2c"},
+    {"sha":"e0547a7409d8"},
+    {"sha":"a015158a0e6c"},
+    {"sha":"fbbee45d2ad3"},
+    {"sha":"44182ac7c46e"},
+    {"sha":"b74a2081a1c1"},
     {"sha":"e3a15490593c","skills":"Staff see what each customer's coding agent does: an Agents page under System, and a record of every design request a key makes (461) (#3995)"},
     {"sha":"6a4432de6ef3"},
     {"sha":"1bfca38f0931"},
@@ -989,18 +1001,6 @@
     {"sha":"7a9c5ac442bd"},
     {"sha":"3e32719ab634"},
     {"sha":"c338e43348eb"},
-    {"sha":"e3bcd71d26d1"},
-    {"sha":"f5f2ef10d4fd"},
-    {"sha":"7fd6681ccff7"},
-    {"sha":"51eba8deac41"},
-    {"sha":"3bb437d9b046"},
-    {"sha":"a0f772342d03"},
-    {"sha":"41c832baadc8"},
-    {"sha":"4db87ca6ab25"},
-    {"sha":"868f2cb9f553"},
-    {"sha":"59362f27cdf9"},
-    {"sha":"70f163c7298a"},
-    {"sha":"7ed5fb529e5f"},
-    {"sha":"8992587b36bc"}
+    {"sha":"e3bcd71d26d1"}
   ]
 }

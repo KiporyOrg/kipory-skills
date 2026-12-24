@@ -48,12 +48,13 @@ Each item of `secrets`:
 | `publicMeta` | `object` | yes | The fields of this secret that are NOT secret, in the clear — an OAuth client id, say. Empty when the type declares none. Still tenant data even though it is readable. |
 | `status` | `"active" \| "disabled"` | yes | Whether this secret is currently usable. Disabling keeps the stored value and stops it being handed out, so it is reversible in a way deleting is not. |
 | `whenEmpty` | `"kipory" \| "stop"` | no | Only on the key of an AI model provider: what a call does when the account behind it is empty. Set it with `PATCH /v1/secrets/{id}`. |
+| `account` | `object` | no | Only on the key of an AI model provider, and only while something is wrong: what the provider last said about the account behind the key. Gone with the next call the key serves, or when its value is replaced or it is switched on again. |
 | `updatedAt` | `string` | yes | When the secret was last rotated or changed. |
-| `check` | `object` | no | Push keys only (`apns_key`, `fcm_service_account`). On a save: what Apple or Google said when asked once with this key; a refusal never fails the save. On a list: the verdict recorded in a project about a switched-on key, with `at` the moment it was recorded. `refused` comes from a save or a delivery and carries the service's `detail`; `accepted` comes from a save, or from the delivery that cleared a refusal, and carries none. A key whose save got no answer carries no `check`, however many pushes it delivers, until one is refused. |
+| `check` | `object` | no | On the save of an AI model provider's key: what that provider said when asked, before the key was stored; no list carries it. Otherwise push keys only (`apns_key`, `fcm_service_account`). On a save: what Apple or Google said when asked once with this key; a refusal never fails the save. On a list: the verdict recorded in a project about a switched-on key, with `at` the moment it was recorded. `refused` comes from a save or a delivery and carries the service's `detail`; `accepted` comes from a save, or from the delivery that cleared a refusal, and carries none. A key whose save got no answer carries no `check`, however many pushes it delivers, until one is refused. |
 
 ### `POST /v1/secrets`
 
-Store a credential on a node (`node`, `type`, `purpose`, `value`). The value is encrypted and never read back. An `oauth_grant` is refused (422): a connection's sign-in is kept only by signing it in. ⚠️ A second one with the same type and purpose on the same node REPLACES the stored value (an upsert, 201) and the old value is unrecoverable — list the node first. Requires **ADMIN**. Rotate it later with `PUT /v1/secrets/{id}`.
+Store a credential on a node (`node`, `type`, `purpose`, `value`). The value is encrypted and never read back. An `oauth_grant` is refused (422): a connection's sign-in is kept only by signing it in. ⚠️ A second one with the same type and purpose on the same node REPLACES the stored value (an upsert, 201) and the old value is unrecoverable — list the node first. The key of an AI model provider is checked with that provider first, by a free request: one it refuses is 422 (`key-refused-by-provider`) and is not stored. Requires **ADMIN**. Rotate it later with `PUT /v1/secrets/{id}`.
 
 **Request body**
 
@@ -64,6 +65,7 @@ Store a credential on a node (`node`, `type`, `purpose`, `value`). The value is 
 | `purpose` | `string` | yes | Your label for this one, unique within the node and type. Reusing an existing pair REPLACES that record's value in place (its status is left alone) — an upsert, not a refusal. |
 | `value` | `object` | yes | The secret's fields, keyed by the names its catalog type declares. WRITE-ONLY — it is never returned by any read. |
 | `variables` | `object` | no | For an `api_key` of one of Kipory's services whose address differs per account (444 FR-024): the account's variables (its workspace, its region), checked against what the service declares — a required one missing, one it does not declare, or a value its kind refuses is 422. Clear text, never a secret. |
+| `whenEmpty` | `"kipory" \| "stop"` | no | For the key of an AI model provider: what a call does when the account behind it is empty. Left out, a new key goes on with Kipory's account (`kipory`) and a replaced one keeps its setting. On any other credential it is refused (422). |
 
 **Response `201`**
 
@@ -76,12 +78,13 @@ Store a credential on a node (`node`, `type`, `purpose`, `value`). The value is 
 | `publicMeta` | `object` | yes | The fields of this secret that are NOT secret, in the clear — an OAuth client id, say. Empty when the type declares none. Still tenant data even though it is readable. |
 | `status` | `"active" \| "disabled"` | yes | Whether this secret is currently usable. Disabling keeps the stored value and stops it being handed out, so it is reversible in a way deleting is not. |
 | `whenEmpty` | `"kipory" \| "stop"` | no | Only on the key of an AI model provider: what a call does when the account behind it is empty. Set it with `PATCH /v1/secrets/{id}`. |
+| `account` | `object` | no | Only on the key of an AI model provider, and only while something is wrong: what the provider last said about the account behind the key. Gone with the next call the key serves, or when its value is replaced or it is switched on again. |
 | `updatedAt` | `string` | yes | When the secret was last rotated or changed. |
-| `check` | `object` | no | Push keys only (`apns_key`, `fcm_service_account`). On a save: what Apple or Google said when asked once with this key; a refusal never fails the save. On a list: the verdict recorded in a project about a switched-on key, with `at` the moment it was recorded. `refused` comes from a save or a delivery and carries the service's `detail`; `accepted` comes from a save, or from the delivery that cleared a refusal, and carries none. A key whose save got no answer carries no `check`, however many pushes it delivers, until one is refused. |
+| `check` | `object` | no | On the save of an AI model provider's key: what that provider said when asked, before the key was stored; no list carries it. Otherwise push keys only (`apns_key`, `fcm_service_account`). On a save: what Apple or Google said when asked once with this key; a refusal never fails the save. On a list: the verdict recorded in a project about a switched-on key, with `at` the moment it was recorded. `refused` comes from a save or a delivery and carries the service's `detail`; `accepted` comes from a save, or from the delivery that cleared a refusal, and carries none. A key whose save got no answer carries no `check`, however many pushes it delivers, until one is refused. |
 
 ### `PUT /v1/secrets/{id}`
 
-Rotate a stored credential: replace its value in full. It never re-enables a switched-off credential — that is `PATCH /v1/secrets/{id}` with `enabled: true`. An `oauth_grant` is refused (422): a connection's sign-in is replaced only by signing it in again. Requires **ADMIN** at the node that holds it.
+Rotate a stored credential: replace its value in full. The key of an AI model provider is checked with that provider first, as on `POST /v1/secrets`; one it refuses is 422 and the stored value stays. It never re-enables a switched-off credential — that is `PATCH /v1/secrets/{id}` with `enabled: true`. An `oauth_grant` is refused (422): a connection's sign-in is replaced only by signing it in again. Requires **ADMIN** at the node that holds it.
 
 **Path parameters**
 
@@ -107,8 +110,9 @@ Rotate a stored credential: replace its value in full. It never re-enables a swi
 | `publicMeta` | `object` | yes | The fields of this secret that are NOT secret, in the clear — an OAuth client id, say. Empty when the type declares none. Still tenant data even though it is readable. |
 | `status` | `"active" \| "disabled"` | yes | Whether this secret is currently usable. Disabling keeps the stored value and stops it being handed out, so it is reversible in a way deleting is not. |
 | `whenEmpty` | `"kipory" \| "stop"` | no | Only on the key of an AI model provider: what a call does when the account behind it is empty. Set it with `PATCH /v1/secrets/{id}`. |
+| `account` | `object` | no | Only on the key of an AI model provider, and only while something is wrong: what the provider last said about the account behind the key. Gone with the next call the key serves, or when its value is replaced or it is switched on again. |
 | `updatedAt` | `string` | yes | When the secret was last rotated or changed. |
-| `check` | `object` | no | Push keys only (`apns_key`, `fcm_service_account`). On a save: what Apple or Google said when asked once with this key; a refusal never fails the save. On a list: the verdict recorded in a project about a switched-on key, with `at` the moment it was recorded. `refused` comes from a save or a delivery and carries the service's `detail`; `accepted` comes from a save, or from the delivery that cleared a refusal, and carries none. A key whose save got no answer carries no `check`, however many pushes it delivers, until one is refused. |
+| `check` | `object` | no | On the save of an AI model provider's key: what that provider said when asked, before the key was stored; no list carries it. Otherwise push keys only (`apns_key`, `fcm_service_account`). On a save: what Apple or Google said when asked once with this key; a refusal never fails the save. On a list: the verdict recorded in a project about a switched-on key, with `at` the moment it was recorded. `refused` comes from a save or a delivery and carries the service's `detail`; `accepted` comes from a save, or from the delivery that cleared a refusal, and carries none. A key whose save got no answer carries no `check`, however many pushes it delivers, until one is refused. |
 
 ### `PATCH /v1/secrets/{id}`
 
@@ -210,5 +214,8 @@ Each item of `keys`:
 | `status` | `"active" \| "disabled" \| null` | yes | The status of that record — `active` for `present`, `disabled` for `disabled`. Null when there is no such record. |
 | `updatedAt` | `string \| null` | yes | When that record last changed, a status flip included. Null exactly when `holderNodeId` is null. |
 | `ownStatus` | `"active" \| "disabled" \| null` | yes | The status of the record stored on the requested node ITSELF, whether or not it is the one that resolves. Null when the node stores none. A `disabled` here beside a `present` held elsewhere is a key you switched off that an ancestor's is now standing in for. |
-| `billedBy` | `"vendor-to-holder" \| "kipory" \| null` | yes | Who pays for a call on this key. Null when nobody does: a sign-in credential is never billed, and a service that takes only your own key (`fallback` `fails-closed`) is not called until one resolves. |
+| `billedBy` | `"vendor-to-holder" \| "kipory" \| null` | yes | Who pays for a call on this key. Null when nobody does: a sign-in credential is never billed, and a service that takes only your own key (`fallback` `fails-closed`) is not called until one resolves. `kipory` on a key of yours: its account is empty, and calls go on with the platform's account and your credits. |
 | `keyNote` | `string` | no | What a key for this service may still lack after it was accepted, such as credit on its account. Absent when there is nothing to say. |
+| `aiProvider` | `boolean` | yes | Whether AI calls run on this key: it is one of a provider of AI models, so it serves every task whose model that provider runs. |
+| `whenEmpty` | `"kipory" \| "stop"` | no | Only when a key of an AI model provider resolves: what a call does when the account behind it is empty, as set on the node that holds it. |
+| `account` | `object` | no | Only on the key of an AI model provider, and only while something is wrong: what the provider last said about the account behind the key in use. |

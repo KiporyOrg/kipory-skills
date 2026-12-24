@@ -66,7 +66,7 @@
       "page": "kipory-model/references/packs/search-profiles.md"
     },
     "secrets": {
-      "hash": "64b63580bb3c",
+      "hash": "53a5c94c7946",
       "page": "kipory-secrets/references/packs/secrets.md"
     },
     "sources": {
@@ -671,7 +671,7 @@
       "page": "kipory-gather/references/api/services.md"
     },
     "DELETE /v1/nodes/{nodeId}/task-models/{task}": {
-      "hash": "371a0a9dc4e6",
+      "hash": "1d07052f683b",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "DELETE /v1/project-config/{id}": {
@@ -1129,7 +1129,7 @@
       "page": "kipory-gather/references/api/services.md"
     },
     "GET /v1/nodes/{nodeId}/task-models": {
-      "hash": "154b4fc76dcc",
+      "hash": "8ab58c77f84e",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "GET /v1/nodes/{nodeId}/vendor-prices": {
@@ -1456,7 +1456,7 @@
       "page": "kipory-model/references/api/search-profiles.md"
     },
     "GET /v1/secrets/": {
-      "hash": "04b0a9ef2974",
+      "hash": "baee2bfd23c8",
       "page": "kipory-secrets/references/api/secrets.md"
     },
     "GET /v1/secrets/catalog": {
@@ -1464,7 +1464,7 @@
       "page": "kipory-secrets/references/api/secrets.md"
     },
     "GET /v1/secrets/resolution": {
-      "hash": "c8038f7fb946",
+      "hash": "eebe68b2e3a7",
       "page": "kipory-secrets/references/api/secrets.md"
     },
     "GET /v1/services/": {
@@ -2071,7 +2071,7 @@
       "page": "kipory-model/references/api/search-profiles.md"
     },
     "POST /v1/secrets/": {
-      "hash": "9de89b5b2c1a",
+      "hash": "9ecec5f058df",
       "page": "kipory-secrets/references/api/secrets.md"
     },
     "POST /v1/sources/{id}/signing-secret": {
@@ -2155,7 +2155,7 @@
       "page": "kipory-gather/references/api/services.md"
     },
     "PUT /v1/nodes/{nodeId}/task-models/{task}": {
-      "hash": "6c144a3ff382",
+      "hash": "301c2dc5c206",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "PUT /v1/organizations/{nodeId}/billing/pay-as-you-go": {
@@ -2189,7 +2189,7 @@
       "page": "kipory-data/references/api/records.md"
     },
     "PUT /v1/secrets/{id}": {
-      "hash": "1546d3526a8d",
+      "hash": "404802b2082c",
       "page": "kipory-secrets/references/api/secrets.md"
     }
   },

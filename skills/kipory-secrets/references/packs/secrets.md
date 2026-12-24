@@ -77,7 +77,22 @@ price and no fee per call.
   a staff preview.
 - **A stored key the platform cannot read stops the call** (`platform-fault`). It never moves to
   the platform's account without your word.
-- `whenEmpty` is for AI providers only; on another vendor's key it is a 422.
+- `whenEmpty` is for AI providers only; on another vendor's key it is a 422. It can be sent with
+  the key itself, so a project that must never spend credits on a provider says so on the first save.
+- **A save asks the provider about the key first, with a free request.** A refused key is a 422
+  (`key-refused-by-provider`) and is not stored; on a replace the old one stays. A provider that
+  does not answer never blocks a save. The answer's `check` can also say `note: "no-credit"` (the
+  key is right, its account is empty) or `"restricted"` (it may not be allowed every call).
+- **To learn that a key stopped serving, read `account`, not your runs.** Under the default an
+  empty account fails nothing: calls go on and spend credits. `GET /v1/secrets` and
+  `/v1/secrets/resolution` carry `account { state, since }` on the key while its provider's last
+  word was `empty` or `refused`; it goes with the next call the key serves, with a new value, or
+  when the key is switched on again. An empty account found on the save is there from the start.
+  ⛔ It does not say every stop: a limit you set at the provider, a cap of the provider's own, a call
+  your key may not make, and the quota answers of Google and xAI fail the call and leave no
+  `account`. For those, read the failed run.
+- In `/v1/secrets/resolution`, `aiProvider: true` marks the keys AI calls run on. No function
+  names them in `credential`, so do not read a missing function as an unused key.
 
 Which vendor a given function needs is part of that function's own description — confirm it against
 `GET /v1/functions`, never against a pack. The provider keys that resolve this way today are stored
