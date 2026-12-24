@@ -118,7 +118,7 @@ GET /v1/runs/{runId}/spend      what it cost
 GET /v1/runs/{runId}/change-set what it wrote, or would have
 ```
 
-**`succeeded` does not mean every step got an answer.** A vendor that refused a search or a page read leaves a `step-warned` row in `GET /v1/runs/{runId}/timeline` with `detail.warningKind` (`SEARCH_FAILED`, `SCRAPE_FAILED`, …) and the vendor's reason in `detail.message`, and `run.closing.warnings` counts them — check it on every run you trust. **`partial`** is a run that finished past failures it was told to carry on past — a `try` caught, an `each` tolerated (`maxFailedBranches`, `maxFailedShare`), a `repeat` stopped at — and `run.closing.absorbed` counts them: what failed left nothing behind. **A failed preview tells nobody**; what a live failure does is `kipory-operate`. `kipory-diagnose` reads a trace.
+**`succeeded` does not mean every step got an answer.** A vendor that refused a search or a page read leaves a `warned` entry in `GET /v1/runs/{runId}/timeline` with `detail.warningKind` (`SEARCH_FAILED`, `SCRAPE_FAILED`, …) and the vendor's reason in `detail.message`, and `run.closing.warnings` counts them — check it on every run you trust. **`partial`** is a run that finished past failures it was told to carry on past — a `try` caught, an `each` tolerated (`maxFailedBranches`, `maxFailedShare`), a `repeat` stopped at — and `run.closing.absorbed` counts them: what failed left nothing behind. **A failed preview tells nobody**; what a live failure does is `kipory-operate`. `kipory-diagnose` reads a trace.
 
 ## 7. What needs ADMIN
 

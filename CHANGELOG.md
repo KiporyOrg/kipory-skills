@@ -2,6 +2,30 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261224.171558 — 2026-12-24
+
+Synced from the Kipory monorepo at `71d1285eb`.
+
+- changed: `skills/kipory-build/references/checking.md`
+- changed: `skills/kipory-build/references/fan-out.md`
+- changed: `skills/kipory-build/references/packs/flows-and-actions.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/limits.md`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+- changed: `skills/kipory-diagnose/SKILL.md`
+- changed: `skills/kipory-diagnose/references/api/runs.md`
+- changed: `skills/kipory-diagnose/references/how-a-run-closed.md`
+- changed: `skills/kipory-diagnose/references/pitfalls.md`
+- changed: `skills/kipory-diagnose/references/reading-a-trace.md`
+- changed: `skills/kipory-diagnose/references/reading-the-timeline.md`
+- changed: `skills/kipory-extract/SKILL.md`
+- changed: `skills/kipory-gather/references/connections.md`
+- changed: `skills/kipory-gather/references/pitfalls.md`
+- changed: `skills/kipory-operate/references/packs/schedules.md`
+- changed: `skills/kipory-operate/references/pitfalls.md`
+
 ## 1.20261224.155325 — 2026-12-24
 
 Synced from the Kipory monorepo at `8742e73ac`.

@@ -1,7 +1,8 @@
 {
-  "source": "8742e73ac9bca5984fcae2b507b8936e1c30163a",
+  "source": "71d1285ebc0911a1daf0758f3eafe9640c0e81ce",
   "since": "2026-09-03",
   "history": [
+    {"sha":"71d1285ebc09","skills":"Every run is one row, and every step of a run is one row (465) (#4027)"},
     {"sha":"8742e73ac9bc"},
     {"sha":"ad5789339bf3","skills":"A service's function says what an AI model does in its answer, and image.generate checks its own settings (462) (#4041)"},
     {"sha":"6e837bef1760"},
@@ -1000,7 +1001,6 @@
     {"sha":"6d4d629a1098"},
     {"sha":"c65d010ad66d"},
     {"sha":"f5bc4a6c60ad"},
-    {"sha":"88fa89e66230"},
-    {"sha":"2efeb1c0bd3c"}
+    {"sha":"88fa89e66230"}
   ]
 }

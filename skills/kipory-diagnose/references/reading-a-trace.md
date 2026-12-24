@@ -51,13 +51,12 @@ GET /v1/runs/{runId}/timeline
 ```
 
 ```
-step-started         page        …
-step-applied         page        durationMs 1840
-step-not-run         summarise   notRun branch-not-taken
-run-finished         failed
+attempts   1   closing.verdict failed
+timeline   page        applied   durationMs 1840
+           summarise   not-run   notRun branch-not-taken
 ```
 
-`summarise` did not run because the test on `page.content` did not hold, so the `else` ran and `noPage` ended the run. Nothing was skipped silently and nothing was filled in with an empty value. Had a step failed, `step-failed` would name it by `stepKey` and carry `detail.phase` and a `detail.message` cut to 500 characters; longer text (up to 2,000 characters) is in the trace's `stepOutputs.writes[].error` and, for a model step, its row in `GET /v1/ai-calls?project={nodeId}`.
+`summarise` did not run because the test on `page.content` did not hold, so the `else` ran and `noPage` ended the run. Nothing was skipped silently and nothing was filled in with an empty value. Had a step failed, a `failed` entry would name it by `stepKey` and carry `detail.phase` and a `detail.message` cut to 500 characters; longer text (up to 2,000 characters) is in the trace's `stepOutputs.writes[].error` and, for a model step, its row in `GET /v1/ai-calls?project={nodeId}`.
 
 ## 3. Read the trace for the values
 

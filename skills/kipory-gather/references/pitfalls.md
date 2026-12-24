@@ -91,8 +91,8 @@ Each bullet is a trap met while bringing data in from outside: what happens, and
     sync endpoint answers with it, at the `status` you give).
 
   Neither tells "nothing exists" from "the source could not be read": to the flow both are
-  nothing. The run's `step-warned` row does tell them apart, by kind (`NO_RESULTS` against a
-  failure kind such as `SEARCH_FAILED`), and that row is read by a person, not by a step.
+  nothing. The run's `warned` entry does tell them apart, by kind (`NO_RESULTS` against a
+  failure kind such as `SEARCH_FAILED`), and that entry is read by a person, not by a step.
 
 - **Polling a source needs the step's own period.** The windows in the table are each function's
   default, not a fixed property: a step sets `reuseResultsForMinutes` — `0` runs fresh every time
@@ -145,7 +145,7 @@ Each bullet is a trap met while bringing data in from outside: what happens, and
   (`kipory-extract`, "What will bite you").
 - **To carry on past a screenshot that fails, set `failureMode: "soft"` or wrap it in `try`.**
   Under `soft` a screenshot that cannot be taken within its limits — no picture back, a picture
-  over `maxBytes`, a download that breaks — gives nothing and an `step-warned` row
+  over `maxBytes`, a download that breaks — gives nothing and a `warned` entry
   (`SCRAPE_FAILED`), and the run goes on. A Firecrawl error other than a refused key, or a rate
   limit, already ends that way under `hard`. A refused Firecrawl key, an address that is not
   `http` or `https` and a storage failure still fail the step; a `try` around it survives those

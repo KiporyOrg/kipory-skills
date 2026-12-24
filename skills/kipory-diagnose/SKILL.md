@@ -34,7 +34,7 @@ Every execution is a **run** with one id, whatever started it — an endpoint ca
 ```
 GET /v1/runs?project={nodeId}&flowKey={key}&window=24h   recent runs, newest first — flow, source, lifecycle, closing; `flowKey` is optional (runs that called it as a sub-flow count), an unknown one is a 404, not an empty page; `record={id}` for one record's runs; `causes=1` (needs `window` or `since`) adds `causes`, why the range's runs failed grouped by the step that failed and whose failure it was, each with its `lastRunId` — the cheapest first read when many runs failed
 GET /v1/runs/{runId}                               one run and how many attempts it took
-GET /v1/runs/{runId}/timeline                      the ordered timeline, one row per step event, each naming `flowId` and `stepKey`: run-started / run-finished / run-aborted; step-started, step-applied (`detail.answeredNothing` when it gave nothing), step-not-run (`detail.notRun` says why), step-failed, step-warned; cache-hit or cache-miss; log-truncated
+GET /v1/runs/{runId}/timeline                      `attempts` (how each start opened and closed) and `timeline`: one entry per step, in end order, with `flowId`, `stepKey`, `startedAt`, `durationMs` and its `state`: `running`, `applied` (`detail.answeredNothing` when it gave nothing), `not-run` (`detail.notRun` says why), `failed`; a warning has its own entry, `warned`
 GET /v1/runs/{runId}/change-set                    what it wrote: captured · applied · rejected · discarded
 GET /v1/runs/{runId}/flow-snapshots                each flow as it actually ran
 GET /v1/runs/{runId}/trace                         the run's values: inputs, output, stepOutputs (a queued preview writes it live)
@@ -53,9 +53,10 @@ A run that sends a request with `url.send` closes when the request is committed,
 
 Then the timeline — it is complete, and it names the failing **step** by its key.
 
-Each of these is explained in [references/reading-the-timeline.md](references/reading-the-timeline.md). Read the entry for what the timeline shows you:
+[references/reading-the-timeline.md](references/reading-the-timeline.md) explains each of these. Read what you see:
 
-- Which step a row is about.
+- Which step an entry is about.
+- A step that is `running`.
 - Why a step failed.
 - `platform-fault` is not yours to fix.
 - A step whose required input was missing.

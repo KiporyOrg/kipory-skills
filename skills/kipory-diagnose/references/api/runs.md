@@ -121,7 +121,7 @@ Each item of `runs`:
 | `teamUserId` | `string \| null` | yes | Who started it, when a member of the project's team called an `auth: "team"` endpoint: their user id. Such a run acts for the project, not for the person, so it reaches every person's records. `null` on every other run, a key's included. |
 | `mode` | `string \| null` | yes | `full` \| `from_cache`, where the surface distinguishes them. |
 | `declaredSteps` | `integer \| null` | yes | How many switched-on function steps the root flow declared — the `y` of a run's `x / y`. ⛔ A FLOOR, NOT A TOTAL: an `each` runs its steps once PER ITEM and sub-flows are not counted, so `stepsStarted` can exceed it and a reader must degrade to a bare count where it does. `null` when the run ended before its flow was read. |
-| `stepsStarted` | `integer` | yes | The `x`: how many steps this run has been observed to START. Counted from the log, so it is what HAPPENED — never a plan. |
+| `stepsStarted` | `integer` | yes | The `x`: how many steps the run's latest attempt has started. Counted from its recorded steps, so it is what HAPPENED — never a plan. A step in progress may be missing for its first 2 seconds. |
 | `lifecycle` | `"in-flight" \| "settled" \| "lost" \| "unknown"` | yes | Whether the run is still going. ⛔ Read it here, not from the timeline: a run with no closing frame may be in flight, dead or reaped. `lost`: a record run whose latest start has no close, that is not waiting to start again, and that has given no sign of life for two hours — no start opened and no heartbeat from the worker holding its record — so its worker stopped and nothing closed it; it will not finish. A run that keeps beating is never lost, however long it runs. The platform closes a lost run once a later run holds its record or the record is no longer in progress. A synchronous call or a preview is `settled` once it has a closing frame (`closing` non-null) and `unknown` until then. ⚠️ `unknown` is ordinary rather than an error; a lifecycle state the platform has grown but this reader has not been taught resolves to it as well. It means `no outcome recorded`, never `finished`. |
 | `closing` | `object \| null` | yes | How a run ended, where that has been observed. |
 | `queued` | `object \| null` | yes | How long the latest attempt waited in the queue before it started, and why. Null on a run that records none (a synchronous call, a stream, a flow preview, a run started before this was recorded) and on one not yet started. |
@@ -242,7 +242,7 @@ Each item of `snapshots`:
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `flowId` | `string` | yes | The flow this snapshot is of. A SOFT reference: a snapshot outlives the flow it describes, so this id may name a flow that no longer exists. |
-| `digest` | `string` | yes | The content address — a digest over the flow's steps and its own signature (`inputs`, `outputs`). The flow's `version` moves on every write of either, so an edit to any of them is a new digest. Opaque: compare it, never parse it. ⭐ The same value `run-started.flowVersions` and `run-finished.flowVersions` publish. |
+| `digest` | `string` | yes | The content address — a digest over the flow's steps and its own signature (`inputs`, `outputs`). The flow's `version` moves on every write of either, so an edit to any of them is a new digest. Opaque: compare it, never parse it. ⭐ The same value `attempts[].flowVersions` on the run's timeline publishes. |
 | `capturedAt` | `string` | yes | When this graph version was FIRST captured — NOT when the run being read executed it. ⚠️ A snapshot is shared by every run that used the same graph, so this is usually older than the run, and a reader must not present it as the run's own timestamp. |
 | `label` | `string` | yes | The flow's display text as it was at capture. |
 | `key` | `string` | yes | The flow's key as it was at capture. |
@@ -266,7 +266,7 @@ Run an endpoint invocation again, as a NEW run with the same endpoint and inputs
 
 ### `GET /v1/runs/{runId}/timeline`
 
-A run's execution record — one row per run and step event (`run-started`, `step-applied`, `step-failed`…), in order, walked on `after`/`before` or `page`, with no slot values. Follow it live with `GET /v1/runs/{runId}/timeline/stream`; the values that flowed are `GET /v1/runs/{runId}/trace`.
+A run's execution record — its attempts, and one entry per step (`applied`, `failed`, `not-run`…), in order, walked on `after`/`before` or `page`, with no slot values. Follow it live with `GET /v1/runs/{runId}/timeline/stream`; the values that flowed are `GET /v1/runs/{runId}/trace`.
 
 **Path parameters**
 
@@ -279,40 +279,56 @@ A run's execution record — one row per run and step event (`run-started`, `ste
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `after` | `string` | no | The page LATER in the run than this step — pass back the `nextCursor` you were given. An unparseable cursor is treated as absent and returns the first page. |
-| `before` | `string` | no | The page EARLIER in the run than this step — pass back the `prevCursor` you were given. Refused together with `after`. |
-| `page` | `integer` | no | Jump to this page, 1-based. Resolved as an offset: only a live run's pages can shift. Past the last page it CLAMPS. Refused together with a cursor. |
+| `before` | `string` | no | The page EARLIER in the run than this step — pass back the `prevCursor` you were given. Refused together with `after`. While the run goes on, an entry written again leaves its earlier page. |
+| `page` | `integer` | no | Jump to this page, 1-based. Resolved as an offset, so pages hold still only once the run has closed. Past the last page it CLAMPS. Refused together with a cursor. |
 | `limit` | `integer` | no | Rows per page, 1–5000. Defaults to 5000. |
 
 **Response `200`**
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `runId` | `string` | yes | The run these rows belong to. Heterogeneous by construction — a record-processing attempt id, a flow run's request id, or an endpoint invocation id, depending on which surface ran the flow. The same id space `GET /v1/runs/{runId}/change-set` takes. |
-| `timeline` | `object[]` | yes | The run's timeline, in `seq` order. |
-| `truncated` | `boolean` | yes | True when the RUN exceeded the per-run step cap, so events exist that were never recorded at all — the timeline is INCOMPLETE rather than short. ⛔ NOT a paging flag: it answers for the whole run and reads the same on every page. Whether more pages exist is `nextCursor`, and the two are independent. |
+| `runId` | `string` | yes | The run these entries belong to. Heterogeneous by construction — a record-processing attempt id, a flow run's request id, or an endpoint invocation id, depending on which surface ran the flow. The same id space `GET /v1/runs/{runId}/change-set` takes. |
+| `attempts` | `object[]` | yes | Every attempt of the run, oldest first; the last is its latest. The same on every page. |
+| `timeline` | `object[]` | yes | The run's steps, in `seq` order: one entry for each. |
+| `truncated` | `boolean` | yes | True when steps of the RUN ran that were never recorded at all: it exceeded the per-run step cap, or a write of them failed — the timeline is INCOMPLETE rather than short. ⛔ NOT a paging flag: it answers for the whole run and reads the same on every page. Whether more pages exist is `nextCursor`, and the two are independent. |
 | `paging` | `object` | yes | Where this page sits in the recorded log: its size, its 1-based index, how many pages there are and how many rows were recorded. ⛔ `total` counts RECORDED rows — a run that outran the writer's cap has more that were never written, which is what `truncated` says. |
-| `nextCursor` | `string \| null` | yes | Pass back as `after` for the page LATER in the run. NULL means this was the last page. A resume can neither skip nor repeat a row. |
+| `nextCursor` | `string \| null` | yes | Pass back as `after` for the page LATER in the run. NULL means this was the last page. An entry seen `running` comes again when it ends, under the same `id`. |
 | `prevCursor` | `string \| null` | yes | Pass back as `before` for the page EARLIER in the run. NULL means this is the first page, also on a page reached by a `page` jump. |
+
+Each item of `attempts`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `attempt` | `integer` | yes | Which attempt within this run, from 1. A run the platform started again keeps its run id. A record processed again is a NEW run, whose attempts start from 1. |
+| `startedAt` | `string` | yes | When this attempt started. |
+| `trigger` | `object \| null` | yes | What caused this run. Identifiers and configuration keys. Null when nothing was recorded. |
+| `mode` | `string \| null` | yes | `full` \| `from_cache`, or null. |
+| `idempotentReplay` | `boolean` | yes | This run was served from an idempotency-key dedupe. |
+| `declaredSteps` | `integer \| null` | yes | How many switched-on function steps the root flow declares. ⛔ A FLOOR, NOT A TOTAL: an `each` runs its steps once PER ITEM, and sub-flows are not counted. Null when the attempt ended before its flow was read. |
+| `queued` | `object \| null` | yes | On a queued run: how long it waited before this attempt started, and why. Null otherwise. |
+| `flowVersions` | `object` | yes | `{ flowId → digest }` for the graph this attempt executed. ⭐ The field that lets a run be read after its flow has moved on: the digest is over each flow's steps and signature. The root flow while the attempt runs, every flow it loaded once it has finished. |
+| `effects` | `object \| null` | yes | The staged-write cap and usage, as a PAIR: `used` alone cannot say whether a run was near its limit. Null until the attempt has finished, and on an abort. |
+| `closedAt` | `string \| null` | yes | When this attempt closed. Null while no close is recorded: it is still going, or its worker died and nothing has closed it yet. |
+| `closing` | `object \| null` | yes | How this attempt closed, as `closing` on the run says it for the latest one. Null while `closedAt` is. |
 
 Each item of `timeline`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `seq` | `string` | yes | Total order within the run, as a STRING — the column is a 64-bit sequence and JSON numbers lose precision above 2^53. Sort on it; do not do arithmetic with it. |
-| `kind` | `"run-started" \| "run-finished" \| "run-aborted" \| "step-started" \| "step-applied" \| "step-not-run" \| "step-failed" \| "step-warned" \| "cache-hit" \| "cache-miss" \| "log-truncated"` | yes | What this row records. Run-level: `run-started` (opens before the first step, so a run that crashes immediately still has a row), `run-finished`, `run-aborted` (ended from OUTSIDE — a deadline, a disconnected client, the worker shutting down under it, the stuck-records watchdog, or recovery from a crashed worker — which is NOT a failure of the flow). Step-level: `step-started`, then one of `step-applied` (it ran; `detail.answeredNothing` when it gave nothing), `step-failed`, or `step-not-run` (it was reached and did not run; `detail.notRun` says why). `step-warned` carries a non-fatal warning: a step whose function was refused by its vendor still ends `step-applied`, and this row is what says so. `cache-hit` / `cache-miss` distinguish a replayed step from a fast one, which `durationMs` alone cannot. `log-truncated` means the run exceeded the per-run step cap and rows after it were dropped — read it as an incomplete timeline, never as a short one. |
-| `at` | `string` | yes | When the event was emitted. NOT the order key — two events can share a millisecond; order on `seq`. |
-| `attempt` | `integer` | yes | Which attempt within this run. ⚠️ This means different things on different surfaces: a streaming run retries the whole flow under ONE run id, so its retries are attempts 2, 3…; a record retry allocates a new run id entirely and is always attempt 1. Do not aggregate across surfaces without knowing which produced the run. |
+| `id` | `string` | yes | The entry's own id. A step seen `running` comes again under the same id when it ends: replace the entry you hold. |
+| `seq` | `string` | yes | The entry's place in the run's order, as a STRING: the column is a 64-bit sequence and JSON numbers lose precision above 2^53. Sort on it; do not do arithmetic with it. An entry written again takes a new, higher one. |
+| `state` | `"running" \| "applied" \| "failed" \| "not-run" \| "warned"` | yes | Where this step stands. `running`: it started and has not ended. While its attempt is open it is still going; once the attempt has closed, the stop cut it short. `applied`: it ran (`detail.answeredNothing` when it gave nothing). `failed`: it ran and failed, or could not run. `not-run`: it was reached and did not run; `detail.notRun` says why. `warned` is not a step's end but an entry of its own beside it, carrying a non-fatal warning: a step whose function was refused by its vendor still ends `applied`, and this entry is what says so. |
+| `startedAt` | `string` | yes | When the step started; for a `not-run` or `warned` entry, when that was noted. NOT the order key: two steps can share a millisecond. |
+| `durationMs` | `integer \| null` | yes | Engine-measured wall clock for the step. ⚠️ INCLUDES any time spent queuing for a rate-limit token: see `rateLimitWaitMs` in `detail`, which is a COMPONENT of this number and not a sibling of it. Always 0 on a `flow.invoke` step, whose entry is noted when the call ends: the called flow's steps have entries of their own. Null on a step that is running or did not run, and on a warning. |
+| `attempt` | `integer` | yes | The attempt this happened in: one of `attempts`. |
 | `flowId` | `string \| null` | yes | The flow this step belongs to. A `flow.invoke` runs a sub-flow's steps under the PARENT's run id. |
-| `stepKey` | `string \| null` | yes | The step, for step-level rows. Null on run-level rows. |
-| `stepName` | `string \| null` | yes | The step's name AS IT WAS when the run happened. Still there after the step is DELETED. |
+| `stepKey` | `string \| null` | yes | The step's key as it was when the run happened. Still there after the step is deleted. |
 | `branchId` | `string \| null` | yes | The fan-out branch, or null at the trunk. |
-| `branchPathIds` | `object[] \| null` | yes | Fan-out / loop ancestry, outermost first, on each step row of a branch (a cache row carries only `branchId`) — the rows of a flow it calls with `flow.invoke` included — and null at the trunk. `branchId` alone cannot express NESTING — a fan-out inside a fan-out yields two unrelated ids — and each level's `index` names the item the branch ran for. |
-| `durationMs` | `integer \| null` | yes | Engine-measured wall clock for the step. ⚠️ INCLUDES any time spent queuing for a rate-limit token — see `rateLimitWaitMs` in `detail`, which is a COMPONENT of this number and not a sibling of it. Null where the outcome carries no duration (a skipped step). |
-| `detail` | `object \| null` | yes | Kind-specific extras: identifiers, configuration keys, counts and closed enums, never a slot bag or branch value. A `step-failed` row names its `phase` and carries the step's error `message`, and a `step-warned` row a function warning's `message`, each cut to 500 characters — function text that can quote what the step was processing. |
+| `detail` | `object \| null` | yes | Kind-specific extras: identifiers, configuration keys, counts and closed enums, never a slot bag or branch value. A `failed` entry names its `phase` and carries the step's error `message`, and a `warned` entry a function warning's `message`, each cut to 500 characters — function text that can quote what the step was processing. |
 
 ### `GET /v1/runs/{runId}/timeline/stream`
 
-Server-Sent Events. Emits `timeline` with whatever the caller missed (empty when it is already current, which is also how it learns the run exists), then `timeline` again as rows are appended, then `close` with a reason. `close { terminal }` means the run finished or was aborted. Resume with `?after=<the last frame's through>`. The same rows, paged, are `GET /v1/runs/{runId}/timeline`; event kinds are kebab-case (`step-failed`).
+Server-Sent Events. Emits `timeline` with whatever the caller missed (empty when it is already current, which is also how it learns the run exists), then `timeline` again as steps start and end, then `close` with a reason. `close { terminal }` means the run finished or was aborted. Resume with `?after=<the last frame's through>`. The same entries, paged, are `GET /v1/runs/{runId}/timeline`; one that comes again under an `id` you hold replaces it.
 
 **Streams.** The success response is `text/event-stream`, not JSON. Event names: `timeline`, `close`, `done`.
 
@@ -326,36 +342,52 @@ Server-Sent Events. Emits `timeline` with whatever the caller missed (empty when
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `after` | `string` | no | The position the caller already holds — a `seq` from the paged endpoint or from a previous frame's `through`. Rows at or before it are not re-sent. ⭐ OMITTED MEANS FROM THE START of the recorded log; a page that has already rendered a timeline should always send it, or it pays for the whole backlog a second time. |
+| `after` | `string` | no | The position the caller already holds — a `seq` from the paged endpoint or from a previous frame's `through`. Entries at or before it are not re-sent. ⭐ OMITTED MEANS FROM THE START of the recorded log; a page that has already rendered a timeline should always send it, or it pays for the whole backlog a second time. |
 
 **Response `200`** (first frame shape, when declared)
 
 One of 2 shapes:
 
-Shape 1, with `runId`, `timeline`, `through`, `truncated`:
+Shape 1, with `runId`, `attempts`, `timeline`, `through`, `truncated`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `runId` | `string` | yes | The run these rows belong to. Heterogeneous by construction — an endpoint invocation id, a record-processing attempt id or a flow run's request id — exactly the id space `GET /v1/runs/{runId}/timeline` takes. |
-| `timeline` | `object[]` | yes | Rows appended since the position the client asked from, in `seq` order. ⛔ MAY BE EMPTY, and an empty batch is not a defect: it is how a caller that is already current is told so at connect time, which is also what tells it the run exists at all. |
-| `through` | `string` | yes | The `seq` of the last row in this frame, or the client's own position when the frame is empty. Pass it back as `after` on a reconnect. ⚠️ A STRING because `seq` is a 64-bit sequence and JSON numbers lose precision above 2^53. Compare as a BigInt, never as a string: `"9" > "10"` holds for the first nine rows of every run and is wrong ever after. |
-| `truncated` | `boolean` | yes | True once the RUN has outrun the writer's per-run cap, so events occurred that were never recorded at all. ⛔ It does NOT end the stream and it is not a paging flag — the run continues and still finishes. Read it as: this timeline is INCOMPLETE rather than short. |
+| `runId` | `string` | yes | The run these entries belong to. Heterogeneous by construction — an endpoint invocation id, a record-processing attempt id or a flow run's request id — exactly the id space `GET /v1/runs/{runId}/timeline` takes. |
+| `attempts` | `object[]` | yes | Every attempt of the run as it stands now, oldest first. Replace the list you hold. The stream closes when the run has ended: its last attempt has `closing`, and the platform is not to start it again. |
+| `timeline` | `object[]` | yes | Entries written since the position the client asked from, in `seq` order. An entry whose `id` you hold replaces it: a running step has ended. ⛔ MAY BE EMPTY, and an empty batch is not a defect: it is how a caller that is already current is told so at connect time, and how a change of `attempts` alone arrives. |
+| `through` | `string` | yes | The `seq` of the last entry in this frame, or the client's own position when the frame is empty. Pass it back as `after` on a reconnect. ⚠️ A STRING because `seq` is a 64-bit sequence and JSON numbers lose precision above 2^53. Compare as a BigInt, never as a string: `"9" > "10"` holds for the first nine entries of a log and is wrong ever after. |
+| `truncated` | `boolean` | yes | True once steps of the RUN ran that were never recorded at all: it outran the writer's per-run cap, or a write of them failed. ⛔ It does NOT end the stream and it is not a paging flag — the run continues and still finishes. Read it as: this timeline is INCOMPLETE rather than short. |
+
+Each item of `attempts`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `attempt` | `integer` | yes | Which attempt within this run, from 1. A run the platform started again keeps its run id. A record processed again is a NEW run, whose attempts start from 1. |
+| `startedAt` | `string` | yes | When this attempt started. |
+| `trigger` | `object \| null` | yes | What caused this run. Identifiers and configuration keys. Null when nothing was recorded. |
+| `mode` | `string \| null` | yes | `full` \| `from_cache`, or null. |
+| `idempotentReplay` | `boolean` | yes | This run was served from an idempotency-key dedupe. |
+| `declaredSteps` | `integer \| null` | yes | How many switched-on function steps the root flow declares. ⛔ A FLOOR, NOT A TOTAL: an `each` runs its steps once PER ITEM, and sub-flows are not counted. Null when the attempt ended before its flow was read. |
+| `queued` | `object \| null` | yes | On a queued run: how long it waited before this attempt started, and why. Null otherwise. |
+| `flowVersions` | `object` | yes | `{ flowId → digest }` for the graph this attempt executed. ⭐ The field that lets a run be read after its flow has moved on: the digest is over each flow's steps and signature. The root flow while the attempt runs, every flow it loaded once it has finished. |
+| `effects` | `object \| null` | yes | The staged-write cap and usage, as a PAIR: `used` alone cannot say whether a run was near its limit. Null until the attempt has finished, and on an abort. |
+| `closedAt` | `string \| null` | yes | When this attempt closed. Null while no close is recorded: it is still going, or its worker died and nothing has closed it yet. |
+| `closing` | `object \| null` | yes | How this attempt closed, as `closing` on the run says it for the latest one. Null while `closedAt` is. |
 
 Each item of `timeline`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `seq` | `string` | yes | Total order within the run, as a STRING — the column is a 64-bit sequence and JSON numbers lose precision above 2^53. Sort on it; do not do arithmetic with it. |
-| `kind` | `"run-started" \| "run-finished" \| "run-aborted" \| "step-started" \| "step-applied" \| "step-not-run" \| "step-failed" \| "step-warned" \| "cache-hit" \| "cache-miss" \| "log-truncated"` | yes | What this row records. Run-level: `run-started` (opens before the first step, so a run that crashes immediately still has a row), `run-finished`, `run-aborted` (ended from OUTSIDE — a deadline, a disconnected client, the worker shutting down under it, the stuck-records watchdog, or recovery from a crashed worker — which is NOT a failure of the flow). Step-level: `step-started`, then one of `step-applied` (it ran; `detail.answeredNothing` when it gave nothing), `step-failed`, or `step-not-run` (it was reached and did not run; `detail.notRun` says why). `step-warned` carries a non-fatal warning: a step whose function was refused by its vendor still ends `step-applied`, and this row is what says so. `cache-hit` / `cache-miss` distinguish a replayed step from a fast one, which `durationMs` alone cannot. `log-truncated` means the run exceeded the per-run step cap and rows after it were dropped — read it as an incomplete timeline, never as a short one. |
-| `at` | `string` | yes | When the event was emitted. NOT the order key — two events can share a millisecond; order on `seq`. |
-| `attempt` | `integer` | yes | Which attempt within this run. ⚠️ This means different things on different surfaces: a streaming run retries the whole flow under ONE run id, so its retries are attempts 2, 3…; a record retry allocates a new run id entirely and is always attempt 1. Do not aggregate across surfaces without knowing which produced the run. |
+| `id` | `string` | yes | The entry's own id. A step seen `running` comes again under the same id when it ends: replace the entry you hold. |
+| `seq` | `string` | yes | The entry's place in the run's order, as a STRING: the column is a 64-bit sequence and JSON numbers lose precision above 2^53. Sort on it; do not do arithmetic with it. An entry written again takes a new, higher one. |
+| `state` | `"running" \| "applied" \| "failed" \| "not-run" \| "warned"` | yes | Where this step stands. `running`: it started and has not ended. While its attempt is open it is still going; once the attempt has closed, the stop cut it short. `applied`: it ran (`detail.answeredNothing` when it gave nothing). `failed`: it ran and failed, or could not run. `not-run`: it was reached and did not run; `detail.notRun` says why. `warned` is not a step's end but an entry of its own beside it, carrying a non-fatal warning: a step whose function was refused by its vendor still ends `applied`, and this entry is what says so. |
+| `startedAt` | `string` | yes | When the step started; for a `not-run` or `warned` entry, when that was noted. NOT the order key: two steps can share a millisecond. |
+| `durationMs` | `integer \| null` | yes | Engine-measured wall clock for the step. ⚠️ INCLUDES any time spent queuing for a rate-limit token: see `rateLimitWaitMs` in `detail`, which is a COMPONENT of this number and not a sibling of it. Always 0 on a `flow.invoke` step, whose entry is noted when the call ends: the called flow's steps have entries of their own. Null on a step that is running or did not run, and on a warning. |
+| `attempt` | `integer` | yes | The attempt this happened in: one of `attempts`. |
 | `flowId` | `string \| null` | yes | The flow this step belongs to. A `flow.invoke` runs a sub-flow's steps under the PARENT's run id. |
-| `stepKey` | `string \| null` | yes | The step, for step-level rows. Null on run-level rows. |
-| `stepName` | `string \| null` | yes | The step's name AS IT WAS when the run happened. Still there after the step is DELETED. |
+| `stepKey` | `string \| null` | yes | The step's key as it was when the run happened. Still there after the step is deleted. |
 | `branchId` | `string \| null` | yes | The fan-out branch, or null at the trunk. |
-| `branchPathIds` | `object[] \| null` | yes | Fan-out / loop ancestry, outermost first, on each step row of a branch (a cache row carries only `branchId`) — the rows of a flow it calls with `flow.invoke` included — and null at the trunk. `branchId` alone cannot express NESTING — a fan-out inside a fan-out yields two unrelated ids — and each level's `index` names the item the branch ran for. |
-| `durationMs` | `integer \| null` | yes | Engine-measured wall clock for the step. ⚠️ INCLUDES any time spent queuing for a rate-limit token — see `rateLimitWaitMs` in `detail`, which is a COMPONENT of this number and not a sibling of it. Null where the outcome carries no duration (a skipped step). |
-| `detail` | `object \| null` | yes | Kind-specific extras: identifiers, configuration keys, counts and closed enums, never a slot bag or branch value. A `step-failed` row names its `phase` and carries the step's error `message`, and a `step-warned` row a function warning's `message`, each cut to 500 characters — function text that can quote what the step was processing. |
+| `detail` | `object \| null` | yes | Kind-specific extras: identifiers, configuration keys, counts and closed enums, never a slot bag or branch value. A `failed` entry names its `phase` and carries the step's error `message`, and a `warned` entry a function warning's `message`, each cut to 500 characters — function text that can quote what the step was processing. |
 
 Shape 2, with `type`, `reason`:
 

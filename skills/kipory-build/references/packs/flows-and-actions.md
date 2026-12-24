@@ -1066,7 +1066,7 @@ streams the same run as it goes: a `step-started` frame when a function step beg
 with the same `stepKey`, `outcome`, `notRun` and `answeredNothing`; an `each`'s own `step-ended`
 carries `each` (how many elements it was handed and how many it ran). The last frame,
 `preview-complete`, carries `branches`, `flowOutput`, `outputValidation` and the token totals, as
-the answer above does. A `step-failed` row on the
+the answer above does. A `failed` entry on the
 timeline carries its `phase` and a `message` cut to 500 characters — the function's own error text,
 which can quote what it was processing.
 

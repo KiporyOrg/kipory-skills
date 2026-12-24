@@ -72,7 +72,7 @@ set is a scan; `text` empty with `isEncrypted: true` is a locked file; `text` em
 means the parser could not read the file — the step warns `PDF_PARSE_FAILED`, and the empty result
 is not cached, so a later run reads the file again. The warning does not fail the step: in a record's
 processing flow the record still goes `ready`, with an empty body and no `statusError`, and the only
-trace is an `step-warned` row in that run's timeline (`GET /v1/runs/{runId}/timeline`), whose
+trace is a `warned` entry in that run's timeline (`GET /v1/runs/{runId}/timeline`), whose
 `detail.message` says what the parser reported. To fail the
 record with a reason instead, end that path in a `fail` step (`references/document-flows.md` has
 the flow). Branch on the case with an `if` instead of assuming either shape.
@@ -119,12 +119,12 @@ many tokens. It can give each piece its headings and pages: `references/document
 - **A file a step produces outside a record's processing flow is a working file.** In a run an
   endpoint, a schedule or a trigger started, `url.screenshot`, `url.fetch-as-file`, `pdf.screenshot`
   and `image.resize` hand their file to the steps after them, and the file is removed when the run
-  ends. The step that produced it then carries an `step-warned` row in the run's timeline
+  ends. The step that produced it then carries a `warned` entry in the run's timeline
   (`detail.kind: "file-not-kept"`); it is a statement, not a failure. The one way to take the file
   out of the run is a `file.download-url` step in the same run, and it decides how long:
   - **By default the file stays 7 days** from the moment it was produced, then a daily pass removes
     it. Its link ends with it, `neverExpires` or not, and once the file is gone the link answers
-    410 `FILE_REMOVED`. The producing step carries a `step-warned` note
+    410 `FILE_REMOVED`. The producing step carries a `warned` note
     (`detail.kind: "file-link-ends"`) with the date, and a plan warns of it first
     (`RUN_FILE_LINK_ENDS`).
   - **`keep: true` keeps it for good** in the project's files (`GET /v1/files?project=<node>`),

@@ -3004,14 +3004,14 @@ const printCaps = async (runId, run) => {
   );
   const rows = (res.status === 200 ? res.json?.timeline : undefined) ?? [];
   const caps = rows.filter(
-    (r) => r.kind === "step-warned" && r.detail?.kind === "each-capped",
+    (r) => r.state === "warned" && r.detail?.kind === "each-capped",
   );
   if (caps.length === 0)
     out("capped: an each ran fewer items than it was handed");
   for (const r of caps) {
     const d = r.detail;
     out(
-      `capped: ${r.stepName ?? r.stepKey} ran ${d.branches ?? "?"} of ${d.requested ?? "?"} items (--fan-out-cap <n|uncapped> runs more)`,
+      `capped: ${r.stepKey} ran ${d.branches ?? "?"} of ${d.requested ?? "?"} items (--fan-out-cap <n|uncapped> runs more)`,
     );
   }
 };

@@ -225,8 +225,8 @@ run's invocation. Reach for them in this order:
     `readByStepKey`, the step whose read went stale (with `readByFlowId` when that step is a called flow's). The key's value is never named — read that record for
     it. A save that ran past its time budget (10 ms per change, between 1 and 2 minutes) closes with
     the cause `timed-out` and its `budgetMs`: `platform-fault`, `retryable: false`, nothing written,
-    and the run is not started again — stage fewer changes per run. The run's `run-finished` row in
-    `GET /v1/runs/{runId}/timeline` carries the same `failure`.
+    and the run is not started again — stage fewer changes per run. The latest of the `attempts` in
+    `GET /v1/runs/{runId}/timeline` carries the same `closing`.
   - `reason` — set only for a refusal a caller may read: the rule the failing step's function
     named, a code `kipory-connect`'s `references/refusal-codes.md` lists (`RECORD_READ_HAS_MORE`
     beside `code: "invalid-input"`, `STREAM_MIGRATING` beside `precondition-unmet`), or a mail
@@ -270,7 +270,7 @@ run's invocation. Reach for them in this order:
   _The flow failed at step "<key>": <code>._ — the step's key and its failure code (no code when
   it is `error`), with a caller-readable `reason` when there is one. The step's own words, which
   can carry provider bodies and prompt fragments, are never put there; cut to 500 characters, they
-  are on its `step-failed` row in `GET /v1/runs/{runId}/timeline`. Three other shapes exist:
+  are on its `failed` entry in `GET /v1/runs/{runId}/timeline`. Three other shapes exist:
   a validation failure surfaces the operator-authored message verbatim, a missing record says so,
   and a flow that produced none of its declared output reports that instead.
 
