@@ -412,6 +412,7 @@ Each item of `prices`:
 | `operation` | `string` | yes | The billable operation — `tokens-in`, `tokens-out`, `tokens-image-in`, `tokens-image-out`, `embed-tokens`, `transcribe-minutes` or `rerank`. A model bills the ones its TYPE declares, never the ones that happen to carry a non-zero rate. |
 | `unit` | `"million-tokens" \| "minute" \| "search"` | yes | What `credits` is the price OF. Token operations quote a million tokens, audio a minute and rerank a search. |
 | `credits` | `number \| null` | yes | The charged price in credits (1 credit = 1 µUSD) for one `unit`. Always a POSITIVE integer or null; zero is never published. Null means no single per-unit figure describes this address — nothing prices it, the price is zero with no rule choosing that, the price carries a unit allowance or floor the charge applies, or the rate is too small to word at this unit. None of them is a claim that the operation is free. |
+| `providers` | `object[]` | yes | The price at each provider a step here may list for this model in `modelProviders` (a `text.generate` or `text.decide` step). The first is the one `credits` quotes, which serves a step that lists none. Where the organization's routing policy sends such a step to a provider that is switched off, that step fails, `credits` is null, and these are the others the policy names. |
 
 Each item of `tiers`:
 

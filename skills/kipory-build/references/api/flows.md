@@ -268,6 +268,7 @@ Each item of `steps`:
 | `reuseResultsForMinutes` | `integer` | no | How long, in minutes, a result for the same settings is reused instead of running the step again; at most sixty days. `0` always runs it fresh. |
 | `onOversize` | `"cut" \| "fail"` | no | What a result too big to keep does: `cut` keeps a text's start or a list's first items, `fail` fails the step. Left out, the platform's default applies. |
 | `modelId` | `string` | no | The AI model the step uses, for a function that calls one; left out, the default model for its task. |
+| `modelProviders` | `string[]` | no | The AI providers that may serve the step's model, in the order to ask them, such as `anthropic` then `openrouter`. When Kipory's accounts at one cannot pay for the call, the same model is asked at the next, at that provider's price; no other provider serves the step. Left out, the provider the model routes to serves it. Only for a function that writes text. |
 | `description` | `string` | no | A note on what the step is for, shown to people reading the flow. It changes nothing the step does. |
 | `accept` | `object[]` | no | Warnings this step accepts, each with why. A finding of that code at this step is answered as a note carrying `accepted`. Only a warning that may be wrong can be accepted: never an error, a note or a warning certain to fail (`STEP_ACCEPT_REFUSED`). An entry the step no longer raises is reported (`STEP_ACCEPT_UNUSED`). |
 | `enabled` | `boolean` | no | `false` switches the step off: it does not run. |

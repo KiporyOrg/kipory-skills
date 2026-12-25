@@ -55,7 +55,7 @@ The other model functions answer no question of yours: `text.rerank` orders a li
 - **One value per step.** Everything the function answers is a field of that one value: `text.decide`'s confidence field, `text.generate`'s `vocabularyFields` (an answer field resolved into terms of a vocabulary).
 - **A question the model refuses fails the step**; it never reads as "no". Another model may answer it.
 - **`text.decide` may answer nothing** (an empty message answers nothing): read its value under `if has triage`, or `optional`/`default`.
-- **Run settings sit on the step**, beside `function`: `modelId`, `timeoutMs`, `tries`, `tryDelayMs`, `reuseResultsForMinutes` (`0` always asks fresh), `onOversize`. `text.generate`'s `temperature` and `reasoningEffort` are part of its cache key: changing either discards every cached answer for the same prompt.
+- **Run settings sit on the step**, beside `function`: `modelId`, `modelProviders`, `timeoutMs`, `tries`, `tryDelayMs`, `reuseResultsForMinutes` (`0` always asks fresh), `onOversize`. `text.generate`'s `temperature` and `reasoningEffort` are part of its cache key: changing either discards every cached answer.
 
 ### Try one step without running the flow
 

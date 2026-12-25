@@ -2831,14 +2831,17 @@ const check = async (items) => {
 /** How many runs one failed check explains: a burst usually fails for one cause. */
 const RUN_FAILURES_SHOWN = 5;
 
-/** A run's own read, once it has closed: the answer may arrive a moment before its close is written. */
+/**
+ * A run's own read, once it has closed: the answer may arrive a moment before
+ * its close is written, and a request's run reads `unknown` until then.
+ */
 const closedRun = async (id) => {
   for (let tries = 1; ; tries++) {
     const res = await api("GET", `/v1/runs/${encodeURIComponent(id)}`);
     if (res.status !== 200) return undefined;
     const run = res.json?.run;
-    if (run?.closing || run?.lifecycle !== "in-flight" || tries === 5)
-      return run;
+    const open = ["in-flight", "unknown"].includes(run?.lifecycle);
+    if (run?.closing || !open || tries === 5) return run;
     await sleep(500);
   }
 };

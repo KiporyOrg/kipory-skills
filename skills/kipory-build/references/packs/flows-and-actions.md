@@ -1167,6 +1167,15 @@ sets none runs with the function's own behaviour.
   save, with a fix to the nearest task:
   `STEP_TASK_UNKNOWN` — the tasks a step may name are those `GET /v1/nodes/{nodeId}/task-models`
   marks `assignableToStep`.
+- **`modelProviders`** — on `text.generate` and `text.decide`, the providers that may serve it, in
+  order: `modelProviders: [anthropic, openrouter]`. When the accounts at the first cannot pay, the same
+  model goes on at the next; left out, the platform chooses and the step stays where it is served. Only
+  listed providers serve the step. A slow or failing provider never moves it. Each call is charged at
+  the price of the provider that answered: `providers` on `GET /v1/nodes/{nodeId}/model-prices` gives
+  each one's, and `offers` on `GET /v1/ai-models` says who offers a model. A list none of whose
+  providers can serve the model is refused (`MODEL_PROVIDERS_UNUSABLE`), as is one on a function that
+  calls neither kind of model (`MODEL_PROVIDERS_NOT_SUPPORTED`); one provider that cannot serve is a warning
+  (`MODEL_PROVIDER_SKIPPED`).
 - **`description`** — a note for people reading the flow; it changes nothing.
 
 ## Copying a flow — through the project document
