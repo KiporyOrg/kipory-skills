@@ -77,9 +77,10 @@
 //                              the apply, what has no feature yet (or that the project has none)
 //   check <spec>               run a list of requests as test users; one line per failure
 //   user <name>                a test user, made once and remembered
-//   call <user|-> <METHOD> <path> [json | --body <json> | --body-file <file> [--type <t>]]
+//   call <user|-|key> <METHOD> <path> [json | --body <json> | --body-file <file> [--type <t>]]
 //        [-H 'name: value']… [--pages [--page-param cursor]] [--times <n>] [--out <file>]
-//                              call the project's own host as that user
+//                              call the project's own host as that user, as no one (-) or
+//                              with the API key (key), which a team endpoint takes
 //   tools [-] [<name> [json]]  the project's tools as an AI app sees them at its /mcp
 //                              address, with the key (-: with no credential, the public
 //                              ones); with a name, call that tool: its outputs, or its
@@ -269,6 +270,23 @@ for (let i = 0; i < argv.length; i++) {
 const asJson = flags.get("json") === true;
 
 const out = (line) => process.stdout.write(`${line}\n`);
+// `| head` closes the pipe once it has its lines. The reader has what it
+// asked for, so the command ends quietly, not on Node's EPIPE stack trace.
+process.stdout.on("error", (err) => {
+  if (err.code === "EPIPE") process.exit(0);
+  throw err;
+});
+/**
+ * Node's own fetch passes by the proxy that curl uses, unless told otherwise:
+ * behind one, "cannot reach" is that and not the address.
+ */
+const proxyHint = () => {
+  const { env } = process;
+  const proxied = ["HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy"];
+  return proxied.some((name) => env[name]) && env.NODE_USE_ENV_PROXY !== "1"
+    ? "\n  this shell has a proxy set, which Node does not use by itself: run the command again with NODE_USE_ENV_PROXY=1 in front (Node 22.21 or 24 and later)"
+    : "";
+};
 /** A finding the project already had, listed because the change touches its step. */
 const alreadyThere = (d) =>
   d.introduced === false ? " (already there, not from this change)" : "";
@@ -388,7 +406,7 @@ const request = async (
     if (err instanceof TypeError && !err.cause)
       throw usage(`${method} ${new URL(url).pathname}: ${err.message}`);
     throw usage(
-      `cannot reach ${new URL(url).origin}: ${err?.cause?.code ?? err?.message ?? err}`,
+      `cannot reach ${new URL(url).origin}: ${err?.cause?.code ?? err?.message ?? err}${proxyHint()}`,
     );
   }
   const bytes = Buffer.from(await res.arrayBuffer());
@@ -1531,9 +1549,18 @@ const renewOnce = async (name) => {
 
 // ── sending as a person ─────────────────────────────────────────────────────
 
-/** The session a request goes out with: none for `-`, else that test user's. */
+/**
+ * Who sends a request without being a test user: `-` is no one, and `key` is
+ * the API key, which an endpoint for the team (`auth: team`) or for keys takes.
+ */
+const NOT_A_USER = new Map([
+  ["-", () => undefined],
+  ["key", () => KEY],
+]);
+
+/** The session a request goes out with: none for `-` and `key`, else that test user's. */
 const sessionOf = async (who) => {
-  if (who === "-") return undefined;
+  if (NOT_A_USER.has(who)) return undefined;
   return (users()[who] ?? (await makeUser(who))).session;
 };
 
@@ -1554,7 +1581,8 @@ const sendAs = async (base, who, req) => {
   const own = Object.keys(req.headers ?? {}).some(
     (k) => k.toLowerCase() === "authorization",
   );
-  if (own || who === "-") return go(undefined);
+  if (own) return go(undefined);
+  if (NOT_A_USER.has(who)) return go(NOT_A_USER.get(who)());
   const session = await sessionOf(who);
   const res = await go(session);
   // A 401 the flow chose (a `fail` with status 401 names its reason) is the
@@ -2102,7 +2130,7 @@ const validateItem = (item, where, top) => {
     );
   if (typeof item.as !== "string" || item.as === "")
     throw usage(
-      `${where}: say who sends it, "as": "<test user>" or "-" for no one`,
+      `${where}: say who sends it, "as": "<test user>", "-" for no one, or "key" for the API key (a team endpoint takes it)`,
     );
   const { method } = requestOf(item, where);
   const reads = method === "GET" || method === "HEAD";
@@ -2743,7 +2771,7 @@ const check = async (items) => {
     list.forEach((it) =>
       it.parallel
         ? walk(it.parallel)
-        : it.as && it.as !== "-" && everyone.add(it.as),
+        : it.as && !NOT_A_USER.has(it.as) && everyone.add(it.as),
     );
   walk(items);
   // Made up front, at once: each name once, so no two requests make one user.
@@ -3389,7 +3417,15 @@ const connect = async () => {
         `choose one: set KIPORY_PROJECT_ID=<id> in ${ENV_FILE}, then ./kipory connect; or make a new one with ./kipory new-project --name "<name>"`,
       );
     }
-  } else await summary(extra);
+  } else {
+    await summary(extra);
+    // A key just paired with an organization that has one project lands on it,
+    // whatever the person came to build: said, or the agent settles it alone.
+    if (paired && !asJson && projects.length === 1)
+      out(
+        `that project was here before: ask whether this work belongs in it or in a new one (./kipory new-project --name "<name>")`,
+      );
+  }
   if (!asJson) for (const line of freshness()) out(line);
 };
 
@@ -4041,8 +4077,9 @@ const updateLines = (install) =>
  * `connect`. sync.mjs beside this file compares every generated reference
  * layer and the document format (exit 0 same, 1 differs, 2 could not
  * compare) and places the deployment's build among the merges the bundle
- * records. This prints its verdict short: matching, behind (with how to
- * update), ahead of the deployment (nothing to update), or not checked.
+ * records. This prints its verdict short: matching, some pages differing
+ * (with how to look for a newer bundle), another document format (update),
+ * ahead of the deployment (nothing to update), or not checked.
  * Hand-written text is not hashed: a match says the generated references
  * agree, no more.
  */
@@ -4070,11 +4107,19 @@ const freshness = () => {
       `${bundle}: a copy, not an installed bundle. Its generated references differ from the deployment's, and the live answer wins.`,
       `  which pages to read live instead: node ${JSON.stringify(relative(process.cwd(), syncPath) || syncPath)}`,
     );
-  else if (res.status === 1)
+  else if (res.status === 1 && /^ +document +bundled.*✗ DIFFERS/m.test(text))
     lines.push(
-      `${bundle} DIFFERS from the deployment — the live answer wins; to update these skills:`,
+      `${bundle} writes another document format than the deployment reads, so its documents are refused. Update these skills:`,
       ...updateLines(install),
-      `  meanwhile, which pages to read live instead: node ${JSON.stringify(relative(process.cwd(), syncPath) || syncPath)}`,
+    );
+  else if (res.status === 1)
+    // The newest bundle differs too, for as long as a change to the platform
+    // is not published: so nothing here says the install is wrong.
+    lines.push(
+      `${bundle}: some of its reference pages are not the deployment's. You can work with it as it is: where a page and a live answer disagree, the live answer wins.`,
+      `  which pages: node ${JSON.stringify(relative(process.cwd(), syncPath) || syncPath)}`,
+      '  a newer bundle, if one is published ("already at the latest version" means there is nothing to update):',
+      ...updateLines(install),
     );
   else {
     const why =

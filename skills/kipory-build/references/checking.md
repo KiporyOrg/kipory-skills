@@ -91,7 +91,8 @@ Send `typescript: [{at, text}]` beside `validateOnly` to write an expression as 
 Each route addresses a step by the flow's id and the step's key. Send `step` to try a draft under that key instead of the saved one.
 
 - **`POST /v1/flows/{id}/steps/{key}/interpolate` `{ step?, values }`** renders a model step's prompt with the `values` you give — names the step reads: a flow input, an earlier step's key, a name a block gives — and calls nothing. EDITOR.
-- **`POST /v1/flows/{id}/steps/{key}/preview` `{ step?, values, attachments?, modelId? }`** renders it and calls the model once: `response`, `tokensIn`, `tokensOut`. ADMIN, billed. It is not a flow run.
+- **`POST /v1/flows/{id}/steps/{key}/preview` `{ step?, values, attachments?, modelId? }`** renders it and calls the model once: `response`, `tokensIn`, `tokensOut`. ADMIN, billed. It is not a flow run. A `text.decide` step's questions are asked once about the value it reads: `response` holds the answers as JSON, and `answerType` (a type's `definition`) tries questions before their type is saved.
+- **`POST /v1/flows/{id}/decision-questions` `{ about, names? }`** has a model write a `text.decide` step's questions from what you want to know: `questions`, each a `name`, a `question`, an `answer` (`yes-no`, `choice`, `score`) and its `options`. It saves nothing. ADMIN, billed.
 - **`POST /v1/flows/{id}/steps/{key}/evaluate` `{ step?, values }` or `{ step?, fromRun }`** runs the step's function on those values, or on the values a past run recorded, and answers `{ok: true, value}`, `{ok: true, absent: true}` when the step gives nothing, or `{ok: false, failure: {code, message, location?}}` as a run would fail. Each value must be a name the step reads; a flow input's is checked against its type first. EDITOR, or ADMIN for a step whose function reads records.
 
 ## 5. Health and the outline

@@ -17,7 +17,7 @@ Each line carries the function's phase, then what an action on it spends:
 
 _Model calls. Paid; the answer is cached unless told not to._
 
-- [`text.decide`](text.decide.md) — Answer typed questions · `ingest` · model · `any` → `the step's outputSchema`
+- [`text.decide`](text.decide.md) — Answer questions with AI · `ingest` · model · `any` → `the step's outputSchema`
 - **Generate text** — Prose, a summary or a structured value from a prompt; reads images too
   - [`text.generate`](text.generate.md) — Generate text · `ingest` · model · `any+` → `the step's outputSchema`
   - [`text.generate-later`](text.generate-later.md) — Generate text later · `inline` · model · `any+` → `kipory.LaterQuestion`

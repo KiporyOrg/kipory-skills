@@ -2,6 +2,28 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261225.195244 — 2026-12-25
+
+Synced from the Kipory monorepo at `8fff190dc`.
+
+Routes added: `POST /v1/flows/{id}/decision-questions`.
+
+- changed: `skills/kipory-build/SKILL.md`
+- changed: `skills/kipory-build/references/api/steps.md`
+- changed: `skills/kipory-build/references/checking.md`
+- changed: `skills/kipory-build/references/functions/README.md`
+- changed: `skills/kipory-build/references/functions/text.decide.md`
+- changed: `skills/kipory-build/references/packs/flows-and-actions.md`
+- changed: `skills/kipory-build/references/which-function.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+- changed: `skills/kipory-data/references/api/records.md`
+- changed: `skills/kipory-model/references/pitfalls.md`
+- changed: `skills/kipory-plan/SKILL.md`
+
 ## 1.20261225.170720 — 2026-12-25
 
 Synced from the Kipory monorepo at `fd770625f`.

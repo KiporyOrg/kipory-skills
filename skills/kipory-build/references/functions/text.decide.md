@@ -1,8 +1,8 @@
 <!-- generated: kipory-skills references · source: the deployment's function catalog · regenerated on every publish, so an edit here is overwritten; the versions it was generated from are in kipory-connect/references/versions.md — the deployment you are building on may serve newer ones; compare and prefer the live one -->
 
-# `text.decide` — Answer typed questions
+# `text.decide` — Answer questions with AI
 
-Answer typed questions about a value: chance of yes, one of a set, or a score.
+Answer questions with AI about a value: chance of yes, one of a set, or a score.
 
 Each question is a probability (yes/no), a choice, or a number with levels; text and true/false fields are refused.
 

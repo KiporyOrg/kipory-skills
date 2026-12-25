@@ -6,11 +6,11 @@ license: MIT
 
 # Build a backend
 
-A backend on Kipory is one **project document**: types, tables, flows of **steps** (written in the order they run — a function, or `if`, `each`, `repeat`, `parallel`, `try`, `return`, `fail`), endpoints, queries and schedules, planned and then applied as a whole. The fact most people get wrong: **a document that plans clean is not proven to work.** Call it as a person before you say it does.
+A backend on Kipory is one **project document**: types, tables, flows of **steps** (written in the order they run — a function, or `if`, `each`, `repeat`, `parallel`, `try`, `return`, `fail`), endpoints, queries and schedules, planned and then applied as a whole. **A document that plans clean is not proven to work.** Call it as a person before you say it does, then close with `kipory-plan`'s closing note.
 
 ## Start here
 
-1. **`kipory-connect` is the primer.** Load it first if it is not in your context: the document's format with a complete example, the rules that keep a first plan clean, every function in one line with its settings, and the `kipory` command (`ship --check` plans, applies and proves a document as test users in one call). It is enough for a first document; this skill is the shelf of deeper pages.
+1. **`kipory-connect` is the primer.** Load it first: the document's format with a complete example, the rules that keep a first plan clean, every function in one line with its settings, and the `kipory` command (`ship --check` plans, applies and proves a document as test users in one call). It is enough for a first document; this skill is the shelf of deeper pages.
 2. **Plan first, then open a page here only for what a refusal or a failed check names**: `kipory docs <words or CODE>` returns the one section, a function's own page explains a setting its line names, and `references/answers.md` and `references/quickstart-document.md` hold more worked shapes.
 
 ## Rules that keep a plan clean

@@ -297,6 +297,7 @@ Each item of `records`:
 | `version` | `integer` | yes | Its optimistic-concurrency token, for a later write. |
 | `computing` | `boolean` | yes | True while this record's computed values are not yet current: a related record changed, or the table's computed fields are still being computed for stored records. A value carried over from a field kept by hand has no `computedAt` until computed. Always false for a table with no computed fields. |
 | `shapeStamp` | `string \| null` | yes | Names the processed shape this record's processed values were last stored under by its table's flow. Equal to the table's `shape.identifier` (`GET /v1/tables/{id}?expand=shape`) when the record holds the table's current processed fields. Null for a record never processed, for one processed before records were stamped, for one an undo or a rewind put back to values from then, and for one a flow's `record.update` gave processed values while it was not on the table's current shape. A record not on the current shape answers only the fields the table has now; bring it to the current shape with `POST /v1/records/{id}/reprocess`. |
+| `glance` | `object[]` | no | Up to three short values of the record, in its table's field order: what it holds, at a glance. Long text, lists, objects, addresses, dates and ids are left out, and so is the value the row is already called by. Only on a list across every table (`subject=any`); for one table, name the fields with `fields=`. |
 
 ### `POST /v1/records`
 

@@ -992,6 +992,14 @@ billed as design-time work and needs ADMIN; any other function is refused
 the name the step reads to a list of file ids (at most 12 files in all), and `modelId` to try
 another model.
 
+On a `text.decide` step, preview asks its questions once: `interpolatedPrompt` is the value they were
+asked about, and `response` the answers as JSON (`null` when there was nothing to judge). Send
+`answerType`, the type's `definition`, to try questions no saved type holds yet. To have them
+written, `POST /v1/flows/{id}/decision-questions` with `{ "about": "What you want to know",
+"names": [] }` answers `questions`: each a `name`, its `question`, its `answer` (`yes-no`, `choice`
+or `score`) and its `options`. One billed model call, ADMIN; nothing is saved, so make the type
+from them yourself (`POST /v1/types`).
+
 ## Preview a whole flow — run it for real, in a sandbox
 
 `POST /v1/flows/{id}/preview` runs the flow on the same machinery a live call uses.

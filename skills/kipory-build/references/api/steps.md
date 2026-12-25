@@ -10,12 +10,45 @@ Fields are listed one level deep with the text the API itself carries; a respons
 
 | Method | Path | Notes |
 | --- | --- | --- |
+| `POST` | [`/v1/flows/{id}/decision-questions`](#post-v1-flows-id-decision-questions) |  |
 | `PUT` | [`/v1/flows/{id}/steps`](#put-v1-flows-id-steps) |  |
 | `POST` | [`/v1/flows/{id}/steps/{key}/evaluate`](#post-v1-flows-id-steps-key-evaluate) |  |
 | `POST` | [`/v1/flows/{id}/steps/{key}/interpolate`](#post-v1-flows-id-steps-key-interpolate) |  |
 | `POST` | [`/v1/flows/{id}/steps/{key}/preview`](#post-v1-flows-id-steps-key-preview) |  |
 | `POST` | [`/v1/flows/{id}/steps/edit`](#post-v1-flows-id-steps-edit) |  |
 | `GET` | [`/v1/flows/conditions`](#get-v1-flows-conditions) |  |
+
+### `POST /v1/flows/{id}/decision-questions`
+
+Write the questions of a `text.decide` step from what you want to know, in your own words: a model is called once, billed, at ADMIN. Nothing is saved. Each question becomes one field of the step's answer type (`POST /v1/types`). Try them on a value first: `POST /v1/flows/{id}/steps/{key}/preview` with `answerType`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The flow's id. |
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `about` | `string` | yes | What you want to know about the text the step reads, in your own words. |
+| `names` | `string[]` | no | Names the flow still needs an answer for, such as the outputs no step fills. A question that fits one is given that name. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `questions` | `object[]` | yes | The questions written, at most eight. Empty when what you sent asks nothing about a text. |
+
+Each item of `questions`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `name` | `string` | yes | The answer's name: the field of the step's answer it goes to. |
+| `question` | `string` | yes | The question, as the model will be asked it. |
+| `answer` | `"yes-no" \| "choice" \| "score"` | yes | How it is answered: the chance of yes, one of `options`, or a number on the levels in `options`. |
+| `options` | `string[]` | yes | The possible answers of a `choice`; the levels of a `score`, lowest first; empty for `yes-no`. |
 
 ### `PUT /v1/flows/{id}/steps`
 
@@ -274,7 +307,7 @@ Render one step's prompt on values you give, with no model call: free, at EDITOR
 
 ### `POST /v1/flows/{id}/steps/{key}/preview`
 
-Render one step's prompt on values you give and, when its function calls a model, call it once: billed, at ADMIN. Nothing else runs and nothing is saved. A step of a platform flow names the project it previews as in `project`. The free render: `POST /v1/flows/{id}/steps/{key}/interpolate`. The whole flow against real inputs: `POST /v1/flows/{id}/preview`.
+Render one step's prompt on values you give and, when its function calls a model, call it once: billed, at ADMIN. A `text.decide` step asks its questions once instead, and `answerType` tries questions not saved yet. Nothing else runs and nothing is saved. A step of a platform flow names the project it previews as in `project`. The free render: `POST /v1/flows/{id}/steps/{key}/interpolate`. The whole flow against real inputs: `POST /v1/flows/{id}/preview`.
 
 **Path parameters**
 
@@ -292,13 +325,14 @@ Render one step's prompt on values you give and, when its function calls a model
 | `values` | `object` | no | The values the step reads, keyed by name: a flow input, an earlier step's key, or a name a block gives. Unvalidated here: supply whatever the step would be given. |
 | `attachments` | `object` | no | Files to give the model beside the prompt, keyed by the name the step reads them under. Each value is the ids of files this project holds, in order — never storage keys. At most 12 files in all. |
 | `modelId` | `string \| null` | no | Try a specific model instead of the one the step would use. Null or omitted uses the step's own `modelId`, else the default. |
+| `answerType` | `object` | no | For a `text.decide` step: the definition of its answer's type as you are writing it, tried in place of the type its `outputSchema` names, so questions can be tried before the type is saved. Refused for any other step. |
 
 **Response `200`**
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `interpolatedPrompt` | `string` | yes | The step's prompt after interpolation, exactly what the model receives. |
-| `response` | `string \| null` | yes | What the model said. For a step whose function calls no model, the interpolated prompt instead. |
+| `interpolatedPrompt` | `string` | yes | The step's prompt after interpolation, exactly what the model receives. For a `text.decide` step, the value its questions are asked about, as JSON unless it is text. |
+| `response` | `string \| null` | yes | What the model said. For a `text.decide` step, its answers as JSON, one per question. For a step whose function calls no model, the interpolated prompt instead. |
 | `tokensIn` | `number \| null` | yes | Tokens sent. Null means no model was called, which is not a call that used zero. |
 | `tokensOut` | `number \| null` | yes | Tokens returned. Null when no model was called. |
 | `latencyMs` | `number` | yes | How long the preview took, in milliseconds. |
