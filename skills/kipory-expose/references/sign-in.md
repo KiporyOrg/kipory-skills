@@ -20,6 +20,7 @@ Two providers exist, Google and Apple, and no others. There is no password, magi
 
 | Client                                 | How it signs a user in                                                                                                                                                                                               | What it holds afterwards    |
 | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| Web app Kipory hosts (`kipory-site`)   | a link to `/v1/auth/signin/google?callbackUrl=/<path>` at its own address — "A hosted app" below                                                                                                                     | a cookie of that address    |
 | Web app on the project's platform host | browser to `GET /v1/auth/signin/google` on the project host                                                                                                                                                          | the session cookie          |
 | Web app on your own proven domain      | the same, with `callbackUrl` and `state`, then `POST /v1/auth/handoff/exchange` — "Your own domain" below                                                                                                            | `session`, sent as a Bearer |
 | Native app, Apple                      | the system sheet, then `POST /v1/auth/native/apple { identityToken, authorizationCode, rawNonce, fullName? }` on the project host → `{ session, user }`                                                              | `session`, sent as a Bearer |
@@ -60,7 +61,7 @@ The document goes inside `authConfig`:
 | `providers.<name>.credentials` | `shared` (the platform's application — the default when absent) or `byo` (your own, stored in your vault). Both providers take `byo` — "Your own Google OAuth client" and "Native app, Apple" below |
 | `providers.apple.bundleId`     | the app's bundle id. Required whenever Apple is enabled: the save is refused with a 422 on `authConfig.providers.apple.bundleId`                                                                    |
 | `redirect.appDomain`           | the origin your app is served from. Its origin is one sign-in may return to and one that may call the project host from a browser                                                                   |
-| `redirect.callbackUrl`         | where a sign-in lands when the request names no `callbackUrl` of its own — a full URL with its path. Null lands on the app domain's root, and with no app domain on the platform's own landing      |
+| `redirect.callbackUrl`         | where a sign-in lands when the request names no `callbackUrl` of its own — a full URL with its path. Null lands on the app domain's root, and without one on the platform's own landing             |
 
 What to know before the write:
 
@@ -72,6 +73,13 @@ What to know before the write:
 - **The project document says the same in `project.identity`** — `providers.google:` (the bare key turns it on; `oauthApp: own` is `byo`), `providers.apple: { bundleId }`, `appDomain`, `profile: <type key>` — and it merges where the PUT replaces: a setting the document leaves out is kept, the plan lists it as `kept`, and only `off` (`apple: off`, `appDomain: off`) clears one.
 - **`malformed: true` is urgent.** A stored document the platform can no longer read falls back to the default, which switches Google sign-in on. Nothing else reports it.
 - **A provider that is off has no routes.** Its paths answer 404 and are left out of that project's `GET /v1/openapi.json`, which is why Apple's route is missing there until the document enables it. `GET /v1/coded-routes` lists the path either way.
+
+## A hosted app
+
+`/v1` at the app's own address is the project's API. Signing out is `/v1/auth/signout?callbackUrl=/`.
+
+- **`callbackUrl` is a path of the app.** Nothing is registered: no `appDomain`, state or code. A failed sign-in comes back to `/?error=<code>`.
+- **The cookie is this address's alone** and its session is scoped to the project, like an own-domain one. A preview address signs in apart.
 
 ## Web app on the platform host
 
@@ -103,7 +111,7 @@ Run the system Sign in with Apple sheet, then post what it returned: `POST /v1/a
 
 ## Native app, Google
 
-There is no native Google route; a native app uses the web flow with a deep link. <!-- absent: POST /v1/auth/native/google -->
+A native app uses the web flow with a deep link. <!-- absent: POST /v1/auth/native/google -->
 
 1. Register the `kipory` URL scheme in the app.
 2. For each sign-in, generate a random `codeVerifier` (43–128 characters of `A–Z a–z 0–9 - . _ ~`) and keep it in the app. Its `codeChallenge` is the base64url SHA-256 of it, without padding.

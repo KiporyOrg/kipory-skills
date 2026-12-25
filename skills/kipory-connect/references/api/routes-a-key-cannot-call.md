@@ -77,6 +77,12 @@ A node's member roster lists people, which is a signed-in person's surface. Your
 - `PATCH /v1/nodes/{…}/members/{…}`
 - `POST /v1/nodes/{…}/members`
 
+A project's teammates are people, which is a signed-in person's surface.
+
+- `DELETE /v1/nodes/{…}/teammates/{…}`
+- `GET /v1/nodes/{…}/teammates`
+- `PATCH /v1/nodes/{…}/teammates/{…}`
+
 A one-time code for a coding agent is made by a signed-in person in the Kipory app; the agent trades it at `POST /v1/agent-pairings/redeem`, which needs no credential.
 
 - `GET /v1/agent-pairings/{…}`

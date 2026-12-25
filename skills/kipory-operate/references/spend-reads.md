@@ -13,6 +13,7 @@ GET /v1/nodes/{nodeId}/model-prices               what each model costs, in cred
 GET /v1/projects/{nodeId}/settings                the two spend ceilings, `designSpend` consumed in the current window, and `searchProfiles`
 GET /v1/projects/{nodeId}/usage?window=7d          credits and events over a window, by kind; `by=step` by step
 GET /v1/projects/{nodeId}/usage?window=7d&flows=1  the same per flow, with what failed runs spent (`failedRuns`, `failedCredits`)
+GET /v1/projects/{nodeId}/usage/month              this UTC month in one small read, by what set the work going: schedules and triggers, users, public calls, building, storage
 GET /v1/ai-calls?project={nodeId}                 every model call, filterable; GET /v1/ai-calls/rollup?project= by hour or day; GET /v1/ai-calls/{id}?payload=prompt for one
 GET /v1/organizations/{nodeId}/quota              today's use of each shared vendor allowance — the ORGANISATION's id, and a key granted at the organisation
 GET /v1/projects/{nodeId}/limits                  every limit the project meets: the number in force, the default, and how much is used where counted

@@ -690,6 +690,7 @@ Each item of `alsoDoes`:
 | --- | --- | --- | --- |
 | `says` | `string` | yes | What the service can do, in one line. |
 | `inKipory` | `string \| null` | yes | How the same job is done in Kipory, without this service's function. Null: not in Kipory yet. |
+| `cannotWhy` | `string \| null` | yes | Why Kipory cannot integrate it, so waiting for it is no use. Null: it could be integrated. |
 
 Each item of `vendors`:
 

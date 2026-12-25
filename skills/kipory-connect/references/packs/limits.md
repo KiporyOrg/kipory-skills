@@ -31,10 +31,10 @@ someone that assumption first.
 
 <!-- absent: no-tool-calling-verb -->
 
-**What is absent.** There is no tool-calling or agentic-loop capability. Nothing hands a model a
-set of tools and lets it call them until it decides to stop. The platform's model verbs generate
-an object, generate text, stream an object, embed, transcribe, rerank, and decide (a typed pick
-or a probability) — and none of them accepts a tool set.
+**What is absent.** There is no tool-calling or agentic-loop function. Nothing a flow can run hands
+a model a set of tools and lets it call them until it decides to stop. The model steps a flow has
+generate an object, generate text, stream an object, embed, transcribe, rerank, and decide (a typed
+pick or a probability) — and none of them accepts a tool set.
 
 **Why this is structural rather than a gap nobody filled.** Every model call in the platform goes
 through a single chokepoint that no project code can reach around. A tool loop therefore cannot
@@ -346,6 +346,30 @@ it — and your plan sets them (`settable: "plan"`), unless Kipory set another f
 Creating one more past either is refused 402 `PLAN_LIMIT_REACHED`; nothing already made is paused
 or deleted. A bigger plan raises them. A person's first organization starts on the Free plan;
 another they start begins on no plan (`needs-plan`) until a plan is bought for it.
+
+### What a hosted app may hold and send
+
+A project can serve a static web app its builder publishes (`/v1/projects/{nodeId}/site`). One
+version, and one project, meet these:
+
+<!-- limits-catalog:start:hosted-app -->
+
+| Limit                                          | Value                                                                                     | At the limit                                                                                                                                                                                                                                                                               | Key                                         |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| One version of a hosted app                    | 100 MB per project                                                                        | All its files together. Past it the version is refused before anything is uploaded.                                                                                                                                                                                                        | `site.version-bytes`                        |
+| One file of a hosted app                       | 25 MB per project                                                                         | Past it the version is refused before anything is uploaded. Put video and other large media in the project's files instead.                                                                                                                                                                | `site.file-bytes`                           |
+| Files in one version of a hosted app           | 5,000 files per project                                                                   | Past it the version is refused before anything is uploaded.                                                                                                                                                                                                                                | `site.files-per-version`                    |
+| Versions of a hosted app kept to go back to    | 10 items per project                                                                      | The newest finished ones, and the live one whatever its age. A publish past it deletes the oldest.                                                                                                                                                                                         | `site.versions-kept`                        |
+| Versions of a hosted app published             | 100 publishes every 1,440 minutes per project                                             | In any 24 hours. Past it the next one is refused 429 `RATE_LIMITED`; going back to a kept version is not counted.                                                                                                                                                                          | `site.publishes-per-day`                    |
+| Files of hosted apps one address asks for      | 3,000 requests a minute per network address (unless Kipory set another)                   | Counted per visitor's address, over every hosted app. Past it a page answers 429 with a notice in plain words, no error code: a visitor reads it.                                                                                                                                          | `site.page-requests-per-minute-per-address` |
+| Storage for hosted apps                        | 100 megabytes per organization (your plan's, unless Kipory set another) — set by the plan | Every kept version of the hosted apps of all the customer's projects; a file that several versions of an app share counts once. A publish that does not fit deletes the project's oldest versions that are not live first, and is refused `PLAN_LIMIT_REACHED` when it still does not fit. | `account.site-storage-megabytes`            |
+| Traffic of hosted apps, a calendar month (UTC) | 1 gigabyte per organization (your plan's, unless Kipory set another) — set by the plan    | What the hosted apps of all the customer's projects send to visitors. Past it their pages answer a notice until the month ends or the plan grows; the projects' `/v1` goes on.                                                                                                             | `account.site-traffic-gigabytes`            |
+
+<!-- limits-catalog:end:hosted-app -->
+
+The two amounts count over all the customer's projects together and come from the plan. Both are on
+`GET /v1/projects/{nodeId}/site` as `usage`, with `notice` from 80%. Kipory runs none of the app's
+code: no build and no server rendering.
 
 ### Every limit of your project, in one read
 

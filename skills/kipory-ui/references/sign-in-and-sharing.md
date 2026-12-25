@@ -92,4 +92,4 @@ public-book:
 
 ## Native apps and your own frontend
 
-The UI is one more client of the endpoints. A native app, or a web app of your own on your own domain, keeps calling the same endpoints with its own sign-in (`kipory-expose`'s `references/sign-in.md`). A project can have both.
+The UI is one more client of the endpoints. A web app you build yourself can be served by Kipory at an address of its own, with sign-in (`kipory-site`). A native app, or a web app on your own domain, calls the same endpoints with its own sign-in (`kipory-expose`'s `references/sign-in.md`). A project can have all of them.

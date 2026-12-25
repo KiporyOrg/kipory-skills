@@ -93,15 +93,15 @@ A feature is a part of the product a user would name ("Orders", "Billing"); Kipo
 `kipory-build` for the document itself — export, plan, apply — and for step 3 when a flow needs
 hand-wiring after the apply. By step of the walk:
 
-| Step                                    | Skill                                                                                                                                                      |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2 records, 5 classification and linking | `kipory-model`                                                                                                                                             |
-| 3 processing — what a step can do       | `kipory-gather` (reading from and sending to outside services), `kipory-extract` (files), `kipory-retrieve` (search and answer over the project's records) |
-| 4 exposure                              | `kipory-expose`; `kipory-ui` for the pages people open in a browser, written or derived from the endpoints                                                 |
-| 6 time and reaction, 7 signals          | `kipory-operate`; `kipory-channels` for a Telegram or webhook source and for mail                                                                          |
-| 8 correctness                           | `kipory-prove`                                                                                                                                             |
-| a row that needs a stored credential    | `kipory-secrets`                                                                                                                                           |
-| seeding or importing the first records  | `kipory-data`                                                                                                                                              |
+| Step                                    | Skill                                                                                                                                                                      |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2 records, 5 classification and linking | `kipory-model`                                                                                                                                                             |
+| 3 processing — what a step can do       | `kipory-gather` (reading from and sending to outside services), `kipory-extract` (files), `kipory-retrieve` (search and answer over the project's records)                 |
+| 4 exposure                              | `kipory-expose`; `kipory-ui` for the pages people open in a browser, written or derived from the endpoints; `kipory-site` when their frontend is a web app of its own code |
+| 6 time and reaction, 7 signals          | `kipory-operate`; `kipory-channels` for a Telegram or webhook source and for mail                                                                                          |
+| 8 correctness                           | `kipory-prove`                                                                                                                                                             |
+| a row that needs a stored credential    | `kipory-secrets`                                                                                                                                                           |
+| seeding or importing the first records  | `kipory-data`                                                                                                                                                              |
 
 When the project already holds records or serves callers, read `kipory-evolve` before applying
 anything that changes an existing row.

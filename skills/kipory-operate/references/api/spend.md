@@ -24,6 +24,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `GET` | [`/v1/projects/{nodeId}/usage`](#get-v1-projects-nodeid-usage) |  |
 | `GET` | [`/v1/projects/{nodeId}/usage/events`](#get-v1-projects-nodeid-usage-events) |  |
 | `GET` | [`/v1/projects/{nodeId}/usage/events.csv`](#get-v1-projects-nodeid-usage-events-csv) |  |
+| `GET` | [`/v1/projects/{nodeId}/usage/month`](#get-v1-projects-nodeid-usage-month) |  |
 | `GET` | [`/v1/projects/{nodeId}/usage/standing`](#get-v1-projects-nodeid-usage-standing) |  |
 | `GET` | [`/v1/runs/{runId}/spend`](#get-v1-runs-runid-spend) |  |
 
@@ -739,7 +740,7 @@ Each item of `events`:
 | `occurredAt` | `string` | yes | When the work happened — the instant the window ranges on and the statement is ordered by. |
 | `createdAt` | `string` | yes | When the charge was recorded. Later than `occurredAt` for a retried or backfilled row. |
 | `eventType` | `"llm-call" \| "embedding" \| "storage-upload" \| "storage-delete" \| "storage-held" \| "vector-upsert" \| "vector-held" \| "function-run" \| "transcription" \| "vendor-fetch" \| "rerank" \| "push-delivery" \| "mail-delivery"` | yes | What kind of work was charged for. |
-| `actor` | `"request" \| "design" \| "system" \| "holding" \| "public"` | yes | Whose work: `request` an end user's, `public` a call to a public endpoint, made with no credential and paid by the project, `design` design-time, `system` the platform's own, which charges nobody; `holding` what the project stores — files and vectors — charged by the daily held tick with no end user behind it. |
+| `actor` | `"request" \| "design" \| "system" \| "holding" \| "public" \| "automatic" \| "public-automatic"` | yes | Whose work: `request` an end user's, `public` a call to a public endpoint, made with no credential and paid by the project, `automatic` a run a schedule or a trigger started, `public-automatic` a trigger's run whose event came from a public call, `design` design-time, `system` the platform's own, which charges nobody; `holding` what the project stores — files and vectors — charged by the daily held tick with no end user behind it. |
 | `credits` | `integer` | yes | What the project was charged for this event, in credits. `0` is a measured charge — a free or platform-actor row — not an absence. Negative on a waiver: what the platform gave back of a charge it does not charge for (work it lost, ran twice or broke). |
 | `stepKey` | `string \| null` | yes | The key of the step that spent it, within the flow that holds the step (`stepFlowId`); null outside any step, and on a run's compute, which is charged once per run and names no step. |
 | `stepFlowId` | `string \| null` | yes | The flow that holds the step, by its row id. It differs from `flowId` when the step belongs to a flow the run called, and two flows can each have a step with the same key: name a step by `stepFlowId` and `stepKey` together, as `?step=<stepFlowId>/<stepKey>` does. Null outside any step. |
@@ -790,6 +791,25 @@ The statement of `GET /v1/projects/{nodeId}/usage/events` as CSV, newest first, 
 **Response `200`**
 
 _No fields._
+
+### `GET /v1/projects/{nodeId}/usage/month`
+
+What one project spent this UTC month so far, by what set the work going: schedules and triggers, signed-in users and keys, calls to public endpoints, building, and storage. The parts add up to `credits`. Any other window, or a split by kind, flow, step or model, is `GET /v1/projects/{nodeId}/usage`; how close each limit is comes with `GET /v1/projects/{nodeId}/settings`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `nodeId` | `string` | yes | The project's node id — the same id `GET /v1/bootstrap` takes, and the value a charge actually stores. Not `projectId`, which is a different value on the same project. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `from` | `string` | yes | The start of the month that was measured, 00:00 UTC. |
+| `credits` | `integer` | yes | Everything the project was charged this month, in credits: the sum of `parts`. |
+| `parts` | `object` | yes | The month's credits by what set the work going. |
+| `people` | `integer` | yes | How many of the project's users were charged for anything this month. Calls made with an API key name no user. |
 
 ### `GET /v1/projects/{nodeId}/usage/standing`
 

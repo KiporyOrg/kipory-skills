@@ -21,6 +21,11 @@ frontends people use are clients of what the project exposes and are not on the 
 walk below is in dependency order — records before processing, because a flow reads and writes
 typed records — not in order of importance; the processes are the idea.
 
+A web frontend can still be Kipory's to serve: pages stated in the document's `ui` section, or a
+**hosted app**, the folder of files a static web app's build writes, published to
+`/v1/projects/{nodeId}/site` and served at an address of the project's own with the API and sign-in
+beside it. Its code is the builder's, so on the sheet it is one line saying which of the two it is.
+
 ## When you need it
 
 At the start, once, before authoring anything. Skip it and the usual failure is not a wrong

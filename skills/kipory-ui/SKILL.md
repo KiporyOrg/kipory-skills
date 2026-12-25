@@ -1,6 +1,6 @@
 ---
 name: kipory-ui
-description: Give a Kipory project its own web UI as configuration — the document's `ui` section, with pages built from a closed catalog of components (tables, lists, facts, forms, buttons, tabs, dialogs), a menu and a four-setting theme, drawn by the platform on the project's own host while the API stays on /v1. Use when the user wants people to open the product in a browser, asks for screens, an admin panel or the team's management pages at /admin, a dashboard or a public page to share, when a plan is refused with a UI_ code or a page shows as unavailable, when the pages the platform derives from the endpoints need changing, or when deciding who may sign up (open or invite-only) and whether users can find each other. Not for the endpoints themselves (kipory-expose), and not for a native app or a frontend of your own, which call the endpoints like any other client.
+description: Give a Kipory project its own web UI as configuration — the document's `ui` section, with pages built from a closed catalog of components (tables, lists, facts, forms, buttons, tabs, dialogs), a menu and a four-setting theme, drawn by the platform on the project's own host while the API stays on /v1. Use when the user wants people to open the product in a browser, asks for screens, an admin panel or the team's management pages at /admin, a dashboard or a public page to share, when a plan is refused with a UI_ code or a page shows as unavailable, when the pages the platform derives from the endpoints need changing, or when deciding who may sign up (open or invite-only) and whether users can find each other. Not for the endpoints themselves (kipory-expose), not for a web app you build yourself, which Kipory can host (kipory-site), and not for a native app.
 license: MIT
 ---
 
@@ -157,4 +157,4 @@ A person may paste a request copied from the operator app's Site section, which 
 
 ## Then
 
-`kipory-expose` for an endpoint a page needs and does not have, and for sign-in providers. `kipory-evolve` before changing an endpoint that written pages use. `kipory-prove` to keep the pages' endpoints working.
+`kipory-expose` for an endpoint a page needs and does not have, and for sign-in providers. `kipory-evolve` before changing an endpoint that written pages use. `kipory-prove` to keep the pages' endpoints working. `kipory-site` when the catalog cannot draw what the product needs and you build the frontend yourself.

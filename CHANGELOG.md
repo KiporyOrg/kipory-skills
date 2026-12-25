@@ -2,6 +2,43 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261225.225735 — 2026-12-25
+
+Synced from the Kipory monorepo at `44a8dc770`.
+
+Routes added: `DELETE /v1/nodes/{nodeId}/teammates/{userId}`, `GET /v1/auth/site-finish`, `GET /v1/nodes/{nodeId}/teammates`, `GET /v1/projects/{nodeId}/site`, `GET /v1/projects/{nodeId}/site/events`, `GET /v1/projects/{nodeId}/usage/month`, `PATCH /v1/nodes/{nodeId}/teammates/{userId}`, `PATCH /v1/projects/{nodeId}/site`, `POST /v1/projects/{nodeId}/site/versions`, `POST /v1/projects/{nodeId}/site/versions/{number}/finish`.
+
+- changed: `README.md`
+- changed: `skills/kipory-build/references/action-inputs.md`
+- changed: `skills/kipory-build/references/packs/project-document.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/api/projects.md`
+- changed: `skills/kipory-connect/references/api/routes-a-key-cannot-call.md`
+- changed: `skills/kipory-connect/references/glossary.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/limits.md`
+- changed: `skills/kipory-connect/references/packs/templates.md`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+- added: `skills/kipory-connect/scripts/site.mjs`
+- changed: `skills/kipory-evolve/SKILL.md`
+- changed: `skills/kipory-evolve/references/pitfalls.md`
+- changed: `skills/kipory-expose/SKILL.md`
+- changed: `skills/kipory-expose/references/sign-in.md`
+- changed: `skills/kipory-fit/SKILL.md`
+- changed: `skills/kipory-gather/references/api/services.md`
+- changed: `skills/kipory-operate/references/api/spend.md`
+- changed: `skills/kipory-operate/references/packs/credits.md`
+- changed: `skills/kipory-operate/references/spend-reads.md`
+- changed: `skills/kipory-plan/SKILL.md`
+- changed: `skills/kipory-plan/references/packs/planning-protocol.md`
+- added: `skills/kipory-site/SKILL.md`
+- added: `skills/kipory-site/references/api/hosted-app.md`
+- added: `skills/kipory-site/references/local-development.md`
+- changed: `skills/kipory-ui/SKILL.md`
+- changed: `skills/kipory-ui/references/sign-in-and-sharing.md`
+
 ## 1.20261225.195244 — 2026-12-25
 
 Synced from the Kipory monorepo at `8fff190dc`.

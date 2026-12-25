@@ -165,6 +165,6 @@ The traps of changing a live project: dry runs, health after a roll, stale token
 
 `kipory-model` for the table, vocabulary, term or relation itself; what each delete reports
 is on that skill's `references/api/` pages. `kipory-build` for checkpoints, flow health and writing steps.
-`kipory-expose` when the change reaches an endpoint's contract. `kipory-prove` to re-baseline what a
+`kipory-expose` when the change reaches an endpoint's contract, `kipory-site` when a hosted app calls it. `kipory-prove` to re-baseline what a
 deliberate change made red. `kipory-data` for the backfill, for reprocessing stored records after
 their flow changed, and for deleting records before a table can go. `kipory-diagnose` when the change landed and something downstream started answering wrongly.

@@ -56,6 +56,10 @@ Read this before a change to a project that already holds records or serves call
   naming. One `acceptBreaks` names every break of every kind at once. A change that breaks
   the section itself (`ui.data`, `home`, a menu item) cannot be accepted: edit that part of `ui` in
   the same document (`kipory-ui`).
+- **A hosted app is a caller Kipory cannot check.** A web app published with `kipory site`
+  (`kipory-site`) is files to Kipory: no `contractChanges` row names it, and an accepted break stops it
+  without a warning. Add the new field beside the old one, publish the app that reads it, then remove
+  the old one. Going back to an earlier version of the app does not take the endpoint back.
 - **Restating `inputs` under a new name is a removal and an addition, not a rename.** Every reader
   of the old name is then refused (`STEP_READS_UNKNOWN`, `ENDPOINT_INPUT_UNSATISFIED`) until you
   restate each yourself. `renameInputs` / `renameOutputs` on the same PATCH move them for you

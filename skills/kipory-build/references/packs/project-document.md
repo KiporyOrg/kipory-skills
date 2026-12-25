@@ -124,6 +124,7 @@ project:
   credits:
     userLimit: { credits: 200, per: day }
     publicEndpointsLimit: off # off (the default) = public endpoints are unlimited
+    automaticRunsLimit: { credits: 50000, per: day } # what schedules and triggers may spend; off (the default) = unlimited
   vendors: { switch: when-vendor-fails, avoid: [scrapecreators] } # every step's default
   mail:
     senders: { support: support@club.example.com }
@@ -421,7 +422,8 @@ api-endpoints-anatomy (capability pack `api-endpoints-anatomy` — `GET /v1/capa
 every signed-in person. A public endpoint is unlimited by default: the
 project's cap on what its public endpoints may spend is `project.credits.publicEndpointsLimit`
 (`{ credits, per: day }`, or `off` for none), and like every `credits` setting it is kept when the
-document leaves it out.
+document leaves it out. What schedules and triggers may spend in a day has the same shape,
+`project.credits.automaticRunsLimit`; see credits (capability pack `credits` — `GET /v1/capability-packs/credits`).
 
 `tools` offers flows to AI apps over the Model Context Protocol, beside the endpoints: each key
 is the name an AI app calls (a lowercase letter, then up to 63 lowercase letters, digits, `-` and
@@ -648,6 +650,12 @@ holds) for a select or a checkbox list, and `read` with `as: file` to send a cho
 text input as base64 or text. No page sends a header input, so an endpoint that requires one is refused wherever a page names
 it. A `live` component runs a stream endpoint, the only place one may be
 named: its progress events show by label, then its `body` is drawn with the answer as `result`.
+
+**A hosted app is not in the document.** A static web app the builder publishes
+(`/v1/projects/{nodeId}/site`) is a folder of files with versions of its own, served at another address
+than `ui`. A plan never lists it, an export leaves it out, and an apply or a rollback never touches it.
+Kipory does not read what it calls, so no `contractChanges` row warns that a changed endpoint breaks it.
+Rename a field an app reads in two steps: add the new one, publish the app, remove the old one.
 
 The section also holds the team's management UI, served under `/admin` to the members of the
 organization that owns the project and platform staff, and to no one else. `ui.admin` is `off` or `{ home, menu, pages }`;

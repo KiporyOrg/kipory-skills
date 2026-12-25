@@ -38,6 +38,8 @@ Kipory reuses several ordinary words with a specific meaning, and a few of them 
 
 **Dynamic endpoint vs. coded route.** A **coded route** is a `/v1/...` path the platform itself serves (`GET /v1/coded-routes`, with a key, lists them). A **dynamic endpoint** is one you author for your product, served on the project's host and backed by a flow. A coded route always wins a path collision, and its first path word is reserved whole: an endpoint under it is served only as far as that route group is (`kipory-expose`).
 
+**Hosted app vs. pages.** A **hosted app** is a static web app you built yourself and published; Kipory serves its files at an address of its own (`GET /v1/projects/{nodeId}/site`, the `kipory-site` skill). **Pages** are the project document's `ui` section, drawn by Kipory on the project host. A project can have both. A hosted app's **version** is one published folder, which never changes; the **live** one is what visitors get.
+
 **Plane.** The design plane is where you author (api host). The dynamic, or project, plane is where your product's users are served (project host). The credit balance is a project-plane read. Each project's address on that plane is its `baseUrl` (`references/conventions.md`).
 
 **Preview.** Of a flow: a full, billed run whose record writes apply unless `apply: false`. Of one step: `POST /v1/flows/{id}/steps/{key}/preview` — one billed model call against the step's prompt, not a flow run (`…/interpolate` renders the prompt for free).

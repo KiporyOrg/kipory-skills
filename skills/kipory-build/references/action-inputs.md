@@ -31,7 +31,7 @@ The built-ins (`string`, `number`, `boolean`, `object`, `file`, …) and the pla
 
 - **A read must name something above it.** A name nothing gives is refused `STEP_READS_UNKNOWN`, and a name only a step written below gives is `STEP_READS_LATER`; a value made inside a block is read after it only through the block's `out` (`BLOCK_VALUE_ESCAPES`).
 - **A read that leaves `userId` out reads as the run.** `record.query`, `record.read`, `record.count`, `record.aggregate` and `vocabulary.aggregate` read the records of the run's person. ⚠️ On a run with no person (a key's call, a schedule, a trigger) they read everyone's records of a per-user table, and nothing refuses that. A read of `userInfo` you write is proved like any other.
-- **A prompt reading `{{projectInfo.config.<namespace>.<field>}}`** reads the project's config; `projectInfo` and `runInfo` are always there, `userInfo` and `tableInfo` only on some runs.
+- **A prompt reading `{{projectInfo.config.<namespace>.<field>}}`** reads the project's config; `projectInfo.appUrl` is the address of the project's app, with no slash at its end, for a link in a mail or a push; `projectInfo` and `runInfo` are always there, `userInfo` and `tableInfo` only on some runs.
 - **In JSONata, only a name at the top of an expression is a read**: inside `[…]` or after a `.` it is a field of each item (`$$.name` reads the value there), and a top-level `undefined` is read as a name too. `utilities.md` ("`value.transform`") has the rule, the way round it and the five refused functions.
 
 ## 5. When a step runs

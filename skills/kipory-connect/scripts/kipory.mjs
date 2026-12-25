@@ -97,6 +97,16 @@
 //   services [<slug>]          every service: what it does, the account it runs on, its
 //                              lowest price, its functions and whether this project can use
 //                              it now; with a slug, its functions, each with what it needs
+//   site                       your own frontend, as Kipory serves it: its address, the live
+//                              version, those kept to go back to, what the plan has left
+//   site publish <folder> [--live] [--note <text>]
+//                              publish the folder your build writes (dist, build, out) as a
+//                              new version: sends only the files Kipory lacks and prints the
+//                              version's preview address. Visitors see it with --live, or
+//                              after site live
+//   site live <number>         make a kept version the one visitors get
+//   site back                  the version that was live before this one
+//   site offline               stop serving; the versions stay
 //   docs <words…>              the best-matching section of these skills
 //   docs <function key> [words] [--full]
 //                              the function's card: what it reads in `with`, its settings and
@@ -156,6 +166,8 @@ import {
 } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { site } from "./site.mjs";
+
 const SKILLS = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 // The bundle these skills are: VERSION, written beside skills/ on every
 // publish ("" for a copy without it). Sent on every design-API call as
@@ -214,6 +226,7 @@ const SWITCHES = new Set([
   "fingerprints",
   "dry-run",
   "no-note",
+  "live",
 ]);
 const VALUED = new Set([
   "note",
@@ -5048,6 +5061,7 @@ const COMMAND_FLAGS = {
   docs: ["more", "full"],
   find: ["report"],
   services: [],
+  site: ["live", "note"],
   tools: [],
 };
 /** Flags no command reads together: one of each pair is ignored otherwise. */
@@ -5112,6 +5126,11 @@ const main = async () => {
       return find(rest);
     case "services":
       return services(rest[0]);
+    case "site":
+      return site(
+        { api, ok, out, usage, refused, projectId, asJson, flags },
+        rest,
+      );
     case "connect":
       return connect();
     case "new-project":

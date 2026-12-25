@@ -121,6 +121,25 @@ recomputing is exactly how a client ends up showing a window the server did not 
 self-contradictory. The distinction carries the meaning: "8 of 10 used" is an ordinary month, or a
 wall about to be hit, and only the window says which.
 
+## The daily limit for schedules and triggers
+
+A schedule or a trigger runs with nobody watching, so a project can limit what they spend in a
+day: `automaticRunsLimit: { credits, per: "day" }` in the project's settings, or
+`project.credits.automaticRunsLimit` in the project document. It is `null` (off) until someone
+sets it, and `0` stops every such run.
+
+- It counts every charge of a run that a schedule or a trigger started, and of the work that run
+  queued. `automaticSpend` on `GET /v1/projects/{nodeId}/settings` is today's total.
+- At the limit, a schedule's time and a trigger's event are recorded as `BLOCKED` and are **not**
+  made up later. A run already going stops before its next paid call. The last calls can take the
+  total slightly over the limit.
+- The day is the UTC day. Runs start again at 00:00 UTC, or as soon as the limit is raised or
+  removed.
+- Runs that people or API keys start are not touched, and neither is a flow they start by hand.
+- The project's admins are told when the limit is reached.
+- A trigger that hears an event from a public endpoint's run counts toward this limit and toward
+  `publicEndpointsLimit`.
+
 ## Reading your balance still works when you are over cap
 
 Both routes are deliberately exempt from the admission gate that refuses ordinary calls once a
