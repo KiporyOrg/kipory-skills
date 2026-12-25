@@ -10,7 +10,7 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
 
 - **Ask a model** (`ai`) — judgment: `references/models.md`
   - Answer typed questions: `text.decide`
-  - Generate text: `text.generate`
+  - Generate text: `text.generate`, `text.generate-later`
   - Rank by relevance: `text.rerank`
   - Transcribe audio: `audio.transcribe`
   - Generate an image: `image.generate`

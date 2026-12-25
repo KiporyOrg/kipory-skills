@@ -289,15 +289,17 @@ schedules:
 **Ask a model** (`ai`) — Model calls. Paid; the answer is cached unless told not to.
 
 - text.decide — Answer typed questions · message* model outputSchema → the step's outputSchema
-- text.generate — Generate text · prompt* system → the step's outputSchema
-  - `temperature: number 0–2` — How much the answer may vary; empty uses the model's own.
-  - `reasoningEffort: none|low|medium|high` — How hard the model thinks first; `none` where it allows. ⚠ Reasoning is billed as output; left out, the model runs at its own default effort.
-  - `model: value` — The model to use; empty uses this step's model.
-  - `task: string` — The AI task whose model answers; empty uses `extraction`.
-  - `vocabularyFields: [{field*: string, vocabulary*: string}]` — Which answer fields hold vocabulary values to resolve into terms.
-  - `outputSchema: {kind*: ref, ref*: string} or {kind*: list, element*: …} or {kind*: optional, inner*: …} or {kind*: union, members*: … ≥2 items} or {kind*: record, valueType*: …} or {kind*: recordRef, table*: string}` — The answer's type; empty means the answer is text.
-  - gives: The model's answer: text, or a value of the declared shape. A misfit is never repaired: the model is asked once more, and a second miss fails the try.
-  - e.g. `with: {"prompt":"Summarize in three sentences:\n\n{{article}}"}`
+- **Generate text** — Prose, a summary or a structured value from a prompt; reads images too
+  - text.generate — Generate text · prompt* system → the step's outputSchema
+    - `temperature: number 0–2` — How much the answer may vary; empty uses the model's own.
+    - `reasoningEffort: none|low|medium|high` — How hard the model thinks first; `none` where it allows. ⚠ Reasoning is billed as output; left out, the model runs at its own default effort.
+    - `model: value` — The model to use; empty uses this step's model.
+    - `task: string` — The AI task whose model answers; empty uses `extraction`.
+    - `vocabularyFields: [{field*: string, vocabulary*: string}]` — Which answer fields hold vocabulary values to resolve into terms.
+    - `outputSchema: {kind*: ref, ref*: string} or {kind*: list, element*: …} or {kind*: optional, inner*: …} or {kind*: union, members*: … ≥2 items} or {kind*: record, valueType*: …} or {kind*: recordRef, table*: string}` — The answer's type; empty means the answer is text.
+    - gives: The model's answer: text, or a value of the declared shape. A misfit is never repaired: the model is asked once more, and a second miss fails the try.
+    - e.g. `with: {"prompt":"Summarize in three sentences:\n\n{{article}}"}`
+  - text.generate-later — Generate text later · prompt* system flow* answerInput* problemInput* temperature reasoningEffort model task outputSchema inputs ifLate → kipory.LaterQuestion
 - text.rerank — Rank by relevance · queryStreams* documentItems* model topN maxDocuments maxDocumentChars → kipory.RerankHit[]
 - audio.transcribe — Transcribe audio · audio* model language maxBytes → string
 - image.generate — Generate an image · prompt* images model aspectRatio resolution quality format → file

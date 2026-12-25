@@ -536,6 +536,12 @@ each other.
 `with: {flow, inputs, people}`, the inputs judged by that flow's signature. Its value is what it
 started.
 
+`text.generate-later` starts a flow once for each answer. The question costs the model's lower price
+because it can wait up to a day, and this run never sees the answer: it arrives in the started
+flow's input named by `answerInput`, or, when there is none, `problemInput` gets a word for why
+(`late`, `no-credit`, `refused`, `wrong-shape`, `not-answered`). Both must be inputs of that flow the
+step's own `inputs` do not fill (`FLOW_FILLED_INPUT_INVALID`).
+
 `flow.continue` starts the flow's next run from a cursor (paging a long read across runs). One per
 flow (`FLOW_CONTINUE_MORE_THAN_ONE`), never inside an `each` or `repeat`
 (`FLOW_CONTINUE_IN_BRANCH`); its cursor read should stop on a full page (`pages.onMore: "stop"`,

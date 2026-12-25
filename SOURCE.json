@@ -1,7 +1,8 @@
 {
-  "source": "5df0e6eadfac3acf6da3cef03c73604a123abe37",
-  "since": "2026-09-06",
+  "source": "ea7ad57096a8066c410edb73a775ae066a734da0",
+  "since": "2026-09-07",
   "history": [
+    {"sha":"ea7ad57096a8","skills":"A question that can wait is asked for half the price (#4068)"},
     {"sha":"5df0e6eadfac"},
     {"sha":"722c6b4f64e4"},
     {"sha":"f295365cdba6"},
@@ -1000,7 +1001,6 @@
     {"sha":"bca860ea7c32","skills":"A plugin description that listed eight of eleven skills, and the guard that would have caught it (#3069)"},
     {"sha":"5a9056c5ebc1","skills":"The published skills carry a generated reference layer, and every route a key can call has one owner (#3068)"},
     {"sha":"c6f1215955b4"},
-    {"sha":"7d2ec98c1aff"},
-    {"sha":"f1042a9e9827"}
+    {"sha":"7d2ec98c1aff"}
   ]
 }

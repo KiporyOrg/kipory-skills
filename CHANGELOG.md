@@ -2,6 +2,34 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261225.11854 — 2026-12-25
+
+Synced from the Kipory monorepo at `ea7ad5709`.
+
+Functions added: `text.generate-later`.
+
+Routes added: `GET /v1/later-questions/`, `POST /v1/later-questions/stop`.
+
+- changed: `skills/kipory-build/SKILL.md`
+- added: `skills/kipory-build/references/answers-that-can-wait.md`
+- changed: `skills/kipory-build/references/api/flows.md`
+- changed: `skills/kipory-build/references/api/functions-and-models.md`
+- changed: `skills/kipory-build/references/functions/README.md`
+- added: `skills/kipory-build/references/functions/text.generate-later.md`
+- changed: `skills/kipory-build/references/models.md`
+- changed: `skills/kipory-build/references/packs/flows-and-actions.md`
+- changed: `skills/kipory-build/references/which-function.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-data/references/undo-and-rewind.md`
+- changed: `skills/kipory-diagnose/SKILL.md`
+- added: `skills/kipory-diagnose/references/api/later-questions.md`
+- changed: `skills/kipory-diagnose/references/api/runs.md`
+- changed: `skills/kipory-diagnose/references/how-a-run-closed.md`
+- changed: `skills/kipory-fit/SKILL.md`
+
 ## 1.20261225.3914 — 2026-12-25
 
 Synced from the Kipory monorepo at `5df0e6ead`.

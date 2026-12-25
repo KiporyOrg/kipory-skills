@@ -2,23 +2,25 @@
 
 # Function catalog
 
-118 customer functions, one page each, listed under the group the catalog files them in. An action in a flow is one of these plus its config. `GET /v1/functions` lists 10 more, marked `run.platformOnly: true`: `description.brief`, `description.plan`, `description.write`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`, `term.threshold-gate`. They run only inside the platform's own flows; a project flow naming one is refused at save, so they have no page here. Confirm the key against `GET /v1/functions` on your deployment before you author an action — the catalog's `version` this was generated from is in kipory-connect/references/versions.md; if the live one differs, the live one wins.
+119 customer functions, one page each, listed under the group the catalog files them in. An action in a flow is one of these plus its config. `GET /v1/functions` lists 10 more, marked `run.platformOnly: true`: `description.brief`, `description.plan`, `description.write`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`, `term.threshold-gate`. They run only inside the platform's own flows; a project flow naming one is refused at save, so they have no page here. Confirm the key against `GET /v1/functions` on your deployment before you author an action — the catalog's `version` this was generated from is in kipory-connect/references/versions.md; if the live one differs, the live one wins.
 
 Each line carries the function's phase, then what an action on it spends:
 
 - `ingest` (78) — the heavy, paid, IO-bound actions: cached, retried, and run inside the run that waits on them.
-- `inline` (39) — runs synchronously inside the flow engine, in order.
+- `inline` (40) — runs synchronously inside the flow engine, in order.
 - `control` (1) — steers the run rather than carrying data: branch, fan out, merge, call a sub-flow.
 - vendor key — spends a vendor credential: the project's own from its secrets, or the platform's.
 - model — calls an AI model.
 - model (when it embeds) — calls an embedding model only on a run that has text to embed; the function's page says when.
 
-## Ask a model (`ai`, 5)
+## Ask a model (`ai`, 6)
 
 _Model calls. Paid; the answer is cached unless told not to._
 
 - [`text.decide`](text.decide.md) — Answer typed questions · `ingest` · model · `any` → `the step's outputSchema`
-- [`text.generate`](text.generate.md) — Generate text · `ingest` · model · `any+` → `the step's outputSchema`
+- **Generate text** — Prose, a summary or a structured value from a prompt; reads images too
+  - [`text.generate`](text.generate.md) — Generate text · `ingest` · model · `any+` → `the step's outputSchema`
+  - [`text.generate-later`](text.generate-later.md) — Generate text later · `inline` · model · `any+` → `kipory.LaterQuestion`
 - [`text.rerank`](text.rerank.md) — Rank by relevance · `ingest` · vendor key · model · `a question + documents` → `kipory.RerankHit[]`
 - [`audio.transcribe`](audio.transcribe.md) — Transcribe audio · `ingest` · model · `file` → `string`
 - [`image.generate`](image.generate.md) — Generate an image · `ingest` · model · `any+` → `file`

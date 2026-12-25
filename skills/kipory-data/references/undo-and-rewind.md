@@ -44,7 +44,8 @@ delete removed with it) comes back with its id. The answer:
 - **What the run did outside the database is not reversed**, and `notReversed` counts it by kind:
   mail and requests delivered, pushes sent, events published, jobs and runs started, files
   attached or detached, stream events appended, sources held, records shared or unshared
-  (`record.grant.set`, `record.grant.remove`). Tell the person; an undo does not recall an email,
+  (`record.grant.set`, `record.grant.remove`), questions left for later (`question.leave`: a question
+  that waits is still asked and still starts its answer's run). Tell the person; an undo does not recall an email,
   and does not take back a share.
 - **A record put back comes back without its files, lifecycle references, source holds and
   shares** the run removed with it: `notReversed` counts them as `record.files.removed`,

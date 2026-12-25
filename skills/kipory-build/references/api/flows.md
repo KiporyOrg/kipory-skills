@@ -523,7 +523,7 @@ Each item of `renames`:
 
 ### `DELETE /v1/flows/{id}`
 
-Delete a flow and every step in it (`deletedStepCount` says how many); its checkpoints go with it, and so does its `<flowKey>-contract` eval suite with that suite's cases and runs (`deletedContractSuiteCount`; for a platform flow, every project's). Other eval suites over it stay, and their runs fail until they name another flow. Refused (409 `FLOW_HAS_DEPENDENTS`) while anything holds it — an endpoint, schedule, trigger, table, vocabulary resolver, platform job, or another flow that calls it. With `?validateOnly=true` it answers whether the delete would be refused, and `derived.dependents` counts what holds the flow and the contract suites that would go with it (`refuses: false`), writing nothing. Several at once: `POST /v1/projects/{nodeId}/document` (preview it with `/plan`) with `delete: true`.
+Delete a flow and every step in it (`deletedStepCount` says how many); its checkpoints go with it, and so does its `<flowKey>-contract` eval suite with that suite's cases and runs (`deletedContractSuiteCount`; for a platform flow, every project's). Other eval suites over it stay, and their runs fail until they name another flow. Refused (409 `FLOW_HAS_DEPENDENTS`) while anything holds it — an endpoint, schedule, trigger, table, vocabulary resolver, platform job, or another flow that calls it. With `?validateOnly=true` it answers whether the delete would be refused, and `derived.dependents` counts what holds the flow and, with `refuses: false`, the contract suites that would go with it and the `text.generate-later` questions that wait to start it, writing nothing. Several at once: `POST /v1/projects/{nodeId}/document` (preview it with `/plan`) with `delete: true`.
 
 **Path parameters**
 
