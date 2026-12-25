@@ -82,7 +82,7 @@
       "page": "kipory-connect/references/packs/templates.md"
     },
     "triggers": {
-      "hash": "1d809a3b5970",
+      "hash": "a9c1efeb9680",
       "page": "kipory-operate/references/packs/triggers.md"
     },
     "vocabularies": {
@@ -932,7 +932,7 @@
       "page": "kipory-operate/references/api/events.md"
     },
     "GET /v1/failed-runs/": {
-      "hash": "a861410dd2be",
+      "hash": "0a374a45b0e5",
       "page": "kipory-operate/references/api/failures.md"
     },
     "GET /v1/failed-runs/summary": {

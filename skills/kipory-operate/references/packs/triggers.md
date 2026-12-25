@@ -455,6 +455,8 @@ leave it out, since one stated is refused.
   `code`, by whose failure it was (`owner`), by `verdict`, and by when the run closed (`from` up to `to`, which is
   exclusive). Cursor-paged on `after`. Each row names its `flowId` and `filed` class and code, and its `closing`
   carries the `failure` of a failed run and, for a `partial` one, `absorbed` — how many failures it carried on past.
+  An endpoint call whose caller waited for the answer is listed when it failed, but raises no event and moves no
+  health: its caller was told.
 - `GET /v1/failed-runs/summary?project=<nodeId>&from=<instant>` — the same runs grouped by flow, class and code,
   the commonest first: each group's runs, first and latest close, whose failure it is, its latest run and what that
   run's failed step said (`example`: its `flowId` and `stepKey`, and the first line of its message). At most 50 groups; `more` says the window holds others. Takes the list's narrowings.
