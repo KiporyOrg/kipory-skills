@@ -4,7 +4,7 @@
 
 Pull the text and document details out of a PDF.
 
-A scan has no text, so its text is empty. A locked file is flagged, and non-PDFs fail.
+A scan gives empty text: `document.read-scan` reads those. A locked file is flagged, and non-PDFs fail.
 
 - **Group:** files · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`

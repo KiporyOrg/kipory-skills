@@ -1,7 +1,16 @@
 {
-  "source": "fe584b64617c3b3b971f5d2b6a13bfc8ff723ed1",
+  "source": "ab1ec510238b05f651e104a788dd71f441bc0bb8",
   "since": "2026-09-27",
   "history": [
+    {"sha":"ab1ec510238b"},
+    {"sha":"c8aa36966872"},
+    {"sha":"21624ca893e0"},
+    {"sha":"19afb68526c9"},
+    {"sha":"eb1fa15a5196","skills":"Kipory reads the files people send: Excel and CSV, scans, PowerPoint, emails and zips (#4165)"},
+    {"sha":"9235e66fee6e","skills":"A project's agent talks with people beside its pages, asks before a change, and remembers them (specs/476) (#4164)"},
+    {"sha":"f52b3dca7048"},
+    {"sha":"8432a4f8770e"},
+    {"sha":"7449e18b2c34"},
     {"sha":"fe584b64617c","skills":"A rule over several settings is said at their boxes, not at the step's name (#4161)"},
     {"sha":"d09332afdbde","skills":"Suggested names and re-saved records are charged, and other finds of the vocabularies' live check (#4158)"},
     {"sha":"42dbf0e9e95e"},
@@ -992,15 +1001,6 @@
     {"sha":"13745b996118"},
     {"sha":"de337fee2697","skills":"Staff see what the platform's own flows do: /system/flows lists its jobs, and projection stages are gone (#3230)"},
     {"sha":"5b8790896557","skills":"The operator UI speaks one language: pages open on what a thing does, one warning line, typed strips, one word per fact, and short true copy (#3231)"},
-    {"sha":"92a6136b8e9a"},
-    {"sha":"4ca638a175e8"},
-    {"sha":"76c8c15b3921"},
-    {"sha":"7b7bebb2dcae","skills":"A model leaves the catalog by retiring, never by a delete, and a node chooses which account serves a model and whether a call may fall over — off by default (335, PR 4) (#3227)"},
-    {"sha":"2eaf4ff37589"},
-    {"sha":"1578f3af0059"},
-    {"sha":"fa74a15a3ace"},
-    {"sha":"d32b4b7a9b9a","skills":"TypeSafe's vendor row wears its own mark, and the condition picker stops offering \"is truthy\" on a probability (#3221)"},
-    {"sha":"92ab3f5006de"},
-    {"sha":"0f9f60cbdc31","skills":"One tenant cannot take the shared capacity: per-project ceilings on the API, previews and worker queues, cancelled runs commit nothing staged, and an AI call's log lands where its charge does (#3219)"}
+    {"sha":"92a6136b8e9a"}
   ]
 }

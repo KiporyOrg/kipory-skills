@@ -650,6 +650,13 @@ text input as base64 or text. No page sends a header input, so an endpoint that 
 it. A `live` component runs a stream endpoint, the only place one may be
 named: its progress events show by label, then its `body` is drawn with the answer as `result`.
 
+`ui.assistant` puts one of the project's `agents` beside its pages, in a panel a signed-in person opens
+with a button in the top bar: `{ agent, label, pages }`. `label` (at most 24 characters, "Help" when
+absent) names the button; `pages` lists the page keys that have it, every page when absent. An agent the
+document does not hold is `UI_AGENT_UNKNOWN`. The agent is told the open page's address and title, never
+its text, and a tool that changes something always asks the person first. Agents are off until Kipory
+raises the project's limit, so state it only where `agents` applies.
+
 **A hosted app is not in the document.** A static web app the builder publishes
 (`/v1/projects/{nodeId}/site`) is a folder of files with versions of its own, served at another address
 than `ui`. A plan never lists it, an export leaves it out, and an apply or a rollback never touches it.

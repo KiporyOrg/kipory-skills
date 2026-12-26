@@ -1,6 +1,6 @@
 ---
 name: kipory-extract
-description: Turn a file a Kipory project holds into something a flow can use — PDF text, a rendered page image a vision step reads (OCR for a scanned document), image dimensions and EXIF, a decoded QR code, an audio transcript (speech to text), a text file's contents, a signed download link, or size and hash. Also detecting a text's language and pulling regex matches out of it. Use when a flow receives a document, image or recording rather than text, when a scanned PDF yields no text, when a transcript is slow or empty, or when extracted text has to be made safe for a prompt. Not for uploading or attaching the file (kipory-data), downloading one (kipory-gather), or splitting and indexing the text (kipory-model, kipory-retrieve).
+description: Turn a file a Kipory project holds into something a flow can use — the text of a PDF, Word or PowerPoint file, the words of a scan or photo of paper (OCR), Excel and CSV rows, a saved email's fields, the files inside a zip or an email, a rendered page image, image dimensions and EXIF, a decoded QR code, an audio transcript (speech to text), a text file's contents, a signed download link, or size and hash. Also detecting a text's language and pulling regex matches out of it. Use when a flow receives a document, image or recording rather than text, when a scanned PDF yields no text, when a transcript is slow or empty, or when extracted text has to be made safe for a prompt. Not for uploading or attaching the file (kipory-data), downloading one (kipory-gather), or splitting and indexing the text (kipory-model, kipory-retrieve).
 license: MIT
 ---
 
@@ -13,8 +13,7 @@ already hold.
 
 **The fact most people get wrong: `pdf.parse` extracts _embedded_ text, and a scanned document has
 none.** It returns a `kipory.PdfDocument` whose `text` is `""`, and a flow that treats empty as "no
-content" throws away every scanned page it will ever be given. The answer is to render the page and let a
-vision model read it — which is the whole reason `pdf.screenshot` exists.
+content" throws away every scanned page it will ever be given. `document.read-scan` reads those pages.
 
 ## Before the first call
 
@@ -35,21 +34,25 @@ vision model read it — which is the whole reason `pdf.screenshot` exists.
 
 ## What each one is for
 
-| Function                | Takes                                              | Gives back                                | Reach for it when                                |
-| ----------------------- | -------------------------------------------------- | ----------------------------------------- | ------------------------------------------------ |
-| `document.read-page`    | TXT, Markdown, PDF, EPUB or DOCX                   | ordered entries with source locations     | read large documents in batches or cite passages |
-| `pdf.parse`             | a PDF                                              | embedded text + the document's properties | the PDF was generated, not scanned               |
-| `pdf.screenshot`        | a PDF                                              | one page rendered as an image file        | the text is in the pixels                        |
-| `file.read-text`        | any file                                           | UTF-8 contents                            | it is text already                               |
-| `audio.transcribe`      | audio                                              | the spoken words                          | a recording has to become searchable             |
-| `audio.write-subtitles` | a transcript with times, from a speaker transcript | an SRT or VTT file                        | a video needs subtitles                          |
-| `audio.metadata`        | audio                                              | duration, codec, tags                     | you need length or format without decoding       |
-| `image.metadata`        | an image                                           | dimensions, EXIF, IPTC, XMP               | when and where a photo was taken                 |
-| `image.resize`          | an image                                           | a smaller image file                      | before a vision model, or before storing         |
-| `image.decode-qr`       | an image                                           | what the code encodes                     | a ticket, a label, a scanned link                |
-| `file.stats`            | any file                                           | size, content hash, last-modified         | de-duplicating, or detecting a change            |
-| `file.download-url`     | any file                                           | a signed link                             | a client has to fetch the bytes itself           |
-| `file.copy`             | any file                                           | a new file holding the same bytes         | a record needs its own copy of a file            |
+| Function                | Takes                                  | Gives back                              | Reach for it when                          |
+| ----------------------- | -------------------------------------- | --------------------------------------- | ------------------------------------------ |
+| `document.read-page`    | TXT, Markdown, PDF, EPUB, DOCX or PPTX | ordered entries with source locations   | a long document, or citing passages        |
+| `document.read-scan`    | a PDF or picture of paper              | the words, and the unread places        | the text is in the pixels                  |
+| `pdf.parse`             | a PDF                                  | embedded text + properties              | the PDF was generated, not scanned         |
+| `pdf.screenshot`        | a PDF                                  | one page rendered as an image file      | a model or a person has to see it          |
+| `file.read-rows`        | an Excel or CSV file                   | rows by column name, with row numbers   | a table has to become records              |
+| `file.read-text`        | any file                               | UTF-8 contents                          | it is text already                         |
+| `email.read-file`       | an .eml or .msg file                   | sender, subject, text, attachment names | someone sends a saved email                |
+| `file.unpack`           | a zip or a saved email                 | the files inside, as a list             | each file inside needs its own steps       |
+| `audio.transcribe`      | audio                                  | the spoken words                        | a recording has to become searchable       |
+| `audio.write-subtitles` | a speaker transcript with times        | an SRT or VTT file                      | a video needs subtitles                    |
+| `audio.metadata`        | audio                                  | duration, codec, tags                   | you need length or format without decoding |
+| `image.metadata`        | an image                               | dimensions, EXIF, IPTC, XMP             | when and where a photo was taken           |
+| `image.resize`          | an image                               | a smaller image file                    | before a vision model, or before storing   |
+| `image.decode-qr`       | an image                               | what the code encodes                   | a ticket, a label, a scanned link          |
+| `file.stats`            | any file                               | size, content hash, last-modified       | de-duplicating, or detecting a change      |
+| `file.download-url`     | any file                               | a signed link                           | a client has to fetch the bytes itself     |
+| `file.copy`             | any file                               | a new file holding the same bytes       | a record needs its own copy of a file      |
 
 ## Reading a document
 
@@ -62,7 +65,7 @@ The decision is one question — **is the text in the file, or in the picture?**
 
 ```
 pdf.parse → text?  ── yes ──→ the flow's `body` output            (a generated PDF)
-                 └─ no  ──→ pdf.screenshot → text.generate with a vision model → the same output
+                 └─ no  ──→ document.read-scan → its `text` → the same output
 ```
 
 The platform splits and indexes that output itself once the table gives it a `search` use
@@ -77,11 +80,15 @@ trace is a `warned` entry in that run's timeline (`GET /v1/runs/{runId}/timeline
 `detail.message` says what the parser reported. To fail the
 record with a reason instead, end that path in a `fail` step (`references/document-flows.md` has
 the flow). Branch on the case with an `if` instead of assuming either shape.
-`pdf.screenshot` renders **one page**, the `page` set in `with`. A multi-page scan needs one
-`pdf.screenshot` step per page you want, each a separate vision call with a separate bill.
 
-Both PDF functions make a single attempt and wait up to three minutes. They do not retry, because a
-PDF that failed to parse will fail again identically.
+`document.read-scan` runs without a model: ten languages, up to four named at once, up to 20 pages a
+read. It does not read handwriting; it **marks** a page with writing it could not turn into words
+(`needsReview`, `unreadAreas`), so check that before you trust an amount or a name. For such a page,
+render it with `pdf.screenshot` and let a vision model read it: one page a step, each a separate
+model call with its own bill (`references/document-flows.md`).
+
+These functions make a single attempt and wait up to three minutes. They do not retry, because a
+file that failed to parse will fail again identically.
 
 ## Shaping what comes out
 
@@ -148,6 +155,10 @@ many tokens. It can give each piece its headings and pages: `references/document
 - **`file.read-text` cuts a long text, and fails only on a file over its size cap.** One step value
   holds 500,000 characters: a longer text is cut there, ends in `[TRUNCATED]`, and the run carries a
   warning but succeeds. Read a long document in pages with `document.read-page` instead.
+- **A spreadsheet's cell comes as the file holds it.** A price typed as text in Excel is text, and every
+  value of a CSV file is: turn it into a number in the flow, with the decimal comma in mind.
+- **An old `.xls`, `.doc` or `.ppt` file is refused.** Ask for the file saved as `.xlsx`, `.docx` or
+  `.pptx`.
 - **`file.stats` downloads the object to hash it.** It is not a metadata peek; it costs a read of the
   whole file. Use it when the hash is the point, not as a cheap existence check.
 - **`image.metadata` does not fail on a corrupt image.** It comes back with `byteSize` and nothing
@@ -168,9 +179,9 @@ many tokens. It can give each piece its headings and pages: `references/document
 
 ## References
 
-| File                           | What it answers                                                  |
-| ------------------------------ | ---------------------------------------------------------------- |
-| `references/document-flows.md` | the PDF, image and audio pipelines end to end, with the branches |
+| File                           | What it answers                                                         |
+| ------------------------------ | ----------------------------------------------------------------------- |
+| `references/document-flows.md` | the PDF, scan, image, email, zip and audio pipelines, with the branches |
 
 Per-function config tables live with the function catalog in `kipory-build`.
 

@@ -374,8 +374,11 @@ schedules:
 
 **Files** (`files`) — What a file holds, a new file from it, or a link to it.
 
-- **Read a file** — The text of a text file or a PDF; QR codes in an image
+- **Read a file** — The words or rows of a document, scan, spreadsheet or email; QR codes in an image
   - document.read-page — Read a document page · file* format cursor maxEntries maxCharacters → kipory.DocumentPage
+  - document.read-scan — Read text from a scan · file* languages cursor maxPages → kipory.ScannedText
+  - email.read-file — Read a saved email · file* includeHtml → kipory.EmailFile
+  - file.read-rows — Read rows from a spreadsheet · file* sheet headerRow cursor maxRows encoding → kipory.TableRows
   - file.read-text — Read a text file · file* maxBytes → string
   - image.decode-qr — Scan QR codes · image* requireUrl → string[]
   - pdf.parse — Extract text from a PDF · file* maxPages → kipory.PdfDocument
@@ -383,10 +386,11 @@ schedules:
   - audio.metadata — Extract audio details · audio* duration → kipory.AudioMetadata
   - file.stats — Extract file details · file* → kipory.FileStats
   - image.metadata — Extract image details · image* segments includeRawDebug → kipory.FileMetadata
-- **Make a file** — A smaller image, a PDF page as an image, a copy
+- **Make a file** — The files inside a zip or email, a smaller image, a PDF page as an image, a copy
   - audio.write-subtitles — Make a subtitle file · transcript* format name lineLength showSpeakers → file
   - file.copy — Copy a file · file* maxBytes → file
   - file.from-base64 — Save base64 content as a file · content* name contentType maxBytes allowedMimePatterns → file
+  - file.unpack — Unpack a zip or an email · file* maxFiles inlinePictures → file[]
   - image.resize — Resize an image · image* maxWidth maxHeight fit format quality autoOrient maxInputBytes maxInputPixels → file
   - pdf.screenshot — Save a PDF page as an image · file* page format jpegQuality viewportScale maxInputBytes maxOutputBytes → file
 - file.download-url — Create a download link · file* neverExpires ttlSeconds keep → string

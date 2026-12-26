@@ -4,13 +4,13 @@
 
 Read part of a document with locations for each passage.
 
-Read plain text, Markdown, selectable PDF, EPUB or DOCX in batches that can cross printed pages.
+Read plain text, Markdown, selectable PDF, EPUB, DOCX or PPTX in batches that can cross printed pages.
 
 - **Group:** files · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
 - **I/O:** `file` → `kipory.DocumentPage`
-- **Also found as:** read a book, document passages, source locations, resume reading, docx, epub, markdown
-- **Reads:** One file with readable text. Reuse the same file to continue. _(shape hint: `file`)_
+- **Also found as:** read a book, document passages, source locations, resume reading, docx, powerpoint, slides, epub, markdown
+- **Reads:** One file with readable text; a scan goes to `document.read-scan`. Reuse the same file to continue. _(shape hint: `file`)_
 - **Emits:** One `kipory.DocumentPage`. Check coverage on the final page before relying on the whole document.
 - **Inputs (`with`):** `file`
 - **Queue:** 1 attempt, no backoff; waits up to 3 min; always fetches fresh regardless of `reuseResultsForMinutes`
@@ -19,7 +19,7 @@ Read plain text, Markdown, selectable PDF, EPUB or DOCX in batches that can cros
 
 | Field | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `format` | `auto` \| `txt` \| `markdown` \| `pdf` \| `epub` \| `docx` | no | `"auto"` | Detect the format from the file or choose it explicitly. |
+| `format` | `auto` \| `txt` \| `markdown` \| `pdf` \| `epub` \| `docx` \| `pptx` | no | `"auto"` | Detect the format from the file or choose it explicitly. |
 | `cursor` | union | no | — | Previous nextCursor value, omitted for the first page. |
 | `maxEntries` | integer, 1 to 100 | no | `32` | Maximum entries on one page, including locations and issues. |
 | `maxCharacters` | integer, 16384 to 500000 | no | `120000` | Maximum characters in the whole JSON page, including source locations. |

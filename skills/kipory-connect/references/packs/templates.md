@@ -125,6 +125,8 @@ Four things to know about the result:
   `POST` and `DELETE` on one path (save, unsave) becomes one toggle where the record says its state;
   settings are changed in place behind an Edit, and the menu groups them under "Settings", forms-only
   pages under "Tools", and puts terms and privacy at its foot (`foot: true`).
+- `ui.assistant` in a template names one of the template's own `agents`. While Kipory holds agents off for the new
+  project, a template that states `agents` is refused, as a document is.
 - The answer carries `requires` — the secrets the project will not work without, and the catalog
   services its steps call with whose account each is used on (`requires.services`, as
   the project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`) states them). A template never holds a secret

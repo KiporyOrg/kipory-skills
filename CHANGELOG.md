@@ -2,6 +2,37 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261226.153525 — 2026-12-26
+
+Synced from the Kipory monorepo at `ab1ec5102`.
+
+Functions added: `document.read-scan`, `email.read-file`, `file.read-rows`, `file.unpack`.
+
+Routes added: `DELETE /v1/me/chats/{chatId}`, `DELETE /v1/me/notes`, `DELETE /v1/me/notes/{noteId}`, `GET /v1/me/chats`, `GET /v1/me/chats/{chatId}`, `GET /v1/me/chats/{chatId}/stream`, `GET /v1/me/notes`, `PATCH /v1/me/notes`, `POST /v1/me/chats`, `POST /v1/me/chats/{chatId}/messages`, `POST /v1/me/chats/{chatId}/questions/{questionId}`, `POST /v1/me/chats/{chatId}/stop`.
+
+- changed: `skills/kipory-build/references/functions/README.md`
+- changed: `skills/kipory-build/references/functions/document.read-page.md`
+- added: `skills/kipory-build/references/functions/document.read-scan.md`
+- added: `skills/kipory-build/references/functions/email.read-file.md`
+- added: `skills/kipory-build/references/functions/file.read-rows.md`
+- added: `skills/kipory-build/references/functions/file.unpack.md`
+- changed: `skills/kipory-build/references/functions/pdf.parse.md`
+- changed: `skills/kipory-build/references/packs/project-document.md`
+- changed: `skills/kipory-build/references/records-and-endpoints.md`
+- changed: `skills/kipory-build/references/which-function.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/templates.md`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-data/SKILL.md`
+- changed: `skills/kipory-data/references/csv-import.md`
+- changed: `skills/kipory-data/references/files-and-imports.md`
+- changed: `skills/kipory-extract/SKILL.md`
+- changed: `skills/kipory-extract/references/document-flows.md`
+- changed: `skills/kipory-ui/references/checks.md`
+- changed: `skills/kipory-ui/references/menu-and-theme.md`
+
 ## 1.20261226.115647 — 2026-12-26
 
 Synced from the Kipory monorepo at `fe584b646`.

@@ -2,7 +2,7 @@
 
 <!-- field-ok: textLayer — a step key in this example, not a platform field -->
 
-Three shapes. Each starts from a file reference and ends with something a record can hold.
+Four shapes. Each starts from a file reference and ends with something a record can hold.
 
 ## A PDF becomes searchable text
 
@@ -21,20 +21,11 @@ steps:
         steps:
           - key: locked
             fail: { code: PDF_LOCKED, message: "The file is locked." }
-  - key: page
-    function: pdf.screenshot
-    with: { file: file, page: 1 }
   - key: scan
-    if:
-      - test: { has: page }
-        steps:
-          - key: ocr
-            function: text.generate
-            with: { prompt: "Write out every word on this page. {{page}}" }
-          - key: scanned
-            return: { body: ocr }
-  - key: unreadable
-    fail: { code: NO_RESULT, message: "No text could be read from the file." }
+    function: document.read-scan
+    with: { file: file, languages: [en, de], maxPages: 20 }
+  - key: scanned
+    return: { body: scan.text }
 ```
 
 `pdf.parse` gives a `kipory.PdfDocument` object: `text`, `pageCount`, the file's own `pdf*` properties,
@@ -43,12 +34,36 @@ object. Empty `text` is a **result**, not a failure: `isEncrypted: true` means t
 empty `text` with no flag means the pages carry no text layer — a scan. A `return` ends the flow,
 so the steps below `textLayer` run only for a scan.
 
-The scanned path is a page at a time. `pdf.screenshot` renders the 1-indexed `page` set in `with`,
-defaulting to the first. A file, or a list of files, named in the prompt (`{{page}}`) is attached to the model call: the placeholder renders `""` in the prompt's text and the file goes as an attachment, so the step's model must read images (`LLM_MODEL_LACKS_VISION` otherwise). Only a function that hands files to its model takes this — today `text.generate`; `text.interpolate` refuses a bare file placeholder (`INTERPOLATE_BARE_STRUCTURED_SLOT`).
-Covering several pages means one `pdf.screenshot` step per page, and a page past the end **fails
-the function** rather than returning empty, so check `pageCount` before adding steps you cannot be
-sure the file has. Each page is a vision model call, so cost scales with pages rather than
-documents. `pdf.screenshot` may give nothing, so its readers sit inside `if` with `{has: page}`.
+`document.read-scan` recognizes the words on each page, with no model call. Name the languages the
+pages are in, the main one first: a wrong language gives wrong letters. One read takes up to 20
+pages. While `nextCursor` is there, read again with it as `cursor`, in a `repeat` block.
+
+**It says what it could not read.** A page with handwriting, or words too faint, has
+`needsReview: true` and its `unreadAreas`; the top-level `needsReview` says whether any page has.
+Send such a page, and only that one, to a vision model:
+
+```yaml
+- key: picture
+  function: pdf.screenshot
+  with: { file: file, page: 1 }
+- key: careful
+  if:
+    - test: { has: picture }
+      steps:
+        - key: words
+          function: text.generate
+          with: { prompt: "Write out every word on this page. {{picture}}" }
+```
+
+`pdf.screenshot` renders the 1-indexed `page` set in `with`, the first by default. A file, or a list
+of files, named in the prompt (`{{picture}}`) is attached to the model call: the placeholder renders
+`""` in the prompt's text and the file goes as an attachment, so the step's model must read images
+(`LLM_MODEL_LACKS_VISION` otherwise). Only a function that hands files to its model takes this —
+today `text.generate`; `text.interpolate` refuses a bare file placeholder
+(`INTERPOLATE_BARE_STRUCTURED_SLOT`). A page past the end **fails the function** rather than
+returning empty, so check `pageCount` first. Each page is a vision model call, so cost scales with
+pages rather than documents. `pdf.screenshot` may give nothing, so its readers sit inside `if` with
+`{has: picture}`.
 
 Sanitize where a prompt is assembled, not where the text is stored: the `body` a record keeps is
 the plain text. `text.sanitize` takes a list of `{ id, text }` items — shape the extracted text
@@ -72,6 +87,36 @@ on what it receives.
 alone; an empty object means the file could not be loaded at all, and no file gives nothing.
 Branch on `dimensions` with an `if` that tests `{has: meta.dimensions}` — its absence usually means
 an upload went wrong.
+
+A photo of paper is a scan, not a picture to describe: `document.read-scan` takes the image itself,
+an iPhone's HEIC too.
+
+## An email or a zip becomes files
+
+`email.read-file` gives a saved email's fields and only names its attachments. `file.unpack` saves
+them, and takes a zip the same way:
+
+```yaml
+- key: mail
+  function: email.read-file
+  with: { file: file }
+- key: files
+  function: file.unpack
+  with: { file: file }
+- key: read
+  each: files
+  as: one
+  steps:
+    - key: stats
+      function: file.stats
+      with: { file: one }
+  out: { bytes: stats.byteSize }
+```
+
+A file inside keeps its name and gets the type its bytes show, so an `if` on `one.mime` picks the
+function that reads it. A zip inside the zip comes out as a zip: run `file.unpack` on it again. A
+picture inside an email's text, such as a logo, is left out unless `inlinePictures: true`. More files
+than `maxFiles`, more than 100 MB unpacked, or a password fails the step before a file is saved.
 
 ## Audio becomes text
 

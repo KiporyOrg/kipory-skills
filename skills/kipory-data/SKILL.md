@@ -122,7 +122,7 @@ Each of these is a trap with its explanation and remedy in [references/pitfalls.
 | `references/api/ingest.md`               | the summary's vocabulary — outcomes, cache, quota — and the bust call                                                                                           |
 | `references/reading-records.md`          | `fields=` projections, `field=` operators, `term=`, `linked` records on the query body, stream events, `key=` matching                                          |
 | `references/files-and-imports.md`        | the upload handshake, attach, detach and delete, handing an upload to a flow, and choosing a bulk import                                                        |
-| `references/csv-import.md`               | a worked CSV parse for a `value.transform`, and what goes wrong around a file import                                                                            |
+| `references/csv-import.md`               | an Excel or CSV file into records: reading its rows, checking them, and what goes wrong around a file import                                                    |
 | `references/in-flow-record-functions.md` | the same work from inside a flow: counting, reading and stating links, appending to a stream, deleting, and the owner scoping that differs from a route         |
 | `references/bulk-reprocess.md`           | reprocessing a table's records together: the dry run and its estimate, progress, skips, stopping                                                                |
 | `references/in-flow-reprocess.md`        | re-running a record from inside a flow: `record.enqueue-process` and its three `replay` modes                                                                   |

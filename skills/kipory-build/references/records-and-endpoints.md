@@ -89,7 +89,7 @@ steps:
           fail: { code: NO_RESULT, message: "The record has no file to read." }
 ```
 
-A **scanned** PDF has no text layer: `pdf.parse` answers empty `text` with a `pageCount`, so `body` comes out empty and the record has no text to index. Where scans arrive, branch on `{filled: pdf.text}` into `pdf.screenshot` and a vision-model `text.generate` — `kipory-extract` has that branch and its cost.
+A **scanned** PDF has no text layer: `pdf.parse` answers empty `text` with a `pageCount`, so `body` comes out empty and the record has no text to index. Where scans arrive, branch on `{filled: pdf.text}` into `document.read-scan` — `kipory-extract` has that branch, and what to do with a page it marks.
 
 **Getting the file onto the record.** `POST /v1/records` takes no files. Either create the record from a flow — `record.create` with `fileIds` holding the `fileId`s the upload handshake confirmed; the record is queued with its files when the run ends — or create the record, attach the file with `POST /v1/files/{id}/attach { record }`, and reprocess it; the attach itself runs nothing. On that second path the record's first run happens before the attach and finds no file (the `fail` above); the reprocess after the attach is the run that reads it. `kipory-data` owns the handshake, the attach and the reprocess.
 

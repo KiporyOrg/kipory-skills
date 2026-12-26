@@ -35,9 +35,9 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
   - Trending: `youtube.trending`
   - Telegram channels: `source.unwatch`, `source.watch`, `telegram.resolve-channel`, `telegram.search-channels`
 - **Files** (`files`) — judgment: `kipory-extract`
-  - Read a file: `document.read-page`, `file.read-text`, `image.decode-qr`, `pdf.parse`
+  - Read a file: `document.read-page`, `document.read-scan`, `email.read-file`, `file.read-rows`, `file.read-text`, `image.decode-qr`, `pdf.parse`
   - File details: `audio.metadata`, `file.stats`, `image.metadata`
-  - Make a file: `audio.write-subtitles`, `file.copy`, `file.from-base64`, `image.resize`, `pdf.screenshot`
+  - Make a file: `audio.write-subtitles`, `file.copy`, `file.from-base64`, `file.unpack`, `image.resize`, `pdf.screenshot`
   - Create a download link: `file.download-url`
 - **Records** (`records`) — judgment: `references/records-and-endpoints.md`, `record-query.md`, `queries.md`; links and history: `kipory-data`'s `references/in-flow-record-functions.md`
   - Read records: `record.query`, `record.read`
