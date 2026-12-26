@@ -13,17 +13,21 @@ The app calls `/v1/…` on its own address, so the development server passes tho
 ```js
 // vite.config.js
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { defineConfig, loadEnv } from "vite";
 
 const PROJECT = "<baseUrl>";
+// The folder that holds .env and .kipory: ".." when the app is in a subfolder.
+const KIPORY = resolve(import.meta.dirname, ".");
 
 export default defineConfig(({ command, mode }) => {
   if (command !== "serve") return {};
-  const env = loadEnv(mode, process.cwd(), "");
+  const env = loadEnv(mode, KIPORY, "");
   const session = () =>
-    JSON.parse(readFileSync(".kipory/users.json", "utf8"))[
+    JSON.parse(readFileSync(resolve(KIPORY, ".kipory/users.json"), "utf8"))[
       env.KIPORY_PROJECT_ID
     ].alice.session;
+  session(); // stops here, not at the first call, when alice is missing
   return {
     server: {
       proxy: {

@@ -56,7 +56,8 @@ template changes: a table's `uses.search.title`, a profile's `search.rerank`, an
 (`flows.<flow>.serialize`, its key in the flow's input names), and an endpoint no longer does. A
 template may also offer flows as tools to AI apps in a `tools` section; the new project then
 serves them at its own `/mcp` address from its first moment
-(project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`)).
+(project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`)). A template states no `harnesses` and no `agents`: they are not switched
+on for a new project, so its document would be refused.
 
 **What format 12 moved in a template's document.** A file written as `kipory: 11` reads differently:
 

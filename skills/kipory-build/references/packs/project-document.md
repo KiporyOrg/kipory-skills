@@ -19,7 +19,7 @@ The document you write is the document the platform hands back.
 
 The sections, in order: `kipory: 14` (first, required), `basedOn` (the bound form only),
 `project`, `requires`, `types`, `tables`, `relations`, `vocabularies`, `events`, `flows`,
-`endpoints`, `tools`, `triggers`, `schedules`, `evals`, `ui`.
+`endpoints`, `tools`, `harnesses`, `agents`, `triggers`, `schedules`, `evals`, `ui`.
 
 Read it before authoring anything larger than one row. The row-by-row API has an order — a
 table needs its type first, a relation its tables, a trigger its flow — and the
@@ -441,6 +441,15 @@ tool carries the public endpoint's warnings under its own codes (`PUBLIC_TOOL_SP
 the tool's key.
 A flow a tool names counts the tool among its dependents. What an AI app is shown and how a call is
 answered: anatomy of a dynamic endpoint (capability pack `api-endpoints-anatomy` — `GET /v1/capability-packs/api-endpoints-anatomy`).
+
+⛔ `harnesses` and `agents` are not switched on for customers: a document that states either is refused
+`AGENT_LIMIT_REACHED` until Kipory's staff raise the project's `agents.per-project` limit from 0, and nothing in a
+project starts an agent yet. Leave both out. Where they are on, an agent states its `harness` (one of the project's or
+a template of Kipory's, `assistant@1` or `background@1`), its `models` (`main`, and `small` for the notes), its
+`instructions` and its `tools`, each a flow of the project under the name the model calls it by. A harness starts
+`from` a template and states what it changes: its `limits`, how it keeps its `context` small, its `toolRules`, and
+the flows that decide at its `moments`. An agent may state the first three too, a limit or a tool rule only tighter than its harness's
+(`AGENT_LOOSENS_HARNESS`). A flow either names counts it among its dependents.
 
 A flow's row may state `serialize`, its one-at-a-time rule (format 13): `{ key: [<input>, …],
 line?, maxWaitMs? }`, each key part an input of the flow or a field inside one (`order.accountId`).
@@ -974,7 +983,7 @@ the type it took its fields from.
 Absence never deletes, so applying another project's export to this one adds and updates what it
 names and leaves every other row standing. To make the project EQUAL the document, state
 `prune: true` on every map of rows: `types`, `tables`, `relations`, `vocabularies`, `events`,
-`project.ai.searchProfiles`, `flows`, `endpoints`, `tools`, `triggers`, `schedules` and `evals`, and each
+`project.ai.searchProfiles`, `flows`, `endpoints`, `tools`, `harnesses`, `agents`, `triggers`, `schedules` and `evals`, and each
 table's `queries` and `selections` — including the maps the document does not carry, since an
 absent section then means "none of these". Plan it first: the plan lists every delete, and an apply that removes
 anything needs ADMIN.

@@ -2,7 +2,7 @@
 
 # Flow traces
 
-What a run received, produced, and held in each output slot. Sampled per project, dropped on a TTL, and the list carries no payloads. `recent-records` names the records a flow ran on lately, from its traces and its run log together. `step-runs` says, per step, how each of the flow's newest runs went for it, its typical time and charge, and its last value.
+What a run received, produced, and held in each output slot. Sampled per project, dropped on a TTL, and the list carries no payloads. `recent-records` names the records a flow ran on lately, from its traces and its run log together. `step-runs` says, per step, how each of the flow's newest runs went for it, its typical time and charge, and its last value. `step-counts` says in how many of the runs of a period each step started and failed.
 
 Fields are listed one level deep with the text the API itself carries; a response field that is a list of objects also lists the fields of each item. The full shape of every request and response is `GET /v1/openapi.json` on the deployment you are building on, and it wins if the two disagree.
 
@@ -11,6 +11,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | Method | Path | Notes |
 | --- | --- | --- |
 | `GET` | [`/v1/flows/{id}/recent-records`](#get-v1-flows-id-recent-records) |  |
+| `GET` | [`/v1/flows/{id}/step-counts`](#get-v1-flows-id-step-counts) |  |
 | `GET` | [`/v1/flows/{id}/step-runs`](#get-v1-flows-id-step-runs) |  |
 | `GET` | [`/v1/flows/{id}/traces`](#get-v1-flows-id-traces) |  |
 | `GET` | [`/v1/flows/{id}/traces/{traceId}`](#get-v1-flows-id-traces-traceid) |  |
@@ -45,6 +46,40 @@ Each item of `records`:
 | `table` | `string` | yes | The record's own type — which, for a flow bound to several types, says which binding the run came through. |
 | `identity` | `object` | yes | What to call the record — its natural key, or a fragment of its content when it has none. The same identity every records surface draws. |
 | `lastRanAt` | `string` | yes | When this flow last ran on the record — its latest trace or run opener, whichever is newer. ⚠️ A floor, not a fact about every run: traces are sampled and expire, and the run log is scanned over a bounded recent window. |
+
+### `GET /v1/flows/{id}/step-counts`
+
+In how many of this flow's runs since `since` each of its steps ran and failed, and the flow's usual (median) time. Counts the runs `GET /v1/runs?flowKey=` lists: a sub-flow's calls and previews too. What each step cost is `GET /v1/projects/{nodeId}/usage?by=step&flowId=`; why runs failed, `GET /v1/runs?causes=1`; the newest runs step by step, `GET /v1/flows/{id}/step-runs`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The flow's id, as returned when it was created or listed. |
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `since` | `string` | yes | Only runs started at or after this instant. A runs list read with a `window` answers its own as `since`. |
+| `until` | `string` | no | Only runs started before this instant. Omit it for up to now. Refused (422) at or before `since`. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `flowId` | `string` | yes | The flow read. |
+| `measured` | `boolean` | yes | False when the runs could not be counted in time, or their older steps could not be read: `steps` is then empty, which does not mean nothing ran. Ask for a shorter range. |
+| `usualMs` | `integer \| null` | yes | The median time from start to end of the runs this flow started, waits included; null when none has ended. |
+| `steps` | `object[]` | yes | Each step that started in any of these runs, by key. A block or a `return` keeps no record of its own and is absent unless it failed. |
+
+Each item of `steps`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `stepKey` | `string` | yes | The step, by key in this flow. |
+| `runs` | `integer` | yes | Runs in which it started. |
+| `failedRuns` | `integer` | yes | Of those, the ones it failed in, in their last attempt. |
 
 ### `GET /v1/flows/{id}/step-runs`
 

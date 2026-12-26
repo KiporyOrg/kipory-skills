@@ -1224,6 +1224,8 @@ apply. A step's run settings travel with it.
 - **A version is per flow.** Every saved write answers the next `version`; send it back.
 - **A per-user read in a scheduled flow** runs with no `userInfo` and reads every person's
   records. Guard a `userInfo` read, and preview it with `principal: "no-end-user"`.
+- **A flow in use is not deleted.** `DELETE /v1/flows/{id}` is refused `FLOW_HAS_DEPENDENTS` while an
+  endpoint, a tool, a trigger, a schedule, another flow or an agent names it; `dependents` counts them.
 - **Renaming a key moves its reads** only within the flow. A flow key is permanent; a step key
   renamed with `set` is safe, and callers of the flow name it by its flow key, not its step keys.
 

@@ -15,7 +15,7 @@ needs-software-written.
 Every other pack is indexed by capability, which assumes you already know which capability you
 want. This one runs the other direction — from an idea to the primitives it decomposes into.
 
-What Kipory builds is the **backend** of the idea: the processes it runs (flows), the data it
+What a build sheet states is what Kipory runs for the idea: the processes it runs (flows), the data it
 keeps (tables), and the entry points the outside uses (endpoints, triggers, schedules). The
 frontends people use are clients of what the project exposes and are not on the build sheet. The
 walk below is in dependency order — records before processing, because a flow reads and writes

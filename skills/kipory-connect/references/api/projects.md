@@ -671,7 +671,7 @@ Each item of `elements`:
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `ref` | `string` | yes | `<kind>:<id>` — the element's reference, spelled as the element descriptions spell it (`table:`, `event-type:`), so the two reads join on it. An opaque identifier: read an element's kind from `kind`, never from the prefix. |
-| `kind` | `"flow" \| "step" \| "table" \| "endpoint" \| "schedule" \| "trigger" \| "vocabulary" \| "event-type" \| "query" \| "tool"` | yes | What kind of element. |
+| `kind` | `"flow" \| "step" \| "table" \| "endpoint" \| "schedule" \| "trigger" \| "vocabulary" \| "event-type" \| "query" \| "tool" \| "agent" \| "harness"` | yes | What kind of element. |
 | `label` | `string` | yes | The element's display text. A step's own key; its flow is `flowRef`. |
 | `flowRef` | `string \| null` | yes | Steps only: the reference of the flow the step is part of. |
 | `order` | `integer \| null` | yes | Steps only: the step's position in its flow, 1-based. |

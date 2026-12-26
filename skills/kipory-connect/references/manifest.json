@@ -26,7 +26,7 @@
       "page": "kipory-build/references/packs/flow-checkpoints.md"
     },
     "flows-and-actions": {
-      "hash": "611b586d8ff0",
+      "hash": "b2a1393b86cd",
       "page": "kipory-build/references/packs/flows-and-actions.md"
     },
     "limits": {
@@ -34,7 +34,7 @@
       "page": "kipory-connect/references/packs/limits.md"
     },
     "planning-protocol": {
-      "hash": "616dc0cd4b70",
+      "hash": "b3a3ee72325f",
       "page": "kipory-plan/references/packs/planning-protocol.md"
     },
     "project-config": {
@@ -42,7 +42,7 @@
       "page": "kipory-operate/references/packs/project-config.md"
     },
     "project-document": {
-      "hash": "5493e07b2ed6",
+      "hash": "3172d10431e5",
       "page": "kipory-build/references/packs/project-document.md"
     },
     "project-provisioning": {
@@ -50,7 +50,7 @@
       "page": "kipory-connect/references/packs/project-provisioning.md"
     },
     "readme": {
-      "hash": "42193dc99041",
+      "hash": "48c74ee132da",
       "page": "kipory-connect/references/packs/readme.md"
     },
     "relations-and-links": {
@@ -78,7 +78,7 @@
       "page": "kipory-model/references/packs/tables-and-types.md"
     },
     "templates": {
-      "hash": "5c534fa598e3",
+      "hash": "3cf3593ee107",
       "page": "kipory-connect/references/packs/templates.md"
     },
     "triggers": {
@@ -604,7 +604,7 @@
       "page": "kipory-build/references/api/flow-checkpoints.md"
     },
     "DELETE /v1/flows/{id}": {
-      "hash": "3c8c08f51a8e",
+      "hash": "779e6ad2cc22",
       "page": "kipory-build/references/api/flows.md"
     },
     "DELETE /v1/kept-questions/{id}": {
@@ -997,6 +997,10 @@
       "hash": "35283de308a9",
       "page": "kipory-diagnose/references/api/traces.md"
     },
+    "GET /v1/flows/{id}/step-counts": {
+      "hash": "0afa904c4271",
+      "page": "kipory-diagnose/references/api/traces.md"
+    },
     "GET /v1/flows/{id}/step-runs": {
       "hash": "34a4c394a3d8",
       "page": "kipory-diagnose/references/api/traces.md"
@@ -1217,7 +1221,7 @@
       "page": "kipory-operate/references/api/project-config.md"
     },
     "GET /v1/project-document/example": {
-      "hash": "8fd01fcdd203",
+      "hash": "b3ee92f28f24",
       "page": "kipory-build/references/api/project-document.md"
     },
     "GET /v1/project-document/schema": {
@@ -1261,15 +1265,15 @@
       "page": "kipory-expose/references/api/mcp-tools.md"
     },
     "GET /v1/projects/{nodeId}/connections": {
-      "hash": "d047eec4dbc8",
+      "hash": "7d7893bc2171",
       "page": "kipory-connect/references/api/projects.md"
     },
     "GET /v1/projects/{nodeId}/document": {
-      "hash": "0f6c9c9619c5",
+      "hash": "229bb8b1f5a7",
       "page": "kipory-build/references/api/project-document.md"
     },
     "GET /v1/projects/{nodeId}/document/plans/{planId}": {
-      "hash": "0d91b1047794",
+      "hash": "90a94ee44eba",
       "page": "kipory-build/references/api/project-document.md"
     },
     "GET /v1/projects/{nodeId}/document/summary": {
@@ -1321,7 +1325,7 @@
       "page": "kipory-expose/references/api/end-users.md"
     },
     "GET /v1/projects/{nodeId}/references": {
-      "hash": "2a92bbad54d6",
+      "hash": "cbbcd0aec6c0",
       "page": "kipory-connect/references/api/projects.md"
     },
     "GET /v1/projects/{nodeId}/requires": {
@@ -1425,11 +1429,11 @@
       "page": "kipory-expose/references/api/route-enablement.md"
     },
     "GET /v1/runs/": {
-      "hash": "579bb9b22237",
+      "hash": "33eab53be3f0",
       "page": "kipory-diagnose/references/api/runs.md"
     },
     "GET /v1/runs/{runId}": {
-      "hash": "04a11b2971af",
+      "hash": "0737107523dd",
       "page": "kipory-diagnose/references/api/runs.md"
     },
     "GET /v1/runs/{runId}/change-set": {
@@ -1549,7 +1553,7 @@
       "page": "kipory-connect/references/api/templates.md"
     },
     "GET /v1/templates/{slug}": {
-      "hash": "c2852df73b03",
+      "hash": "44735af0b4bd",
       "page": "kipory-connect/references/api/templates.md"
     },
     "GET /v1/terms/": {
@@ -2000,11 +2004,11 @@
       "page": "kipory-expose/references/api/end-users.md"
     },
     "POST /v1/projects/{nodeId}/document": {
-      "hash": "83f411d30254",
+      "hash": "5117b2f9055d",
       "page": "kipory-build/references/api/project-document.md"
     },
     "POST /v1/projects/{nodeId}/document/plan": {
-      "hash": "6496de666a96",
+      "hash": "2232e2f90db7",
       "page": "kipory-build/references/api/project-document.md"
     },
     "POST /v1/projects/{nodeId}/ingest/cache/bust": {
@@ -2247,7 +2251,7 @@
   },
   "codes": {
     "refusal-codes": {
-      "hash": "769ba8e25543",
+      "hash": "bcfd511b98ea",
       "page": "kipory-connect/references/refusal-codes.md"
     }
   }

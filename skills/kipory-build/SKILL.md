@@ -1,12 +1,12 @@
 ---
 name: kipory-build
-description: Build or edit a Kipory backend as one project document — tables, flows written as steps over the function catalog (`if`, `each`, `repeat`, `parallel`, `try`, `return`, `fail`), endpoints, queries and schedules — then plan, apply and try it as a person. Use when implementing the processing a plan called for, adding or changing a step, choosing a function, calling a model or LLM with a prompt (summarise, extract, classify, decide yes or no) and choosing its model, looping over a list, branching, calling a sub-flow, when a plan or a step save is refused, health says the flow cannot run, or a model or provider stopped answering. Not for putting a flow on HTTP in depth (kipory-expose), not for reading a past run (kipory-diagnose), and before changing a flow that an endpoint or a table already depends on, read kipory-evolve.
+description: Build or edit a product on Kipory as one project document — tables, flows written as steps over the function catalog (`if`, `each`, `repeat`, `parallel`, `try`, `return`, `fail`), endpoints, queries and schedules — then plan, apply and try it as a person. Use when implementing the processing a plan called for, adding or changing a step, choosing a function, calling a model or LLM with a prompt (summarise, extract, classify, decide yes or no) and choosing its model, looping over a list, branching, calling a sub-flow, when a plan or a step save is refused, health says the flow cannot run, or a model or provider stopped answering. Not for putting a flow on HTTP in depth (kipory-expose), not for reading a past run (kipory-diagnose), and before changing a flow that an endpoint or a table already depends on, read kipory-evolve.
 license: MIT
 ---
 
-# Build a backend
+# Build a product
 
-A backend on Kipory is one **project document**: types, tables, flows of **steps** (written in the order they run — a function, or `if`, `each`, `repeat`, `parallel`, `try`, `return`, `fail`), endpoints, queries and schedules, planned and then applied as a whole. **A document that plans clean is not proven to work.** Call it as a person before you say it does, then close with `kipory-plan`'s closing note.
+A product on Kipory is one **project document**: types, tables, flows of **steps** (written in the order they run — a function, or `if`, `each`, `repeat`, `parallel`, `try`, `return`, `fail`), endpoints, queries and schedules, planned and then applied as a whole. **A document that plans clean is not proven to work.** Call it as a person before you say it does, then close with `kipory-plan`'s closing note.
 
 ## Start here
 

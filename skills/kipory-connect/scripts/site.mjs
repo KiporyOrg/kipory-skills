@@ -11,9 +11,11 @@ const UPLOADS_AT_ONCE = 8;
 const TRIES = 3;
 
 const mb = (bytes) =>
-  bytes < 100_000
-    ? `${Math.max(1, Math.round(bytes / 1000))} KB`
-    : `${(bytes / 1_000_000).toFixed(1)} MB`;
+  bytes === 0
+    ? "0 KB"
+    : bytes < 100_000
+      ? `${Math.max(1, Math.round(bytes / 1000))} KB`
+      : `${(bytes / 1_000_000).toFixed(1)} MB`;
 
 /** Every file under the folder: its path in the app, size and SHA-256. */
 const filesIn = (folder, usage) => {

@@ -5,7 +5,7 @@ The smallest complete build, for an invented fruit-box club: one flow, `write-sl
 Two ways to author it, same result:
 
 - **Step routes** (sections 1–7) — create the flow, then save its steps. Good for learning what each part is.
-- **One document** (section 8) — the whole project stated once, planned, then applied. The way for a new backend.
+- **One document** (section 8) — the whole project stated once, planned, then applied. The way for a new product.
 
 ## Hosts and roles
 

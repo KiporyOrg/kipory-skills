@@ -13,7 +13,7 @@ license: MIT
 
 # Kipory: the primer
 
-A product's backend on Kipory is a **project**, and a project is not code: its types, tables, flows, HTTP endpoints and schedules are configuration, written as one **project document** (YAML or JSON), planned, then applied. **Plan first.** This page holds what a first document needs; open a reference only for what a refusal or a failed check names. **A small product takes `kipory-plan`'s short plan; every build ends with its closing note.**
+A product on Kipory is a **project**, and a project is not code: its types, tables, flows, HTTP endpoints and schedules are configuration, written as one **project document** (YAML or JSON), planned, then applied. **Plan first.** This page holds what a first document needs; open a reference only for what a refusal or a failed check names. **A small product takes `kipory-plan`'s short plan; every build ends with its closing note.**
 
 **Two hosts.** The design API answers on the api host, with your API key; the product's endpoints on the project's host (`baseUrl` on `GET /v1/grant`) with a person's session. `.env` holds `KIPORY_BASE_URL`, `KIPORY_API_KEY` and `KIPORY_PROJECT_ID`; never print the key or write it anywhere but `.env`. **The key's role** (`connect` prints it; `GET /v1/grant` `role`): `editor` authors; removing (`delete: true`, a `DELETE`) and a preview need `admin` (`DOCUMENT_DELETE_FORBIDDEN`, `403 requiredRole`).
 

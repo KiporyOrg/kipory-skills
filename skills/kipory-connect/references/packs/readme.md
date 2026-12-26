@@ -2,8 +2,8 @@
 
 # Capability packs
 
-Judgment for building on Kipory, the platform for a product's backend. A **project** on Kipory — its
-flows (the processes), tables (the data), endpoints, triggers and schedules (the entry points),
+Judgment for building on Kipory, the platform a product runs on. A **project** on Kipory — its flows
+(the processes), tables (the data), endpoints, triggers and schedules (the entry points), web pages,
 vocabularies and events — is configuration you author by calling the design API. These packs are
 what you need _beyond_ the schemas: when to reach for each capability, which calls drive it in what
 order, the invariants no JSON Schema expresses, and the mistakes that have already been made.

@@ -2,7 +2,7 @@
 
 <!-- field-ok: perMember — the example flow's own step key -->
 
-`SKILL.md` sends a new backend to `quickstart-document.md`. This page is for one flow between documents: create it, save its steps whole, change them by key, and the pitfalls.
+`SKILL.md` sends a new product to `quickstart-document.md`. This page is for one flow between documents: create it, save its steps whole, change them by key, and the pitfalls.
 
 ## Before the first call
 

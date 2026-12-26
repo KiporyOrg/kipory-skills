@@ -1,4 +1,4 @@
-# Build a backend as one document
+# Build a product as one document
 
 A bigger worked project than the primer's (`kipory-connect`): an invented fruit-box club — people sign in and keep their own membership and boxes, order and list them over HTTP, a total is kept for them, a model writes a packing slip, a daily job reminds members once by email — as one `kipory: 14` **project document**. Copy its shapes. Open another page only for something this one does not show (the last section says which).
 

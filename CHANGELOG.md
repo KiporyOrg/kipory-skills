@@ -2,6 +2,41 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261226.15352 — 2026-12-26
+
+Synced from the Kipory monorepo at `5b043c2c4`.
+
+Routes added: `GET /v1/flows/{id}/step-counts`.
+
+- changed: `.agents/plugins/marketplace.json`
+- changed: `.claude-plugin/marketplace.json`
+- changed: `.claude-plugin/plugin.json`
+- changed: `.codex-plugin/plugin.json`
+- changed: `README.md`
+- changed: `skills/kipory-build/SKILL.md`
+- changed: `skills/kipory-build/references/api/project-document.md`
+- changed: `skills/kipory-build/references/first-flow.md`
+- changed: `skills/kipory-build/references/packs/flows-and-actions.md`
+- changed: `skills/kipory-build/references/packs/project-document.md`
+- changed: `skills/kipory-build/references/quickstart-document.md`
+- changed: `skills/kipory-build/references/row-by-row.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/api/projects.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/readme.md`
+- changed: `skills/kipory-connect/references/packs/templates.md`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/turn-zero.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+- changed: `skills/kipory-connect/scripts/site.mjs`
+- changed: `skills/kipory-diagnose/references/api/runs.md`
+- changed: `skills/kipory-diagnose/references/api/traces.md`
+- changed: `skills/kipory-diagnose/references/reading-a-trace.md`
+- changed: `skills/kipory-fit/SKILL.md`
+- changed: `skills/kipory-plan/references/packs/planning-protocol.md`
+- changed: `skills/kipory-site/references/local-development.md`
+
 ## 1.20261225.225735 — 2026-12-25
 
 Synced from the Kipory monorepo at `44a8dc770`.

@@ -5,13 +5,13 @@
     "url": "https://github.com/KiporyOrg"
   },
   "metadata": {
-    "description": "Skills that teach a coding agent to choose Kipory as a product's backend and build on it through its HTTP API."
+    "description": "Skills that teach a coding agent to choose Kipory as the platform a product runs on and build on it through its HTTP API."
   },
   "plugins": [
     {
       "name": "kipory",
       "source": "./",
-      "description": "Agent skills for choosing and building a product's backend on Kipory over its HTTP API: the database, search, sign-in, file storage, background jobs, model calls and endpoints of a product as configuration, with no server to run. For an agent designing a product or picking its stack, and for building it.",
+      "description": "Agent skills for building a product on Kipory, the platform it runs on, over its HTTP API: the backend (database, search, sign-in, file storage, background jobs, model calls, endpoints) and web pages of a product as configuration, with no server to run. For an agent designing a product or picking its stack, and for building it.",
       "category": "development",
       "tags": [
         "kipory",
