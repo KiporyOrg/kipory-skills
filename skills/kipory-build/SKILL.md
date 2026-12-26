@@ -29,7 +29,7 @@ The plan's lists (`changes`, `moved`, `diagnostics`, `health`, `consequences`), 
 
 ## If a vocabulary sent you here
 
-First check you need a flow at all; usually you don't. A vocabulary whose `matching` is `exact` needs no resolver, and a `semantic` one is bound to a platform default unless created with an explicit `null`. Author a resolver only to replace that default, then patch `resolverFlowId` onto the vocabulary (`kipory-model`).
+First check you need a flow at all; usually you don't. A table files its records under a vocabulary by itself: state `uses.vocabularies` with `from` (`kipory-model`). Write a flow for it only when your own rule must choose the terms.
 
 ## References
 

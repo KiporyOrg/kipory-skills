@@ -133,15 +133,6 @@ would fail on (required with no default, or a default that does not fit; a failu
 an object field names that field). It is null when
 the type is eligible, and on tiers you did not author.
 
-A third, **`vocabularyExtractable`**, answers a question the save never asks: would a
-`$vocabulary` marker on one of this type's fields be READ? Only where a
-`text.generate` step answers with exactly this type (its `with.outputSchema`) does a marker become
-that step's vocabulary extraction. Anywhere else — including a step answering with a
-_list_ of the type — a marker saves cleanly and extracts nothing, because the
-save checks the marker's name, uniqueness, vocabulary, placement (top level only)
-and field type (a string or a list of strings), never whether anything reads
-it.
-
 ⚠️ **Do not re-derive any of them.** Being an object is not the gate. Choose
 among the types the flag admits and the save cannot refuse the choice.
 
@@ -158,8 +149,7 @@ that did so told operators a length bound held when it did not.
 type: one row per keyword per fragment, keyed by `pointer` (the fragment's
 place in the definition), with `enforcement` — `enforced`, `ignored`, or
 `conditional` when validation ignores it but something else reads it (a config
-namespace serving a top-level `default`, the end-user profile seeding one, vocabulary
-extraction, relation declarations) — and a `reason` naming which. The verdict is
+namespace serving a top-level `default`, the end-user profile seeding one, relation declarations) — and a `reason` naming which. The verdict is
 about the document as stored: after an edit, read it again. The keywords that
 are the definition's structure carry no row — `type` and `$ref`, the object's
 `properties` with its `required` list and `additionalProperties`, a list's
@@ -284,10 +274,9 @@ first write.
 _keep the current value_, which is a real answer. On a create there is nothing to keep, so silence
 is not an answer at all.
 
-⚠️ What a pool table cannot use in this version is what needs a signed-in user: `vocabulary.aggregate` never
-counts pool records, and `userInfo` is absent. A pool record is torn down by
+⚠️ What a pool table cannot use in this version is what needs a signed-in user: `userInfo` is absent. A pool record is torn down by
 `POST /v1/records/{id}/reprocess`, or by `record.enqueue-process` with `replay: clean` — both
-strip the record's terms before the run, and replace its processed fields and generated files
+take off the terms that no person chose before the run, and replace its processed fields and generated files
 only when the run succeeds. What does work on a pool table:
 
 - **File-producing functions** (`pdf.screenshot`, `image.resize`, `url.fetch-as-file`) run in a
@@ -340,15 +329,17 @@ naming a profile the project lacks is reported `SEARCHABLE_PROFILE_UNKNOWN` in t
 diagnostics. `indexWhen` names one true/false field, and only a record whose field is exactly `true`
 is indexed (there is no condition form), and a record without the field is left out. Beside the
 fields: `join` (this table IS a link — `{ relationKey, from, to }`, the relation by its key), and
-`vocabularies` (the ordered vocabulary keys the table surfaces — a vocabulary is not a field, so it
-is not a use of one; see "Which vocabularies a table surfaces").
+`vocabularies` (the vocabularies its records are filed under, and from which fields; see "Which
+vocabularies a table files by").
 
 ```yaml
 uses:
   key: externalId
   filter: [externalId, publishedAt, sourceId]
   search: { fields: [body], profile: default }
-  vocabularies: [topic, language]
+  vocabularies:
+    topic: { from: [body] }
+    language: {}
 ```
 
 A field is named bare when it is the record's submitted data. A field from the other half of the
@@ -364,7 +355,7 @@ supply is refused at save, never left to produce nothing. `search` and `filter` 
 from the strict schema, and there is no merge form of anything — `uses` is **sent whole**. The order
 of `filter` means nothing: a filter field keeps its storage slot, so reordering it is no change.
 The order of `search` decides the table's default search field (the first), and `vocabularies` is
-surfaced in its listed order. A patch that omits `uses` keeps the stored statement.
+read in its written order. A patch that omits `uses` keeps the stored statement.
 
 ⭐ **The read tells you where each use landed: `GET /v1/tables/{id}?expand=uses`.**
 `usesRouting` carries `supported` — the use kinds THIS deployment has a reader for — then per field,
@@ -382,7 +373,8 @@ that way — an object cannot be filtered, a number or a file cannot be a key), 
 `USES_SEARCH_NO_TEXT`, `USES_SEARCH_SETTINGS` (a `search` use with no `search` settings, or the
 reverse), `USES_SEARCH_FIELDS_OVER_LIMIT` (more fields marked `search` than the profile's
 `searchFieldsPerTable`; the issue carries `limit` and `marked`), `USES_VOCABULARY_UNKNOWN`, `USES_VOCABULARY_SHADOWS_FIELD` (a surfaced vocabulary's key is
-also a field name of the table), `USES_RELATION_UNKNOWN`, `USES_MARKER_DISAGREES` (the type already
+also a field name of the table), `USES_VOCABULARY_FROM_UNKNOWN` (a `from` naming no field of the table),
+`USES_VOCABULARY_PICK_UNFIT` (a `pick.flow` that does not fit), `USES_RELATION_UNKNOWN`, `USES_MARKER_DISAGREES` (the type already
 marks the field as a reference to a different table), and for `element.filters` on a relation's `from`:
 `LINK_FILTER_NOT_FILTERABLE`, `LINK_FILTER_BUDGET_EXCEEDED`, `LINK_FILTER_TYPE_CONFLICT` (below).
 Nothing is written on a refusal — not the statement, not a projection, not a marker.
@@ -794,9 +786,9 @@ Each kind of clause is answered by the store its use routed the field to, so eac
   counts toward the query's 16 clauses. It holds no `search` clause, no `any`, and no stream
   clause a record with no event satisfies. A table's named query takes no `any` (`QUERY_ANY_UNSUPPORTED`).
 - **`term`** needs the vocabulary in `uses.vocabularies`. The `slug` may be an alias; it resolves
-  one hop to its canonical term, as every term read does. It matches **active** terms only: a record
-  filed under a candidate term is not found by a `term` clause, or by the list's `term=` condition,
-  until the term is admitted (`PATCH /v1/terms/{id}`). Each answered row's term carries the term's
+  one hop to its canonical term, as every term read does. It takes one key or a list of up to 50 (any
+  of them), `below: true` counts everything under them too, `op: "not-in"` is records under none of
+  them, and `op: "none"` records under no term of the vocabulary. Each answered row's term carries the term's
   `labels` and `attributes` when it has them.
 - **`link`** needs the `relation` stated `from` the field that points (the table's link use is derived from it). `direction` is
   `outgoing` unless you say `incoming` or `either` (a symmetric link matches on either side
@@ -1287,16 +1279,13 @@ is yours to change in the same save.
   a `filter`, `key` or `stream` use, or retyped into one that use is not allowed on. The
   message names the table and the use; remove the use on that table first, or keep the field.
   Only what the edit itself breaks is refused.
-- **A definition that contradicts itself or carries a `$vocabulary` marker no extraction can
-  honour.** `SCHEMA_DEFINITION_MALFORMED_CONSTRAINT`: a range no value satisfies, a negative or
+- **A definition that contradicts itself.** `SCHEMA_DEFINITION_MALFORMED_CONSTRAINT`: a range no value satisfies, a negative or
   fractional count bound, an `enum` member listed twice, two `oneOf` / `anyOf` branches pinning one
   `const`, or an empty `pattern` — every one found is named, with its path.
-  `SCHEMA_DEFINITION_VOCABULARY_FIELD`: a marked field below the top level of the type (a vocabulary
-  value is harvested by name from the top of the response, so a nested one is never filled), or one
-  whose type is not a string or a list of strings. ⚠️ Both are **flat**: the save judges the whole
+  ⚠️ It is **flat**: the save judges the whole
   definition it would store, touched or not, so a type that already carries one takes no save — not
-  even a rename or a description edit — until it is fixed. The message names the path and the fix
-  (for a nested marker: move the field to the top level, or remove its `$vocabulary`). Create,
+  even a rename or a description edit — until it is fixed. The message names the path and the fix.
+  Create,
   PATCH and their `validateOnly` dry runs all say it; a stored type carrying one goes on deriving
   what it derived before.
 - **A `"null"` arm nothing reads** (`SCHEMA_DEFINITION_DEAD_NULL_ARM`): a field whose `type`
@@ -1873,47 +1862,41 @@ declared by function <key>.`, so the key is technically recoverable from that se
 consumer doing so owns a copy of a format it does not control, which breaks silently the day the
 sentence is reworded. The field is on the wire so that parse never has to exist.
 
-## Which vocabularies a table surfaces
+## Which vocabularies a table files by
 
-A table shows a vocabulary only when a link exists between the two. Creating the vocabulary does not
-do it, and neither does a term resolving into it — the link is its own declaration, and until it
-exists the vocabulary is invisible on every read of that table no matter how much term data sits
-behind it.
+`uses.vocabularies` names the vocabularies this table's records are filed under, each with how:
 
-The declaration is **`uses.vocabularies`**: the vocabulary keys, in the order the table surfaces
-them, and that order is the field order the API emits. It is a list on the TABLE, beside `join`, and
-not a use of a field — a vocabulary's values are resolved by the processing flow into the term store
-and never sit on a record field, so there is no field to hang it on. It goes with the rest of
-`uses`, whole: re-sending the same list changes nothing, a shorter list unlinks what you left out,
-and the same keys in a different order is how you reorder. There is no separate attach verb, no
-detach verb and no vocabulary-list route, so a half-applied change is not something the API can
-produce.
+```json
+{
+  "uses": {
+    "vocabularies": {
+      "topic": { "from": ["title", "body"] },
+      "tags": { "from": ["body"], "max": 5, "guidance": "Name the products." },
+      "reviewedBy": {}
+    }
+  }
+}
+```
 
-What it refuses: a key that is not a vocabulary of this project (`USES_VOCABULARY_UNKNOWN`, one
-issue per unknown key, all at once), a key that is also one of the table's field names or a key
-every record row carries (`USES_VOCABULARY_SHADOWS_FIELD` — a record read returns vocabularies as
-top-level keys, so the vocabulary would replace the field), and a key that repeats.
+<!-- field-ok: reviewedBy — an example vocabulary key a project would author, not a platform field -->
 
-Reading the current list is `expand=vocabularies` on the ordinary table read rather than an endpoint
-of its own (and `expand=uses` shows each vocabulary's position). An empty list means the table
-surfaces nothing — which is not the same as the project having no vocabularies, and the difference
-is the whole point of the link.
+With `from`, Kipory files each record by itself after it is saved, and again whenever one of those
+fields changes. With `{}`, only people, keys and a flow's `record.tag` file it. `max` is 1 when left
+out. Vocabularies (capability pack `vocabularies` — `GET /v1/capability-packs/vocabularies`) has what each setting is for, your own flow in `pick`, and how to
+file the records you already have.
 
-Each entry carries the vocabulary's own label, cardinality and BOTH of its admission
-settings — `mint` (what a value the vocabulary has never seen may become: `none`, `active` or
-`candidate`) and `matching` (how an existing term is found: `exact` or `semantic`) — so a client
-can render the list without a second call. These two replaced a single `mode` field that conflated
-them; a reader that showed one word could not distinguish a fixed vocabulary matched by key from
-one searched by meaning, which are very different vocabularies to hand a table. See
-Vocabularies (capability pack `vocabularies` — `GET /v1/capability-packs/vocabularies`) for what to choose.
+It goes with the rest of `uses`, whole: a vocabulary you leave out is unlinked, and the written order is
+the order a record's vocabularies are read in. There is no separate attach route. Unlinking deletes
+nothing: the terms a record carries stay stored, and linking again brings them back.
 
-On the records API — the list, one record, a query, a filing — a record's `terms` are
-`{ vocabulary, key, label, status }` entries. `status` is the term's place in its vocabulary:
-`active`, `candidate` (coined by a `mint: candidate` vocabulary and not yet admitted) or `archived`.
-A client that shows only admitted vocabulary keeps the `active` ones.
+It refuses a key that is no vocabulary of this project (`USES_VOCABULARY_UNKNOWN`), one that is also a
+field of the table or a name every record carries (`USES_VOCABULARY_SHADOWS_FIELD`, because a record read
+answers each vocabulary under its key), a `from` naming no field (`USES_VOCABULARY_FROM_UNKNOWN`), and a
+`pick.flow` that does not fit (`USES_VOCABULARY_PICK_UNFIT`).
 
-Unlinking is not deletion. The term rows a record already carries survive it; the link decides what
-is projected, never what is stored, so re-linking brings the same values back.
+`expand=vocabularies` on the table read answers each with its label, `from` and `max`. On the records API
+a record's `terms` are `{ vocabulary, key, label, status }` entries, `status` being `active` or
+`archived`, and its `filings` say who chose them or why they still wait.
 
 ## Asking whether a type edit would be accepted — `validateOnly`
 

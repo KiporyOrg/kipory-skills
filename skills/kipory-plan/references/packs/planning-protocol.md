@@ -165,7 +165,7 @@ written pages replace the derived ones. Say whether sign-up is open or by invita
 
 ### 5 — Classification and linking
 
-Do records need classifying against a vocabulary (**vocabularies**, resolved to terms), or linking
+Do records need filing under a list of terms (**vocabularies**: the table says from which fields), or linking
 to each other with typed links (**relations**, each stated from a table's field to a table)? Both are frequently "none" —
 say so explicitly.
 

@@ -1,6 +1,6 @@
 ---
 name: kipory-model
-description: Define a Kipory project's data model — tables and the types they refer to, what each field is for (`uses` — key, filter, search, stream, vocabularies), the vocabularies whose terms classify or tag records, the relations that link records, and the search profile that says how a table is searched. Use when deciding what kinds of things exist and how they connect, adding a field, a category list, a tag or a link to a table, making records filterable, unique or searchable, reviewing candidate terms, or when records never become searchable. On a project that already holds records read kipory-evolve first. Not for the records themselves (kipory-data) and not for the flows that process them (kipory-build).
+description: Define a Kipory project's data model — tables and the types they refer to, what each field is for (`uses` — key, filter, search, stream, vocabularies), the vocabularies whose terms classify or tag records, the relations that link records, and the search profile that says how a table is searched. Use when deciding what kinds of things exist and how they connect, adding a field, a category list, a tag or a link to a table, making records filterable, unique or searchable, reviewing names that wait, or when records never become searchable. On a project that already holds records read kipory-evolve first. Not for the records themselves (kipory-data) and not for the flows that process them (kipory-build).
 license: MIT
 ---
 
@@ -70,7 +70,7 @@ PATCH /v1/tables/{id} definition         rewrite the definition of the type the 
 
 A field in `uses` is named bare when it is submitted data; a field the record does not submit is `{ field, family }`, the family `processed` (an output of the flow bound to the table — how a searchable `body` extracted from a file is named) or `computed`. `search` and `filter` take either; a relation's source field may be processed too; **`key` takes a submitted field only** (on a processed one it is refused `USES_KEY_NOT_SUBMITTED`). A `filter` on a processed field lets you filter, order and count on a value the flow computes, with no copy into the submitted data: it holds the record's stored flow output (what the last finished run wrote, or a flow's later `record.update` of it), and moves when that output changes. One refusal is its own: a submitted and a processed field of the same name cannot both be filters (`TABLE_QUERYABLE_INVALID`, `QUERYABLE_FIELD_NAME_CLASH`). A table's processed fields are its flow's outputs as they are now; a flow change needs no table save. While a filter, a search field, a relation or a stream use names a processed field, a flow or type change that removes it, or gives it a type that use cannot take, is refused with the declaration's own code (`TABLE_QUERYABLE_INVALID`, `TABLE_SEARCHABLE_INVALID`, `TABLE_RELATIONS_INVALID`, `TABLE_USES_INVALID`) whatever `acceptBreaks` holds, until the use goes (one project document may change both); a type a filter can still take is saved, and the stored records are re-stamped (a `restamp` consequence on the table's `contractChanges` row). What else such a change does to stored records: `kipory-evolve`.
 
-`uses` is grouped by use: `{ key: sku, filter: [sku, price], search: [body], vocabularies: [cuisine] }`; a filtered key is listed under both; `search` takes `{ fields, profile?, indexWhen?, title?, isolationGroup? }` for settings; `filter` order means nothing. The `tables-and-types` pack has the whole statement.
+`uses` is grouped by use: `{ key: sku, filter: [sku, price], search: [body], vocabularies: { cuisine: {} } }`; a filtered key is listed under both; `search` takes `{ fields, profile?, indexWhen?, title?, isolationGroup? }` for settings; `filter` order means nothing. The `tables-and-types` pack has the whole statement.
 
 The natural key is the `key` use on a field in `uses`: the save verifies every existing record first and refuses the whole PATCH with `409 TABLE_NATURAL_KEY_UNSATISFIED` if two share a value or any record cannot supply the field. **On a per-user table a key is unique per owner**: "each user follows a source once" is a `key` use on the source field, with no user id in the key. For a value unique to everyone (a handle) use `key: { field: handle, scope: project }`: another person's value is refused `409 RECORD_NATURAL_KEY_TAKEN` without their record; `onKeyTaken: "skip"` answers `keyTaken: true`, no `recordId`. A `uses` refusal is `422 TABLE_USES_INVALID` with every issue and its remedy in `details.issues`.
 
@@ -101,18 +101,36 @@ A relation names tables by **key**: `from` and `to`, or `between: [{ from, to },
 
 Omit `declaration` and the relation is legal but produces nothing; readiness reports it `inert`. The field that feeds a relation is named on the relation, `from: <table>.<field>` (`element: { ref }` inside the long `from` for a list of objects), and the table's link and `relations` are derived from it. `expand=ends` reads its pairs (`{ from, to, id, deleteRefusal }`); restating the ends adds or removes one (removal: ADMIN). The relation's key can be renamed while links exist (ADMIN; links keep their ids — `references/packs/relations-and-links.md`, Renaming a relation); `producer` cannot. `producer` is `field` (implied by a `<table>.<field>` source, never written), `join-record` or `curated` and `cardinality` `many-to-one` or `many-to-many` — kebab, as every enum value on the wire. Every write here takes `validateOnly`: the save's verdict, unsaved.
 
-**5. Vocabularies, and most of the time they need no flow at all.**
+**5. Vocabularies: state the list, then one line on the table.** Filing needs no flow and no model step.
+
+```yaml
+vocabularies:
+  topic:
+    label: Topic
+    terms:
+      - {
+          key: billing,
+          label: Billing,
+          means: "Payments, invoices and refunds.",
+        }
+      - { key: sign-in, label: Sign-in, means: "Getting into the account." }
+tables:
+  message:
+    uses: { vocabularies: { topic: { from: [subject, body] } } }
+```
+
+Kipory files each message after it is saved. **Give every term a `means`**: it is what makes filing right. For tags, add `max: 5`; for a list that grows, `grow: true` and a `size`.
 
 ```
-POST /v1/vocabularies                                { project, key, label, cardinality, matching: exact | semantic, resolverFlowId? }
-POST /v1/vocabularies/{id}/terms                     bulk-seed the vocabulary
-PATCH /v1/tables/{id}                    `uses.vocabularies: [...]` — which vocabularies a type surfaces, in order; read back with `expand=vocabularies`
-GET  /v1/vocabularies/resolvers                      the resolver flows available
-DELETE /v1/vocabularies/{id}?validateOnly=true      whether the delete would be allowed, and what it would reach
-GET  /v1/vocabularies/{id}?expand=readiness
+POST /v1/vocabularies                                { project, key, label, description?, grow?, size?, apply? }
+POST /v1/vocabularies/{id}/terms                     a list or a whole tree, up to 500 rows
+PATCH /v1/tables/{id}                    `uses.vocabularies: { topic: { from: [...] } }`; read back with `expand=vocabularies`
+POST /v1/record-filings/try                          what up to 20 stored records would get, saving nothing
+GET  /v1/vocabularies/{id}?expand=readiness,stats    is it working, and how often people correct it
+GET  /v1/vocabularies/inbox                          names and changes that wait for a person
 ```
 
-**What a vocabulary is, and its terms** — the table's `uses.vocabularies` list, a parent's cardinality, why a term write can fail on an `exact` vocabulary, resolvers and term edits: `references/vocabulary-setup.md`.
+**Do it and check it, step by step**, from the list to filing the records you already have, and when to write your own flow: `references/vocabulary-setup.md`.
 
 ## What will bite you
 
@@ -120,17 +138,16 @@ GET  /v1/vocabularies/{id}?expand=readiness
 
 ## References
 
-| File                                                                                                          | What it answers                                                                                                                                |
-| ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `references/packs/tables-and-types.md`                                                                        | types versus tables, reserved names, what an edit cascades into                                                                                |
-| `references/packs/vocabularies.md`                                                                            | classification, resolvers, the path from resolving to committing terms                                                                         |
-| `references/packs/relations-and-links.md`                                                                     | relations, their ends, the declaration on the table, linked records in one read                                                                |
-| `references/packs/search-profiles.md`                                                                         | how tables are indexed and searched, and what a change costs                                                                                   |
-| `references/classification-runtime.md`                                                                        | the resolver flow's own functions: the threshold gate's two kinds, the browse tree; re-classifying a record; a term write the provider refuses |
-| `references/search-profile-setup.md`                                                                          | a profile's `indexedFor`, `model`, `splitting` and `search`; a new index: compare, switch, go back                                             |
-| `references/vocabulary-setup.md`                                                                              | the table's vocabulary list, a parent's cardinality, term writes, resolvers and term edits                                                     |
-| `references/api/tables.md` · `types.md` · `vocabularies-and-terms.md` · `relations.md` · `search-profiles.md` | every route's fields                                                                                                                           |
+| File                                                                                                          | What it answers                                                                                              |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `references/packs/tables-and-types.md`                                                                        | types versus tables, reserved names, what an edit cascades into                                              |
+| `references/packs/vocabularies.md`                                                                            | the list, the table's line, who may change a filing, lists that grow, undo                                   |
+| `references/packs/relations-and-links.md`                                                                     | relations, their ends, the declaration on the table, linked records in one read                              |
+| `references/packs/search-profiles.md`                                                                         | how tables are indexed and searched, and what a change costs                                                 |
+| `references/search-profile-setup.md`                                                                          | a profile's `indexedFor`, `model`, `splitting` and `search`; a new index: compare, switch, go back           |
+| `references/vocabulary-setup.md`                                                                              | filing records under terms: the steps, how to check it, the stored records, a list that grows, your own flow |
+| `references/api/tables.md` · `types.md` · `vocabularies-and-terms.md` · `relations.md` · `search-profiles.md` | every route's fields                                                                                         |
 
 ## Then
 
-`kipory-retrieve` once records are indexed and a flow has to search them. `kipory-evolve` before changing any of this on a project that already holds records. `kipory-build` for the flows these rows reference — the processing flow a table binds (then come back and PATCH its `flowId` onto the table), and any vocabulary resolver you left unbound. `kipory-data` to write, see and query the records a table holds and the links between them. `kipory-diagnose` if a search step returns nothing after a search profile change.
+`kipory-retrieve` once records are indexed and a flow has to search them. `kipory-evolve` before changing any of this on a project that already holds records. `kipory-build` for the flows these rows reference — the processing flow a table binds (then come back and PATCH its `flowId` onto the table). `kipory-data` to write, see and query the records a table holds and the links between them. `kipory-diagnose` if a search step returns nothing after a search profile change.

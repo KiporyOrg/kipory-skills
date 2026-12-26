@@ -19,8 +19,19 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `GET` | [`/v1/vocabularies/{id}`](#get-v1-vocabularies-id) |  |
 | `PATCH` | [`/v1/vocabularies/{id}`](#patch-v1-vocabularies-id) |  |
 | `DELETE` | [`/v1/vocabularies/{id}`](#delete-v1-vocabularies-id) |  |
+| `GET` | [`/v1/vocabularies/{id}/changes`](#get-v1-vocabularies-id-changes) |  |
+| `POST` | [`/v1/vocabularies/{id}/changes/{changeId}/apply`](#post-v1-vocabularies-id-changes-changeid-apply) |  |
+| `POST` | [`/v1/vocabularies/{id}/changes/{changeId}/drop`](#post-v1-vocabularies-id-changes-changeid-drop) |  |
+| `POST` | [`/v1/vocabularies/{id}/changes/{changeId}/undo`](#post-v1-vocabularies-id-changes-changeid-undo) |  |
+| `POST` | [`/v1/vocabularies/{id}/check`](#post-v1-vocabularies-id-check) |  |
+| `GET` | [`/v1/vocabularies/{id}/names`](#get-v1-vocabularies-id-names) |  |
+| `POST` | [`/v1/vocabularies/{id}/names/{nameId}`](#post-v1-vocabularies-id-names-nameid) |  |
 | `POST` | [`/v1/vocabularies/{id}/terms`](#post-v1-vocabularies-id-terms) |  |
-| `GET` | [`/v1/vocabularies/resolvers`](#get-v1-vocabularies-resolvers) |  |
+| `GET` | [`/v1/vocabularies/{id}/unsure`](#get-v1-vocabularies-id-unsure) |  |
+| `GET` | [`/v1/vocabularies/flows`](#get-v1-vocabularies-flows) |  |
+| `GET` | [`/v1/vocabularies/inbox`](#get-v1-vocabularies-inbox) |  |
+| `GET` | [`/v1/vocabularies/offered`](#get-v1-vocabularies-offered) |  |
+| `GET` | [`/v1/vocabularies/ready-made`](#get-v1-vocabularies-ready-made) |  |
 
 ### `GET /v1/terms`
 
@@ -58,18 +69,25 @@ Each item of `terms`:
 | `label` | `string` | yes | Display label — the only field a rename changes. |
 | `labels` | `object` | yes | The term's label in other languages: a language tag (`he`, `pt-BR`) to text. `label` stays the default label; `$termLabel(term, lang)` picks from these. |
 | `attributes` | `object` | yes | The term's values for the attributes its vocabulary declares: key to text, a number or true/false. |
-| `parentId` | `string \| null` | yes | Parent term, for a hierarchical vocabulary. Null for a top-level vocabulary or for a root term. |
+| `means` | `string \| null` | yes | What belongs under this term, or null when nobody said. |
+| `alsoCalled` | `string[]` | yes | Other names of the same thing. |
+| `examples` | `string[]` | yes | Short texts that belong under this term. |
+| `code` | `string \| null` | yes | The term's id in an outside list, or null. |
+| `pinned` | `boolean` | yes | Kept whatever the vocabulary's size rules say. |
+| `parentId` | `string \| null` | yes | The term this one is under, in the same vocabulary. Null for a top term. |
 | `parentKey` | `string \| null` | yes | Parent's key, hydrated on the LIST read only. Null on single-term mutation responses even when `parentId` is set — absence here does not mean the term has no parent. |
 | `parentLabel` | `string \| null` | yes | Parent's label, hydrated on the LIST read only. See `parentKey`. |
 | `aliasOfId` | `string \| null` | yes | Set when this term was MERGED into another: it survives as an alias pointing at the canonical term, its records moved onto that term. Null for a normal term. |
 | `aliasOfKey` | `string \| null` | yes | Canonical term's key, hydrated on the LIST read only. |
 | `aliasOfLabel` | `string \| null` | yes | Canonical term's label, hydrated on the LIST read only. |
 | `version` | `integer` | yes | The term's optimistic lock. Send it back on `PATCH /v1/terms/{id}` and `POST /v1/terms/{id}/merge`; a write that changed the term since answers 409 `VERSION_CONFLICT`. Bumped by every author write to the label, status, parent or alias — never by ingest matching the term. |
-| `status` | `"active" \| "candidate" \| "archived"` | yes | `active` when the term is part of its vocabulary; `candidate` when ingest minted it onto the record that proposed it but it is NOT yet in the vocabulary (patch it to `active` to admit it); `archived` when withdrawn from use without being deleted. |
+| `status` | `"active" \| "archived"` | yes | `active`: records can be filed under it. `archived`: it stays on records that have it and takes no new one. |
 | `createdBy` | `"llm" \| "operator" \| "user"` | yes | Who introduced the term: an operator, an end user, or the model during ingest. |
 | `createdAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
 | `updatedAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
 | `assignmentCount` | `integer` | no | `expand=usage` — records assigned this term, live and archived. Absent unless asked for. |
+| `treeCount` | `integer` | no | `expand=usage` — records assigned this term or any term below it, each counted once. Absent unless asked for. |
+| `filed` | `object` | no | `expand=usage` — how good the filing under this term is: `made / (made + corrected)` is the share people kept. Absent unless asked for. |
 | `childCount` | `integer` | no | `expand=usage` — terms directly beneath this one. Absent unless asked for. |
 | `aliasedByCount` | `integer` | no | `expand=usage` — terms merged INTO this one, i.e. aliases pointing here. Absent unless asked for. |
 | `deleteRefusal` | `object \| null` | no | `expand=usage` — why `DELETE /v1/terms/{id}` would refuse this term right now; null when it would be accepted — though the delete also needs the ADMIN role and a project that is not retired. Absent unless asked for — absent is NOT deletable. A reference landing between this read and the delete still refuses it, as `TERM_DELETE_RACE`. |
@@ -78,13 +96,13 @@ Each item of `findings`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `kind` | `"dangling-alias" \| "orphan-parent" \| "unattached" \| "duplicate"` | yes | `dangling-alias` — a merged term whose canonical term this project does not hold, so it redirects to nothing. `orphan-parent` — a term whose `parentId` names a term this project does not hold. `unattached` — a term in a vocabulary that nests under another, standing under no parent (no design write can produce it). `duplicate` — canonical terms of one vocabulary and one parent whose labels slugify to the same value, the platform's own label identity. |
+| `kind` | `"dangling-alias" \| "orphan-parent" \| "duplicate"` | yes | `dangling-alias` — a merged term whose canonical term this project does not hold, so it redirects to nothing. `orphan-parent` — a term whose `parentId` names a term this project does not hold. `duplicate` — canonical terms of one vocabulary and one parent whose labels slugify to the same value, the platform's own label identity. |
 | `vocabulary` | `string` | yes | Key of the vocabulary the named terms belong to. |
 | `termIds` | `string[]` | yes | The terms this finding names. A `duplicate` finding is ONE colliding group — every id in it slugifies alike — so a vocabulary with two colliding pairs sends two findings. Every other kind is one finding per vocabulary. |
 
 ### `PATCH /v1/terms/{id}`
 
-Rename a term (`label`, which re-embeds it for search), set its labels in other languages (`labels`) or its attribute values (`attributes`, checked against the vocabulary's `termAttributes`), archive it (`status: archived`), or restore or admit it (`status: active`) — both in one call is one write. Requires the `version` you last read; a stale one answers 409 `VERSION_CONFLICT`. Restoring a merged alias is refused (409). With `validateOnly: true` it answers whether the patch would be accepted, writing and embedding nothing. To fold one term into another use `POST /v1/terms/{id}/merge`; to remove an unused one, `DELETE /v1/terms/{id}`; to state a vocabulary's whole term list, its `terms` in `POST /v1/projects/{nodeId}/document`.
+Change a term: its `label`, what it `means`, what else it is called (`alsoCalled`), `examples`, its `code`, its labels in other languages (`labels`), its attribute values (`attributes`, checked against the vocabulary's `termAttributes`), its place in the tree (`parentId`) or whether it is `pinned`; archive it (`status: archived`) or restore it (`status: active`). All in one call is one write. Requires the `version` you last read; a stale one answers 409 `VERSION_CONFLICT`. Restoring a merged alias is refused (409). With `validateOnly: true` it answers whether the patch would be accepted, writing nothing. To fold one term into another use `POST /v1/terms/{id}/merge`; to remove an unused one, `DELETE /v1/terms/{id}`; to state a vocabulary's whole term list, its `terms` in `POST /v1/projects/{nodeId}/document`.
 
 **Path parameters**
 
@@ -96,10 +114,16 @@ Rename a term (`label`, which re-embeds it for search), set its labels in other 
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `label` | `string` | no | Rename the term. A rename re-embeds it for search; a status change alone does not. |
-| `labels` | `object` | no | Replace the term's labels in other languages, whole: a language tag (`he`, `pt-BR`) to text. `{}` removes them. Not re-embedded for search. |
-| `attributes` | `object` | no | Replace the term's attribute values, whole, checked against its vocabulary's `termAttributes`. `{}` removes them. |
-| `status` | `"active" \| "archived"` | no | Change the term's status. `active` both RESTORES an archived term and ADMITS a candidate one into the vocabulary; `archived` withdraws it; restoring or admitting one asks for every required attribute, held or given in `attributes` beside it. `candidate` is not settable — it is where minting puts a term, not a state you move one into. Does not touch the term's entry in the search index. |
+| `label` | `string` | no | Rename the term. Its key and its records stay. |
+| `means` | `string \| null` | no | What belongs under this term, in one sentence. The model that files records reads it, and it is what makes filing right. |
+| `alsoCalled` | `string[]` | no | Other names of the same thing. A value equal to one of them is this term, whatever its case. A name belongs to one term under the same parent. |
+| `examples` | `string[]` | no | Short texts that belong under this term. |
+| `code` | `string \| null` | no | The term's id in an outside list, such as a tax or trade code. |
+| `pinned` | `boolean` | no | Kept whatever the vocabulary's size rules say. |
+| `labels` | `object` | no | The term's label in other languages: a language tag (`he`, `pt-BR`) to text. Each is also a name of the term. |
+| `attributes` | `object` | no | The term's values for the vocabulary's `termAttributes`. |
+| `parentId` | `string \| null` | no | Move the term, with everything under it, below another term of this vocabulary, or to the top with null. Its records keep it. |
+| `status` | `"active" \| "archived"` | no | `archived` withdraws the term, `active` brings it back; that asks for every required attribute, held or given in `attributes` beside it. |
 | `version` | `integer` | yes | The term's `version` as you last read it. REQUIRED: the patch is refused with 409 `VERSION_CONFLICT` if the term changed since. |
 | `validateOnly` | `boolean` | no | Check this patch against the stored term and answer what would happen, writing nothing. 200 with a verdict — see the validate response. ⚠️ THAT IS A VERDICT ABOUT THE BODY, NOT ABOUT EVERY FAILURE: a 4xx still answers 4xx. A refusal the platform makes ABOUT YOUR DRAFT rides the 200; a request it could not look at — an id that addresses nothing, a role it will not serve, a `version` the row has moved past — answers the status it always did. Default false. |
 
@@ -107,12 +131,11 @@ Rename a term (`label`, which re-embeds it for search), set its labels in other 
 
 One of 2 shapes:
 
-Shape 1, with `term`, `reembedWarning`:
+Shape 1, with `term`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `term` | `object` | yes | The term as it now stands. |
-| `reembedWarning` | `string \| null` | yes | Non-null when the term was SAVED but its search vector could not be updated. The write succeeded — the row is authoritative — but search will find this term by its old wording until it is re-embedded. |
 
 Shape 2, with `ok`, `diagnostics`, `complete`:
 
@@ -186,7 +209,7 @@ Each item of `diagnostics`:
 
 ### `POST /v1/terms/{id}/merge`
 
-Merge this term INTO `targetTermId`: it survives as an alias of the target, its text still resolving — to the target. Every record that carries this term carries the target instead, moved in the same write, so the alias is left with no assignments. Keep it while any record's source value, or any caller's `term=` filter, still spells its key: that text reaches the target only through the alias row, and once the alias is deleted it resolves to nothing. The target must be an active, canonical term of the same vocabulary and parent. Requires this term's `version` as you last read it; a stale one answers 409 `VERSION_CONFLICT`. There is no undo. To rename instead use `PATCH /v1/terms/{id}`; to remove an unused term, `DELETE /v1/terms/{id}`.
+Merge this term INTO `targetTermId`: it survives as an alias of the target, its text still resolving — to the target. Every record that carries this term carries the target instead, moved in the same write, so the alias is left with no assignments. Keep it while any record's source value, or any caller's `term=` filter, still spells its key: that text reaches the target only through the alias row, and once the alias is deleted it resolves to nothing. The target must be an active, canonical term of the same vocabulary and parent. Requires this term's `version` as you last read it; a stale one answers 409 `VERSION_CONFLICT`. The vocabulary's history can undo it (`POST /v1/vocabularies/{id}/changes/{changeId}/undo`). To rename instead use `PATCH /v1/terms/{id}`; to remove an unused term, `DELETE /v1/terms/{id}`.
 
 **Path parameters**
 
@@ -206,11 +229,10 @@ Merge this term INTO `targetTermId`: it survives as an alias of the target, its 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `term` | `object` | yes | The absorbed term — it now points at the one it was merged into. |
-| `reembedWarning` | `string \| null` | yes | Non-null when the merge was SAVED but the search vector was not updated. ⚠️ The absorbed term then keeps winning searches against the term that absorbed it, so the merge is invisible to search until a later write touches it. |
 
 ### `GET /v1/vocabularies`
 
-List a project's vocabularies — the classification dimensions its records carry — optionally one by `key`, each with the `version` its PATCH takes. `expand` adds per-vocabulary `stats`, `samples`, `readiness` and `wiring`, or the whole substrate's `validator` verdict. The same rows ride `GET /v1/bootstrap`; the authored configuration, terms included, is the vocabularies section of `GET /v1/projects/{nodeId}/document`. A vocabulary's terms: `GET /v1/terms?vocabularyKey=`.
+List a project's vocabularies — the lists of terms its tables file records under — optionally one by `key`, each with the `version` its PATCH takes. `expand` adds per-vocabulary `stats`, `samples` and `readiness`. The same rows ride `GET /v1/bootstrap`; the authored configuration, terms included, is the vocabularies section of `GET /v1/projects/{nodeId}/document`. A vocabulary's terms: `GET /v1/terms?vocabularyKey=`.
 
 **Query**
 
@@ -218,14 +240,13 @@ List a project's vocabularies — the classification dimensions its records carr
 | --- | --- | --- | --- |
 | `project` | `string` | yes | Node id of the project whose vocabularies to list. Required. |
 | `key` | `string` | no | Return only the vocabulary with this exact key. |
-| `expand` | `string` | no | Optional expansions, comma-separated. One or more of: stats, samples, validator, readiness, wiring. Each adds a computed field to the response and may cost extra queries, so ask only for what you will read. |
+| `expand` | `string` | no | Optional expansions, comma-separated. One or more of: stats, samples, readiness. Each adds a computed field to the response and may cost extra queries, so ask only for what you will read. |
 
 **Response `200`**
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `vocabularies` | `object[]` | yes | The project's vocabularies, unpaginated. |
-| `validator` | `object \| null` | no | A consistency check across the whole vocabulary, present only when you pass `expand=validator`. **Null means the check could not run — that is `unknown`, not `healthy`.** |
 
 Each item of `vocabularies`:
 
@@ -235,23 +256,25 @@ Each item of `vocabularies`:
 | `project` | `string` | yes | Node id of the owning project. |
 | `key` | `string` | yes | The vocabulary's key within its project, unique there. Renameable by ADMIN (`PATCH /v1/vocabularies/{id}` with `key`): its terms, their assignments and every reference move with it. |
 | `label` | `string` | yes | Display text. Editable — changing it touches nothing but this string. |
-| `cardinality` | `"one" \| "many"` | yes | How many terms one record may carry in this vocabulary — exactly one, or any number. Fixed when the vocabulary is created. |
+| `description` | `string \| null` | yes | What the terms are about, in a sentence. Whoever picks among them reads it. |
+| `grow` | `boolean` | yes | Whether a name no term has may join the list. `false`: the list is closed, and a record that fits nothing stays without a term. |
+| `apply` | `"ask" \| "auto"` | yes | What the list's own check does with its changes: `ask` proposes them to a person, `auto` makes them. A change of more than a third of the list always waits for a person. |
+| `size` | `object \| null` | yes | How long the list may grow. Null: as long as it likes. |
 | `termAttributes` | `object[]` | yes | The attributes this vocabulary's terms carry, such as a `group`. Each term's values are checked against it. Removing one removes its values from every term, and changing its type removes the values archived terms hold that no longer fit; both need ADMIN. |
-| `parent` | `string \| null` | yes | Key of the vocabulary this one nests under, or null when it stands alone. |
-| `mint` | `"none" \| "active" \| "candidate"` | yes | What happens to a value this vocabulary has never seen. `none` drops it and reports it unresolved. `active` mints a term you can match against immediately. `candidate` mints one that stays attached to the record that proposed it but out of the vocabulary until you activate it. |
-| `matching` | `"exact" \| "semantic"` | yes | How this vocabulary finds a term you already have. `exact` matches the slugified value and nothing else. `semantic` searches the vocabulary's own terms by meaning, so `ML` can find `machine-learning`; it needs a resolver flow bound. |
-| `proposal` | `object \| null` | yes | Settings for how new terms are proposed during ingest. |
-| `resolverFlowId` | `string \| null` | yes | The flow that searches this vocabulary for a matching term, or null when none is bound. Required by `matching: semantic` and unused by `exact`; a semantic vocabulary is bound to a platform default at creation. Binding one does NOT change `mint` — the flow reports what it found, and `mint` decides what may be done about a miss. |
-| `resolutionParams` | `unknown` | no | Parameters passed to that resolver flow, if any. |
 | `createdBy` | `string` | yes | Who created the vocabulary. |
 | `version` | `integer` | yes | Increments on every write. Send it back on a PATCH to be refused with 409 if someone else edited the vocabulary in the meantime. |
 | `createdAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
 | `updatedAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
-| `lastResolvedAt` | `string \| null` | yes | When a value for this vocabulary was last written to a record. **Null means never observed, which is not the same as never used** — a vocabulary that predates this being recorded reads null however busy it has been, and fills in on its first resolution after that. A preview run does not count: this tracks values that actually landed. |
+| `lastFiledAt` | `string \| null` | yes | When a record was last filed under this vocabulary. Null: never seen. |
+| `listVersion` | `integer` | yes | The list's version: each change of its terms adds one. |
+| `nextCheckAt` | `string \| null` | yes | When its list is looked at next. Null: never, because it neither grows nor has a size. |
+| `checkError` | `string \| null` | yes | Why its last check failed. It is tried again by itself. |
+| `endUsers` | `"use" \| "personal" \| "add"` | yes | What the product's own signed-in users may do when a flow files a record in their name (`record.tag`, `chosenBy: "user"`). `use`: choose among the terms, for everybody. `personal`: file for themselves, under terms or names of their own that nobody else reads. `add`: as `use`, and a new name joins the list at once. |
+| `offered` | `boolean` | yes | Whether other projects of the organization may follow this list. Turned off, theirs keep the terms they have and go on as their own. |
+| `follows` | `object \| null` | yes | The list of another project this one copies. Its terms and their attributes are changed there and arrive here within minutes; `checkError` says why they did not. Null: its terms are its own. |
 | `stats` | `object` | no | Term counts, present only when you pass `expand=stats`. Derived from the terms themselves, not stored on the vocabulary. |
 | `samples` | `string[]` | no | Up to four example term labels, present only when you pass `expand=samples`. |
 | `readiness` | `object` | no | Whether the vocabulary is actually working, present only when you pass `expand=readiness`. Costs two extra queries for the whole list, not per vocabulary. |
-| `wiring` | `object[]` | no | Every flow node in this project that feeds the vocabulary, present only when you pass `expand=wiring`. An EMPTY list means no node's configuration names this vocabulary — which is weaker than "nothing fills it": a `vocabulary.resolve` step can still pick the vocabulary up from a slot it discovers at run time, and that path names no vocabulary to scan for. A node whose configuration does not parse contributes nothing. |
 
 ### `POST /v1/vocabularies`
 
@@ -263,15 +286,15 @@ Create one vocabulary. With `validateOnly: true` it answers whether the vocabula
 | --- | --- | --- | --- |
 | `project` | `string` | yes | Node id of the project that will own the vocabulary. |
 | `key` | `string` | yes | The vocabulary's key, unique within the project. Renameable later, with its terms (`PATCH /v1/vocabularies/{id}` with `key`). camelCase letters and digits starting with a lowercase letter, like `personRole`, up to 64 characters. |
-| `label` | `string` | yes | Display text. Editable later with PATCH; the rest of a vocabulary's settings are fixed at creation. |
-| `cardinality` | `"one" \| "many"` | yes | How many terms one record may carry in this vocabulary — exactly one, or any number. Fixed when the vocabulary is created. |
+| `label` | `string` | yes | Display text. |
+| `description` | `string \| null` | no | What the terms are about, in a sentence. Whoever picks among them reads it. |
+| `grow` | `boolean` | no | Whether a name no term has may join the list. `false` when left out. |
+| `apply` | `"ask" \| "auto"` | no | What the list's own check does with its changes: `ask` proposes them to a person, `auto` makes them. A change of more than a third of the list always waits for a person. |
+| `size` | `object \| null` | no | How long the list may grow and which terms stay when it is full. A term a person made or pinned always stays. |
+| `endUsers` | `"use" \| "personal" \| "add"` | no | What the product's own signed-in users may do when a flow files a record in their name (`record.tag`, `chosenBy: "user"`). `use`: choose among the terms, for everybody. `personal`: file for themselves, under terms or names of their own that nobody else reads. `add`: as `use`, and a new name joins the list at once. |
+| `offered` | `boolean` | no | Whether other projects of the organization may follow this list. Turned off, theirs keep the terms they have and go on as their own. |
+| `follows` | `object \| null` | no | Copy the list another project of the organization offers, now and whenever it changes. Its terms, their attributes and its description come from there, so state no `grow`, `size` or `termAttributes`. |
 | `termAttributes` | `object[]` | no | The attributes this vocabulary's terms carry, such as a `group`: each a key, a type (`text`, `number`, `boolean`) and whether every term must give it. Omit for none. |
-| `parent` | `string \| null` | no | Key of a vocabulary to nest this one under. Omit or pass null for a top-level vocabulary. Permanent. |
-| `mint` | `"none" \| "active" \| "candidate"` | no | Defaults to `active` when omitted. |
-| `matching` | `"exact" \| "semantic"` | no | Defaults to `semantic` when omitted. |
-| `proposal` | `object \| null` | no | How ingest may propose new terms for this vocabulary. Omit for the default behaviour. |
-| `resolverFlowId` | `string \| null` | no | The flow that searches this vocabulary for a term matching a proposed value. Three distinct choices: OMIT and a `matching: semantic` vocabulary is bound to the platform's default resolver for you; pass null to create it unbound; pass a flow id to bind that one. The id is not checked here — the resolver validates its own inputs when it runs. |
-| `resolutionParams` | `object \| null` | no | Parameters for the resolver this vocabulary is bound to — the one `resolverFlowId` names, or the platform's default when it is omitted. Omit it to take that resolver's defaults; null stores none. A bag the resolver does not take is refused 422 naming each key, and a bag sent where no resolver is bound (`matching: exact`, or `resolverFlowId: null`) is refused 422 too. |
 | `validateOnly` | `boolean` | no | Check this body and answer what would happen, writing nothing. 200 with a verdict — see the validate response. ⚠️ THAT IS A VERDICT ABOUT THE BODY, NOT ABOUT EVERY FAILURE: a 4xx still answers 4xx. A refusal the platform makes ABOUT YOUR DRAFT rides the 200; a request it could not look at — an id that addresses nothing, a role it will not serve — answers the status it always did. Default false. |
 
 **Response `200`**
@@ -304,23 +327,25 @@ Each item of `diagnostics`:
 | `project` | `string` | yes | Node id of the owning project. |
 | `key` | `string` | yes | The vocabulary's key within its project, unique there. Renameable by ADMIN (`PATCH /v1/vocabularies/{id}` with `key`): its terms, their assignments and every reference move with it. |
 | `label` | `string` | yes | Display text. Editable — changing it touches nothing but this string. |
-| `cardinality` | `"one" \| "many"` | yes | How many terms one record may carry in this vocabulary — exactly one, or any number. Fixed when the vocabulary is created. |
+| `description` | `string \| null` | yes | What the terms are about, in a sentence. Whoever picks among them reads it. |
+| `grow` | `boolean` | yes | Whether a name no term has may join the list. `false`: the list is closed, and a record that fits nothing stays without a term. |
+| `apply` | `"ask" \| "auto"` | yes | What the list's own check does with its changes: `ask` proposes them to a person, `auto` makes them. A change of more than a third of the list always waits for a person. |
+| `size` | `object \| null` | yes | How long the list may grow. Null: as long as it likes. |
 | `termAttributes` | `object[]` | yes | The attributes this vocabulary's terms carry, such as a `group`. Each term's values are checked against it. Removing one removes its values from every term, and changing its type removes the values archived terms hold that no longer fit; both need ADMIN. |
-| `parent` | `string \| null` | yes | Key of the vocabulary this one nests under, or null when it stands alone. |
-| `mint` | `"none" \| "active" \| "candidate"` | yes | What happens to a value this vocabulary has never seen. `none` drops it and reports it unresolved. `active` mints a term you can match against immediately. `candidate` mints one that stays attached to the record that proposed it but out of the vocabulary until you activate it. |
-| `matching` | `"exact" \| "semantic"` | yes | How this vocabulary finds a term you already have. `exact` matches the slugified value and nothing else. `semantic` searches the vocabulary's own terms by meaning, so `ML` can find `machine-learning`; it needs a resolver flow bound. |
-| `proposal` | `object \| null` | yes | Settings for how new terms are proposed during ingest. |
-| `resolverFlowId` | `string \| null` | yes | The flow that searches this vocabulary for a matching term, or null when none is bound. Required by `matching: semantic` and unused by `exact`; a semantic vocabulary is bound to a platform default at creation. Binding one does NOT change `mint` — the flow reports what it found, and `mint` decides what may be done about a miss. |
-| `resolutionParams` | `unknown` | no | Parameters passed to that resolver flow, if any. |
 | `createdBy` | `string` | yes | Who created the vocabulary. |
 | `version` | `integer` | yes | Increments on every write. Send it back on a PATCH to be refused with 409 if someone else edited the vocabulary in the meantime. |
 | `createdAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
 | `updatedAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
-| `lastResolvedAt` | `string \| null` | yes | When a value for this vocabulary was last written to a record. **Null means never observed, which is not the same as never used** — a vocabulary that predates this being recorded reads null however busy it has been, and fills in on its first resolution after that. A preview run does not count: this tracks values that actually landed. |
+| `lastFiledAt` | `string \| null` | yes | When a record was last filed under this vocabulary. Null: never seen. |
+| `listVersion` | `integer` | yes | The list's version: each change of its terms adds one. |
+| `nextCheckAt` | `string \| null` | yes | When its list is looked at next. Null: never, because it neither grows nor has a size. |
+| `checkError` | `string \| null` | yes | Why its last check failed. It is tried again by itself. |
+| `endUsers` | `"use" \| "personal" \| "add"` | yes | What the product's own signed-in users may do when a flow files a record in their name (`record.tag`, `chosenBy: "user"`). `use`: choose among the terms, for everybody. `personal`: file for themselves, under terms or names of their own that nobody else reads. `add`: as `use`, and a new name joins the list at once. |
+| `offered` | `boolean` | yes | Whether other projects of the organization may follow this list. Turned off, theirs keep the terms they have and go on as their own. |
+| `follows` | `object \| null` | yes | The list of another project this one copies. Its terms and their attributes are changed there and arrive here within minutes; `checkError` says why they did not. Null: its terms are its own. |
 | `stats` | `object` | no | Term counts, present only when you pass `expand=stats`. Derived from the terms themselves, not stored on the vocabulary. |
 | `samples` | `string[]` | no | Up to four example term labels, present only when you pass `expand=samples`. |
 | `readiness` | `object` | no | Whether the vocabulary is actually working, present only when you pass `expand=readiness`. Costs two extra queries for the whole list, not per vocabulary. |
-| `wiring` | `object[]` | no | Every flow node in this project that feeds the vocabulary, present only when you pass `expand=wiring`. An EMPTY list means no node's configuration names this vocabulary — which is weaker than "nothing fills it": a `vocabulary.resolve` step can still pick the vocabulary up from a slot it discovers at run time, and that path names no vocabulary to scan for. A node whose configuration does not parse contributes nothing. |
 
 Each item of `termAttributes`:
 
@@ -330,23 +355,9 @@ Each item of `termAttributes`:
 | `type` | `"text" \| "number" \| "boolean"` | yes | What its values are: `text`, `number` or `boolean`. |
 | `required` | `boolean` | yes | Every term of the vocabulary must give it a value. |
 
-Each item of `wiring`:
-
-| Field | Type | Required | Meaning |
-| --- | --- | --- | --- |
-| `flowId` | `string` | yes | Id of the flow the step belongs to. |
-| `flowKey` | `string` | yes | That flow's key within the project. |
-| `flowLabel` | `string` | yes | That flow's label (display text). |
-| `stepKey` | `string` | yes | Key of the step that feeds the vocabulary, within its flow: with `flowId`, the step's address. |
-| `kind` | `"extracted" \| "proposed" \| "fed"` | yes | How this step feeds the vocabulary. `extracted` — a `text.generate` step lists the vocabulary in `vocabularyFields`, so its value rides that step's structured answer. `proposed` — a `vocabulary.resolve` step lists it in `vocabularyKeys` with no value feeding it, so the step's own model call proposes values. `fed` — a `vocabulary.resolve` step reads its candidates from a value (`deterministic`) and makes no model call for it. |
-| `field` | `string \| null` | yes | For `extracted`: the response field that carries the vocabulary's value. Null for the other kinds. |
-| `slot` | `string \| null` | yes | For `fed`: the slot the candidates are read from. Null for the other kinds. |
-| `declaredOnly` | `boolean` | yes | True when the step's response TYPE marks this vocabulary but the step's stored `vocabularyFields` does not carry it yet — declared, not extracted. Nothing reaches the vocabulary from this row until the step's `vocabularyFields` names it — nothing derives it from the type. Always false for `proposed` and `fed`. |
-| `drift` | `string \| null` | yes | Set when this `extracted` step's stored `vocabularyFields` no longer matches the `$vocabulary` markers on its response type: one sentence naming what differs. The same sentence the save-time `LLM_GENERATE_VOCABULARY_FIELDS_DRIFTED` warning carries. Null when they agree, when the type carries no markers, and for `proposed` and `fed`. |
-
 ### `GET /v1/vocabularies/{id}`
 
-Read one vocabulary by id, with the `version` its PATCH takes; `expand` adds its `stats`, `samples`, `readiness` and `wiring`. Every vocabulary of a project: `GET /v1/vocabularies?project=` or `GET /v1/bootstrap`. Its terms: `GET /v1/terms?vocabularyKey=`.
+Read one vocabulary by id, with the `version` its PATCH takes; `expand` adds its `stats`, `samples` and `readiness`. Every vocabulary of a project: `GET /v1/vocabularies?project=` or `GET /v1/bootstrap`. Its terms: `GET /v1/terms?vocabularyKey=`.
 
 **Path parameters**
 
@@ -358,7 +369,7 @@ Read one vocabulary by id, with the `version` its PATCH takes; `expand` adds its
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `expand` | `string` | no | Optional expansions, comma-separated. One or more of: stats, samples, validator, readiness, wiring. Each adds a computed field to the response and may cost extra queries, so ask only for what you will read. |
+| `expand` | `string` | no | Optional expansions, comma-separated. One or more of: stats, samples, readiness. Each adds a computed field to the response and may cost extra queries, so ask only for what you will read. |
 
 **Response `200`**
 
@@ -368,23 +379,25 @@ Read one vocabulary by id, with the `version` its PATCH takes; `expand` adds its
 | `project` | `string` | yes | Node id of the owning project. |
 | `key` | `string` | yes | The vocabulary's key within its project, unique there. Renameable by ADMIN (`PATCH /v1/vocabularies/{id}` with `key`): its terms, their assignments and every reference move with it. |
 | `label` | `string` | yes | Display text. Editable — changing it touches nothing but this string. |
-| `cardinality` | `"one" \| "many"` | yes | How many terms one record may carry in this vocabulary — exactly one, or any number. Fixed when the vocabulary is created. |
+| `description` | `string \| null` | yes | What the terms are about, in a sentence. Whoever picks among them reads it. |
+| `grow` | `boolean` | yes | Whether a name no term has may join the list. `false`: the list is closed, and a record that fits nothing stays without a term. |
+| `apply` | `"ask" \| "auto"` | yes | What the list's own check does with its changes: `ask` proposes them to a person, `auto` makes them. A change of more than a third of the list always waits for a person. |
+| `size` | `object \| null` | yes | How long the list may grow. Null: as long as it likes. |
 | `termAttributes` | `object[]` | yes | The attributes this vocabulary's terms carry, such as a `group`. Each term's values are checked against it. Removing one removes its values from every term, and changing its type removes the values archived terms hold that no longer fit; both need ADMIN. |
-| `parent` | `string \| null` | yes | Key of the vocabulary this one nests under, or null when it stands alone. |
-| `mint` | `"none" \| "active" \| "candidate"` | yes | What happens to a value this vocabulary has never seen. `none` drops it and reports it unresolved. `active` mints a term you can match against immediately. `candidate` mints one that stays attached to the record that proposed it but out of the vocabulary until you activate it. |
-| `matching` | `"exact" \| "semantic"` | yes | How this vocabulary finds a term you already have. `exact` matches the slugified value and nothing else. `semantic` searches the vocabulary's own terms by meaning, so `ML` can find `machine-learning`; it needs a resolver flow bound. |
-| `proposal` | `object \| null` | yes | Settings for how new terms are proposed during ingest. |
-| `resolverFlowId` | `string \| null` | yes | The flow that searches this vocabulary for a matching term, or null when none is bound. Required by `matching: semantic` and unused by `exact`; a semantic vocabulary is bound to a platform default at creation. Binding one does NOT change `mint` — the flow reports what it found, and `mint` decides what may be done about a miss. |
-| `resolutionParams` | `unknown` | no | Parameters passed to that resolver flow, if any. |
 | `createdBy` | `string` | yes | Who created the vocabulary. |
 | `version` | `integer` | yes | Increments on every write. Send it back on a PATCH to be refused with 409 if someone else edited the vocabulary in the meantime. |
 | `createdAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
 | `updatedAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
-| `lastResolvedAt` | `string \| null` | yes | When a value for this vocabulary was last written to a record. **Null means never observed, which is not the same as never used** — a vocabulary that predates this being recorded reads null however busy it has been, and fills in on its first resolution after that. A preview run does not count: this tracks values that actually landed. |
+| `lastFiledAt` | `string \| null` | yes | When a record was last filed under this vocabulary. Null: never seen. |
+| `listVersion` | `integer` | yes | The list's version: each change of its terms adds one. |
+| `nextCheckAt` | `string \| null` | yes | When its list is looked at next. Null: never, because it neither grows nor has a size. |
+| `checkError` | `string \| null` | yes | Why its last check failed. It is tried again by itself. |
+| `endUsers` | `"use" \| "personal" \| "add"` | yes | What the product's own signed-in users may do when a flow files a record in their name (`record.tag`, `chosenBy: "user"`). `use`: choose among the terms, for everybody. `personal`: file for themselves, under terms or names of their own that nobody else reads. `add`: as `use`, and a new name joins the list at once. |
+| `offered` | `boolean` | yes | Whether other projects of the organization may follow this list. Turned off, theirs keep the terms they have and go on as their own. |
+| `follows` | `object \| null` | yes | The list of another project this one copies. Its terms and their attributes are changed there and arrive here within minutes; `checkError` says why they did not. Null: its terms are its own. |
 | `stats` | `object` | no | Term counts, present only when you pass `expand=stats`. Derived from the terms themselves, not stored on the vocabulary. |
 | `samples` | `string[]` | no | Up to four example term labels, present only when you pass `expand=samples`. |
 | `readiness` | `object` | no | Whether the vocabulary is actually working, present only when you pass `expand=readiness`. Costs two extra queries for the whole list, not per vocabulary. |
-| `wiring` | `object[]` | no | Every flow node in this project that feeds the vocabulary, present only when you pass `expand=wiring`. An EMPTY list means no node's configuration names this vocabulary — which is weaker than "nothing fills it": a `vocabulary.resolve` step can still pick the vocabulary up from a slot it discovers at run time, and that path names no vocabulary to scan for. A node whose configuration does not parse contributes nothing. |
 
 Each item of `termAttributes`:
 
@@ -394,23 +407,9 @@ Each item of `termAttributes`:
 | `type` | `"text" \| "number" \| "boolean"` | yes | What its values are: `text`, `number` or `boolean`. |
 | `required` | `boolean` | yes | Every term of the vocabulary must give it a value. |
 
-Each item of `wiring`:
-
-| Field | Type | Required | Meaning |
-| --- | --- | --- | --- |
-| `flowId` | `string` | yes | Id of the flow the step belongs to. |
-| `flowKey` | `string` | yes | That flow's key within the project. |
-| `flowLabel` | `string` | yes | That flow's label (display text). |
-| `stepKey` | `string` | yes | Key of the step that feeds the vocabulary, within its flow: with `flowId`, the step's address. |
-| `kind` | `"extracted" \| "proposed" \| "fed"` | yes | How this step feeds the vocabulary. `extracted` — a `text.generate` step lists the vocabulary in `vocabularyFields`, so its value rides that step's structured answer. `proposed` — a `vocabulary.resolve` step lists it in `vocabularyKeys` with no value feeding it, so the step's own model call proposes values. `fed` — a `vocabulary.resolve` step reads its candidates from a value (`deterministic`) and makes no model call for it. |
-| `field` | `string \| null` | yes | For `extracted`: the response field that carries the vocabulary's value. Null for the other kinds. |
-| `slot` | `string \| null` | yes | For `fed`: the slot the candidates are read from. Null for the other kinds. |
-| `declaredOnly` | `boolean` | yes | True when the step's response TYPE marks this vocabulary but the step's stored `vocabularyFields` does not carry it yet — declared, not extracted. Nothing reaches the vocabulary from this row until the step's `vocabularyFields` names it — nothing derives it from the type. Always false for `proposed` and `fed`. |
-| `drift` | `string \| null` | yes | Set when this `extracted` step's stored `vocabularyFields` no longer matches the `$vocabulary` markers on its response type: one sentence naming what differs. The same sentence the save-time `LLM_GENERATE_VOCABULARY_FIELDS_DRIFTED` warning carries. Null when they agree, when the type carries no markers, and for `proposed` and `fed`. |
-
 ### `PATCH /v1/vocabularies/{id}`
 
-Relabel a vocabulary, rename its key, declare the attributes its terms carry (`termAttributes`), or change how it admits values (`mint`, `matching`, `proposal`, the resolver binding). A new `key` is a rename: its terms and their assignments keep their ids, the tables surfacing it and every reference move with it, it needs ADMIN, and the answer lists what moved and what breaks (`renames[]`). A rename that changes what the callers of an endpoint or table send or read is answered in `contractChanges`, and one that breaks them is refused (409 `CONTRACT_BREAK_NOT_ACCEPTED`) until `acceptBreaks` names each broken endpoint or table — only an admin of the project may accept (403 `CONTRACT_BREAK_FORBIDDEN` otherwise); a name the project does not have is 422. Requires the `version` you last read; a stale one answers 409 `VERSION_CONFLICT`. With `validateOnly: true` it answers whether the patch would be accepted and what it changes for callers (`contractChanges`, `permissions`), writing nothing. Its terms are written through `POST /v1/vocabularies/{id}/terms` and `/v1/terms/{id}`; several vocabularies at once, through the vocabularies section of `POST /v1/projects/{nodeId}/document` (preview it with `/plan`).
+Relabel a vocabulary, rename its key, declare the attributes its terms carry (`termAttributes`), say what it is for (`description`), let it grow (`grow`), or say how long its list may be and which terms stay (`size`, `apply`). A new `key` is a rename: its terms and their assignments keep their ids, the tables surfacing it and every reference move with it, it needs ADMIN, and the answer lists what moved and what breaks (`renames[]`). A rename that changes what the callers of an endpoint or table send or read is answered in `contractChanges`, and one that breaks them is refused (409 `CONTRACT_BREAK_NOT_ACCEPTED`) until `acceptBreaks` names each broken endpoint or table — only an admin of the project may accept (403 `CONTRACT_BREAK_FORBIDDEN` otherwise); a name the project does not have is 422. Requires the `version` you last read; a stale one answers 409 `VERSION_CONFLICT`. With `validateOnly: true` it answers whether the patch would be accepted and what it changes for callers (`contractChanges`, `permissions`), writing nothing. Its terms are written through `POST /v1/vocabularies/{id}/terms` and `/v1/terms/{id}`; several vocabularies at once, through the vocabularies section of `POST /v1/projects/{nodeId}/document` (preview it with `/plan`).
 
 **Path parameters**
 
@@ -426,11 +425,13 @@ Relabel a vocabulary, rename its key, declare the attributes its terms carry (`t
 | `keepExpressions` | `string[]` | no | Steps, eval assertions or computed formulas whose expression and template candidates this rename leaves AS WRITTEN. Every candidate not kept here must be changed in the same write (or, on a type's field rename, rewritten through `rewriteExpressions`), or the write is refused `RENAME_CANDIDATE_UNRESOLVED`. Each name must hold at least one candidate, else the plan warns `RENAME_KEEP_UNUSED`. |
 | `label` | `string` | no | New display text for the vocabulary. Display only: no term, link or stored resolution moves (a new `key` is the rename that does). Not nullable: a vocabulary always has a label. |
 | `termAttributes` | `object[]` | no | Replace the attributes this vocabulary's terms carry, whole. An attribute left out is removed with its values on every term; a new `required` one is refused while a term has no value for it. |
-| `mint` | `"none" \| "active" \| "candidate" \| null` | no | Change what a value this vocabulary has never seen may become. |
-| `matching` | `"exact" \| "semantic" \| null` | no | Change how this vocabulary finds a term you already have. Switching to `semantic` needs a resolver flow bound. |
-| `proposal` | `object \| null` | no | Change how ingest may propose new terms. |
-| `resolverFlowId` | `string \| null` | no | Bind a different resolver flow, or pass null to unbind. This is what `matching: semantic` dispatches to, and unbinding a semantic vocabulary leaves it unable to resolve at all. It does NOT change `mint` — the flow reports what it found, and `mint` decides what may be done about a miss. |
-| `resolutionParams` | `object \| null` | no | Change the parameters passed to that resolver flow. |
+| `description` | `string \| null` | no | Say anew what the terms are about, or null to remove it. |
+| `grow` | `boolean` | no | Open the list to new names, or close it. |
+| `apply` | `"ask" \| "auto"` | no | What the list's own check does with its changes: `ask` proposes them to a person, `auto` makes them. A change of more than a third of the list always waits for a person. |
+| `size` | `object \| null` | no | Replace the list's size whole, or null to remove it. A list already longer is made shorter by its next check. |
+| `endUsers` | `"use" \| "personal" \| "add"` | no | What the product's own signed-in users may do when a flow files a record in their name (`record.tag`, `chosenBy: "user"`). `use`: choose among the terms, for everybody. `personal`: file for themselves, under terms or names of their own that nobody else reads. `add`: as `use`, and a new name joins the list at once. |
+| `offered` | `boolean` | no | Whether other projects of the organization may follow this list. Turned off, theirs keep the terms they have and go on as their own. |
+| `follows` | `object \| null` | no | Null stops following: the terms stay, and are this vocabulary's own from then on. A list cannot start to follow later. |
 | `acceptBreaks` | `object` | no | With a new `key`: the endpoints and tables whose callers the rename may break, by key. The vocabulary's own key moving is no change a caller meets, and an endpoint and a flow-backed table both follow their flow as it is now, so they meet nothing else. Needs an admin of the project. |
 | `version` | `integer` | yes | The version you last read. REQUIRED; a stale one is refused 409. A write on another resource can move this version; the response of that write lists the rows it touched under `touched`. |
 | `validateOnly` | `boolean` | no | Check this patch against the stored row and answer what would happen, writing nothing. 200 with a verdict — see the validate response. ⚠️ THAT IS A VERDICT ABOUT THE BODY, NOT ABOUT EVERY FAILURE: a 4xx still answers 4xx. A refusal the platform makes ABOUT YOUR DRAFT rides the 200; a request it could not look at — an id that addresses nothing, a role it will not serve, a `version` the row has moved past — answers the status it always did. Default false. |
@@ -439,7 +440,7 @@ Relabel a vocabulary, rename its key, declare the attributes its terms carry (`t
 
 One of 2 shapes:
 
-Shape 1, with `id`, `project`, `key`, `label`, `cardinality`, `termAttributes`, `parent`, `mint`, `matching`, `proposal`, `resolverFlowId`, `createdBy`, `version`, `createdAt`, `updatedAt`, `lastResolvedAt`, `touched`:
+Shape 1, with `id`, `project`, `key`, `label`, `description`, `grow`, `apply`, `size`, `termAttributes`, `createdBy`, `version`, `createdAt`, `updatedAt`, `lastFiledAt`, `listVersion`, `nextCheckAt`, `checkError`, `endUsers`, `offered`, `follows`, `touched`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
@@ -447,23 +448,25 @@ Shape 1, with `id`, `project`, `key`, `label`, `cardinality`, `termAttributes`, 
 | `project` | `string` | yes | Node id of the owning project. |
 | `key` | `string` | yes | The vocabulary's key within its project, unique there. Renameable by ADMIN (`PATCH /v1/vocabularies/{id}` with `key`): its terms, their assignments and every reference move with it. |
 | `label` | `string` | yes | Display text. Editable — changing it touches nothing but this string. |
-| `cardinality` | `"one" \| "many"` | yes | How many terms one record may carry in this vocabulary — exactly one, or any number. Fixed when the vocabulary is created. |
+| `description` | `string \| null` | yes | What the terms are about, in a sentence. Whoever picks among them reads it. |
+| `grow` | `boolean` | yes | Whether a name no term has may join the list. `false`: the list is closed, and a record that fits nothing stays without a term. |
+| `apply` | `"ask" \| "auto"` | yes | What the list's own check does with its changes: `ask` proposes them to a person, `auto` makes them. A change of more than a third of the list always waits for a person. |
+| `size` | `object \| null` | yes | How long the list may grow. Null: as long as it likes. |
 | `termAttributes` | `object[]` | yes | The attributes this vocabulary's terms carry, such as a `group`. Each term's values are checked against it. Removing one removes its values from every term, and changing its type removes the values archived terms hold that no longer fit; both need ADMIN. |
-| `parent` | `string \| null` | yes | Key of the vocabulary this one nests under, or null when it stands alone. |
-| `mint` | `"none" \| "active" \| "candidate"` | yes | What happens to a value this vocabulary has never seen. `none` drops it and reports it unresolved. `active` mints a term you can match against immediately. `candidate` mints one that stays attached to the record that proposed it but out of the vocabulary until you activate it. |
-| `matching` | `"exact" \| "semantic"` | yes | How this vocabulary finds a term you already have. `exact` matches the slugified value and nothing else. `semantic` searches the vocabulary's own terms by meaning, so `ML` can find `machine-learning`; it needs a resolver flow bound. |
-| `proposal` | `object \| null` | yes | Settings for how new terms are proposed during ingest. |
-| `resolverFlowId` | `string \| null` | yes | The flow that searches this vocabulary for a matching term, or null when none is bound. Required by `matching: semantic` and unused by `exact`; a semantic vocabulary is bound to a platform default at creation. Binding one does NOT change `mint` — the flow reports what it found, and `mint` decides what may be done about a miss. |
-| `resolutionParams` | `unknown` | no | Parameters passed to that resolver flow, if any. |
 | `createdBy` | `string` | yes | Who created the vocabulary. |
 | `version` | `integer` | yes | Increments on every write. Send it back on a PATCH to be refused with 409 if someone else edited the vocabulary in the meantime. |
 | `createdAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
 | `updatedAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
-| `lastResolvedAt` | `string \| null` | yes | When a value for this vocabulary was last written to a record. **Null means never observed, which is not the same as never used** — a vocabulary that predates this being recorded reads null however busy it has been, and fills in on its first resolution after that. A preview run does not count: this tracks values that actually landed. |
+| `lastFiledAt` | `string \| null` | yes | When a record was last filed under this vocabulary. Null: never seen. |
+| `listVersion` | `integer` | yes | The list's version: each change of its terms adds one. |
+| `nextCheckAt` | `string \| null` | yes | When its list is looked at next. Null: never, because it neither grows nor has a size. |
+| `checkError` | `string \| null` | yes | Why its last check failed. It is tried again by itself. |
+| `endUsers` | `"use" \| "personal" \| "add"` | yes | What the product's own signed-in users may do when a flow files a record in their name (`record.tag`, `chosenBy: "user"`). `use`: choose among the terms, for everybody. `personal`: file for themselves, under terms or names of their own that nobody else reads. `add`: as `use`, and a new name joins the list at once. |
+| `offered` | `boolean` | yes | Whether other projects of the organization may follow this list. Turned off, theirs keep the terms they have and go on as their own. |
+| `follows` | `object \| null` | yes | The list of another project this one copies. Its terms and their attributes are changed there and arrive here within minutes; `checkError` says why they did not. Null: its terms are its own. |
 | `stats` | `object` | no | Term counts, present only when you pass `expand=stats`. Derived from the terms themselves, not stored on the vocabulary. |
 | `samples` | `string[]` | no | Up to four example term labels, present only when you pass `expand=samples`. |
 | `readiness` | `object` | no | Whether the vocabulary is actually working, present only when you pass `expand=readiness`. Costs two extra queries for the whole list, not per vocabulary. |
-| `wiring` | `object[]` | no | Every flow node in this project that feeds the vocabulary, present only when you pass `expand=wiring`. An EMPTY list means no node's configuration names this vocabulary — which is weaker than "nothing fills it": a `vocabulary.resolve` step can still pick the vocabulary up from a slot it discovers at run time, and that path names no vocabulary to scan for. A node whose configuration does not parse contributes nothing. |
 | `contractChanges` | `object[]` | yes | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`. |
 | `acceptBreaksNotNeeded` | `object` | no | Names in `acceptBreaks` that were not needed: their contract does not break. They do not refuse the write; drop them next time. |
 | `brokenPages` | `string[]` | no | The written pages of the project's `ui` section that are broken in the state this write leaves: each still uses an endpoint, input or field the project no longer has, and visitors see it as unavailable until a later write makes it whole. A write that newly breaks one is refused until `acceptBreaks.pages` names it. Absent when the project has no written page. |
@@ -477,20 +480,6 @@ Each item of `termAttributes`:
 | `key` | `string` | yes | The attribute's key, as a row reads it: `group`. |
 | `type` | `"text" \| "number" \| "boolean"` | yes | What its values are: `text`, `number` or `boolean`. |
 | `required` | `boolean` | yes | Every term of the vocabulary must give it a value. |
-
-Each item of `wiring`:
-
-| Field | Type | Required | Meaning |
-| --- | --- | --- | --- |
-| `flowId` | `string` | yes | Id of the flow the step belongs to. |
-| `flowKey` | `string` | yes | That flow's key within the project. |
-| `flowLabel` | `string` | yes | That flow's label (display text). |
-| `stepKey` | `string` | yes | Key of the step that feeds the vocabulary, within its flow: with `flowId`, the step's address. |
-| `kind` | `"extracted" \| "proposed" \| "fed"` | yes | How this step feeds the vocabulary. `extracted` — a `text.generate` step lists the vocabulary in `vocabularyFields`, so its value rides that step's structured answer. `proposed` — a `vocabulary.resolve` step lists it in `vocabularyKeys` with no value feeding it, so the step's own model call proposes values. `fed` — a `vocabulary.resolve` step reads its candidates from a value (`deterministic`) and makes no model call for it. |
-| `field` | `string \| null` | yes | For `extracted`: the response field that carries the vocabulary's value. Null for the other kinds. |
-| `slot` | `string \| null` | yes | For `fed`: the slot the candidates are read from. Null for the other kinds. |
-| `declaredOnly` | `boolean` | yes | True when the step's response TYPE marks this vocabulary but the step's stored `vocabularyFields` does not carry it yet — declared, not extracted. Nothing reaches the vocabulary from this row until the step's `vocabularyFields` names it — nothing derives it from the type. Always false for `proposed` and `fed`. |
-| `drift` | `string \| null` | yes | Set when this `extracted` step's stored `vocabularyFields` no longer matches the `$vocabulary` markers on its response type: one sentence naming what differs. The same sentence the save-time `LLM_GENERATE_VOCABULARY_FIELDS_DRIFTED` warning carries. Null when they agree, when the type carries no markers, and for `proposed` and `fed`. |
 
 Each item of `contractChanges`:
 
@@ -575,7 +564,7 @@ Each item of `consequences`:
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `path` | `string` | yes | The document path of the row that causes it. |
-| `kind` | `"restamp" \| "reindex" \| "stream-migration" \| "records-invalid" \| "link-restamp" \| "links-deleted" \| "links-removed" \| "reembed" \| "fields-unset" \| "rename" \| "flows-affected" \| "recompute" \| "reference-policy" \| "shape-behind" \| "field-values-hidden"` | yes | What happens to DATA when this configuration change lands. `restamp`: stored records are re-stamped with new queryable columns. `reindex`: a vector-index reconcile is queued, which may redo nothing or rewrite payloads only. `stream-migration`: stream events move. `link-restamp`: stored links are re-stamped. `links-deleted`: deleting a relation deletes every stored link of it, retracted ones included. `links-removed`: a dropped or re-pointed producer leaves stored links no declaration stands behind, and the link backfill removes them; `rows` counts the records whose processing (`reprocessOn` on a leave) read those links. Their computed values are recomputed, but their processing is not run again: reprocess one on purpose with `POST /v1/records/{id}/reprocess`. `records-invalid`: stored records that already did not fit their type before this change and still do not fit the changed one; nothing changes them, a write that replaces one must make it fit, and a merge is judged only on the fields it writes. A change that would make a fitting record unfit is refused (`TYPE_UNSAFE_FOR_TABLE`), never listed here. `reembed`: the reconcile re-embeds this table's stored records, which spends credits (billed by embedding tokens), because what its search indexes moved. `fields-unset`: the change adds fields the table's stored records do not hold, so a flow or an API read leaves those fields out of those records until each is written. `rename`: stored rows a rename rewrites in place; ids, vectors and stamps are kept. `flows-affected`: the change moves a type that flows this document does not state read or write, so they read and write the new shape too; the message names each one. `recompute`: Kipory computes the table's computed fields for its stored records, in the background and at no charge. `reference-policy`: the change moves what deleting a record does to the stored records naming it — a stated `onTargetDelete`, or the default it falls back to when the field becomes required, becomes the table's key or the reference becomes `scope: lifecycle`; `rows` counts the records naming such a record directly today, and the message says what the delete did and now does, and the most one record has. Records a `delete` takes in turn by their own rules are not counted. It also appears when a reference stops saying `unresolved: allow`, so a write naming a record that does not exist is refused; `rows` is what the last reference sweep counted as naming no record. `shape-behind`: the change moves a table's processed fields, so its records processed before it hold the older shape until each is processed again; `rows` counts them exactly. They stay readable. Bring them all to the current shape with `POST /v1/record-reprocesses` (`scope: "not-current"`), or one with `POST /v1/records/{id}/reprocess`. `field-values-hidden`: the change removes or retypes a processed field, so a record's stored value for it is no longer answered: every value of a removed field, and of a retyped one each value whose JSON kind (text, number, boolean, list, object) the new type no longer allows. A retype that keeps the kind (a length limit, a set of allowed texts) hides nothing and states no such consequence: those values are answered as stored until the record is processed again. `rows` counts the records holding a value that is hidden; the message names the field. The values stay stored and are answered again if the change is undone before the record is processed again. |
+| `kind` | `"restamp" \| "reindex" \| "stream-migration" \| "records-invalid" \| "link-restamp" \| "links-deleted" \| "links-removed" \| "reembed" \| "fields-unset" \| "rename" \| "flows-affected" \| "recompute" \| "reference-policy" \| "shape-behind" \| "field-values-hidden" \| "filings-due"` | yes | What happens to DATA when this configuration change lands. `restamp`: stored records are re-stamped with new queryable columns. `reindex`: a vector-index reconcile is queued, which may redo nothing or rewrite payloads only. `stream-migration`: stream events move. `link-restamp`: stored links are re-stamped. `links-deleted`: deleting a relation deletes every stored link of it, retracted ones included. `links-removed`: a dropped or re-pointed producer leaves stored links no declaration stands behind, and the link backfill removes them; `rows` counts the records whose processing (`reprocessOn` on a leave) read those links. Their computed values are recomputed, but their processing is not run again: reprocess one on purpose with `POST /v1/records/{id}/reprocess`. `records-invalid`: stored records that already did not fit their type before this change and still do not fit the changed one; nothing changes them, a write that replaces one must make it fit, and a merge is judged only on the fields it writes. A change that would make a fitting record unfit is refused (`TYPE_UNSAFE_FOR_TABLE`), never listed here. `reembed`: the reconcile re-embeds this table's stored records, which spends credits (billed by embedding tokens), because what its search indexes moved. `fields-unset`: the change adds fields the table's stored records do not hold, so a flow or an API read leaves those fields out of those records until each is written. `rename`: stored rows a rename rewrites in place; ids, vectors and stamps are kept. `flows-affected`: the change moves a type that flows this document does not state read or write, so they read and write the new shape too; the message names each one. `recompute`: Kipory computes the table's computed fields for its stored records, in the background and at no charge. `reference-policy`: the change moves what deleting a record does to the stored records naming it — a stated `onTargetDelete`, or the default it falls back to when the field becomes required, becomes the table's key or the reference becomes `scope: lifecycle`; `rows` counts the records naming such a record directly today, and the message says what the delete did and now does, and the most one record has. Records a `delete` takes in turn by their own rules are not counted. It also appears when a reference stops saying `unresolved: allow`, so a write naming a record that does not exist is refused; `rows` is what the last reference sweep counted as naming no record. `shape-behind`: the change moves a table's processed fields, so its records processed before it hold the older shape until each is processed again; `rows` counts them exactly. They stay readable. Bring them all to the current shape with `POST /v1/record-reprocesses` (`scope: "not-current"`), or one with `POST /v1/records/{id}/reprocess`. `field-values-hidden`: the change removes or retypes a processed field, so a record's stored value for it is no longer answered: every value of a removed field, and of a retyped one each value whose JSON kind (text, number, boolean, list, object) the new type no longer allows. A retype that keeps the kind (a length limit, a set of allowed texts) hides nothing and states no such consequence: those values are answered as stored until the record is processed again. `rows` counts the records holding a value that is hidden; the message names the field. The values stay stored and are answered again if the change is undone before the record is processed again. `filings-due`: stored records the table has not filed in a vocabulary by the settings this change gives it, never or by older ones; `rows` counts them. Nothing files them by itself: `POST /v1/record-filings` does, and `validateOnly: true` says first what it costs. |
 | `rows` | `integer` | yes | How many stored rows are affected; on `flows-affected`, how many flows. |
 | `lowerBound` | `boolean` | no | `true` when `rows` was counted from a sample that stopped at its cap, so at least this many are affected. Absent when `rows` is exact. |
 | `message` | `string` | yes | One line, safe to show a person. |
@@ -609,7 +598,7 @@ Each item of `renames`:
 
 ### `DELETE /v1/vocabularies/{id}`
 
-Delete one vocabulary with its terms and its links to tables. Refused (409) while another vocabulary nests under it, and until `assignedTerms` says what happens to terms records carry. With `?validateOnly=true` it answers whether it would be refused and how far it reaches — tables unlinked, terms removed, records losing a label — writing nothing; read that first. Several vocabularies at once: the vocabularies section of `POST /v1/projects/{nodeId}/document` (preview it with `/plan`).
+Delete one vocabulary with its terms and its links to tables. Refused (409) until `assignedTerms` says what happens to terms records carry. With `?validateOnly=true` it answers whether it would be refused and how far it reaches — tables unlinked, terms removed, records losing a label — writing nothing; read that first. Several vocabularies at once: the vocabularies section of `POST /v1/projects/{nodeId}/document` (preview it with `/plan`).
 
 **Path parameters**
 
@@ -688,9 +677,308 @@ Each item of `diagnostics`:
 | `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
 | `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
 
-### `POST /v1/vocabularies/{id}/terms`
+### `GET /v1/vocabularies/{id}/changes`
 
-Create terms under this vocabulary — one or up to 500 — operator-authored and embedded for search, under one `parentTermId` when the vocabulary nests under another. A `key` you send is honoured; omitted, it is derived from the label. A key the vocabulary already holds is reused and reported `existed` with the label and status it carries (a seed never relabels or revives it), so re-sending a grown list is safe. With `validateOnly: true` it answers each row's key and outcome, writing and embedding nothing. To rename, archive, merge or delete one term: `/v1/terms/{id}`. To state the vocabulary's WHOLE term list, removals included: its `terms` in `POST /v1/projects/{nodeId}/document` (preview it with `/plan`).
+The versions of a vocabulary's list, the newest first: who changed it, which terms, and how many records moved. A change that its check proposes is here too, as `planned`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The vocabulary's id, as returned when it was created or listed. |
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `state` | `"planned" \| "applied" \| "undone" \| "dropped" \| "stale"` | no | Only the changes in this state. |
+| `after` | `string` | no | The page AFTER this row — pass back the `nextCursor` you were given. Refused together with `before`. |
+| `before` | `string` | no | The page BEFORE this row — pass back the `prevCursor` you were given. Refused together with `after`. |
+| `limit` | `integer` | no | Changes per page. Default: 20. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `changes` | `object[]` | yes | The newest first. |
+| `nextCursor` | `string \| null` | yes | Pass back as `after` for the NEXT page along the list's own ordering. NULL means there is nothing further — a short page on its own does not mean the end. |
+| `prevCursor` | `string \| null` | yes | Pass back as `before` for the page BEFORE this one. NULL means this is the first page. |
+
+Each item of `changes`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The change's id. |
+| `vocabulary` | `string` | yes | The vocabulary's key. |
+| `state` | `"planned" \| "applied" \| "undone" \| "dropped" \| "stale"` | yes | `planned`: it waits for a person. `applied`: the list has it. `undone`: it was taken back. `dropped`: a person said no. `stale`: the list changed before anyone answered. |
+| `source` | `"person" \| "api" \| "document" \| "rule" \| "formula" \| "flow" \| "model" \| "user" \| "followed"` | yes | Who made or proposed it: a `person`, the `api`, a project `document`, the vocabulary's own check by its `rule`, a `formula` or a `flow`, an end `user` of the product, or the `followed` list this one copies. |
+| `version` | `integer \| null` | yes | The list's version once it was made. Null before that. |
+| `needsPerson` | `boolean` | yes | It changes more than a third of the list, so it waits whatever `apply` says. |
+| `proposed` | `object[] \| null` | yes | What a check proposed, each naming terms by key. Null for an edit. |
+| `terms` | `object[]` | yes | Each term the change touched. Empty until it is made. |
+| `moved` | `integer` | yes | How many records it took to another term. |
+| `by` | `string \| null` | yes | Who made it: `user:<id>`, `key:<id>` or a part of Kipory. |
+| `byName` | `string \| null` | yes | That person's or key's name, in the list of changes. Null for a part of Kipory, or when it is not known. |
+| `canUndo` | `boolean` | yes | In the list of changes: it is made, and no later change stands on its terms. False in every other answer. |
+| `createdAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+| `decidedAt` | `string \| null` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+| `undoneAt` | `string \| null` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+
+### `POST /v1/vocabularies/{id}/changes/{changeId}/apply`
+
+Make a change that a vocabulary's check proposed, as one version of its list. Refused (409) once the list has changed since, or when it no longer fits the list's `size`. With `validateOnly: true` it answers whether it would be refused, writing nothing.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The vocabulary's id, as returned when it was created or listed. |
+| `changeId` | `string` | yes | The change's id. |
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `validateOnly` | `boolean` | no | Check this and answer what would happen, writing nothing. 200 with a verdict — see the validate response. ⚠️ THAT IS A VERDICT ABOUT THE BODY, NOT ABOUT EVERY FAILURE: a 4xx still answers 4xx. A refusal the platform makes ABOUT YOUR DRAFT rides the 200; a request it could not look at — an id that addresses nothing, a role it will not serve — answers the status it always did. Default false. |
+
+**Response `200`**
+
+One of 2 shapes:
+
+Shape 1, with `id`, `vocabulary`, `state`, `source`, `version`, `needsPerson`, `proposed`, `terms`, `moved`, `by`, `byName`, `canUndo`, `createdAt`, `decidedAt`, `undoneAt`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The change's id. |
+| `vocabulary` | `string` | yes | The vocabulary's key. |
+| `state` | `"planned" \| "applied" \| "undone" \| "dropped" \| "stale"` | yes | `planned`: it waits for a person. `applied`: the list has it. `undone`: it was taken back. `dropped`: a person said no. `stale`: the list changed before anyone answered. |
+| `source` | `"person" \| "api" \| "document" \| "rule" \| "formula" \| "flow" \| "model" \| "user" \| "followed"` | yes | Who made or proposed it: a `person`, the `api`, a project `document`, the vocabulary's own check by its `rule`, a `formula` or a `flow`, an end `user` of the product, or the `followed` list this one copies. |
+| `version` | `integer \| null` | yes | The list's version once it was made. Null before that. |
+| `needsPerson` | `boolean` | yes | It changes more than a third of the list, so it waits whatever `apply` says. |
+| `proposed` | `object[] \| null` | yes | What a check proposed, each naming terms by key. Null for an edit. |
+| `terms` | `object[]` | yes | Each term the change touched. Empty until it is made. |
+| `moved` | `integer` | yes | How many records it took to another term. |
+| `by` | `string \| null` | yes | Who made it: `user:<id>`, `key:<id>` or a part of Kipory. |
+| `byName` | `string \| null` | yes | That person's or key's name, in the list of changes. Null for a part of Kipory, or when it is not known. |
+| `canUndo` | `boolean` | yes | In the list of changes: it is made, and no later change stands on its terms. False in every other answer. |
+| `createdAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+| `decidedAt` | `string \| null` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+| `undoneAt` | `string \| null` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+
+Each item of `proposed`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `change` | `"add" \| "merge" \| "move" \| "rename" \| "retire"` | yes | What happens to the term. It says which other fields count. |
+| `term` | `string` | no | The key of the term that is merged away, moved, renamed or retired. |
+| `name` | `string` | no | `add`: the new term's name. `merge`: a waiting name, in place of `term`. |
+| `means` | `string` | no | `add`: what belongs under it, in one sentence. |
+| `into` | `string` | no | `merge`: the key of the term that takes its records. |
+| `under` | `string` | no | `add`, `move`: the key of the term above. Left out: at the top. |
+| `label` | `string` | no | `rename`: the new name. |
+| `reason` | `string` | no | Why, for the person who decides. |
+
+Each item of `terms`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The term's id. |
+| `label` | `string` | yes | Its label before the change, or after. |
+| `what` | `"added" \| "deleted" \| "merged" \| "retired" \| "restored" \| "renamed" \| "moved" \| "edited"` | yes | What happened to the term. |
+| `to` | `string \| null` | yes | The new label of a renamed term; the term a merged one went into; the term above a moved one. |
+
+Shape 2, with `ok`, `diagnostics`, `complete`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `ok` | `boolean` | yes | Whether this body would be accepted. False exactly when some finding below has `severity: "error"`. ⚠️ TRUE IS NOT A GUARANTEE OF A SUCCESSFUL WRITE: a uniqueness rule can still refuse it when another write lands first. Read it as a snapshot, and read `complete` beside it. |
+| `diagnostics` | `object[]` | yes | Every finding, errors and warnings together, worst first. An empty list with `ok: true` means every rule that could be evaluated passed. |
+| `complete` | `boolean` | yes | Whether every rule ran. False means checking stopped early because an earlier finding made the later rules unanswerable — fix what is listed and validate again, because more may appear. ⚠️ A SHORTER LIST IS NOT A HEALTHIER DRAFT. |
+
+Each item of `diagnostics`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `code` | `string` | yes | Stable identifier for the rule that produced this finding. Branch on it rather than on the message. Treat an unrecognised code as a generic finding of its stated severity, not as an error. |
+| `severity` | `"error" \| "warning" \| "info"` | yes | `error` means this body will not save as it stands; `warning` is advisory and blocks nothing (`fails` says when it is certain to fail at run); `info` is a note that blocks nothing and says nothing is wrong: how the platform will run what was written, something it left alone or could not check, or a shorter way to write it. GATE ON THIS, never on `code`. |
+| `fails` | `"stated" \| "state" \| "held"` | no | Present only on a `warning` that is certain: what it reports fails, is refused or does nothing when it runs. It still blocks nothing here. Its value says where the cause lives: `stated` — in the document or the step itself, so a project-document plan that introduces it is refused; `state` — in the project's setup outside the document (a secret, a sender address, a sign-in app), which never refuses a plan; `held` — a value saved before the check existed. |
+| `stored` | `true` | no | Present when the finding is on a step saved before and left unchanged by this write. A rule that would refuse a new or edited step reports it on such a step as a `warning`, under the same `code`, so an old step keeps saving; edit the step and the rule applies in full. |
+| `accepted` | `object` | no | Present when the step's `accept` names this finding's code: a warning the author looked at and accepted, answered as a note (`severity: info`). Remove the entry from the step's `accept` to see it as a warning again. |
+| `message` | `string` | yes | What is wrong, in one line, safe to show a person. Wording may change — do not parse it. |
+| `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
+| `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
+
+### `POST /v1/vocabularies/{id}/changes/{changeId}/drop`
+
+Say no to a change that a vocabulary's check proposed. The list stays as it is, and the next check looks again. With `validateOnly: true` it answers whether it would be refused, writing nothing.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The vocabulary's id, as returned when it was created or listed. |
+| `changeId` | `string` | yes | The change's id. |
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `validateOnly` | `boolean` | no | Check this and answer what would happen, writing nothing. 200 with a verdict — see the validate response. ⚠️ THAT IS A VERDICT ABOUT THE BODY, NOT ABOUT EVERY FAILURE: a 4xx still answers 4xx. A refusal the platform makes ABOUT YOUR DRAFT rides the 200; a request it could not look at — an id that addresses nothing, a role it will not serve — answers the status it always did. Default false. |
+
+**Response `200`**
+
+One of 2 shapes:
+
+Shape 1, with `id`, `vocabulary`, `state`, `source`, `version`, `needsPerson`, `proposed`, `terms`, `moved`, `by`, `byName`, `canUndo`, `createdAt`, `decidedAt`, `undoneAt`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The change's id. |
+| `vocabulary` | `string` | yes | The vocabulary's key. |
+| `state` | `"planned" \| "applied" \| "undone" \| "dropped" \| "stale"` | yes | `planned`: it waits for a person. `applied`: the list has it. `undone`: it was taken back. `dropped`: a person said no. `stale`: the list changed before anyone answered. |
+| `source` | `"person" \| "api" \| "document" \| "rule" \| "formula" \| "flow" \| "model" \| "user" \| "followed"` | yes | Who made or proposed it: a `person`, the `api`, a project `document`, the vocabulary's own check by its `rule`, a `formula` or a `flow`, an end `user` of the product, or the `followed` list this one copies. |
+| `version` | `integer \| null` | yes | The list's version once it was made. Null before that. |
+| `needsPerson` | `boolean` | yes | It changes more than a third of the list, so it waits whatever `apply` says. |
+| `proposed` | `object[] \| null` | yes | What a check proposed, each naming terms by key. Null for an edit. |
+| `terms` | `object[]` | yes | Each term the change touched. Empty until it is made. |
+| `moved` | `integer` | yes | How many records it took to another term. |
+| `by` | `string \| null` | yes | Who made it: `user:<id>`, `key:<id>` or a part of Kipory. |
+| `byName` | `string \| null` | yes | That person's or key's name, in the list of changes. Null for a part of Kipory, or when it is not known. |
+| `canUndo` | `boolean` | yes | In the list of changes: it is made, and no later change stands on its terms. False in every other answer. |
+| `createdAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+| `decidedAt` | `string \| null` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+| `undoneAt` | `string \| null` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+
+Each item of `proposed`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `change` | `"add" \| "merge" \| "move" \| "rename" \| "retire"` | yes | What happens to the term. It says which other fields count. |
+| `term` | `string` | no | The key of the term that is merged away, moved, renamed or retired. |
+| `name` | `string` | no | `add`: the new term's name. `merge`: a waiting name, in place of `term`. |
+| `means` | `string` | no | `add`: what belongs under it, in one sentence. |
+| `into` | `string` | no | `merge`: the key of the term that takes its records. |
+| `under` | `string` | no | `add`, `move`: the key of the term above. Left out: at the top. |
+| `label` | `string` | no | `rename`: the new name. |
+| `reason` | `string` | no | Why, for the person who decides. |
+
+Each item of `terms`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The term's id. |
+| `label` | `string` | yes | Its label before the change, or after. |
+| `what` | `"added" \| "deleted" \| "merged" \| "retired" \| "restored" \| "renamed" \| "moved" \| "edited"` | yes | What happened to the term. |
+| `to` | `string \| null` | yes | The new label of a renamed term; the term a merged one went into; the term above a moved one. |
+
+Shape 2, with `ok`, `diagnostics`, `complete`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `ok` | `boolean` | yes | Whether this body would be accepted. False exactly when some finding below has `severity: "error"`. ⚠️ TRUE IS NOT A GUARANTEE OF A SUCCESSFUL WRITE: a uniqueness rule can still refuse it when another write lands first. Read it as a snapshot, and read `complete` beside it. |
+| `diagnostics` | `object[]` | yes | Every finding, errors and warnings together, worst first. An empty list with `ok: true` means every rule that could be evaluated passed. |
+| `complete` | `boolean` | yes | Whether every rule ran. False means checking stopped early because an earlier finding made the later rules unanswerable — fix what is listed and validate again, because more may appear. ⚠️ A SHORTER LIST IS NOT A HEALTHIER DRAFT. |
+
+Each item of `diagnostics`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `code` | `string` | yes | Stable identifier for the rule that produced this finding. Branch on it rather than on the message. Treat an unrecognised code as a generic finding of its stated severity, not as an error. |
+| `severity` | `"error" \| "warning" \| "info"` | yes | `error` means this body will not save as it stands; `warning` is advisory and blocks nothing (`fails` says when it is certain to fail at run); `info` is a note that blocks nothing and says nothing is wrong: how the platform will run what was written, something it left alone or could not check, or a shorter way to write it. GATE ON THIS, never on `code`. |
+| `fails` | `"stated" \| "state" \| "held"` | no | Present only on a `warning` that is certain: what it reports fails, is refused or does nothing when it runs. It still blocks nothing here. Its value says where the cause lives: `stated` — in the document or the step itself, so a project-document plan that introduces it is refused; `state` — in the project's setup outside the document (a secret, a sender address, a sign-in app), which never refuses a plan; `held` — a value saved before the check existed. |
+| `stored` | `true` | no | Present when the finding is on a step saved before and left unchanged by this write. A rule that would refuse a new or edited step reports it on such a step as a `warning`, under the same `code`, so an old step keeps saving; edit the step and the rule applies in full. |
+| `accepted` | `object` | no | Present when the step's `accept` names this finding's code: a warning the author looked at and accepted, answered as a note (`severity: info`). Remove the entry from the step's `accept` to see it as a warning again. |
+| `message` | `string` | yes | What is wrong, in one line, safe to show a person. Wording may change — do not parse it. |
+| `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
+| `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
+
+### `POST /v1/vocabularies/{id}/changes/{changeId}/undo`
+
+Take back one version of a vocabulary's list: its terms, and the records it moved, are as they were before. Records a person filed since keep their terms. Refused (409) when a later version stands on it: undo that one first. With `validateOnly: true` it answers whether it would be refused, writing nothing.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The vocabulary's id, as returned when it was created or listed. |
+| `changeId` | `string` | yes | The change's id. |
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `validateOnly` | `boolean` | no | Check this and answer what would happen, writing nothing. 200 with a verdict — see the validate response. ⚠️ THAT IS A VERDICT ABOUT THE BODY, NOT ABOUT EVERY FAILURE: a 4xx still answers 4xx. A refusal the platform makes ABOUT YOUR DRAFT rides the 200; a request it could not look at — an id that addresses nothing, a role it will not serve — answers the status it always did. Default false. |
+
+**Response `200`**
+
+One of 2 shapes:
+
+Shape 1, with `id`, `vocabulary`, `state`, `source`, `version`, `needsPerson`, `proposed`, `terms`, `moved`, `by`, `byName`, `canUndo`, `createdAt`, `decidedAt`, `undoneAt`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The change's id. |
+| `vocabulary` | `string` | yes | The vocabulary's key. |
+| `state` | `"planned" \| "applied" \| "undone" \| "dropped" \| "stale"` | yes | `planned`: it waits for a person. `applied`: the list has it. `undone`: it was taken back. `dropped`: a person said no. `stale`: the list changed before anyone answered. |
+| `source` | `"person" \| "api" \| "document" \| "rule" \| "formula" \| "flow" \| "model" \| "user" \| "followed"` | yes | Who made or proposed it: a `person`, the `api`, a project `document`, the vocabulary's own check by its `rule`, a `formula` or a `flow`, an end `user` of the product, or the `followed` list this one copies. |
+| `version` | `integer \| null` | yes | The list's version once it was made. Null before that. |
+| `needsPerson` | `boolean` | yes | It changes more than a third of the list, so it waits whatever `apply` says. |
+| `proposed` | `object[] \| null` | yes | What a check proposed, each naming terms by key. Null for an edit. |
+| `terms` | `object[]` | yes | Each term the change touched. Empty until it is made. |
+| `moved` | `integer` | yes | How many records it took to another term. |
+| `by` | `string \| null` | yes | Who made it: `user:<id>`, `key:<id>` or a part of Kipory. |
+| `byName` | `string \| null` | yes | That person's or key's name, in the list of changes. Null for a part of Kipory, or when it is not known. |
+| `canUndo` | `boolean` | yes | In the list of changes: it is made, and no later change stands on its terms. False in every other answer. |
+| `createdAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+| `decidedAt` | `string \| null` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+| `undoneAt` | `string \| null` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+
+Each item of `proposed`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `change` | `"add" \| "merge" \| "move" \| "rename" \| "retire"` | yes | What happens to the term. It says which other fields count. |
+| `term` | `string` | no | The key of the term that is merged away, moved, renamed or retired. |
+| `name` | `string` | no | `add`: the new term's name. `merge`: a waiting name, in place of `term`. |
+| `means` | `string` | no | `add`: what belongs under it, in one sentence. |
+| `into` | `string` | no | `merge`: the key of the term that takes its records. |
+| `under` | `string` | no | `add`, `move`: the key of the term above. Left out: at the top. |
+| `label` | `string` | no | `rename`: the new name. |
+| `reason` | `string` | no | Why, for the person who decides. |
+
+Each item of `terms`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The term's id. |
+| `label` | `string` | yes | Its label before the change, or after. |
+| `what` | `"added" \| "deleted" \| "merged" \| "retired" \| "restored" \| "renamed" \| "moved" \| "edited"` | yes | What happened to the term. |
+| `to` | `string \| null` | yes | The new label of a renamed term; the term a merged one went into; the term above a moved one. |
+
+Shape 2, with `ok`, `diagnostics`, `complete`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `ok` | `boolean` | yes | Whether this body would be accepted. False exactly when some finding below has `severity: "error"`. ⚠️ TRUE IS NOT A GUARANTEE OF A SUCCESSFUL WRITE: a uniqueness rule can still refuse it when another write lands first. Read it as a snapshot, and read `complete` beside it. |
+| `diagnostics` | `object[]` | yes | Every finding, errors and warnings together, worst first. An empty list with `ok: true` means every rule that could be evaluated passed. |
+| `complete` | `boolean` | yes | Whether every rule ran. False means checking stopped early because an earlier finding made the later rules unanswerable — fix what is listed and validate again, because more may appear. ⚠️ A SHORTER LIST IS NOT A HEALTHIER DRAFT. |
+
+Each item of `diagnostics`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `code` | `string` | yes | Stable identifier for the rule that produced this finding. Branch on it rather than on the message. Treat an unrecognised code as a generic finding of its stated severity, not as an error. |
+| `severity` | `"error" \| "warning" \| "info"` | yes | `error` means this body will not save as it stands; `warning` is advisory and blocks nothing (`fails` says when it is certain to fail at run); `info` is a note that blocks nothing and says nothing is wrong: how the platform will run what was written, something it left alone or could not check, or a shorter way to write it. GATE ON THIS, never on `code`. |
+| `fails` | `"stated" \| "state" \| "held"` | no | Present only on a `warning` that is certain: what it reports fails, is refused or does nothing when it runs. It still blocks nothing here. Its value says where the cause lives: `stated` — in the document or the step itself, so a project-document plan that introduces it is refused; `state` — in the project's setup outside the document (a secret, a sender address, a sign-in app), which never refuses a plan; `held` — a value saved before the check existed. |
+| `stored` | `true` | no | Present when the finding is on a step saved before and left unchanged by this write. A rule that would refuse a new or edited step reports it on such a step as a `warning`, under the same `code`, so an old step keeps saving; edit the step and the rule applies in full. |
+| `accepted` | `object` | no | Present when the step's `accept` names this finding's code: a warning the author looked at and accepted, answered as a note (`severity: info`). Remove the entry from the step's `accept` to see it as a warning again. |
+| `message` | `string` | yes | What is wrong, in one line, safe to show a person. Wording may change — do not parse it. |
+| `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
+| `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
+
+### `POST /v1/vocabularies/{id}/check`
+
+Look at a vocabulary's list now instead of at its own time: which waiting names join and which terms leave, by its `size`. The changes are made or proposed as `apply` says. With `validateOnly: true` it only answers what a check would do. A check that cannot be done is 409, and says why.
 
 **Path parameters**
 
@@ -702,15 +990,152 @@ Create terms under this vocabulary — one or up to 500 — operator-authored an
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `parentTermId` | `string \| null` | no | Parent term for every row in this batch. Required when the vocabulary nests under another; must be absent for a top-level vocabulary — a stray parent is refused rather than ignored. |
-| `terms` | `object[]` | yes | The terms to create, up to 500 per call. Seed a larger vocabulary in successive calls — this endpoint is idempotent, so re-sending a list you have grown is safe. |
+| `validateOnly` | `boolean` | no | Look, and change and propose nothing: the answer says what a check would do. A flow that keeps the list runs, and its run is charged as any is. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `outcome` | `"nothing" \| "proposed" \| "applied"` | yes | `applied`: the list has the changes. `proposed`: they wait for a person. `nothing`: there was nothing to change, or these very changes were turned down before. |
+| `changes` | `object[]` | yes | What the check came to, in the order it is made. |
+| `needsPerson` | `boolean` | yes | More than a third of the list changes, so a person decides. |
+
+Each item of `changes`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `change` | `"add" \| "merge" \| "move" \| "rename" \| "retire"` | yes | What happens to the term. It says which other fields count. |
+| `term` | `string` | no | The key of the term that is merged away, moved, renamed or retired. |
+| `name` | `string` | no | `add`: the new term's name. `merge`: a waiting name, in place of `term`. |
+| `means` | `string` | no | `add`: what belongs under it, in one sentence. |
+| `into` | `string` | no | `merge`: the key of the term that takes its records. |
+| `under` | `string` | no | `add`, `move`: the key of the term above. Left out: at the top. |
+| `label` | `string` | no | `rename`: the new name. |
+| `reason` | `string` | no | Why, for the person who decides. |
+
+### `GET /v1/vocabularies/{id}/names`
+
+The names that records asked for and this vocabulary does not have, those most records ask for first. They wait here while `grow` is on; `state` reads the ones already answered.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The vocabulary's id, as returned when it was created or listed. |
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `state` | `"waiting" \| "accepted" \| "dismissed"` | no | Which names. `waiting` when left out. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `names` | `object[]` | yes | Those most records ask for first, at most 500. |
+
+Each item of `names`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The name's id. |
+| `vocabulary` | `string` | yes | The vocabulary's key. |
+| `name` | `string` | yes | The name, as it was first asked for. |
+| `means` | `string \| null` | yes | What would belong under it, in the asker's words. |
+| `state` | `"waiting" \| "accepted" \| "dismissed"` | yes | `waiting`; `accepted`, once it is a term or another name of one; or `dismissed`, and then no record asks for it again. |
+| `under` | `object \| null` | yes | The term it would stand under. Null: at the top. |
+| `near` | `object \| null` | yes | A term that may mean the same. Such a name is never added without a person or the project's own flow. |
+| `term` | `object \| null` | yes | Once accepted: the term its records are filed under. |
+| `records` | `integer` | yes | How many records ask for it now. |
+| `createdAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+
+### `POST /v1/vocabularies/{id}/names/{nameId}`
+
+Answer a waiting name: make it a term (`as: term`), another name of a term (`other-name`), or dismiss it (`dismissed`). Once it is in the list, the records that asked for it are filed under it without asking a model again. With `validateOnly: true` it answers whether it would be refused, writing nothing.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The vocabulary's id, as returned when it was created or listed. |
+| `nameId` | `string` | yes | The waiting name's id. |
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `as` | `"term" \| "other-name" \| "dismissed" \| "waiting"` | yes | `term`: add it to the list. `other-name`: it is another name of the term `termId`. `dismissed`: no record asks for it again. `waiting`: take back a dismissal. |
+| `termId` | `string` | no | With `other-name`: the term it names. |
+| `label` | `string` | no | With `term`: a better label. The asked name stays another name of it. |
+| `means` | `string` | no | With `term`: what belongs under it, in one sentence. |
+| `parentTermId` | `string \| null` | no | With `term`: the term it stands under, or null for the top. Left out: where the name says. |
+| `validateOnly` | `boolean` | no | Check this decision and answer what would happen, writing nothing. 200 with a verdict — see the validate response. ⚠️ THAT IS A VERDICT ABOUT THE BODY, NOT ABOUT EVERY FAILURE: a 4xx still answers 4xx. A refusal the platform makes ABOUT YOUR DRAFT rides the 200; a request it could not look at — an id that addresses nothing, a role it will not serve — answers the status it always did. Default false. |
+
+**Response `200`**
+
+One of 2 shapes:
+
+Shape 1, with `id`, `vocabulary`, `name`, `means`, `state`, `under`, `near`, `term`, `records`, `createdAt`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The name's id. |
+| `vocabulary` | `string` | yes | The vocabulary's key. |
+| `name` | `string` | yes | The name, as it was first asked for. |
+| `means` | `string \| null` | yes | What would belong under it, in the asker's words. |
+| `state` | `"waiting" \| "accepted" \| "dismissed"` | yes | `waiting`; `accepted`, once it is a term or another name of one; or `dismissed`, and then no record asks for it again. |
+| `under` | `object \| null` | yes | The term it would stand under. Null: at the top. |
+| `near` | `object \| null` | yes | A term that may mean the same. Such a name is never added without a person or the project's own flow. |
+| `term` | `object \| null` | yes | Once accepted: the term its records are filed under. |
+| `records` | `integer` | yes | How many records ask for it now. |
+| `createdAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+
+Shape 2, with `ok`, `diagnostics`, `complete`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `ok` | `boolean` | yes | Whether this body would be accepted. False exactly when some finding below has `severity: "error"`. ⚠️ TRUE IS NOT A GUARANTEE OF A SUCCESSFUL WRITE: a uniqueness rule can still refuse it when another write lands first. Read it as a snapshot, and read `complete` beside it. |
+| `diagnostics` | `object[]` | yes | Every finding, errors and warnings together, worst first. An empty list with `ok: true` means every rule that could be evaluated passed. |
+| `complete` | `boolean` | yes | Whether every rule ran. False means checking stopped early because an earlier finding made the later rules unanswerable — fix what is listed and validate again, because more may appear. ⚠️ A SHORTER LIST IS NOT A HEALTHIER DRAFT. |
+
+Each item of `diagnostics`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `code` | `string` | yes | Stable identifier for the rule that produced this finding. Branch on it rather than on the message. Treat an unrecognised code as a generic finding of its stated severity, not as an error. |
+| `severity` | `"error" \| "warning" \| "info"` | yes | `error` means this body will not save as it stands; `warning` is advisory and blocks nothing (`fails` says when it is certain to fail at run); `info` is a note that blocks nothing and says nothing is wrong: how the platform will run what was written, something it left alone or could not check, or a shorter way to write it. GATE ON THIS, never on `code`. |
+| `fails` | `"stated" \| "state" \| "held"` | no | Present only on a `warning` that is certain: what it reports fails, is refused or does nothing when it runs. It still blocks nothing here. Its value says where the cause lives: `stated` — in the document or the step itself, so a project-document plan that introduces it is refused; `state` — in the project's setup outside the document (a secret, a sender address, a sign-in app), which never refuses a plan; `held` — a value saved before the check existed. |
+| `stored` | `true` | no | Present when the finding is on a step saved before and left unchanged by this write. A rule that would refuse a new or edited step reports it on such a step as a `warning`, under the same `code`, so an old step keeps saving; edit the step and the rule applies in full. |
+| `accepted` | `object` | no | Present when the step's `accept` names this finding's code: a warning the author looked at and accepted, answered as a note (`severity: info`). Remove the entry from the step's `accept` to see it as a warning again. |
+| `message` | `string` | yes | What is wrong, in one line, safe to show a person. Wording may change — do not parse it. |
+| `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
+| `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
+
+### `POST /v1/vocabularies/{id}/terms`
+
+Create terms under this vocabulary — one or up to 500 — as top terms, all under one `parentTermId`, or as a tree in one call: `under` names the `code` of the row a term stands under. Or load a whole ready-made list with `readyMade` (`GET /v1/vocabularies/ready-made`). A term that says what it `means` is filed far better. A `key` you send is honoured; omitted, it is derived from the label. A key the vocabulary already holds is reused and reported `existed` with the label and status it carries (a seed never relabels or revives it), so re-sending a grown list is safe. With `validateOnly: true` it answers each row's key and outcome, writing nothing. To rename, archive, merge or delete one term: `/v1/terms/{id}`. To state the vocabulary's WHOLE term list, removals included: its `terms` in `POST /v1/projects/{nodeId}/document` (preview it with `/plan`).
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The vocabulary's id, as returned when it was created or listed. |
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `parentTermId` | `string \| null` | no | The term of this vocabulary every row without `under` goes under. Left out or null: they are top terms. |
+| `terms` | `object[]` | no | The terms to create, up to 500 per call. Seed a larger vocabulary in successive calls — this endpoint is idempotent, so re-sending a list you have grown is safe. |
+| `readyMade` | `"iab-content"` | no | In place of `terms`: load a whole ready-made list, one of `GET /v1/vocabularies/ready-made`. Loaded again, it adds only the terms the vocabulary does not have. |
 | `validateOnly` | `boolean` | no | Check this batch and answer what would happen, writing nothing. 200 with a verdict — see the validate response. ⚠️ THAT IS A VERDICT ABOUT THE BODY, NOT ABOUT EVERY FAILURE: a 4xx still answers 4xx. A refusal the platform makes ABOUT YOUR DRAFT rides the 200; a request it could not look at — an id that addresses nothing, a role it will not serve — answers the status it always did. Default false. |
 
 **Response `200`**
 
 One of 2 shapes:
 
-Shape 1, with `vocabulary`, `parentTermId`, `results`, `created`, `existed`, `qdrantUpsertFailures`:
+Shape 1, with `vocabulary`, `parentTermId`, `results`, `created`, `existed`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
@@ -719,7 +1144,6 @@ Shape 1, with `vocabulary`, `parentTermId`, `results`, `created`, `existed`, `qd
 | `results` | `object[]` | yes | One entry per submitted term, in the order you sent them. |
 | `created` | `integer` | yes | How many terms were newly inserted. |
 | `existed` | `integer` | yes | How many already existed and were reused. |
-| `qdrantUpsertFailures` | `integer` | yes | How many seeded terms have no vector yet. They are saved and authoritative, but will not appear in a vector search until a backfill runs — so a non-zero value here means the seed succeeded and is not yet fully usable. |
 
 Each item of `results`:
 
@@ -727,10 +1151,9 @@ Each item of `results`:
 | --- | --- | --- | --- |
 | `key` | `string` | yes | The term's key. |
 | `label` | `string` | yes | The label the term carries: the one sent when `created`, the stored one when `existed` — which may differ from what was sent (a seed never relabels; `PATCH /v1/terms/{id}` does). |
-| `status` | `"active" \| "candidate" \| "archived"` | yes | The status the term carries: `active` when `created`; when `existed`, the stored one — an `archived` term was not revived by the seed (`PATCH /v1/terms/{id}` with `status: "active"` restores it). |
+| `status` | `"active" \| "archived"` | yes | The status the term carries: `active` when `created`; when `existed`, the stored one — an `archived` term was not revived by the seed (`PATCH /v1/terms/{id}` with `status: "active"` restores it). |
 | `termId` | `string` | yes | Id of the term, whether created now or reused. |
 | `outcome` | `"created" \| "existed"` | yes | `created` means this call inserted it; `existed` means the key was already there and was reused. `existed` is a normal success, not a partial failure. |
-| `qdrantError` | `string \| null` | yes | Why this particular term has no vector yet, or null when it landed. The row is live and authoritative either way, but it will not turn up in a vector search until a backfill runs. |
 
 Shape 2, with `ok`, `diagnostics`, `complete`:
 
@@ -754,31 +1177,141 @@ Each item of `diagnostics`:
 | `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
 | `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
 
-### `GET /v1/vocabularies/resolvers`
+### `GET /v1/vocabularies/{id}/unsure`
 
-List the resolver flows a vocabulary in this project may bind — the project's own and the platform's — with the parameter shape each takes. Bind one with `resolverFlowId` on `POST /v1/vocabularies` or `PATCH /v1/vocabularies/{id}`.
+The records that a model filed in this vocabulary with a score below 0.5 and that nobody looked at, with the terms they got. Filing one by hand (`PUT /v1/records/{id}/vocabularies/{vocabularyKey}`), with the same terms or others, takes it off this list.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The vocabulary's id, as returned when it was created or listed. |
 
 **Query**
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `project` | `string` | yes | Node id of the project whose bindable resolvers you want. |
+| `limit` | `integer` | no | How many records, the least sure first. There is no cursor. |
 
 **Response `200`**
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `resolvers` | `object[]` | yes | Every flow this project may bind as a vocabulary resolver, platform offerings first, then your own by name. |
+| `records` | `object[]` | yes | The records, the least sure first. |
 
-Each item of `resolvers`:
+Each item of `records`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `id` | `string` | yes | The flow's id — what you send as `resolverFlowId` when binding it. |
-| `label` | `string` | yes | The flow's display text, for the picker. |
-| `key` | `string` | yes | The flow's key within its scope. |
-| `scope` | `"project" \| "system"` | yes | `project` is one of your own flows and you can edit it. `system` is a platform offering — bindable by anyone, editable by nobody outside the platform. |
-| `paramsSchema` | `unknown` | no | The JSON Schema of this resolver's `params` input — what a `resolutionParams` bag for it must look like. Null when the resolver declares no parameters at all. |
-| `paramsKind` | `"thresholds" \| "reuse" \| null` | yes | What this resolver does with a value that is close to a term but not exact, read from the type its `params` input declares. `thresholds` — a `kipory.VocabularyThresholds` bag: at or above the high threshold the top term is reused, at or below the low one a new term is added, and the band between them is handed to a model. `reuse` — a `kipory.VocabularyReuseParams` bag: one threshold, reuse at or above it and add a new term below it, with no model call. Both kinds' parameters are similarity scores between 0 and 1. Null when the resolver declares no parameters, or parameters of any other type — the platform has no reading of those and no default for them. |
-| `paramsDefaults` | `object \| null` | yes | The `resolutionParams` bag the platform itself would store when binding this resolver, or null when it has no default of its own — bind it and you must supply the values. |
-| `platformDefault` | `boolean` | yes | True for the platform flow the platform itself binds for this kind of resolver when you do not choose one — its marked default, or the only platform flow that fits. False for every other row, including every one of your own flows, and false for all of them when two platform flows fit and none is marked. |
+| `recordId` | `string` | yes | The record's id. |
+| `table` | `string` | yes | The key of the record's table. |
+| `identity` | `object` | yes | What to call it. |
+| `terms` | `object[]` | yes | Every term it has in this vocabulary, the surest first. |
+
+### `GET /v1/vocabularies/flows`
+
+List the project's own flows that fit one place of a vocabulary, each with the parameters it takes. `for=pick`: they take `record` and `terms`, answer `filing`, and are named in a table's `uses.vocabularies.<key>.pick.flow`. `for=upkeep`: they take `terms` and `waiting`, answer `changes`, and are named in a vocabulary's `size.keep.flow`. None saves anything itself: Kipory does.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project whose fitting flows you want. |
+| `for` | `"pick" \| "upkeep"` | yes | `pick`: flows that choose a record's terms. `upkeep`: flows that decide which terms a list keeps. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `flows` | `object[]` | yes | The project's flows that fit the place and save nothing themselves, by label. |
+
+Each item of `flows`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The flow's id. |
+| `key` | `string` | yes | The flow's key: what a table's `uses.vocabularies.<key>.pick.flow`, or a vocabulary's `size.keep.flow`, names. |
+| `label` | `string` | yes | The flow's display text. |
+| `paramsSchema` | `unknown` | no | The JSON Schema of the flow's `params` input, or null when it takes none. |
+
+### `GET /v1/vocabularies/inbox`
+
+Everything that waits for a person in a project's vocabularies: names that records asked for and no list has, the change each list's own check proposes, how many filings the model was unsure of, and checks that failed. A vocabulary with nothing to look at is left out.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `total` | `integer` | yes | Names and proposals that wait. Unsure filings are not counted. |
+| `vocabularies` | `object[]` | yes | The vocabularies with something to look at. |
+
+Each item of `vocabularies`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The vocabulary's id. |
+| `key` | `string` | yes | The vocabulary's key. |
+| `label` | `string` | yes | The vocabulary's label. |
+| `names` | `object[]` | yes | The names most records ask for, at most 20. |
+| `namesTotal` | `integer` | yes | How many names wait in all. |
+| `proposal` | `object \| null` | yes | The change its check proposes, if one waits. |
+| `unsure` | `integer` | yes | Records a model filed with a score below 0.5 and nobody looked at. |
+| `checkError` | `string \| null` | yes | Why its last check failed. It is tried again by itself. |
+
+### `GET /v1/vocabularies/offered`
+
+List the vocabularies a project may follow: those that other projects of its organization offer (`offered: true`). Create one here with `follows` and it copies that list, now and whenever it changes there.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project that would follow one. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `vocabularies` | `object[]` | yes | The lists other projects of the organization offer. State `project` and `vocabulary` of one as `follows` on a create. |
+
+Each item of `vocabularies`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The other project's slug. |
+| `vocabulary` | `string` | yes | The key of its vocabulary. |
+| `label` | `string` | yes | Its display text. |
+| `description` | `string \| null` | yes | What the terms are about, in a sentence. Whoever picks among them reads it. |
+| `terms` | `integer` | yes | How many terms it has. |
+
+### `GET /v1/vocabularies/ready-made`
+
+List the ready-made lists a vocabulary can start from, each with what it is about, its size, and who publishes it under which licence. Load one with `POST /v1/vocabularies/{id}/terms` and `readyMade`.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project that asks. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `lists` | `object[]` | yes | Every list there is. |
+
+Each item of `lists`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | `"iab-content"` | yes | What a load names it by. |
+| `label` | `string` | yes | What it is called. |
+| `description` | `string` | yes | What its terms are about. |
+| `terms` | `integer` | yes | How many terms it has. |
+| `source` | `object` | yes | Where it comes from. A product that shows the list to others owes its publisher this credit. |

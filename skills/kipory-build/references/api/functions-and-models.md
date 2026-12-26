@@ -201,7 +201,7 @@ Each item of `vendors`:
 
 One function's catalog entry — what it reads, emits and accepts as config, its `group` (lowercase, such as `ai` or `text`) — plus a worked example. An unknown key is a 404. An ability answers here while hidden, for the steps that already use it.
 The whole catalog, without examples, is `GET /v1/functions`; pass `?project=` there to resolve types against one project. Pass the same `?project=` here to read a function only that project holds, such as one of its connections'; without it the answer is the same for everyone.
-`servedBy` lists the vendors serving it in this environment, in the order a step naming none asks them, and what each keeps of a step's settings; a step names one in its `vendor.use`.
+`servedBy` lists the vendors serving it in this environment, in the order a step naming none asks them, and what each keeps of a step's settings; a step names one in its `vendor.use`. `compared` holds what one independent test found for at least two of them, and `vendors` their names and marks.
 Any authenticated caller; with `project`, VIEWER on it.
 
 **Path parameters**
@@ -262,6 +262,8 @@ Any authenticated caller; with `project`, VIEWER on it.
 | `servedBy` | `object[]` | yes | The vendors serving this function in this environment, in the platform's routing order, not adjusted for the caller; at run time a step naming none asks a vendor the project holds its own key for first, then this order. Empty for a function no vendor serves. A step names one in `vendor.use`, and says when it may move to the next in `vendor.switch`. |
 | `service` | `object \| null` | yes | The service whose function this is (a service function, group `services`); null for a code or capability function. |
 | `needs` | `object` | yes | What the function needs before a run can succeed, built from its rows on every read. |
+| `compared` | `object[]` | yes | Where one independent test measured at least two of the vendors in `servedBy`, what it found for each. It informs a choice and changes no order. Empty when no test compared them. |
+| `vendors` | `object[]` | yes | The name and mark of each vendor in `servedBy` that Kipory's catalog holds, by id. |
 
 Each item of `essentials`:
 
@@ -341,6 +343,25 @@ Each item of `servedBy`:
 | `reason` | `"switched-off" \| "paused" \| "kipory-account-empty" \| "kipory-account-refused" \| "needs-your-key" \| "not-allowed-here"` | no | Why it cannot serve now; absent when it can. |
 | `retryAt` | `string` | no | When it may serve again, where known. |
 | `ceiling` | `object \| null` | yes | The most one step can cost at this vendor, derived from its definition. Each answer's count is compared with its request's share of it. Null when it cannot be derived. |
+
+Each item of `compared`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | `string` | yes | The group and the place, such as `read-pages/speed`. |
+| `label` | `string` | yes | What was compared, in a few words. |
+| `means` | `string` | yes | What the place says about a service. |
+| `by` | `string` | yes | Who made the test. |
+| `readOn` | `string` | yes | The day the test was read. |
+| `results` | `object[]` | yes | Each vendor the test measured, at least two. |
+
+Each item of `vendors`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `vendor` | `string` | yes | The vendor's id (its row's slug). |
+| `name` | `string` | yes | The vendor's name, as the vendor writes it. |
+| `iconSvg` | `string \| null` | yes | The vendor's mark as one standalone `<svg>` document — checked when written to hold no script, event handler or outside reference — or `null` when its row records none. |
 
 ### `GET /v1/functions/search`
 

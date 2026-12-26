@@ -304,6 +304,9 @@ them, bound to an ordinary flow** — one that posts to your chat, opens a ticke
 | `notice.published`      | Kipory announced a breaking change that reaches this project                     | `kipory.PlatformNoticePublished`     |
 | `data.purged`           | Kipory deleted what it kept from a data provider that served this project        | `kipory.PlatformDataPurged`          |
 | `events.gap`            | A connected service's events may have been missed and could not be read back     | `kipory.PlatformEventsGap`           |
+| `record.filed`          | A table that files its own records has filed one, and its terms changed          | `kipory.PlatformRecordFiled`         |
+| `vocabulary.name-waits` | A record asked for a name no term has, and it waits for a person                 | `kipory.PlatformNameWaits`           |
+| `vocabulary.changed`    | A vocabulary's terms changed: by a person, a document, or its own check          | `kipory.PlatformVocabularyChanged`   |
 | `service.switched`      | The project switched a service off or back on: what it paused or resumed         | `kipory.PlatformServiceSwitched`     |
 
 An unattended run is a schedule's occurrence, a trigger's fire, an asynchronous endpoint call, or

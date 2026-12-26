@@ -47,9 +47,8 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
   - Sharing: `record.grant`, `record.revoke`, `record.shares`
   - Queue for processing: `record.enqueue-process`
 - **Vocabularies** (`vocabularies`) — judgment: `kipory-model`; finding by meaning is `kipory-retrieve`
-  - Tag a record: `term.upsert`, `vocabulary.resolve`
+  - Tag a record: `record.tag`
   - Search terms by meaning: `term.search`
-  - Count records by term: `vocabulary.aggregate`
 - **Run** (`run`) — judgment: `references/patterns.md`, `fan-out.md`; `event.emit` is `kipory-operate`
   - Run another flow: `flow.invoke`
   - Start more runs: `flow.continue`, `flow.start-per-person`

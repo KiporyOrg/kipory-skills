@@ -4,7 +4,7 @@
 
 Find the terms of a vocabulary closest in meaning to a phrase.
 
-Results come best first, each with a similarity score. Use it to check for a term before coining one.
+Results come best first, each with a similarity score.
 
 - **Group:** vocabularies · **Phase:** `inline` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
@@ -21,7 +21,7 @@ Results come best first, each with a similarity score. Use it to check for a ter
 | `vocabulary` | union | yes | — | Which vocabulary to search: a run path, or `{ literal: <key> }`. |
 | `text` | union | yes | — | The phrase to search; empty finds nothing. |
 | `parentTermId` | union | no | — | A parent term's id, to search only under it. |
-| `status` | `active` \| `archived` \| `candidate` \| `any` | no | — | Which terms to read by status; `any` reads every status. |
+| `status` | `active` \| `archived` \| `any` | no | — | Which terms to read by status; empty reads active ones. |
 | `topK` | integer, 1 to 200 | no | `5` | How many terms come back, 1 to 200; default 5. |
 | `minScore` | number, -1 to 1 | no | — | Leave out terms scoring below this; it may be negative. |
 

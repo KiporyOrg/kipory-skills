@@ -523,8 +523,8 @@ with its `owner`.
 ⛔ **An empty `tableReads` is NOT an all-clear, and the response says so out loud.** The walk
 reads each function's own declaration of which configuration field names a table. That
 declaration is not enforcement, and it covers top-level configuration fields only — so a function
-can name a table without the walk being able to see which. Some functions reach record data while
-naming no table; `vocabulary.aggregate`, which reads per-user data, is one. Any of them present in the closure is reported in `unattributedFunctionKeys`, which is the
+can name a table without the walk being able to see which. A function that reaches record data while
+naming no table is reported in `unattributedFunctionKeys`, which is the
 measured size of the blind spot rather than a silence. The list is always empty for a project that
 declares no user-owned table: there is then no person's row for such a function to miss.
 

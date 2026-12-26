@@ -24,7 +24,6 @@ Returns text, or a structured value when the step declares an output shape. Wire
 | `reasoningEffort` | `none` \| `low` \| `medium` \| `high` | no | — | How hard the model thinks first; `none` where it allows. ⚠️ Reasoning is billed as output; left out, the model runs at its own default effort. |
 | `model` | union | no | — | The model to use; empty uses this step's model. ⚠️ An unknown or disabled model fails the run; nothing falls back to this step's model. |
 | `task` | string | no | `"extraction"` when unset | The AI task whose model answers; empty uses `extraction`. |
-| `vocabularyFields` | object[] | no | — | Which answer fields hold vocabulary values to resolve into terms. |
 | `outputSchema` | union | no | — | The answer's type; empty means the answer is text. |
 
 ### `model` — one of
@@ -44,13 +43,6 @@ Returns text, or a structured value when the step declares an output shape. Wire
 | Member | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `expr` | string | yes | — |  |
-
-### `vocabularyFields` — each item
-
-| Member | Type | Required | Default | Meaning |
-| --- | --- | --- | --- | --- |
-| `field` | string | yes | — | The field of the answer that holds the vocabulary's value. |
-| `vocabulary` | string | yes | — | The vocabulary, by key. |
 
 ### `outputSchema` — one of
 

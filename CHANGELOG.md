@@ -2,6 +2,76 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261226.44809 — 2026-12-26
+
+Synced from the Kipory monorepo at `0c4735489`.
+
+Functions added: `record.tag`.
+
+Functions removed: `term.upsert`, `vocabulary.aggregate`, `vocabulary.resolve`.
+
+Routes added: `GET /v1/record-filings/`, `GET /v1/vocabularies/flows`, `GET /v1/vocabularies/inbox`, `GET /v1/vocabularies/offered`, `GET /v1/vocabularies/ready-made`, `GET /v1/vocabularies/{id}/changes`, `GET /v1/vocabularies/{id}/names`, `GET /v1/vocabularies/{id}/unsure`, `POST /v1/record-filings/`, `POST /v1/record-filings/stop`, `POST /v1/record-filings/try`, `POST /v1/vocabularies/{id}/changes/{changeId}/apply`, `POST /v1/vocabularies/{id}/changes/{changeId}/drop`, `POST /v1/vocabularies/{id}/changes/{changeId}/undo`, `POST /v1/vocabularies/{id}/check`, `POST /v1/vocabularies/{id}/names/{nameId}`.
+
+Routes removed: `GET /v1/vocabularies/resolvers`.
+
+- changed: `skills/kipory-build/SKILL.md`
+- changed: `skills/kipory-build/references/answers-that-can-wait.md`
+- changed: `skills/kipory-build/references/api/flow-checkpoints.md`
+- changed: `skills/kipory-build/references/api/flows.md`
+- changed: `skills/kipory-build/references/api/functions-and-models.md`
+- changed: `skills/kipory-build/references/api/project-document.md`
+- changed: `skills/kipory-build/references/document.md`
+- changed: `skills/kipory-build/references/endpoint-answers.md`
+- changed: `skills/kipory-build/references/fan-out.md`
+- changed: `skills/kipory-build/references/functions/README.md`
+- changed: `skills/kipory-build/references/functions/record.aggregate.md`
+- changed: `skills/kipory-build/references/functions/record.query.md`
+- added: `skills/kipory-build/references/functions/record.tag.md`
+- changed: `skills/kipory-build/references/functions/term.search.md`
+- removed: `skills/kipory-build/references/functions/term.upsert.md`
+- changed: `skills/kipory-build/references/functions/text.generate.md`
+- removed: `skills/kipory-build/references/functions/vocabulary.aggregate.md`
+- removed: `skills/kipory-build/references/functions/vocabulary.resolve.md`
+- changed: `skills/kipory-build/references/models.md`
+- changed: `skills/kipory-build/references/packs/authoring-order.md`
+- changed: `skills/kipory-build/references/packs/flows-and-actions.md`
+- changed: `skills/kipory-build/references/packs/project-document.md`
+- changed: `skills/kipory-build/references/record-query.md`
+- changed: `skills/kipory-build/references/which-function.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/api/projects.md`
+- changed: `skills/kipory-connect/references/expand.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/readme.md`
+- changed: `skills/kipory-connect/references/packs/templates.md`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-data/references/api/records.md`
+- changed: `skills/kipory-data/references/in-flow-reprocess.md`
+- changed: `skills/kipory-data/references/pitfalls.md`
+- changed: `skills/kipory-data/references/reading-records.md`
+- changed: `skills/kipory-diagnose/references/api/runs.md`
+- changed: `skills/kipory-diagnose/references/reading-the-timeline.md`
+- changed: `skills/kipory-evolve/references/change-order.md`
+- changed: `skills/kipory-expose/references/packs/api-endpoints-anatomy.md`
+- changed: `skills/kipory-model/SKILL.md`
+- changed: `skills/kipory-model/references/api/relations.md`
+- changed: `skills/kipory-model/references/api/tables.md`
+- changed: `skills/kipory-model/references/api/types.md`
+- changed: `skills/kipory-model/references/api/vocabularies-and-terms.md`
+- removed: `skills/kipory-model/references/classification-runtime.md`
+- changed: `skills/kipory-model/references/packs/search-profiles.md`
+- changed: `skills/kipory-model/references/packs/tables-and-types.md`
+- changed: `skills/kipory-model/references/packs/vocabularies.md`
+- changed: `skills/kipory-model/references/pitfalls.md`
+- changed: `skills/kipory-model/references/vocabulary-setup.md`
+- changed: `skills/kipory-operate/references/packs/triggers.md`
+- changed: `skills/kipory-operate/references/spend.md`
+- changed: `skills/kipory-plan/SKILL.md`
+- changed: `skills/kipory-plan/references/build-sheet-example.md`
+- changed: `skills/kipory-plan/references/packs/planning-protocol.md`
+- changed: `skills/kipory-prove/references/packs/evals.md`
+
 ## 1.20261226.15352 — 2026-12-26
 
 Synced from the Kipory monorepo at `5b043c2c4`.

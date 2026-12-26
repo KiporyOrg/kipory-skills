@@ -71,10 +71,8 @@ table cannot declare it.
 - **The records a `platform` event's flow queues tell nobody.** A record queued by a run that a `platform` event
   started causes no `platform` event when its processing fails.
 
-- **Only `clean` is safe for a flow that classifies.** `term.upsert` adds assignments and never
-  replaces one, so under `resume` or `rerun` a one-value vocabulary that resolves to a different
-  term fails the run when its writes apply, and a many-value vocabulary keeps the old terms beside
-  the new (`kipory-model`'s `references/classification-runtime.md`).
+- **No mode changes terms a person chose.** `clean` takes off the others before the run, and a table
+  that files its own records files this one again when the run ends (`kipory-model`).
 - **Only `clean` avoids two generations of derived data.** Under the other two a file the last run
   produced stays beside the one this run produces.
 - **`mode`** is a separate setting: `full` (the default) runs every step for real; `from-cache`

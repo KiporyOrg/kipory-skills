@@ -31,7 +31,7 @@ Nobody waits for a nightly summary. `text.generate-later` keeps the question, it
 - **Hand the second flow what it needs through `inputs`**: the record's id, not the whole record. A day may pass, so it should read the record again rather than trust a copy.
 - **`ifLate`** says what a day without an answer means. `ask-now` (the default) asks once more, at the ordinary price. `give-up` starts the second flow with `late`.
 - **The model must have the lower price**: a `laterPricePercent` in `GET /v1/ai-models` (`50` is half), null on a model that has none. Any other model fails the step `LATER_PRICE_MISSING`. Bind the step's `task` to one that has it, or name it in `model`.
-- **Text and objects only.** A file fails the step (`LATER_TAKES_NO_FILES`): extract its text first. There are no `vocabularyFields`: resolve terms in the second flow.
+- **Text and objects only.** A file fails the step (`LATER_TAKES_NO_FILES`): extract its text first.
 - **When not to use it:** a person waits for the answer, a later step of the same run needs it, or the question is a yes/no or a closed pick, which `text.decide` answers at once for less.
 - **A preview asks at once, at the ordinary price**, shows the answer and starts nothing. An eval run does the same, so write the evals on `text.generate`'s twin of the prompt, or on the second flow with an answer you give it.
 - **At most `runs.waiting-questions` questions wait at once** in a project (10,000 unless Kipory set another); past it the step fails `WAITING_QUESTIONS_OVER_LIMIT`. Ask for a large archive in pages.

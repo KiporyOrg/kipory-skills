@@ -6,7 +6,7 @@
 > paths & request shapes → live `GET /v1/openapi.json`. This pack carries judgment about when a
 > template is the right starting point and what it does to the project it seeds.
 >
-> **Format 12 names:** a template's files are project documents, so they spell the names format 12 set and formats 13 and 14 keep: a table's `owner`, a vocabulary's `parent`, a flow value's `type` and `list` (and its optional `title`, the name a screen shows), a schedule's `cron` and a step's `table`.
+> **Format 12 names:** a template's files are project documents, so they spell the names format 12 set and formats 13 and 14 keep: a table's `owner`, a flow value's `type` and `list` (and its optional `title`, the name a screen shows), a schedule's `cron` and a step's `table`.
 
 ## What it is
 
@@ -143,10 +143,8 @@ is a `fail` step with `refuse: true`.
 ## A template on a project that already exists
 
 There is no "apply a template" call, and none is needed: a template's `document` is an ordinary
-project document, with the document's own rules. Two of them decide what lands:
+project document, with the document's own rules. These decide what lands:
 
-- A vocabulary that omits `resolver` takes the platform's default binding on the deployment it lands
-  on; one that states `resolver: null` lands unbound everywhere.
 - A vocabulary that omits `termAttributes` declares none, and a term that states no labels in other
   languages or attribute values holds none: a stated element is whole.
 - A relation that omits `properties`, or states `null`, lands with no properties type — over a

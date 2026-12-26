@@ -232,8 +232,7 @@ profiles with the same model can. To search several tables by `keywords` or `bot
 them needs keywords.
 
 ⚠️ **Vocabulary terms have their own index, and no search profile touches it.** It uses one shared
-model for every project, the platform's `substrate-embedding` task, read at the platform root. A
-vocabulary's `matching: semantic` is that setting, not this one. See
+model for every project, the platform's `substrate-embedding` task, read at the platform root. See
 vocabularies (capability pack `vocabularies` — `GET /v1/capability-packs/vocabularies`).
 
 ## The sequence

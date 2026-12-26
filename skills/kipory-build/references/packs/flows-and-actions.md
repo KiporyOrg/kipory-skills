@@ -253,7 +253,7 @@ inside one expression, `{expr: "clubMember.vip ? 'Gold box'"}` — with no else 
 that field is left out — or put the step in an `if`.
 
 **A function gives one value.** Its extra results are fields of that value (a `text.decide` answer's
-confidence, a `text.generate` step's vocabulary fields). `with.outputSchema` declares the answer's
+confidence). `with.outputSchema` declares the answer's
 type on `text.generate` and `text.decide` only. Name the type by its key,
 `{kind: "ref", ref: "RenewalNote"}` (nested the same way: `{kind: "list", element: {kind: "ref",
 ref: "RenewalNote"}}`); every save — `PUT …/steps`, `steps/edit`, a plan, an apply — resolves the
@@ -1167,9 +1167,7 @@ sets none runs with the function's own behaviour.
 - **`reuseResultsForMinutes`** — how long a saved result for the same settings is reused instead of
   running again, up to sixty days. `0` always runs fresh — what polling a source needs. Steps whose
   fetch is identical share one saved result, kept for the longest period any asked for. Refused on a
-  function that saves none (`RUN_REUSE_NOT_SUPPORTED`). A step with `vocabularyFields` always runs
-  fresh, because it shows the model the vocabulary's live terms; a period on it is ignored and warned
-  (`RUN_REUSE_IGNORED`).
+  function that saves none (`RUN_REUSE_NOT_SUPPORTED`).
 - **`onOversize`** — `cut` | `fail`: what a result over the value limit does. `cut` keeps a text's start or
   a list's first elements and warns; `fail` fails the step. Left out, a text is cut and a list fails.
   ⚠️ A total or ranking computed over a cut list is computed on the rows kept — narrow the read

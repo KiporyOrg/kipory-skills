@@ -274,8 +274,8 @@ in the path only when the contract puts it there (`{name}` in braces).
 There is **no read-only flag to set.** Whether a VIEWER-level caller may make a call is the
 platform's decision, not a declaration: an `async: true` endpoint and a DELETE are writes; any other
 GET is a read; anything else is a write exactly when the bound flow — sub-flows included — reaches a
-step that changes data: a function that writes, an event emitted beyond the run (it can start
-triggers), or a vocabulary resolution. An `async: true` endpoint cannot be saved on GET. So a
+step that changes data: a function that writes, or an event emitted beyond the run (it can start
+triggers). An `async: true` endpoint cannot be saved on GET. So a
 POST search whose flow only reads is open to viewers without declaring anything.
 
 Every endpoint needs a key or a session unless it says otherwise. `auth`

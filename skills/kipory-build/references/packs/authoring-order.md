@@ -14,7 +14,7 @@ Every design row is addressed by its `key` within its project, and a reference n
 by its suffix — `<kind>Key` for a key, `<kind>Id` for a row id. Four kinds of reference carry an
 **id**:
 
-- a **flow** — an endpoint's, a trigger's or a schedule's target, a vocabulary's resolver, an
+- a **flow** — an endpoint's, a trigger's or a schedule's target, a table's pick, a vocabulary's upkeep, an
   eval suite's subject and scorers, a table's processing flow;
 - a **type** — a table's fields, an event type's payload, a relation's properties, a config
   namespace's fields;
@@ -45,9 +45,8 @@ Two more facts shape the order and are easy to miss:
 | a relation                        | every table its ends name (`POST /v1/tables`)                             | the pairs are seeded in the create's transaction; a table they name must exist                 |
 | a relation with `properties`      | the type for link properties                                              | the create takes `propertiesDataTypeId`; refused with `TYPE_NOT_FOUND`                         |
 | a pair added to a relation's ends | the relation and both tables                                              | `PATCH /v1/relations/{id}` restates the ends; both tables must exist                           |
-| a child vocabulary                | its parent vocabulary                                                     | the create takes `parent`                                                                      |
-| a vocabulary with a resolver      | the resolving flow                                                        | the create takes `resolverFlowId`                                                              |
-| a vocabulary's terms              | the vocabulary, and a parent term before its children                     | `POST /v1/vocabularies/{id}/terms` seeds a tree top-down                                       |
+| a vocabulary's terms              | the vocabulary                                                            | `POST /v1/vocabularies/{id}/terms` takes a whole tree in one call                              |
+| a table with its own pick flow    | the flow, and the vocabulary                                              | `uses.vocabularies.<key>.pick.flow` names it; refused with `USES_VOCABULARY_PICK_UNFIT`        |
 | an event type                     | its payload type, if typed — its namespace is a key it carries, not a row | the create takes `categoryKey` and `payloadDataTypeId`                                         |
 | a flow's steps                    | the flow (`POST /v1/flows`)                                               | steps are saved on the flow, `PUT /v1/flows/{id}/steps` or `POST /v1/flows/{id}/steps/edit`    |
 | a step that reads another's value | that step, written above it in the list                                   | written order is run order; a read of a value given only below is `STEP_READS_LATER`           |
@@ -82,4 +81,4 @@ by key, and `plan` tells you what is unresolved, in one answer.
 - Tables & types (capability pack `tables-and-types` — `GET /v1/capability-packs/tables-and-types`) — the type a table needs first.
 - Relations & links (capability pack `relations-and-links` — `GET /v1/capability-packs/relations-and-links`) — the declaration that rides on the table.
 - Flows & steps (capability pack `flows-and-actions` — `GET /v1/capability-packs/flows-and-actions`) — written order is run order.
-- Vocabularies (capability pack `vocabularies` — `GET /v1/capability-packs/vocabularies`) — parents before children, terms after the vocabulary.
+- Vocabularies (capability pack `vocabularies` — `GET /v1/capability-packs/vocabularies`) — the list before the table that files by it.

@@ -36,6 +36,7 @@ Exact clauses narrow first; `search` ranks by meaning, keywords or both. Every a
 | `whose` | `all` \| `own` \| `shared` | no | — | `all` (default), `own`, or `shared` (newest share first) on a sharing table. |
 | `include` | object | no | — | Extra details per row; each is off unless set. |
 | `scalars` | object | no | — | Extra values per row: failure summary and file count. |
+| `counts` | string[], 1 to 5 items | no | — | Up to 5 vocabularies, to count the matching records per term. |
 
 ### `clauses` — each item is one of
 
@@ -72,9 +73,11 @@ Exact clauses narrow first; `search` ranks by meaning, keywords or both. Every a
 
 | Member | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `kind` | `term` | yes | — | An assignment of a vocabulary term, by slug. |
+| `kind` | `term` | yes | — | A condition on the terms a record is filed under. |
 | `vocabulary` | string | yes | — | A vocabulary the table lists in `uses.vocabularies`. |
-| `slug` | union | yes | — | The term, by slug; an alias counts as its term. |
+| `op` | `in` \| `not-in` \| `none` | no | — | `in` (default), `not-in`, or `none` for records under no term. |
+| `below` | boolean | no | — | Also count the terms anywhere below the named ones. |
+| `slug` | union | no | — | The term's key, or up to 50 keys; not with `none`. |
 
 `slug` — one of:
 

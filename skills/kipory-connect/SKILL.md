@@ -295,7 +295,6 @@ schedules:
     - `reasoningEffort: none|low|medium|high` — How hard the model thinks first; `none` where it allows. ⚠ Reasoning is billed as output; left out, the model runs at its own default effort.
     - `model: value` — The model to use; empty uses this step's model.
     - `task: string` — The AI task whose model answers; empty uses `extraction`.
-    - `vocabularyFields: [{field*: string, vocabulary*: string}]` — Which answer fields hold vocabulary values to resolve into terms.
     - `outputSchema: {kind*: ref, ref*: string} or {kind*: list, element*: …} or {kind*: optional, inner*: …} or {kind*: union, members*: … ≥2 items} or {kind*: record, valueType*: …} or {kind*: recordRef, table*: string}` — The answer's type; empty means the answer is text.
     - gives: The model's answer: text, or a value of the declared shape. A misfit is never repaired: the model is asked once more, and a second miss fails the try.
     - e.g. `with: {"prompt":"Summarize in three sentences:\n\n{{article}}"}`
@@ -398,7 +397,7 @@ schedules:
     - `query: string` — A table's query to read instead of clauses, as `<table>.<key>`.
     - `table: string` — The table to query; set exactly one of this and `tables`.
     - `tables: string[] 2–8 items` — 2 to 8 tables ranked in one answer, in place of `table`.
-    - `clauses: [{kind*: field, field*: string, op*: eq|lt|lte|gt|gte|in|not-in|contains, value*: value} or {kind*: term, vocabulary*: string, slug*: value} or {kind*: link, relation*: string, direction: outgoing|incoming|either, where: [{…}] 1–16 items, count: {…}, peer: [{kind: field, …} or {kind: term, …} or {kind: search, …}] 1–16 items} or {kind*: stream, field*: string, window: {…}, where: [{…}] 1–16 items, count: {…} or exists or none} or {kind*: search, field: string, findBy: meaning|keywords|both, text: value, likeRecordId: value, likeTable: string, minScore: number -1–1, passage: boolean, rerank: boolean, preferNewer: {…}} or {kind*: any, of*: [{kind: field, …} or {kind: term, …} or {kind: link, …} or {kind: stream, …}] 2–8 items}] ≤16 items` — Clauses every record must match; none matches every record the run reaches.
+    - `clauses: [{kind*: field, field*: string, op*: eq|lt|lte|gt|gte|in|not-in|contains, value*: value} or {kind*: term, vocabulary*: string, op: in|not-in|none, below: boolean, slug: value} or {kind*: link, relation*: string, direction: outgoing|incoming|either, where: [{…}] 1–16 items, count: {…}, peer: [{kind: field, …} or {kind: term, …} or {kind: search, …}] 1–16 items} or {kind*: stream, field*: string, window: {…}, where: [{…}] 1–16 items, count: {…} or exists or none} or {kind*: search, field: string, findBy: meaning|keywords|both, text: value, likeRecordId: value, likeTable: string, minScore: number -1–1, passage: boolean, rerank: boolean, preferNewer: {…}} or {kind*: any, of*: [{kind: field, …} or {kind: term, …} or {kind: link, …} or {kind: stream, …}] 2–8 items}] ≤16 items` — Clauses every record must match; none matches every record the run reaches.
     - `limit: value` — Rows per page, 1 to 100; otherwise 50.
     - `order: {by*: created, direction: asc|desc} or {by*: updated, direction: asc|desc} or {by*: search} or {by*: field, field*: string, direction: asc|desc = desc}` — `created` (`direction: asc`: oldest first), `search` (best match) or a filterable field.
     - `cursor: value` — A prior answer's cursor; empty for the first page.
@@ -412,6 +411,7 @@ schedules:
     - `whose: all|own|shared` — `all` (default), `own`, or `shared` (newest share first) on a sharing table.
     - `include: {vocabularies: boolean, links: boolean, files: boolean, cost: boolean}` — Extra details per row; each is off unless set.
     - `scalars: {statusError: boolean, fileCount: boolean}` — Extra values per row: failure summary and file count.
+    - `counts: string[] 1–5 items` — Up to 5 vocabularies, to count the matching records per term.
     - gives: A `kipory.RecordQueryPage`: the records satisfying every clause, a `nextCursor` when an exact-only query has more, and `bounded` plus `explanation` on every answer.
     - e.g. `with: {"table":"person","userId":"userInfo.userId","clauses":[{"kind":"term","vocabulary":"language","slug":{"literal":"hebrew"}},{"kind":"link","relation":"friend-of","where":[{"property":"tag","op":"eq","value":{"literal":"close"}}]},{"kind":"search","text":{"literal":"loves hiking"}}]}`
   - record.read — Read records → kipory.RecordRead[]
@@ -431,7 +431,7 @@ schedules:
   - record.aggregate — Total records → kipory.RecordAggregate
     - `table*: string` — The table whose records to total.
     - `measures*: object` — Named totals: count, countDistinct, sum, avg, min or max of a field.
-    - `clauses: [{kind*: field, field*: string, op*: eq|lt|lte|gt|gte|in|not-in|contains, value*: value} or {kind*: term, vocabulary*: string, slug*: value} or {kind*: link, relation*: string, direction: outgoing|incoming|either, where: [{…}] 1–16 items, count: {…}, peer: [{kind: field, …} or {kind: term, …} or {kind: search, …}] 1–16 items} or {kind*: stream, field*: string, window: {…}, where: [{…}] 1–16 items, count: {…} or exists or none} or {kind*: search, field: string, findBy: meaning|keywords|both, text: value, likeRecordId: value, likeTable: string, minScore: number -1–1, passage: boolean, rerank: boolean, preferNewer: {…}} or {kind*: any, of*: [{kind: field, …} or {kind: term, …} or {kind: link, …} or {kind: stream, …}] 2–8 items}] ≤16 items` — Which records to total, as `record.query` asks; none totals them all.
+    - `clauses: [{kind*: field, field*: string, op*: eq|lt|lte|gt|gte|in|not-in|contains, value*: value} or {kind*: term, vocabulary*: string, op: in|not-in|none, below: boolean, slug: value} or {kind*: link, relation*: string, direction: outgoing|incoming|either, where: [{…}] 1–16 items, count: {…}, peer: [{kind: field, …} or {kind: term, …} or {kind: search, …}] 1–16 items} or {kind*: stream, field*: string, window: {…}, where: [{…}] 1–16 items, count: {…} or exists or none} or {kind*: search, field: string, findBy: meaning|keywords|both, text: value, likeRecordId: value, likeTable: string, minScore: number -1–1, passage: boolean, rerank: boolean, preferNewer: {…}} or {kind*: any, of*: [{kind: field, …} or {kind: term, …} or {kind: link, …} or {kind: stream, …}] 2–8 items}] ≤16 items` — Which records to total, as `record.query` asks; none totals them all.
     - `groupBy: [{field*: string, bucket: day|week|month, as: string} or {created*: day|week|month, as: string} or {vocabulary*: string, as: string} or {status*: boolean, as: string}] ≤2 items` — Up to two keys: a field, a date period, terms or status.
     - `order: {by*: string, direction: asc|desc = asc}` — Order groups by a key or a measure; group keys by default.
     - `limit: integer 1–1000 = 100` — How many groups come back at most: 1 to 1000.
@@ -483,11 +483,8 @@ schedules:
 
 **Vocabularies** (`vocabularies`) — Tag records with terms and read by them.
 
-- **Tag a record** — Pick terms for a record, then save them
-  - term.upsert — Save terms · resolutions* → nothing
-  - vocabulary.resolve — Pick terms for a record · vocabularies context extractedVocabularies deterministic maxValues model → kipory.TermResolution[]
+- record.tag — Tag a record · recordId* vocabulary* terms* chosenBy userId → boolean
 - term.search — Search terms by meaning · vocabulary* text* parentTermId status topK minScore → kipory.TermHit[]
-- vocabulary.aggregate — Count records by term · shape userId vocabularies maxEntriesPerVocabulary → kipory.VocabularyAggregate
 
 **Run** (`run`) — Call another flow, start more runs, tell the client, check the caller. Branching and loops are steps.
 

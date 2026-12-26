@@ -63,7 +63,7 @@ quietly working around it.
 | Run a flow against real inputs — and the flag that stops it writing                           | Flows & steps (capability pack `flows-and-actions` — `GET /v1/capability-packs/flows-and-actions`)                              |
 | Define a reusable type                                                                        | Tables & types (capability pack `tables-and-types` — `GET /v1/capability-packs/tables-and-types`)                              |
 | Define a kind of record people create or the system processes                                 | Tables & types (capability pack `tables-and-types` — `GET /v1/capability-packs/tables-and-types`)                              |
-| Classify records against a vocabulary that resolves to terms                                  | Vocabularies (capability pack `vocabularies` — `GET /v1/capability-packs/vocabularies`)                                    |
+| File records under a list of terms: a topic, a category, tags                                 | Vocabularies (capability pack `vocabularies` — `GET /v1/capability-packs/vocabularies`)                                    |
 | Link records to each other with typed links                                                   | Relations & links (capability pack `relations-and-links` — `GET /v1/capability-packs/relations-and-links`)                        |
 | Read a record's links, or state one by hand                                                   | Relations & links (capability pack `relations-and-links` — `GET /v1/capability-packs/relations-and-links`)                        |
 | Run a flow on a clock                                                                         | Schedules (capability pack `schedules` — `GET /v1/capability-packs/schedules`)                                          |
@@ -114,8 +114,8 @@ judgment, and both defer to the live system for facts.
   and preview (which costs money **and writes records unless you pass `apply: false`**).
 - **Tables & types (capability pack `tables-and-types` — `GET /v1/capability-packs/tables-and-types`)** — types versus tables, the reserved names, and what a
   schema edit cascades into.
-- **Vocabularies (capability pack `vocabularies` — `GET /v1/capability-packs/vocabularies`)** — classification against a resolvable vocabulary, and the path
-  from resolving to committing terms.
+- **Vocabularies (capability pack `vocabularies` — `GET /v1/capability-packs/vocabularies`)** — a list of terms, the one line on a table that files
+  its records by it, and how the list grows and stays short.
 - **Relations & links (capability pack `relations-and-links` — `GET /v1/capability-packs/relations-and-links`)** — typed record-to-record links: relations stated
   `from` a table's field `to` a table, the ways links arrive, the linked records a read brings two
   levels deep, and the walk of any depth that does not exist.

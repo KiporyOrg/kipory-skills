@@ -61,9 +61,11 @@ One exact answer over every matching record, grouped by a field, a date, a term 
 
 | Member | Type | Required | Default | Meaning |
 | --- | --- | --- | --- | --- |
-| `kind` | `term` | yes | — | An assignment of a vocabulary term, by slug. |
+| `kind` | `term` | yes | — | A condition on the terms a record is filed under. |
 | `vocabulary` | string | yes | — | A vocabulary the table lists in `uses.vocabularies`. |
-| `slug` | union | yes | — | The term, by slug; an alias counts as its term. |
+| `op` | `in` \| `not-in` \| `none` | no | — | `in` (default), `not-in`, or `none` for records under no term. |
+| `below` | boolean | no | — | Also count the terms anywhere below the named ones. |
+| `slug` | union | no | — | The term's key, or up to 50 keys; not with `none`. |
 
 `slug` — one of:
 

@@ -182,7 +182,7 @@ own verdict and `derived.dependents`, everything that holds the flow — or with
 
 ```
 delete the endpoint → delete the schedules and triggers → unbind the type (flowId: null) or delete it
-  → re-point resolvers and invoking flows → delete the flow
+  → re-point vocabularies and invoking flows → delete the flow
 ```
 
 A flow delete is refused (`409 FLOW_HAS_DEPENDENTS`) while anything names it:
@@ -191,7 +191,7 @@ A flow delete is refused (`409 FLOW_HAS_DEPENDENTS`) while anything names it:
 - a schedule, **disabled ones too** — delete it or re-point it with
   `PATCH /v1/schedules/{id} { flowId, version }`;
 - a table bound to it (`flowId`);
-- a vocabulary resolver;
+- a table's own pick (`uses.vocabularies.<key>.pick`) or a vocabulary's own upkeep (`size.keep`);
 - another flow's `flow.invoke`.
 
 The refusal counts each kind, and `GET /v1/projects/{nodeId}/connections` names the rows. Every
@@ -296,17 +296,15 @@ aliases. Two ways forward:
   the term you do not want. Every assignment moves onto the target in the same write, and the
   source stays as an alias (`aliasOfId`) carrying none, so its text still resolves — to the target.
   A delete then accepts the alias; keep it while any record's source value or any caller's filter
-  still spells its key. A merge has no undo.
+  still spells its key. The list's versions can undo it.
 - **A term that should not be used any more — archive.** `PATCH /v1/terms/{id}` with
-  `status: archived` and the term's `version`. It stays on the records that carry it, and nothing
-  new is assigned to it.
+  `status: archived` and the term's `version`. Records that carry it keep it; no new one gets it.
 
 A merge refuses: a merge into the term itself, a target in another vocabulary, an archived target, a
 target that is already an alias, a source that other terms alias, and a source and target under
 different parents.
 
-Candidates a supervised vocabulary coined are the same rows with `status: candidate`: admit one with
-`status: active`, merge its twins into it, archive the rest.
+A waiting name is not a term yet: answer it with `POST /v1/vocabularies/{id}/names/{nameId}`.
 
 ### Removing through a document
 

@@ -2,12 +2,12 @@
 
 # Function catalog
 
-119 customer functions, one page each, listed under the group the catalog files them in. An action in a flow is one of these plus its config. `GET /v1/functions` lists 10 more, marked `run.platformOnly: true`: `description.brief`, `description.plan`, `description.write`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`, `term.threshold-gate`. They run only inside the platform's own flows; a project flow naming one is refused at save, so they have no page here. Confirm the key against `GET /v1/functions` on your deployment before you author an action — the catalog's `version` this was generated from is in kipory-connect/references/versions.md; if the live one differs, the live one wins.
+117 customer functions, one page each, listed under the group the catalog files them in. An action in a flow is one of these plus its config. `GET /v1/functions` lists 9 more, marked `run.platformOnly: true`: `description.brief`, `description.plan`, `description.write`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`. They run only inside the platform's own flows; a project flow naming one is refused at save, so they have no page here. Confirm the key against `GET /v1/functions` on your deployment before you author an action — the catalog's `version` this was generated from is in kipory-connect/references/versions.md; if the live one differs, the live one wins.
 
 Each line carries the function's phase, then what an action on it spends:
 
-- `ingest` (78) — the heavy, paid, IO-bound actions: cached, retried, and run inside the run that waits on them.
-- `inline` (40) — runs synchronously inside the flow engine, in order.
+- `ingest` (77) — the heavy, paid, IO-bound actions: cached, retried, and run inside the run that waits on them.
+- `inline` (39) — runs synchronously inside the flow engine, in order.
 - `control` (1) — steers the run rather than carrying data: branch, fan out, merge, call a sub-flow.
 - vendor key — spends a vendor credential: the project's own from its secrets, or the platform's.
 - model — calls an AI model.
@@ -173,15 +173,12 @@ _Read and change the project's records: their fields, links and shares. Tagging 
   - [`record.shares`](record.shares.md) — List a record's shares · `inline` · `string` → `kipory.RecordShare[]`
 - [`record.enqueue-process`](record.enqueue-process.md) — Queue for processing · `inline` · `record id` → `boolean`
 
-## Vocabularies (`vocabularies`, 4)
+## Vocabularies (`vocabularies`, 2)
 
 _Tag records with terms and read by them._
 
-- **Tag a record** — Pick terms for a record, then save them
-  - [`term.upsert`](term.upsert.md) — Save terms · `ingest` · model (when it embeds) · `kipory.TermResolution[]` → `nothing`
-  - [`vocabulary.resolve`](vocabulary.resolve.md) — Pick terms for a record · `inline` · model · `record context` → `kipory.TermResolution[]`
+- [`record.tag`](record.tag.md) — Tag a record · `inline` · `record id + terms` → `boolean`
 - [`term.search`](term.search.md) — Search terms by meaning · `inline` · model (when it embeds) · `phrase + vocabulary` → `kipory.TermHit[]`
-- [`vocabulary.aggregate`](vocabulary.aggregate.md) — Count records by term · `inline` · `string` → `kipory.VocabularyAggregate`
 
 ## Run (`run`, 5)
 

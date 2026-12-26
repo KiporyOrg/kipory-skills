@@ -6,7 +6,7 @@
 > endpoint paths & request shapes → live `GET /v1/openapi.json`. This pack carries judgment: what the
 > document is for, how a whole project is read as one, and what travels in it and what does not.
 >
-> **Format 12 names:** a table says `owner` (it was `ownerScope`), a vocabulary `parent` (it was `parentVocabularyKey`), a flow value `type` and `list` (they were `typeName` and `isList`), and a query's clauses name `vocabulary` and `likeTable` (they were vocabularyKey and likeTableKey).
+> **Format 12 names:** a table says `owner` (it was `ownerScope`), a flow value `type` and `list` (they were `typeName` and `isList`), and a query's clauses name `vocabulary` and `likeTable` (they were vocabularyKey and likeTableKey).
 
 ## What it is
 
@@ -393,7 +393,6 @@ keys in the document — flows, types, and a search profile:
 | `propertiesDataTypeId`  | `properties`          | a relation's link properties, by type key              |
 | `dataTypeId`            | `type`                | a config namespace's type, by key                      |
 | `flowId`                | `flow`                | a table's, trigger's, schedule's or eval suite's flow  |
-| `resolverFlowId`        | `resolver`            | a vocabulary's resolving flow, by key                  |
 | `scorerFlowIds`         | `scorers`             | an eval suite's scorer flows, by key                   |
 | `uses.search.profileId` | `uses.search.profile` | a table's search profile, by key — its live generation |
 
@@ -461,15 +460,9 @@ Not every nested reference is re-spelled: a table's `uses.join` names its relati
 `relationKey`, exactly as the table API does, because the document passes that object to the same
 create body unchanged.
 
-A vocabulary's proposal examples are worked examples, each a term `key` and its `label`; the key is
-checked like a real term's (lowercase segments joined by `-`, at most 128 characters). A bare flow
+A bare flow
 key always means this project's flow. A library or system flow — one that belongs to
-no project — is `system:<key>`. A vocabulary's `resolver` is the one reference with a default: omit
-it on a new vocabulary and the platform binds a semantic vocabulary to its default resolver where it
-holds one, so "none" is stated as `resolver: null` — which is how an unbound vocabulary exports, and
-why that export re-applies as unbound rather than picking up a resolver on the way back in. A relation's `properties` has no such default: on an update, left out or stated `null`, the relation carries none (a stated element is whole). An export leaves the field out only when there is none, so it re-applies unchanged. A vocabulary
-states no `binding`: a term attaches to the whole record, an export carries no such field, and a
-document that states one breaks the schema on that vocabulary's path. A type is always stated under
+no project — is `system:<key>`. A relation's `properties` has no default: on an update, left out or stated `null`, the relation carries none (a stated element is whole). An export leaves the field out only when there is none, so it re-applies unchanged. A type is always stated under
 `types`, and a table names it by key with `type`.
 
 Editing a type and the `uses` of a table of that type in the same document is ONE change:
@@ -479,7 +472,7 @@ and the new type together, so removing a field along with the uses that name it 
 name cannot be removed. Every other table of the same type is judged on its stored
 declarations either way. A table's `uses` is grouped by use: `key: <field>` (one field), `filter:
 […]` (its order carries no meaning), `search: [<field>, …]` or `{ fields, profile?,
-title?, indexWhen?, isolationGroup? }`, `stream: { <field>: { at, filters?, retainDays? } }`, `vocabularies: […]` and `join`.
+title?, indexWhen?, isolationGroup? }`, `stream: { <field>: { at, filters?, retainDays? } }`, `vocabularies: { <key>: { from?, max?, guidance?, pick? } }` and `join`.
 A field the record does not take from its submission is `{ field, family: processed }` (or
 `computed`). There is no `link` use: a link is stated once, on the relation, as
 `from: <table>.<field>` and `to: <table>`, and the table's link is derived from it. A table's
@@ -581,16 +574,13 @@ trigger — is the whole element: an own optional field you leave out goes back 
 it would on a create (`description` left out clears it). The plan shows each reset as a field going to its default, with a
 `FIELD_RESET_TO_DEFAULT` warning naming the value held now, so nothing resets unseen. State a field
 to keep it; the export leaves out only what equals its default, so the simplest edit is still the
-exported element with one field changed. Four kinds of field are not reset by leaving them out:
+exported element with one field changed. Three kinds of field are not reset by leaving them out:
 
 - **owned collections** — a flow's `steps`, a suite's `cases`, a vocabulary's `terms`, a table's
   `uses`, `computed` and `reprocessOn`, and the project's `config`, `builtInRoutes`, `ai.models`
   and `mail.senders`: left out, untouched; stated, whole (a member you leave out of a stated one
   IS removed). A table's `queries` and `selections` are maps of rows, not owned collections;
-- **what the platform chooses** — a vocabulary's `resolver` and `resolutionParams` keep the
-  binding the project chose;
-- **what is kept when omitted** — a table's `sharing`, a vocabulary's `parent` (stated with
-  another value, refused as permanent), and every setting under `project.identity` and
+- **what is kept when omitted** — a table's `sharing`, and every setting under `project.identity` and
   `project.credits`;
 - **the project's own `name`** (its `description` resets to `""`).
 
@@ -604,7 +594,7 @@ A field's value is whole too: a stated `with` replaces the stored one, it is not
 key by key.
 The simplest edit is the
 exported row with one field changed.
-A field the row's own PATCH does not take — a vocabulary's `cardinality`, a search profile's `model` —
+A field the row's own PATCH does not take — a search profile's `model` —
 is set when the row is created and permanent afterwards: stated unchanged
 it is fine, stated CHANGED it is refused on its own path, never
 dropped. To change one, state the row under a new key without the `id` and remove the old one.
@@ -691,7 +681,7 @@ whole rule.
 A flow's row may state `caller: user`: the flow runs only for a signed-in user. A run with none
 is refused before any step, however it was started, so its steps read `userInfo.userId` with no
 guard step. A plan refuses what starts such a flow with nobody signed in: an enabled schedule or
-trigger, a project table's processing, a vocabulary's resolver or an eval suite with no run-as
+trigger, a project table's processing, a table's pick flow, a vocabulary's upkeep flow or an eval suite with no run-as
 member (`FLOW_CALLER_NEVER_SIGNED_IN`), a public endpoint (`PUBLIC_ENDPOINT_NEEDS_USER`), and an
 endpoint that takes an API key only (`auth: key`, `KEY_ENDPOINT_NEEDS_USER`). A flow you restate
 without `caller` no longer states it; an export writes it only where it is set.
@@ -893,9 +883,7 @@ PLAN_UNKNOWN`, with `details.reason` saying which (`GET …/plans/{id}` of a pla
 - another write holds the project for more than 3 seconds, or a row this write needs for more than 10 → `409 DESIGN_BUSY` with `Retry-After`: nothing was written; send the same request again after it. A plan and a row save can answer it too.
 
 An apply commits all at once: one transaction, one project version, one entry in the project's
-history carrying your note and label. Seeding and relabelling a vocabulary's terms run after that
-commit as writes of their own (below), each moving the version again under the same note and
-label, so `appliedVersion` can be several above the plan's `version`. A refusal has written nothing, and like every error it is
+history carrying your note and label. A vocabulary's terms are part of it. A refusal has written nothing, and like every error it is
 JSON whatever `Accept` asks. A plan that changes nothing answers `applied: true` and leaves the
 version where it was. What the platform fills in on a write is not a change: the `x-record-ref` a relation's source field
 has stamped on it. Planning the same document again, or its export, changes nothing, and a step it leaves
@@ -922,21 +910,18 @@ protects it here, and surfaces as a finding on the row's path.
 
 A term in `terms` may carry `labels` (by language) and `attributes` (the values the vocabulary's
 `termAttributes` declares); the export leaves out empty ones, and a stated term with none holds none.
-Changes to them on a term that already exists land with the post-commit relabel.
 
 A vocabulary's `terms` are stated whole, like every owned collection: an active term the document
-does not name is REMOVED, inside the apply, through the term's own delete. A term a record still
+does not name is REMOVED, through the term's own delete. A term nests others in `children`. A term a record still
 carries — or one that is canonical for an alias — refuses that, and so refuses the apply, with a
 finding on `vocabularies.<key>.terms` naming the term; state it to keep it. Aliases and archived
-terms are not configuration: they are never exported and never removed this way. The terms the
-document DOES name are checked with everything else and SEEDED AFTER the commit, because seeding
-embeds each term. The rest of the apply does not wait on it and is not undone by it. If that seed
-— or any other work owed after the commit — fails, the apply still answers `200` and
-`applied: true`, with a `warning` diagnostic `DOCUMENT_EFFECT_FAILED` on the path that owed it
-(`vocabularies.topic.terms`). Read the diagnostics of a successful apply, not only its status: plan
-the same document again and apply the new plan to retry, and only what is still missing is attempted.
-An apply whose only change is a vocabulary's terms is still a change: it moves the version, and its
-seed runs after the commit like any other.
+terms are not configuration: they are never exported and never removed this way. All of it is written in the
+apply's own transaction, as one version of the list that can be undone
+(`POST /v1/vocabularies/{id}/changes/{changeId}/undo`).
+
+Work owed after the commit can still fail. The apply then answers `200` and `applied: true`, with a
+`warning` diagnostic `DOCUMENT_EFFECT_FAILED` on the path that owed it. Read the diagnostics of a
+successful apply, not only its status: plan the same document again and apply the new plan to retry.
 
 <!-- field-ok: renewMembers — an example step key an author chooses, not a platform field -->
 

@@ -11,6 +11,10 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | Method | Path | Notes |
 | --- | --- | --- |
 | `GET` | [`/v1/links`](#get-v1-links) |  |
+| `GET` | [`/v1/record-filings`](#get-v1-record-filings) |  |
+| `POST` | [`/v1/record-filings`](#post-v1-record-filings) |  |
+| `POST` | [`/v1/record-filings/stop`](#post-v1-record-filings-stop) |  |
+| `POST` | [`/v1/record-filings/try`](#post-v1-record-filings-try) |  |
 | `POST` | [`/v1/record-reprocesses`](#post-v1-record-reprocesses) |  |
 | `GET` | [`/v1/record-reprocesses/{id}`](#get-v1-record-reprocesses-id) |  |
 | `PATCH` | [`/v1/record-reprocesses/{id}`](#patch-v1-record-reprocesses-id) |  |
@@ -109,6 +113,124 @@ Each item of `relations`:
 | `producer` | `"field" \| "join-record" \| "curated"` | yes | How this relation's links come to exist — spelled as `/v1/relations` spells it. ⚠️ `join-record` means this sweep holds NONE of them, and the matching `elsewhere` entry says where they are instead. |
 | `direction` | `"directed" \| "symmetric"` | yes | `symmetric` means the relation has no direction at all, so every row of this relation answers `anchorDirection: null` and `direction` does not filter it. |
 | `propertiesDataTypeId` | `string \| null` | yes | The type every link of this relation validates against, or null when it declares no properties. |
+
+### `GET /v1/record-filings`
+
+How a table's stored records are filed in one vocabulary: how many are filed by what they hold now, never were, were filed by older settings, failed, wait, or were fixed by a person. File the ones left behind with `POST /v1/record-filings`; one record's own filing, with who chose and why it waits, is in `filings` of `GET /v1/records/{id}`.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The project, by its node id. |
+| `table` | `string` | yes | The table whose records are filed. |
+| `vocabulary` | `string` | yes | The vocabulary they are filed in: one the table lists in `uses.vocabularies` with `from` fields. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `table` | `string` | yes | The table. |
+| `vocabulary` | `string` | yes | The vocabulary. |
+| `counts` | `object` | yes | The table's records, each counted once by how it stands. |
+
+### `POST /v1/record-filings`
+
+File a table's stored records again in one vocabulary, in the background and after newly saved records: `scope: "due"`, those never filed, filed by older settings, or failed; or `"all"`, when the terms themselves changed. Kipory never starts this by itself. Each record is charged as a new record's filing is, and keeps its terms until the new ones are saved; one a person or an end user filed is left alone. `validateOnly: true` answers how many records and what it is expected to cost, filing nothing (VIEWER may ask). See how far it is with `GET /v1/record-filings`; end it with `POST /v1/record-filings/stop`. To see answers before paying for all, `POST /v1/record-filings/try`. ADMIN.
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The project, by its node id. |
+| `table` | `string` | yes | The table whose records are filed. |
+| `vocabulary` | `string` | yes | The vocabulary they are filed in: one the table lists in `uses.vocabularies` with `from` fields. |
+| `scope` | `"due" \| "all"` | yes | Which records: `due`, those counted as `unfiled`, `outdated` or `failed`; or `all` that hold something to file them by, for when the terms themselves changed. A record a person or an end user filed is in neither. |
+| `validateOnly` | `boolean` | no | `true` answers how many records it would file and what that is expected to cost, filing and charging nothing. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `table` | `string` | yes | The table. |
+| `vocabulary` | `string` | yes | The vocabulary. |
+| `records` | `integer` | yes | The records it would file. |
+| `estimate` | `object` | yes | An estimate, not a price: each record is charged what it spends. |
+
+**Response `202`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `table` | `string` | yes | The table. |
+| `vocabulary` | `string` | yes | The vocabulary. |
+| `counts` | `object` | yes | The table's records, each counted once by how it stands. |
+| `records` | `integer` | yes | The records this request made due, or, for a stop, took out again. |
+
+### `POST /v1/record-filings/stop`
+
+End the filing `POST /v1/record-filings` started, for one table and vocabulary: the records not reached yet keep the terms they have and are counted as before. One being filed at this moment still is. Newly saved records go on being filed. Answers `records: 0` when nothing was left to end. ADMIN.
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The project, by its node id. |
+| `table` | `string` | yes | The table whose records are filed. |
+| `vocabulary` | `string` | yes | The vocabulary they are filed in: one the table lists in `uses.vocabularies` with `from` fields. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `table` | `string` | yes | The table. |
+| `vocabulary` | `string` | yes | The vocabulary. |
+| `counts` | `object` | yes | The table's records, each counted once by how it stands. |
+| `records` | `integer` | yes | The records this request made due, or, for a stop, took out again. |
+
+### `POST /v1/record-filings/try`
+
+What filing would answer for up to 20 stored records, saving nothing: the terms each would get, with score and reason, beside those it has now. `with` tries settings you have not saved yet, spelled as in the table's `uses.vocabularies`. The table's own pick flow, where it has one, runs for each record. Charged to the project as filing them is; `validateOnly: true` says the expected cost first and asks nothing (VIEWER may ask). A record that could not be filed says why in `error`. To file for real, save the table's settings and `POST /v1/record-filings`. ADMIN.
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The project, by its node id. |
+| `table` | `string` | yes | The table whose records are filed. |
+| `vocabulary` | `string` | yes | The vocabulary they are filed in: one the table lists in `uses.vocabularies` with `from` fields. |
+| `records` | `string[] \| integer` | no | The records to try, by id, or how many of the newest. The newest 5 when left out. |
+| `with` | `object` | no | The table's settings for this vocabulary as you are writing them, tried in place of the saved ones. The table need not list the vocabulary yet. |
+| `validateOnly` | `boolean` | no | `true` answers how many records it would file and what that is expected to cost, filing and charging nothing. |
+
+**Response `200`**
+
+One of 2 shapes:
+
+Shape 1, with `results`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `table` | `string` | yes | The table. |
+| `vocabulary` | `string` | yes | The vocabulary. |
+| `results` | `object[]` | yes | One answer for each record. Nothing was saved. |
+
+Each item of `results`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `record` | `string` | yes | The record's id. |
+| `now` | `string[]` | yes | The keys of the terms it has today, in this vocabulary. |
+| `terms` | `object[]` | yes | The terms it would be filed under. Empty when none fits. |
+| `error` | `string \| null` | yes | Why it could not be filed. Null when it could. |
+
+Shape 2, with `records`, `estimate`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `table` | `string` | yes | The table. |
+| `vocabulary` | `string` | yes | The vocabulary. |
+| `records` | `integer` | yes | The records it would file. |
+| `estimate` | `object` | yes | An estimate, not a price: each record is charged what it spends. |
 
 ### `POST /v1/record-reprocesses`
 
@@ -755,7 +877,7 @@ Each item of `events`:
 
 ### `PUT /v1/records/{id}/vocabularies/{vocabularyKey}`
 
-Set the terms one record is filed under on one vocabulary, replacing what it carried there (an empty list clears it). A hand filing is swept by the next `reprocess`, which lets the resolver decide again. To file many records, run a flow; to manage the vocabulary itself, `POST /v1/vocabularies/{id}/terms`.
+Choose the terms one record has in one vocabulary, replacing what it had there (an empty list clears it). A person's choice then stands: no model, flow, key or `reprocess` changes it until `release: true` gives the choice back. To file many records, run a flow; to manage the vocabulary itself, `POST /v1/vocabularies/{id}/terms`.
 
 **Path parameters**
 
@@ -768,7 +890,8 @@ Set the terms one record is filed under on one vocabulary, replacing what it car
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `termIds` | `string[]` | yes | Every term this record should carry on this vocabulary, replacing what it carries now. Duplicates collapse. Empty CLEARS the vocabulary — a real instruction, not a no-op. A `one`-cardinality vocabulary accepts at most one id. |
+| `termIds` | `string[]` | no | Every term this record should have in this vocabulary, replacing what it has now. Duplicates collapse. Empty clears the vocabulary. The table's `uses.vocabularies.<key>.max` says how many one record may have. |
+| `release` | `true` | no | Give the choice back: models, flows and keys may file this record again, and the terms stay until one does. Sent instead of `termIds`. |
 
 **Response `200`**
 
@@ -776,6 +899,7 @@ Set the terms one record is filed under on one vocabulary, replacing what it car
 | --- | --- | --- | --- |
 | `id` | `string` | yes | The record that was filed. |
 | `terms` | `object[]` | yes | Every term the record carries now, across every vocabulary. |
+| `filings` | `object[]` | yes | How the record is filed now, in each vocabulary. |
 
 Each item of `terms`:
 
@@ -786,7 +910,19 @@ Each item of `terms`:
 | `label` | `string` | yes | The term's own display name. |
 | `labels` | `object` | no | The term's label in other languages; left out when it has none. |
 | `attributes` | `object` | no | The term's values for its vocabulary's attributes; left out when it has none. |
-| `status` | `"active" \| "candidate" \| "archived"` | yes | Where the term stands in its vocabulary. `candidate` is a term a `mint: candidate` vocabulary coined for this record and no one has admitted yet; only that vocabulary's own proposals reuse it. `archived` is a retired term the record still carries. Like `key`, it is the merge target's when the term was merged away. |
+| `status` | `"active" \| "archived"` | yes | Where the term stands in its vocabulary. `archived` is a retired term the record still carries. Like `key`, it is the merge target's when the term was merged away. |
+
+Each item of `filings`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `vocabulary` | `string` | yes | Key of the vocabulary. |
+| `state` | `"waiting" \| "filed" \| "failed"` | yes | `waiting` while Kipory is still to file it, usually for seconds; `filed`; or `failed` after several tries. A record that waits or failed keeps the terms it had. |
+| `error` | `string \| null` | yes | Why the last try did not file it. Null when nothing went wrong. |
+| `retryAt` | `string \| null` | yes | When it is tried next. Null when no try is due. |
+| `lockedBy` | `"person" \| "user" \| null` | yes | Who fixed the choice: a `person` of the project or a `user` of the product. No model, flow or key changes it until it is given back with `release: true`. Null when nobody did. |
+| `filedAt` | `string \| null` | yes | When it was last filed. Null before the first time. |
+| `terms` | `object[]` | yes | The terms, the surest first. Empty when none fits. |
 
 ### `POST /v1/records/aggregate`
 
@@ -932,6 +1068,7 @@ Ask a project's records one question: a conjunction of clauses — `field` (`eq`
 | `order` | `object` | no | How the answer is ordered. Omitted: closest first when the query has a `search` clause of its own, newest created first otherwise. `field` orders by one of the type's own fields carrying a `filter` use (a date, number, true/false or text field; equal values newest first under `asc`; a record with no value in it is left out), and an exact-only query pages by it; beside a `search` clause it re-orders the ranking, which stays bounded. A text field needs the type's `maxLength` of at most 500, as it is now: otherwise 422 `VALIDATION_FAILED` with `details.reason` `QUERY_ORDER_TEXT_UNBOUNDED`. A cursor belongs to the order that minted it. |
 | `fields` | `string[]` | no | Which of the table's columns each row's `fields` list carries, by name. Empty or omitted: every column. The entries keep the table's declared order, and the rest of the row, `scores` and a `passage` are unchanged. A name that is not a column of the table is 422 `RECORD_PROJECTION_UNKNOWN_FIELD`, with the columns in the message. With `tables`, a name any of the tables has as a column; each row carries the named columns its own table has. |
 | `linked` | `object` | no | The records each answered record is linked to, brought with it under `linked.<name>` — the option a flow's `record.query` takes. Per linked read: `relation`, `direction` (`outgoing` default, `incoming`), `peerTable` when the relation reaches several, `fields` (the fields each linked record carries in `values`; absent or empty is all of them, `["id"]` none), and for a linked read that brings a list `limit` (required), `sortField`, `order` and `onMore`; one more level under `linked`. Linked records are read across every owner, as the answer's own records are, and carry no vocabulary terms (`include.vocabularies` is refused). Each refusal below is 422 `VALIDATION_FAILED` with its rule in `details.reason`: an linked read the project's relations cannot answer (a `LINKED_*` rule, before anything is read); a list longer than its `limit`, `RECORD_LINKED_HAS_MORE`, unless `onMore: "stop"`, which keeps the first `limit` and marks the record in `linkedMore`; more linked records than one read may bring, `RECORD_LINKED_TOO_MANY`. |
+| `counts` | `string[]` | no | Vocabularies to count: how many matching records each of their terms has, answered as `counts` with the first page and left out of a page read with `after` or `before`. The whole matching set is counted, not the page; with a `search` clause, the records the search found. A vocabulary the table does not list is 422 `QUERY_CLAUSE_UNROUTED`. Not with `tables`. |
 | `after` | `string` | no | The page AFTER this row — pass back the `nextCursor` you were given. Refused together with `before`. |
 | `before` | `string` | no | The page BEFORE this row — pass back the `prevCursor` you were given. Refused together with `after`. |
 
@@ -947,6 +1084,7 @@ Ask a project's records one question: a conjunction of clauses — `field` (`eq`
 | `explanation` | `object` | yes | How the answer was produced: one row per clause that ran, in the order it ran, and what was pushed into the vector store. STATED on every response. |
 | `emptiedBy` | `integer` | no | Present when an exact clause's leg emptied the intersection: its index in `clauses`. No later leg ran and the vector index was not touched, so `records` is empty by that clause's doing and not by the ranking's. A `search` clause's index is named when its `minScore` removed every record it ranked. |
 | `scores` | `object[]` | no | Present when the query's own `search` clause ranked: one entry per returned record, in the order of the records. Absent on a query with no `search` clause of its own. |
+| `counts` | `object` | no | Present on the first page of a query that names `counts`: the matching records by term, per vocabulary. A record filed under several terms counts once under each, so the numbers do not add up to `records`. |
 
 Each item of `records`:
 

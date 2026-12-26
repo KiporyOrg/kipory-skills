@@ -678,7 +678,7 @@ Each item of `elements`:
 | `enabled` | `boolean` | yes | False for a step, schedule or trigger that is switched off; true otherwise. |
 | `platform` | `boolean` | yes | True for a platform (SYSTEM) flow the project uses — named here because a project relation reaches it, never one of the project's own. |
 | `functionUnknown` | `boolean` | yes | Steps only: the step names a function the platform no longer knows, so its data relations and calls cannot be stated. |
-| `startedByNothing` | `boolean` | yes | Flows only: nothing in the project starts it — no endpoint, tool, schedule, trigger, table, vocabulary, flow or evaluation suite. |
+| `startedByNothing` | `boolean` | yes | Flows only: nothing in the project starts it — no endpoint, tool, schedule, trigger, table, flow or evaluation suite. |
 
 Each item of `relations`:
 
@@ -686,7 +686,7 @@ Each item of `relations`:
 | --- | --- | --- | --- |
 | `from` | `string` | yes | The reference of the element the relation starts at. An evaluation suite, which has no element of its own here, is `evalSuite:<id>`. |
 | `to` | `string \| null` | yes | The reference of the element the relation ends at; null when the configuration does not resolve it (see `unresolved`). |
-| `verb` | `"runs" \| "processes" \| "resolves" \| "invokes" \| "evaluates" \| "scores" \| "creates" \| "reads" \| "updates" \| "deletes" \| "appends" \| "queues" \| "strips" \| "links" \| "unlinks" \| "searches" \| "counts" \| "aggregates" \| "writes" \| "tags" \| "extracts" \| "matches" \| "groups" \| "filters" \| "uses" \| "declares" \| "nests" \| "emits" \| "listens" \| "streams" \| "contains"` | yes | What the relation says `from` does to `to`. |
+| `verb` | `"runs" \| "processes" \| "picks" \| "keeps" \| "invokes" \| "evaluates" \| "scores" \| "creates" \| "reads" \| "updates" \| "deletes" \| "appends" \| "queues" \| "strips" \| "links" \| "unlinks" \| "searches" \| "counts" \| "aggregates" \| "writes" \| "tags" \| "groups" \| "filters" \| "uses" \| "declares" \| "emits" \| "listens" \| "streams" \| "contains"` | yes | What the relation says `from` does to `to`. |
 | `via` | `string \| null` | yes | The reference of the step that carries the relation, when `from` is a flow and a step of it is what acts — an invoke, for one. |
 | `through` | `string \| null` | yes | Set when the relation is reached through a sub-flow: the reference of the flow invoked on the way. The relation belongs to that sub-flow, not to the flow that invokes it. |
 | `switchedOff` | `boolean` | yes | True when the step, schedule, trigger or evaluation suite behind the relation is switched off; a step in a switched-off block is off too. |
