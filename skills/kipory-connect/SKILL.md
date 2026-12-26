@@ -384,6 +384,7 @@ schedules:
   - file.stats — Extract file details · file* → kipory.FileStats
   - image.metadata — Extract image details · image* segments includeRawDebug → kipory.FileMetadata
 - **Make a file** — A smaller image, a PDF page as an image, a copy
+  - audio.write-subtitles — Make a subtitle file · transcript* format name lineLength showSpeakers → file
   - file.copy — Copy a file · file* maxBytes → file
   - file.from-base64 — Save base64 content as a file · content* name contentType maxBytes allowedMimePatterns → file
   - image.resize — Resize an image · image* maxWidth maxHeight fit format quality autoOrient maxInputBytes maxInputPixels → file

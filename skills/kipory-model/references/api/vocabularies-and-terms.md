@@ -996,7 +996,7 @@ Look at a vocabulary's list now instead of at its own time: which waiting names 
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `outcome` | `"nothing" \| "proposed" \| "applied"` | yes | `applied`: the list has the changes. `proposed`: they wait for a person. `nothing`: there was nothing to change, or these very changes were turned down before. |
+| `outcome` | `"nothing" \| "proposed" \| "applied"` | yes | `applied`: the list has the changes. `proposed`: they wait for a person, new names in the list of waiting names. `nothing`: there was nothing to change, or these very changes were turned down before. |
 | `changes` | `object[]` | yes | What the check came to, in the order it is made. |
 | `needsPerson` | `boolean` | yes | More than a third of the list changes, so a person decides. |
 

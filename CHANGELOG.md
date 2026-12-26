@@ -2,6 +2,23 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261226.115647 — 2026-12-26
+
+Synced from the Kipory monorepo at `fe584b646`.
+
+Functions added: `audio.write-subtitles`.
+
+- changed: `skills/kipory-build/references/functions/README.md`
+- added: `skills/kipory-build/references/functions/audio.write-subtitles.md`
+- changed: `skills/kipory-build/references/which-function.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-extract/SKILL.md`
+- changed: `skills/kipory-model/references/api/vocabularies-and-terms.md`
+- changed: `skills/kipory-model/references/packs/vocabularies.md`
+
 ## 1.20261226.44809 — 2026-12-26
 
 Synced from the Kipory monorepo at `0c4735489`.

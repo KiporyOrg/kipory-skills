@@ -86,7 +86,7 @@
       "page": "kipory-operate/references/packs/triggers.md"
     },
     "vocabularies": {
-      "hash": "c0ff6c2261e0",
+      "hash": "b2bd13a3a55b",
       "page": "kipory-model/references/packs/vocabularies.md"
     }
   },
@@ -98,6 +98,10 @@
     "audio.transcribe": {
       "hash": "6b8226d6002f",
       "page": "kipory-build/references/functions/audio.transcribe.md"
+    },
+    "audio.write-subtitles": {
+      "hash": "65e1307627c7",
+      "page": "kipory-build/references/functions/audio.write-subtitles.md"
     },
     "document.read-page": {
       "hash": "275babdf3841",
@@ -2231,7 +2235,7 @@
       "page": "kipory-model/references/api/vocabularies-and-terms.md"
     },
     "POST /v1/vocabularies/{id}/check": {
-      "hash": "e4410e1f54c3",
+      "hash": "78fa88b048d6",
       "page": "kipory-model/references/api/vocabularies-and-terms.md"
     },
     "POST /v1/vocabularies/{id}/names/{nameId}": {
@@ -2303,7 +2307,7 @@
   },
   "codes": {
     "refusal-codes": {
-      "hash": "ad31dbe7f373",
+      "hash": "8e342b7187a5",
       "page": "kipory-connect/references/refusal-codes.md"
     }
   }

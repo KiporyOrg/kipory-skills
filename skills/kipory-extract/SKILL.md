@@ -35,20 +35,21 @@ vision model read it — which is the whole reason `pdf.screenshot` exists.
 
 ## What each one is for
 
-| Function             | Takes                            | Gives back                                | Reach for it when                                |
-| -------------------- | -------------------------------- | ----------------------------------------- | ------------------------------------------------ |
-| `document.read-page` | TXT, Markdown, PDF, EPUB or DOCX | ordered entries with source locations     | read large documents in batches or cite passages |
-| `pdf.parse`          | a PDF                            | embedded text + the document's properties | the PDF was generated, not scanned               |
-| `pdf.screenshot`     | a PDF                            | one page rendered as an image file        | the text is in the pixels                        |
-| `file.read-text`     | any file                         | UTF-8 contents                            | it is text already                               |
-| `audio.transcribe`   | audio                            | the spoken words                          | a recording has to become searchable             |
-| `audio.metadata`     | audio                            | duration, codec, tags                     | you need length or format without decoding       |
-| `image.metadata`     | an image                         | dimensions, EXIF, IPTC, XMP               | when and where a photo was taken                 |
-| `image.resize`       | an image                         | a smaller image file                      | before a vision model, or before storing         |
-| `image.decode-qr`    | an image                         | what the code encodes                     | a ticket, a label, a scanned link                |
-| `file.stats`         | any file                         | size, content hash, last-modified         | de-duplicating, or detecting a change            |
-| `file.download-url`  | any file                         | a signed link                             | a client has to fetch the bytes itself           |
-| `file.copy`          | any file                         | a new file holding the same bytes         | a record needs its own copy of a file            |
+| Function                | Takes                                              | Gives back                                | Reach for it when                                |
+| ----------------------- | -------------------------------------------------- | ----------------------------------------- | ------------------------------------------------ |
+| `document.read-page`    | TXT, Markdown, PDF, EPUB or DOCX                   | ordered entries with source locations     | read large documents in batches or cite passages |
+| `pdf.parse`             | a PDF                                              | embedded text + the document's properties | the PDF was generated, not scanned               |
+| `pdf.screenshot`        | a PDF                                              | one page rendered as an image file        | the text is in the pixels                        |
+| `file.read-text`        | any file                                           | UTF-8 contents                            | it is text already                               |
+| `audio.transcribe`      | audio                                              | the spoken words                          | a recording has to become searchable             |
+| `audio.write-subtitles` | a transcript with times, from a speaker transcript | an SRT or VTT file                        | a video needs subtitles                          |
+| `audio.metadata`        | audio                                              | duration, codec, tags                     | you need length or format without decoding       |
+| `image.metadata`        | an image                                           | dimensions, EXIF, IPTC, XMP               | when and where a photo was taken                 |
+| `image.resize`          | an image                                           | a smaller image file                      | before a vision model, or before storing         |
+| `image.decode-qr`       | an image                                           | what the code encodes                     | a ticket, a label, a scanned link                |
+| `file.stats`            | any file                                           | size, content hash, last-modified         | de-duplicating, or detecting a change            |
+| `file.download-url`     | any file                                           | a signed link                             | a client has to fetch the bytes itself           |
+| `file.copy`             | any file                                           | a new file holding the same bytes         | a record needs its own copy of a file            |
 
 ## Reading a document
 

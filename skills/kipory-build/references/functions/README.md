@@ -2,11 +2,11 @@
 
 # Function catalog
 
-117 customer functions, one page each, listed under the group the catalog files them in. An action in a flow is one of these plus its config. `GET /v1/functions` lists 9 more, marked `run.platformOnly: true`: `description.brief`, `description.plan`, `description.write`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`. They run only inside the platform's own flows; a project flow naming one is refused at save, so they have no page here. Confirm the key against `GET /v1/functions` on your deployment before you author an action — the catalog's `version` this was generated from is in kipory-connect/references/versions.md; if the live one differs, the live one wins.
+118 customer functions, one page each, listed under the group the catalog files them in. An action in a flow is one of these plus its config. `GET /v1/functions` lists 9 more, marked `run.platformOnly: true`: `description.brief`, `description.plan`, `description.write`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`. They run only inside the platform's own flows; a project flow naming one is refused at save, so they have no page here. Confirm the key against `GET /v1/functions` on your deployment before you author an action — the catalog's `version` this was generated from is in kipory-connect/references/versions.md; if the live one differs, the live one wins.
 
 Each line carries the function's phase, then what an action on it spends:
 
-- `ingest` (77) — the heavy, paid, IO-bound actions: cached, retried, and run inside the run that waits on them.
+- `ingest` (78) — the heavy, paid, IO-bound actions: cached, retried, and run inside the run that waits on them.
 - `inline` (39) — runs synchronously inside the flow engine, in order.
 - `control` (1) — steers the run rather than carrying data: branch, fan out, merge, call a sub-flow.
 - vendor key — spends a vendor credential: the project's own from its secrets, or the platform's.
@@ -126,7 +126,7 @@ _Public accounts, posts, comments and ads on a network. Paid, cached. Pick a fam
   - [`telegram.resolve-channel`](telegram.resolve-channel.md) — Fetch a Telegram channel · `ingest` · `string` → `kipory.TelegramChannelResolution`
   - [`telegram.search-channels`](telegram.search-channels.md) — Search Telegram channels · `ingest` · vendor key · `string` → `kipory.TelegramChannelSearchResults`
 
-## Files (`files`, 12)
+## Files (`files`, 13)
 
 _What a file holds, a new file from it, or a link to it._
 
@@ -140,6 +140,7 @@ _What a file holds, a new file from it, or a link to it._
   - [`file.stats`](file.stats.md) — Extract file details · `ingest` · `file` → `kipory.FileStats`
   - [`image.metadata`](image.metadata.md) — Extract image details · `ingest` · `file` → `kipory.FileMetadata`
 - **Make a file** — A smaller image, a PDF page as an image, a copy
+  - [`audio.write-subtitles`](audio.write-subtitles.md) — Make a subtitle file · `ingest` · `object` → `file`
   - [`file.copy`](file.copy.md) — Copy a file · `ingest` · `file` → `file`
   - [`file.from-base64`](file.from-base64.md) — Save base64 content as a file · `ingest` · `string` → `file`
   - [`image.resize`](image.resize.md) — Resize an image · `ingest` · `file` → `file`

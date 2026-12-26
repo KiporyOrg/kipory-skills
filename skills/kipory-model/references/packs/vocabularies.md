@@ -43,8 +43,20 @@ So filing needs no flow. State the list and one line on the table:
       ]
     }
   },
+  "types": {
+    "Message": {
+      "type": "object",
+      "required": ["subject", "body"],
+      "properties": {
+        "subject": { "type": "string" },
+        "body": { "type": "string" }
+      }
+    }
+  },
   "tables": {
     "Messages": {
+      "owner": "project",
+      "type": "Message",
       "uses": { "vocabularies": { "topic": { "from": ["subject", "body"] } } }
     }
   }
@@ -52,6 +64,7 @@ So filing needs no flow. State the list and one line on the table:
 ```
 
 Every message created or changed from now on is filed under one topic, a moment after it is saved.
+A table has a `description` and no `label`; a vocabulary and each of its terms have a `label`.
 
 ## When you need it, and when you don't
 
@@ -68,7 +81,8 @@ Every message created or changed from now on is filed under one topic, a moment 
 
 ⭐ **`means` decides whether filing is right.** On 40 invented support messages, the same list and the
 same model filed 21 right with labels alone and 40 with one sentence per term. Say what belongs under
-the term, and what goes to its neighbour when the two are close.
+the term, and what goes to its neighbour when the two are close. Where a record may have several terms,
+do not send it to the neighbour when it is about both: say in the table's `guidance` to choose each one.
 
 - **`alsoCalled`** holds other names of the same thing. A value equal to one of them is the term, in
   any letter case, without asking a model. A name belongs to one term under one parent
@@ -91,13 +105,13 @@ list again is safe.
 `uses.vocabularies` is an object, by vocabulary key. The tables pack (capability pack `tables-and-types` — `GET /v1/capability-packs/tables-and-types`) has the
 rest of `uses`.
 
-| Setting    | What it does                                                                                                                                                     |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `{}`       | Lists the vocabulary. Only people, keys and flows file records.                                                                                                  |
-| `from`     | The fields a record is filed by. Kipory files it when it is created and whenever one of them changes.                                                            |
-| `max`      | The most terms a record may have. 1 when left out: a category. Say 5 for tags: the main term comes first, and others join it only when the model is fairly sure. |
-| `guidance` | What to look for in this table's records. What a term means belongs on the term.                                                                                 |
-| `pick`     | `{ flow, params? }`: your own flow chooses instead of the built-in choice. See [Your own logic](#your-own-logic).                                                |
+| Setting    | What it does                                                                                                                                                                 |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{}`       | Lists the vocabulary. Only people, keys and flows file records.                                                                                                              |
+| `from`     | The fields a record is filed by. Kipory files it when it is created and whenever one of them changes.                                                                        |
+| `max`      | The most terms a record may have. 1 when left out: a category. Say 5 for tags: the main term comes first, however sure the model is, and others join it from a score of 0.5. |
+| `guidance` | What to look for in this table's records. What a term means belongs on the term.                                                                                             |
+| `pick`     | `{ flow, params? }`: your own flow chooses instead of the built-in choice. See [Your own logic](#your-own-logic).                                                            |
 
 ⚠️ **A vocabulary the table does not list is not read.** A record answers exactly the vocabularies of
 its table, and filing into another one is refused (`RECORD_VOCABULARY_NOT_SURFACED`).
@@ -109,7 +123,8 @@ under its key, so the term would hide the field. The table is refused with
 ### What happens after the save
 
 Filing runs in the background, after the record is saved, and the save never waits for it. A record
-read says how it stands in `filings`: who chose, with what score and reason, or why it still waits.
+read says how it stands in `filings`: who chose and how sure (`score`), or why it still waits. A
+`reason` comes only from your own pick flow; the built-in choice gives none.
 
 - A failed try is made again after 1, 5, 30 and 120 minutes and 12 hours, and then stays `failed`.
 - A project out of credits waits: its records are filed once it can pay.
@@ -125,7 +140,8 @@ nobody asked for. `GET /v1/record-filings` counts the records of a table by how 
 fields or settings that changed since; `failed`; `waiting`; and `locked`, a person's choice. Then:
 
 1. `POST /v1/record-filings/try` shows what up to 20 records would get, beside what they have, and
-   saves nothing. `with` tries settings you have not saved. This is how to judge a change of wording.
+   saves nothing. `with` tries table settings you have not saved, such as `guidance`. A term's `means` is
+   read as it is saved: save the new wording first, which files nothing, and then try.
 2. `POST /v1/record-filings` with `validateOnly: true` says how many records and the expected cost.
 3. The same call without it files them: `scope: "due"` for those left behind, `"all"` when the terms
    changed. `POST /v1/record-filings/stop` ends it.
@@ -159,7 +175,8 @@ What such a user may do is the vocabulary's `endUsers`:
 
 ## A list that grows, and stays the size you want
 
-`grow: false` (the default) closes the list: a record that fits nothing stays without a term.
+`grow: false` (the default) closes the list: a record that fits nothing stays without a term. A closed list
+with no term yet is `blocked` until somebody adds the first one, so give it one or two to start.
 
 With `grow: true`, a record that fits nothing asks for a name. **The name waits; it does not join.**
 Records that ask for the same name are counted together, so the count is your evidence.
@@ -181,9 +198,11 @@ asking a model again.
   it leads by `margin` (0.2, which is 20%), so two close ones do not swap back and forth.
 - **`keep`** decides who stays: `most-used`, `newest`, `{ formula }` or `{ flow }`. A formula is JSONata
   over a term's facts, such as `recordsInWindow * attributes.weight`.
-- **A term a person made or pinned always stays.** So a `max` below the number of those is refused
+- **A term a person made or pinned always stays**, and so does every term stated in a document or added
+  with a key, and a waiting name that somebody accepted by itself. Only terms that a check added can leave. So a `max` below the number of those is refused
   (`VOCABULARY_SIZE_TOO_SMALL`), and a full list refuses a new one (`VOCABULARY_FULL`).
-- **`apply: "ask"`** proposes the change to a person; `"auto"` makes it. A change of more than a third
+- **`apply: "ask"`** proposes the change to a person; `"auto"` makes it. With `ask` and room in the list,
+  the check has nothing to swap: the names go on waiting, and its answer lists them as `proposed`. A change of more than a third
   of the list waits for a person either way.
 - `POST /v1/vocabularies/{id}/check` looks now; with `validateOnly: true` it only says what it would do.
 - `GET /v1/vocabularies/inbox` is everything that waits for a person, in all lists of the project.
@@ -320,6 +339,8 @@ The inverse rename is the undo.
 - **A term is deleted only when nothing points at it.** Otherwise archive it.
   `GET /v1/terms?expand=usage` says so per term in `deleteRefusal`: `null` means it can go.
   `treeCount` there counts the records under the term or anything below it.
+- **A list of records shows two terms of each at most.** `termCount` says how many it has; the read of one
+  record has them all.
 - **`GET /v1/terms` answers one page.** Follow `nextCursor` until it is `null`.
 - **Every edit needs the `version` you last read**, of the vocabulary or of the term. A stale one is 409
   `VERSION_CONFLICT`. Filing never moves it.
