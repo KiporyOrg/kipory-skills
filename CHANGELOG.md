@@ -2,6 +2,38 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261226.211512 — 2026-12-26
+
+Synced from the Kipory monorepo at `0ec3a1f69`.
+
+Routes added: `DELETE /v1/agent-notes/{id}`, `GET /v1/agent-chats/`, `GET /v1/agent-chats/{id}`, `GET /v1/agent-notes/`, `GET /v1/me/assistant`, `POST /v1/agent-notes/`, `POST /v1/agent-notes/{id}/decide`.
+
+- changed: `README.md`
+- changed: `skills/kipory-build/SKILL.md`
+- added: `skills/kipory-build/references/agents.md`
+- added: `skills/kipory-build/references/api/agents.md`
+- changed: `skills/kipory-build/references/api/project-document.md`
+- changed: `skills/kipory-build/references/checking.md`
+- changed: `skills/kipory-build/references/functions/text.decide.md`
+- changed: `skills/kipory-build/references/models.md`
+- changed: `skills/kipory-build/references/packs/flows-and-actions.md`
+- changed: `skills/kipory-build/references/packs/project-document.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/templates.md`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+- changed: `skills/kipory-diagnose/references/api/runs.md`
+- changed: `skills/kipory-expose/references/errors.md`
+- changed: `skills/kipory-expose/references/packs/api-endpoints-anatomy.md`
+- changed: `skills/kipory-model/references/packs/search-profiles.md`
+- changed: `skills/kipory-model/references/packs/tables-and-types.md`
+- changed: `skills/kipory-operate/references/api/spend.md`
+- changed: `skills/kipory-operate/references/packs/credits.md`
+- changed: `skills/kipory-operate/references/packs/schedules.md`
+- changed: `skills/kipory-operate/references/packs/triggers.md`
+
 ## 1.20261226.153525 — 2026-12-26
 
 Synced from the Kipory monorepo at `ab1ec5102`.

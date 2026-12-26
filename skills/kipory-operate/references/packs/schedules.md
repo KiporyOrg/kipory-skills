@@ -242,6 +242,8 @@ run's invocation. Reach for them in this order:
     `GET /v1/projects/{nodeId}/limits` lists (limits (capability pack `limits` — `GET /v1/capability-packs/limits`)).
   - `refusalStatus` — set when a step of the flow refused the call (`phase: "refused"`, a
     `fail` with `refuse: true` or a signature check): the HTTP status it chose, such as 403 or 410.
+  - `authoredRefusal: true` — set when that refusal is the flow's own choice. The run did its job:
+    `GET /v1/runs` gives it the outcome `refused`, not `failed`.
 - **`queued`** (on the runs list and `GET /v1/runs/{runId}`) — how long the latest attempt waited
   before a worker started it, `ms`, and `waitedFor`: each thing that held it, with its `ms` and how
   many `times` the run was put back for it — `project-limit` (a run started per person, as many

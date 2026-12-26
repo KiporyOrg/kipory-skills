@@ -72,45 +72,39 @@ Each question is a probability (yes/no), a choice, or a number with levels; text
 
 A support message goes in; the step's output type asks three questions of it, and each field comes back answered.
 
-The output type `TicketTriage`, whose definition decides what the step does:
+The output type `TicketTriage`, as the project document states it. Its definition decides what the step does:
 
-```json
-{
-  "type": "object",
-  "properties": {
-    "team": {
-      "enum": [
-        "billing",
-        "tech",
-        "sales"
-      ],
-      "description": "Which team should answer this message?"
-    },
-    "refund": {
-      "$ref": "#/$defs/<probability entry id>",
-      "description": "Is the customer asking for money back?",
-      "x-criteria": {
-        "true": "They ask for a refund or to reverse a charge.",
-        "false": "They ask about anything else."
-      }
-    },
-    "urgency": {
-      "type": "number",
-      "minimum": 0,
-      "maximum": 2,
-      "x-levels": [
-        "can wait",
-        "today",
-        "now"
-      ],
-      "description": "How urgent is it?"
-    },
-    "sureness": {
-      "$ref": "#/$defs/<id of kipory.DecisionConfidence>"
-    }
-  }
-}
+```yaml
+types:
+  TicketTriage:
+    type: object
+    properties:
+      team:
+        enum:
+          - billing
+          - tech
+          - sales
+        description: Which team should answer this message?
+      refund:
+        $ref: "#/$defs/<id of probability>"
+        description: Is the customer asking for money back?
+        x-criteria:
+          "true": They ask for a refund or to reverse a charge.
+          "false": They ask about anything else.
+      urgency:
+        type: number
+        minimum: 0
+        maximum: 2
+        x-levels:
+          - can wait
+          - today
+          - now
+        description: How urgent is it?
+      sureness:
+        $ref: "#/$defs/<id of kipory.DecisionConfidence>"
 ```
+
+Each `<id of …>` is that type's id in your project: read it from `GET /v1/types?project={nodeId}&key=<the type's name>`.
 
 #### ticket triage
 
@@ -137,7 +131,7 @@ Output:
 
 #### an input with no answer
 
-Every field is still answered. `sureness.lowest` comes back near 0.4, so a later step's condition can catch the guess.
+Every field is answered; a condition on `sureness.lowest`, near 0.4, catches the guess. Type `noul` marks a yes/no question.
 
 Reads `string` → emits `TicketTriage` · 1 in → 1 out
 

@@ -39,7 +39,7 @@ A project's model calls over a window, newest first, walked on `after`/`before` 
 | `project` | `string` | yes | The project whose calls to read — its node id: the id `GET /v1/me/projects` lists for a signed-in person, and `GET /v1/bootstrap?project={nodeId}&sections=tenancy` answers for an API key. |
 | `from` | `string` | no | Only calls at or after this instant. ⚠️ `to` IS OPTIONAL and defaults to the read's own clock — a caller that wants the call list and the rollup taken over the SAME window must send it, or each read picks its own upper bound and the band can disagree with the table under it by a round trip. |
 | `to` | `string` | no | Only calls STRICTLY BEFORE this instant. |
-| `origins` | `string` | no | Comma-separated AI call `origin` values to INCLUDE, e.g. `session,projection`. Use `unset` to name the rows whose origin is null, or `all` on its own to turn the filter off entirely. Omit the parameter entirely to get the default view, which hides what a human did while building and the platform's own work on the project: `element-describer`, `element-placer` and `capability-search` (see `excludedOrigins` on the response for exactly what was applied). A list that does not name one of these leaves that work out too. |
+| `origins` | `string` | no | Comma-separated AI call `origin` values to INCLUDE, e.g. `session,projection`. Use `unset` to name the rows whose origin is null, or `all` on its own to turn the filter off entirely. Omit the parameter entirely to get the default view, which hides the platform's own work on the project: `element-describer`, `element-placer` and `capability-search` (see `excludedOrigins` on the response for exactly what was applied). A list that does not name one of these leaves that work out too. |
 | `outcome` | `"success" \| "error"` | no | Narrow to calls that succeeded, or to calls that failed. |
 | `taskKind` | `string` | no | Narrow to one kind of model work. ⚠️ NOT AN ENUM: any value is accepted, and one no call carries matches nothing. |
 | `flowId` | `string` | no | Narrow to calls made by the steps of this flow. |
@@ -148,7 +148,7 @@ The same window and narrowings as `GET /v1/ai-calls`, added up: counts, failures
 | `project` | `string` | yes | The project whose calls to read — its node id: the id `GET /v1/me/projects` lists for a signed-in person, and `GET /v1/bootstrap?project={nodeId}&sections=tenancy` answers for an API key. |
 | `from` | `string` | no | Only calls at or after this instant. ⚠️ `to` IS OPTIONAL and defaults to the read's own clock — a caller that wants the call list and the rollup taken over the SAME window must send it, or each read picks its own upper bound and the band can disagree with the table under it by a round trip. |
 | `to` | `string` | no | Only calls STRICTLY BEFORE this instant. |
-| `origins` | `string` | no | Comma-separated AI call `origin` values to INCLUDE, e.g. `session,projection`. Use `unset` to name the rows whose origin is null, or `all` on its own to turn the filter off entirely. Omit the parameter entirely to get the default view, which hides what a human did while building and the platform's own work on the project: `element-describer`, `element-placer` and `capability-search` (see `excludedOrigins` on the response for exactly what was applied). A list that does not name one of these leaves that work out too. |
+| `origins` | `string` | no | Comma-separated AI call `origin` values to INCLUDE, e.g. `session,projection`. Use `unset` to name the rows whose origin is null, or `all` on its own to turn the filter off entirely. Omit the parameter entirely to get the default view, which hides the platform's own work on the project: `element-describer`, `element-placer` and `capability-search` (see `excludedOrigins` on the response for exactly what was applied). A list that does not name one of these leaves that work out too. |
 | `outcome` | `"success" \| "error"` | no | Narrow to calls that succeeded, or to calls that failed. |
 | `taskKind` | `string` | no | Narrow to one kind of model work. ⚠️ NOT AN ENUM: any value is accepted, and one no call carries matches nothing. |
 | `flowId` | `string` | no | Narrow to calls made by the steps of this flow. |
@@ -410,7 +410,7 @@ Each item of `resources`:
 
 ### `GET /v1/organizations/{nodeId}/standing`
 
-Who pays for this organization's work and how close that wallet is to refusing it: whether it is low or out, whether to warn, whom to ask for credits, and — for its admins — the days left and the plan's next grant. Light enough to ask on every page. Requires membership of the organization. The same for one project is `GET /v1/projects/{nodeId}/usage/standing`; what was spent is `GET /v1/organizations/{nodeId}/usage`; to buy, `GET /v1/organizations/{nodeId}/billing`.
+Who pays for this organization's work and how close that wallet is to refusing it: whether it is low or out, whether to warn, whom to ask for credits, the days left and the plan's next grant. Light enough to ask on every page. Requires membership of the organization. The same for one project is `GET /v1/projects/{nodeId}/usage/standing`; what was spent is `GET /v1/organizations/{nodeId}/usage`; to buy, `GET /v1/organizations/{nodeId}/billing`.
 
 **Path parameters**
 
@@ -427,7 +427,7 @@ Who pays for this organization's work and how close that wallet is to refusing i
 
 ### `GET /v1/organizations/{nodeId}/usage`
 
-What the projects under this organization spent over a window, by project, kind, step, model, function, provider, end user or key, with the paying wallet's state, runway and the ceiling nearest to refusing work. `window=custom` takes `from`/`to` instants (`to` exclusive). Requires **ADMIN**. The wallet's movements are `GET /v1/organizations/{nodeId}/ledger`; one project's view is `GET /v1/projects/{nodeId}/usage`; your own spend is `GET /v1/credits/balance`.
+What the projects under this organization spent over a window, by project, kind, step, model, function, provider, end user or key, with the paying wallet's state, runway and the ceiling nearest to refusing work. `window=custom` takes `from`/`to` instants (`to` exclusive). Requires membership of the organization. The wallet's movements are `GET /v1/organizations/{nodeId}/ledger`; one project's view is `GET /v1/projects/{nodeId}/usage`; your own spend is `GET /v1/credits/balance`.
 
 **Path parameters**
 

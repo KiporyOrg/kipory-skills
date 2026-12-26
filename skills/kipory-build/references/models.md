@@ -84,7 +84,7 @@ The other model functions answer no question of yours: `text.rerank` orders a li
       "description": "Which team should answer this message?"
     },
     "refund": {
-      "$ref": "#/$defs/<probability entry id>",
+      "$ref": "#/$defs/<id of probability>",
       "description": "Is the customer asking for money back?",
       "x-criteria": {
         "true": "They ask for a refund or to reverse a charge.",

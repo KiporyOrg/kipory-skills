@@ -1954,7 +1954,7 @@ step when one failed (its `phase` reads `account-not-connected` when the step's 
 nobody connected; otherwise the `cause` that closed it, and the `refusedWrite` when its changes
 were refused when they were saved), and a `reason` when the refusal is one a caller may read (such as
 the rule a function named, `RECORD_READ_HAS_MORE`, or `project-mail-cap-reached`, or `recipient-not-an-address` when a mail step was given a recipient
-that is no email address, `more-than-one-recipient` when it was given a list, or `recipient-is-a-test-user` when it was given a test user's address), a `limitKey` when a limit refused it, and a `flowKey` when the table's processing flow has no steps yet (`FLOW_NOT_AUTHORED`). It is null on a record that is not `failed`, and for a failure recorded before
+that is no email address, `more-than-one-recipient` when it was given a list, or `recipient-is-a-test-user` when it was given a test user's address), a `limitKey` when a limit refused it, and a `flowKey` when the table's processing flow has no steps yet (`FLOW_NOT_AUTHORED`). `authoredRefusal: true` says the flow refused the record on purpose, with a `fail` step set to refuse. It is null on a record that is not `failed`, and for a failure recorded before
 this was kept. A record run stopped from outside names the keys of the steps that were running in its
 `runningSteps`. Every key in `failure` is a step's: the failed `stepKey`, and in `refusedWrite` the
 `stepKey` that wrote and the `readByStepKey` whose read went stale, with `readByFlowId` when that

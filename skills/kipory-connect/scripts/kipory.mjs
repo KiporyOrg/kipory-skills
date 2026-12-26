@@ -11,8 +11,8 @@
 //                              trade the one-time code from the Kipory app for an owner
 //                              key on the organization: writes KIPORY_BASE_URL and
 //                              KIPORY_API_KEY to ./.env (or the --env file; mode 600, listed
-//                              in .gitignore inside a git repository, refused while git
-//                              tracks it), never prints the key, then connects as above;
+//                              in .gitignore, refused while git tracks it), never prints
+//                              the key, then connects as above;
 //                              adds a short Kipory section to AGENTS.md (made when absent)
 //                              and, where the agent reads another file, to a CLAUDE.md or
 //                              GEMINI.md (see writeStandingNote), unless --no-note
@@ -3535,11 +3535,12 @@ const gitOut = (cwd, args) => {
 };
 
 /**
- * One path kept out of git. Inside a repository: a file git already tracks is
- * refused (the key would be committed); one git does not ignore yet is added
- * to the .gitignore beside it. Answers what it did.
+ * One path kept out of git. A file git already tracks is refused (the key
+ * would be committed); one not ignored yet is added to the .gitignore beside
+ * it. Outside a repository git judges no pattern, so only a line naming the
+ * file counts as ignoring it. Answers what it did.
  */
-const keepPathOutOfGit = (path) => {
+const keepPathOutOfGit = (path, inRepository) => {
   const dir = dirname(path);
   if (git(dir, ["ls-files", "--error-unmatch", "--", basename(path)]) === 0)
     throw usage(
@@ -3551,11 +3552,19 @@ const keepPathOutOfGit = (path) => {
     return "ignored";
   const ignore = join(dir, ".gitignore");
   const text = existsSync(ignore) ? readFileSync(ignore, "utf8") : "";
+  const name = basename(path);
+  if (
+    !inRepository &&
+    text
+      .split(/\r?\n/)
+      .some((l) => [name, `/${name}`, `${name}*`].includes(l.trim()))
+  )
+    return "ignored";
   const eol = text.includes("\r\n") ? "\r\n" : "\n";
   try {
     writeFileSync(
       ignore,
-      `${text}${text === "" || text.endsWith("\n") ? "" : eol}/${basename(path)}${eol}`,
+      `${text}${text === "" || text.endsWith("\n") ? "" : eol}/${name}${eol}`,
     );
   } catch (err) {
     throw usage(
@@ -3568,17 +3577,17 @@ const keepPathOutOfGit = (path) => {
 /**
  * The env file kept out of git, asked before anything is traded. A symlinked
  * env file has two names git could commit: the link's own, and its target's
- * when the target lies in the same repository; both are kept out. Outside a
- * repository nothing is written; when git cannot run at all, that is said, so
- * the person checks it by hand. Answers what it did: `added` (with the names
- * added), `ignored`, `not-a-repository` or `git-not-found`.
+ * when the target lies in the same repository; both are kept out. A folder that
+ * is no repository yet gets the line too: a later `git init` would otherwise
+ * commit the key. When git cannot run at all, that is said, so the person
+ * checks it by hand. Answers what it did: `added` (with the names added),
+ * `ignored` or `git-not-found`.
  */
 const keepOutOfGit = (target) => {
   const linkDir = dirname(target.file);
   const inside = git(linkDir, ["rev-parse", "--is-inside-work-tree"]);
   if (inside === undefined) return { gitignore: "git-not-found", added: [] };
-  const paths = [];
-  if (inside === 0) paths.push(target.file);
+  const paths = [target.file];
   if (target.real !== target.file) {
     const top = (d) =>
       existsSync(d) ? gitOut(d, ["rev-parse", "--show-toplevel"]) : undefined;
@@ -3586,8 +3595,9 @@ const keepOutOfGit = (target) => {
     if (realTop !== undefined && (inside !== 0 || realTop === top(linkDir)))
       paths.push(target.real);
   }
-  if (paths.length === 0) return { gitignore: "not-a-repository", added: [] };
-  const added = paths.filter((p) => keepPathOutOfGit(p) === "added");
+  const added = paths.filter(
+    (p) => keepPathOutOfGit(p, inside === 0 || p !== target.file) === "added",
+  );
   return {
     gitignore: added.length > 0 ? "added" : "ignored",
     added: added.map((p) => relative(process.cwd(), p) || basename(p)),
@@ -4074,6 +4084,29 @@ const installOf = () => {
   };
 };
 
+/** Claude Code's record of the marketplace this plugin came from. */
+const marketplace = () =>
+  readJsonFile(join(claudeDir(), "plugins", "known_marketplaces.json"))?.[
+    "kipory-skills"
+  ];
+
+/**
+ * Whether this is the newest bundle published, as far as this machine knows:
+ * the marketplace was fetched in the last day and holds this same bundle. An
+ * update then changes nothing, so nobody is sent to run one.
+ */
+const isNewestBundle = () => {
+  const known = marketplace();
+  const age = Date.now() - Date.parse(String(known?.lastUpdated ?? ""));
+  if (!BUNDLE || !(age < 24 * 60 * 60 * 1000)) return false;
+  try {
+    const at = join(String(known.installLocation), "VERSION");
+    return readFileSync(at, "utf8").trim() === BUNDLE;
+  } catch {
+    return false;
+  }
+};
+
 const updateLines = (install) =>
   install.plugin
     ? [
@@ -4090,8 +4123,8 @@ const updateLines = (install) =>
  * `connect`. sync.mjs beside this file compares every generated reference
  * layer and the document format (exit 0 same, 1 differs, 2 could not
  * compare) and places the deployment's build among the merges the bundle
- * records. This prints its verdict short: matching, some pages differing
- * (with how to look for a newer bundle), another document format (update),
+ * records. This prints its verdict short: matching, some pages differing (with
+ * how to look for a newer bundle, unless this is it), another format (update),
  * ahead of the deployment (nothing to update), or not checked.
  * Hand-written text is not hashed: a match says the generated references
  * agree, no more.
@@ -4124,6 +4157,10 @@ const freshness = () => {
     lines.push(
       `${bundle} writes another document format than the deployment reads, so its documents are refused. Update these skills:`,
       ...updateLines(install),
+    );
+  else if (res.status === 1 && install.plugin && isNewestBundle())
+    lines.push(
+      `${bundle} is the newest one, and there is nothing to update. A few reference pages differ from the deployment; where a page and a live answer disagree, the live answer wins.`,
     );
   else if (res.status === 1)
     // The newest bundle differs too, for as long as a change to the platform
@@ -4172,10 +4209,7 @@ const autoUpdateHint = () => {
       readJsonFile(f)?.extraKnownMarketplaces?.["kipory-skills"]?.autoUpdate ===
       true,
   );
-  const known = readJsonFile(join(dir, "plugins", "known_marketplaces.json"))?.[
-    "kipory-skills"
-  ];
-  if (declared || known?.autoUpdate === true) return [];
+  if (declared || marketplace()?.autoUpdate === true) return [];
   return [
     "auto-update is off for the kipory-skills marketplace, so these skills stay at the bundle they were installed at.",
     `  Turn it on in /plugin, under Marketplaces, or with "autoUpdate": true on extraKnownMarketplaces["kipory-skills"] in ${join(dir, "settings.json")}`,
@@ -4557,7 +4591,7 @@ const features = async (file) => {
     throw refused(oneLine(res.json.message));
   const answer = okOrIssues(
     res,
-    dryRun ? "checking the homes" : "stating the homes",
+    dryRun ? "checking the features and homes" : "the features and homes",
   );
   if (asJson) {
     out(JSON.stringify(answer, null, 2));

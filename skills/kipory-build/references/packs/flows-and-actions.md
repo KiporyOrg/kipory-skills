@@ -246,7 +246,7 @@ take is refused (`STEP_SETTING_UNKNOWN`) with a fix to the nearest one it does.
 is a read: `day` above is the flow input.
 
 **A template reads too.** `{{clubMember.name}}` in a `text.interpolate` template or a `text.generate`
-prompt is a required read of `clubMember.name`, proved like any other. A placeholder that names a whole object or list (`{{order}}` where `order` is an object, `{{items}}` where it is a list) is refused at save, `INTERPOLATE_BARE_STRUCTURED_SLOT`: it would render empty. Name a field (`{{order.total}}`), write `{{order | json}}`, or loop over a list with `{{#items}}…{{/items}}`.
+prompt is a required read of `clubMember.name`, proved like any other. A placeholder that names a whole object or list (`{{order}}` where `order` is an object, `{{items}}` where it is a list) is refused at save, `INTERPOLATE_BARE_STRUCTURED_SLOT`: it would render empty. A path that lands on one (`{{query.records}}`) is refused too. Name a field (`{{order.total}}`), write `{{order | json}}`, or loop over a list with `{{#items}}…{{/items}}`. A field named through a list is every item's, joined with commas: `{{query.records.content}}`.
 
 **An expression decides its own value.** `value.build` has no per-field `when`: write the condition
 inside one expression, `{expr: "clubMember.vip ? 'Gold box'"}` — with no else it answers nothing, and
@@ -623,7 +623,8 @@ calls, endpoint fields. `""`, `[]` and `{}` are **values**:
   ```
 
 - A function input that must not be empty (`email.send`'s `to`, `text.generate`'s prompt) fed a
-  value that may be empty is the save warning `STEP_INPUT_MAY_BE_EMPTY`. A value whose type declares
+  value that may be empty is the save warning `STEP_INPUT_MAY_BE_EMPTY`, or a note where the value is
+  the flow's own input: guard it only if a caller may send it empty. A value whose type declares
   `minLength` of 1 or more (text) or `minItems` of 1 or more (a list) counts as non-empty and needs no
   guard. The fix offers a `filled` guard or declaring that bound; a `default` never covers it. With
   `Member.email` a plain string:

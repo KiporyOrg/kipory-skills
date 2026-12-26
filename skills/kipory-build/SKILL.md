@@ -20,7 +20,7 @@ A product on Kipory is one **project document**: types, tables, flows of **steps
 - **Written order is run order**: a step reading a value only a step below it gives is refused (`STEP_READS_LATER`).
 - **Gate on each diagnostic's `severity`**, never its `code`. Fix every error a plan lists in one edit, then plan again. `kipory plan` prints one line per error with its document path.
 - **On `409 VERSION_CONFLICT`**, read what moved, take your next read, and plan again. Changes to elements your document doesn't touch never refuse it.
-- **Function keys**: `references/functions/README.md` lists every function in one line. Open a function's own page only for one you use. The live catalog, not this bundle, lists every function (`references/which-function.md`). A yes/no, a pick from a closed list or a score is `text.decide`, the cheapest model step (`references/models.md`). Which function does which job: `references/which-function.md`.
+- **Function keys**: `references/functions/README.md` lists every function in one line. Open a function's own page only for one you use. The live catalog, not this bundle, lists every function (`references/which-function.md`). A yes/no, a pick from a closed list or a score is `text.decide`, the cheapest model step (`references/models.md`).
 - **A flow reaches the outside only through a function**: `url.fetch` or `url.send` for any HTTP API (`kipory-gather`).
 
 **After a ship, home what you added**: each new flow, table, vocabulary and project event type gets its feature (`kipory-connect`'s `references/features.md`).
@@ -52,6 +52,7 @@ First check you need a flow at all; usually you don't. A table files its records
 | `references/pictures.md`                                           | drawing a picture with `image.generate`: its settings, its limits, a refusal  |
 | `references/checking.md`                                           | the save-time proof and its fixes, dry runs, previews, what needs ADMIN       |
 | `references/first-flow.md` · `references/row-by-row.md`            | one flow built step by step; the step kinds and the step routes               |
+| `references/agents.md`                                             | what an agent is, and what its team reads of notes and conversations          |
 | `references/functions/README.md` · `references/functions/<key>.md` | every function in a line; one function's settings and a worked example        |
 | `references/functions/expressions.md`                              | the functions an expression may call beyond JSONata's own                     |
 | `references/packs/*.md` · `references/api/*.md`                    | the platform's judgment pages and every route's fields                        |

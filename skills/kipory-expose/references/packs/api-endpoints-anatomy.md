@@ -444,7 +444,7 @@ Three kinds, exactly one per endpoint:
   `error`, `code` — the error code the same call made synchronously would answer (`FLOW_FAILED`,
   `RECORD_NOT_FOUND`, `QUOTA_EXHAUSTED`…), absent when none names it, with `details.flowKey` when that code is
   `FLOW_NOT_AUTHORED` (the flow that has no steps yet), as the synchronous answer carries it — and `failure` — how it failed and whose failure it was, with the same `class` and `owner`
-  and `retryable` a schedule's runs carry, the `attempt` that closed it, the `cause` and `refusedWrite` when its
+  and `retryable` a schedule's runs carry, `authoredRefusal: true` when the flow refused the call on purpose, the `attempt` that closed it, the `cause` and `refusedWrite` when its
   changes were refused when they were saved, and a `reason` when the refusal is one a
   caller may read, such as the rule a function named (`RECORD_READ_HAS_MORE`, which a synchronous
   call answers as the `reason` in a 422's `details`), `project-push-cap-reached`, or `recipient-not-an-address` for a mail step given a

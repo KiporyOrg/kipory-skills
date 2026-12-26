@@ -293,7 +293,8 @@ move the second once searches switched to the first build.
 4. **Compare.** `POST /v1/records/compare-search` with `{ project, table, text }` answers the old
    and the new list, where each record moved, and, when stored searches set a minimum score, how many
    records each list keeps. Do this on real questions before you switch. A list from an index still
-   being written says so (`newIndexComplete: false`). `charged` says what the compare spent: an
+   being written says so (`newIndexComplete: false`). Each record is as `POST /v1/records/query`
+   answers it, a failed one with its `failure` (`authoredRefusal` when its flow refused it on purpose). `charged` says what the compare spent: an
    embedding per model, and a rerank per list only when you asked `rerank: true`.
 5. **Switch or discard.** `PATCH … { version, live: "new" }` moves every table at once; before the
    index is ready it is refused (`SEARCH_INDEX_NOT_READY`). Before it, check `failed` on each table:

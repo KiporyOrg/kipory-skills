@@ -107,6 +107,21 @@ To see what each member holds, read `wallet` on each row of `GET /v1/projects/{n
 `grantMissed` there says an active member has not had this period's grant yet. One member's history — each
 grant, expiry, return and charge — is `GET /v1/projects/{nodeId}/members/{userId}/ledger`.
 
+## Who pays when a visitor uses a page
+
+A call to the project's address is charged to the project whoever makes it: a visitor who signed in
+(a browser's cookie or a session token), one who did not (`auth: none`), or a key.
+
+- **A signed-in visitor's call names them.** The project's wallet pays, or their member wallet when
+  the project gives its members one. The per-user ceiling counts it, cookie or token alike.
+  `publicEndpointsLimit` does not: it counts only the calls nobody signed in for.
+- **On an empty wallet a page still shows its data**: a call that reaches no paid step answers. One
+  that would be charged is refused, and in a browser the `402 BALANCE_BELOW_SOFT_CAP` says only that
+  this isn't available right now, with no `details`: the visitor does not read whose wallet it is.
+  `GET /v1/rejected-requests` keeps the full sentence for you.
+- **Your own work in the Kipory app is not a visitor's call**, and neither is editing records on the
+  project's management pages. A flow you start there is charged as it always is.
+
 ## The window is given to you, not derived
 
 `userSpend.consumed` covers the settings' `userLimit.per` — `lifetime`, `day`, `week` or `month`,
@@ -203,9 +218,9 @@ you can go both ways through every charge you have ever incurred.
 
 ## Both routes need a bearer
 
-These are external-consumer routes. A signed-in browser session does not reach them at all — the
-credit system applies to `/v1` consumers, and a cookie-authenticated request is answered `401`
-however privileged the human behind it is.
+A signed-in browser session does not reach them at all: a cookie-authenticated request is answered
+`401` however privileged the human behind it is. What that visitor does on the project's pages is
+charged all the same (below).
 
 Two bearer shapes qualify, and they do **not** reach the same amount of this surface:
 

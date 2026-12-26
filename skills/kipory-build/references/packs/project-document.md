@@ -19,7 +19,7 @@ The document you write is the document the platform hands back.
 
 The sections, in order: `kipory: 14` (first, required), `basedOn` (the bound form only),
 `project`, `requires`, `types`, `tables`, `relations`, `vocabularies`, `events`, `flows`,
-`endpoints`, `tools`, `harnesses`, `agents`, `triggers`, `schedules`, `evals`, `ui`.
+`endpoints`, `tools`, `skills`, `harnesses`, `agents`, `triggers`, `schedules`, `evals`, `ui`.
 
 Read it before authoring anything larger than one row. The row-by-row API has an order — a
 table needs its type first, a relation its tables, a trigger its flow — and the
@@ -442,13 +442,27 @@ A flow a tool names counts the tool among its dependents. What an AI app is show
 answered: anatomy of a dynamic endpoint (capability pack `api-endpoints-anatomy` — `GET /v1/capability-packs/api-endpoints-anatomy`).
 
 ⛔ `harnesses` and `agents` are not switched on for customers: a document that states either is refused
-`AGENT_LIMIT_REACHED` until Kipory's staff raise the project's `agents.per-project` limit from 0, and nothing in a
-project starts an agent yet. Leave both out. Where they are on, an agent states its `harness` (one of the project's or
-a template of Kipory's, `assistant@1` or `background@1`), its `models` (`main`, and `small` for the notes), its
-`instructions` and its `tools`, each a flow of the project under the name the model calls it by. A harness starts
-`from` a template and states what it changes: its `limits`, how it keeps its `context` small, its `toolRules`, and
-the flows that decide at its `moments`. An agent may state the first three too, a limit or a tool rule only tighter than its harness's
-(`AGENT_LOOSENS_HARNESS`). A flow either names counts it among its dependents.
+`AGENT_LIMIT_REACHED` until Kipory's staff raise the project's `agents.per-project` limit from 0. Leave both out. Where they are on, an agent states its `harness` (one of the project's or
+a template of Kipory's, `assistant@1` or `background@1`), its `models` (`main`; `small` for the notes, `backup` for when
+the main one is away), its `instructions` and `files` of its own, the `skills` it may open, and its `tools`, each a flow
+of the project under the name the model calls it by. A harness starts `from` a template and states what it changes; an
+agent may state the same groups over it, a limit or a tool rule only tighter (`AGENT_LOOSENS_HARNESS`):
+
+| Group                 | Sets                                                                                           |
+| --------------------- | ---------------------------------------------------------------------------------------------- |
+| `limits`, `toolRules` | when a turn stops and what happens then; whether a tool that writes runs, asks or proposes     |
+| `context`             | when and how a long conversation is made shorter                                               |
+| `memory`              | what it remembers, by file: whose, what belongs there, who may write and read it, for how long |
+| `conversations`       | how long talks are kept and whether the team reads them                                        |
+| `questions`           | how long a question waits, and when a mail reminds of it                                       |
+| `chat`                | the panel's greeting, questions to start with, and the files it takes                          |
+| `person`, `ownTools`  | where a conversation is passed on; Kipory's own tools on or off                                |
+| `texts`               | your words in place of Kipory's sentences to the model                                         |
+
+A harness alone names `moments`: flows that decide before and after the model, a tool and a note, when the context is
+full, at the end and when a conversation is passed on. A flow either names counts it among its dependents. `skills` is a
+section of its own, `{ description, text }` by key: how one kind of work is done, shared by the agents that list it. One
+that an agent lists cannot be deleted. A value that fits nothing is `AGENT_SETTING_UNFIT`, saying what to write.
 
 A flow's row may state `serialize`, its one-at-a-time rule (format 13): `{ key: [<input>, …],
 line?, maxWaitMs? }`, each key part an input of the flow or a field inside one (`order.accountId`).
@@ -654,7 +668,7 @@ named: its progress events show by label, then its `body` is drawn with the answ
 with a button in the top bar: `{ agent, label, pages }`. `label` (at most 24 characters, "Help" when
 absent) names the button; `pages` lists the page keys that have it, every page when absent. An agent the
 document does not hold is `UI_AGENT_UNKNOWN`. The agent is told the open page's address and title, never
-its text, and a tool that changes something always asks the person first. Agents are off until Kipory
+its text, and a tool that changes something asks the person first unless the agent's harness lets it run. Agents are off until Kipory
 raises the project's limit, so state it only where `agents` applies.
 
 **A hosted app is not in the document.** A static web app the builder publishes
@@ -975,7 +989,7 @@ the type it took its fields from.
 Absence never deletes, so applying another project's export to this one adds and updates what it
 names and leaves every other row standing. To make the project EQUAL the document, state
 `prune: true` on every map of rows: `types`, `tables`, `relations`, `vocabularies`, `events`,
-`project.ai.searchProfiles`, `flows`, `endpoints`, `tools`, `harnesses`, `agents`, `triggers`, `schedules` and `evals`, and each
+`project.ai.searchProfiles`, `flows`, `endpoints`, `tools`, `skills`, `harnesses`, `agents`, `triggers`, `schedules` and `evals`, and each
 table's `queries` and `selections` — including the maps the document does not carry, since an
 absent section then means "none of these". Plan it first: the plan lists every delete, and an apply that removes
 anything needs ADMIN.
