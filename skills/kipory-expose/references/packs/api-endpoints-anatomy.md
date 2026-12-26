@@ -509,7 +509,7 @@ the flow runs, for the one ahead of it, in order of arrival; calls with other va
 parallel. Flows naming the same `line` take turns with each other (book and cancel). A call whose
 turn does not come within `maxWaitMs`, or within what its own wait leaves for a run, answers 409
 `SERIALIZE_KEY_BUSY` with `Retry-After` and ran nothing. An `async: true` endpoint, a stream, a
-schedule and a trigger are not held back. An endpoint that states `serialize` is refused, naming
+schedule, a trigger and a `flow.invoke` step of another flow are not held back. An endpoint that states `serialize` is refused, naming
 the flow as its place.
 
 **Input mapping** binds each flow input to a request location: the body, a path parameter or

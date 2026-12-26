@@ -6,10 +6,10 @@ Every page under `references/api/`, `references/functions/` and `references/pack
 
 | Source | Version | Served live as |
 | --- | --- | --- |
-| packs | `fa7db0ade303` | `version` on `GET /v1/capability-packs` |
+| packs | `24f5f518f0c0` | `version` on `GET /v1/capability-packs` |
 | functions | `e5946cab744cbfe64969cf6f739604e1d47804edeff15ffd738aa41685129720` | `version` on `GET /v1/functions` |
-| api | `2a8786206d40` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
-| codes | `e9a8f0ff0a70` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |
+| api | `9507f0e9c471` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
+| codes | `f55021ccccf0` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |
 
 Function pages: 122 customer functions, key set `760447de6e57`; platform-only, listed live and not documented: `description.brief`, `description.plan`, `description.write`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`.
 

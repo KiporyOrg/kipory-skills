@@ -1,7 +1,17 @@
 {
-  "source": "0ec3a1f6992bc2ffc763a9e559cbcbd608f1fbb7",
+  "source": "1efbe71c2b91d2bd3cc2e5c1916287318a32acbd",
   "since": "2026-09-30",
   "history": [
+    {"sha":"1efbe71c2b91","skills":"Regenerate the generated files of the joined branch"},
+    {"sha":"c067eccac70e","skills":"A message to an address that does not exist is not sent again for 30 days (#4199)"},
+    {"sha":"62b5ee9f5fcb","skills":"An agent building on Kipory is told what its flows drop, and two correct flows no longer fail (#4201)"},
+    {"sha":"bcaf004e64cf"},
+    {"sha":"7348a5e22c39"},
+    {"sha":"d79f5152b44c","skills":"Regenerate the generated files of the joined branch"},
+    {"sha":"5c4570da5937"},
+    {"sha":"22cb08ce3d77"},
+    {"sha":"31b1f4333935"},
+    {"sha":"a8cc359bb2d0"},
     {"sha":"0ec3a1f6992b","skills":"Five customer projects: what stopped them, repaired; and staging gets its mail sender back (#4179)"},
     {"sha":"3d57db7b088d"},
     {"sha":"0b31ddf82536"},
@@ -991,16 +1001,6 @@
     {"sha":"8ccaaedf823f"},
     {"sha":"4aca788c75ec"},
     {"sha":"bc6144f5b7c3"},
-    {"sha":"cfeb31a3c3a5"},
-    {"sha":"e67ebf3def6d"},
-    {"sha":"5d87377dcb12"},
-    {"sha":"43eb70c411df","skills":"An event's category is a namespace it carries, not a row that must exist first (350, deploy 1) (#3261)"},
-    {"sha":"05e3fdb38e5b"},
-    {"sha":"819aec9facbf","skills":"Runs, logs and spend read like one API: seven logs walk by cursor, an unseen id answers 404, kebab enums, instant ranges, one Spend tag (347, S6) (#3260)"},
-    {"sha":"4e3a3049c5ce","skills":"Route checks read the router both ways, and the manifest lists exactly what the api serves (#3257)"},
-    {"sha":"145d57ae289e","skills":"Design core families: locks, validateOnly dry runs, 200 deletes, PATCH {enabled}, kebab enums (346, S5) (#3258)"},
-    {"sha":"44d5cb86ac57","skills":"A project is its node id on the wire, and its project-scoped reads take ?project= (344, S3) (#3256)"},
-    {"sha":"d2ec30aa2f74","skills":"The tenancy edge follows the API conventions: keys DELETE removes and PATCH revokes, toggles are PATCH {enabled}, one DELETE shape, lowercase roles and statuses (348, S7) (#3255)"},
-    {"sha":"3a57c7dc4959","skills":"A project's records live at one prefix and speak one vocabulary: /v1/records?project=, one operator set, version, lowercase enums, bulk writes and upsert by natural key, with files merged onto /v1/files (345, S4) (#3254)"}
+    {"sha":"cfeb31a3c3a5"}
   ]
 }

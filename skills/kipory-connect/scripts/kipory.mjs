@@ -1577,13 +1577,91 @@ const sessionOf = async (who) => {
   return (users()[who] ?? (await makeUser(who))).session;
 };
 
+// ── which endpoints ever succeeded ──────────────────────────────────────────
+
+/** `METHOD /path` of every request to the project's host that succeeded in this command. */
+const succeeded = new Set();
+const PROVED_FILE = "proved.json";
+/** Requests kept until a check reads the endpoints and names them. */
+const REQUESTS_KEPT = 500;
+
+/** What this folder saw succeed: endpoint keys, and requests not named yet. */
+const provedSoFar = () => {
+  const mine = (state.read(PROVED_FILE) ?? {})[usersProject] ?? {};
+  return { endpoints: mine.endpoints ?? [], requests: mine.requests ?? [] };
+};
+const saveProved = (mine) =>
+  state.write(PROVED_FILE, {
+    ...state.read(PROVED_FILE),
+    [usersProject]: mine,
+  });
+
+/** Keep what a `call` saw succeed, for the next check to count. */
+const keepSucceeded = () => {
+  if (succeeded.size === 0) return;
+  const was = provedSoFar();
+  const requests = [...new Set([...was.requests, ...succeeded])];
+  if (requests.length > was.requests.length)
+    saveProved({ ...was, requests: requests.slice(-REQUESTS_KEPT) });
+};
+
+/** The endpoint a request reached: its method, its path part by part, a fixed part before a `{part}`. */
+const endpointOf = (endpoints, asked) => {
+  const [method, path] = asked.split(" ");
+  const parts = path.split("/");
+  const params = (e) => e.path.split("/").filter((p) => p.startsWith("{"));
+  return endpoints
+    .filter((e) => {
+      const want = e.path.split("/");
+      return (
+        e.method === method &&
+        want.length === parts.length &&
+        want.every((p, i) => p.startsWith("{") || p === parts[i])
+      );
+    })
+    .sort((a, b) => params(a).length - params(b).length)[0];
+};
+
+/**
+ * The project's endpoints no request from this folder ever saw succeed. A
+ * plan proves the document, not a run: in the agent build tests of 2026-12-26
+ * two endpoints answered 502 to every caller, and the agent that built each
+ * had reported it done without calling it once. An endpoint an older read
+ * cannot list is not worth failing a check over, so a refusal says nothing.
+ */
+const neverSucceeded = async () => {
+  const res = await api(
+    "GET",
+    `/v1/api-endpoints?project=${encodeURIComponent(usersProject)}`,
+  );
+  // An endpoint is written with its method as the key of its path.
+  const endpoints = (res.json?.apiEndpoints ?? []).flatMap((e) => {
+    const method = METHODS.find((m) => typeof e[m] === "string");
+    return method ? [{ key: e.key, method, path: e[method] }] : [];
+  });
+  if (res.status !== 200 || endpoints.length === 0) return [];
+  const was = provedSoFar();
+  const proved = new Set(was.endpoints);
+  for (const asked of [...was.requests, ...succeeded]) {
+    const reached = endpointOf(endpoints, asked);
+    if (reached) proved.add(reached.key);
+  }
+  saveProved({
+    endpoints: endpoints.map((e) => e.key).filter((k) => proved.has(k)),
+    requests: [],
+  });
+  return endpoints
+    .filter((e) => !proved.has(e.key))
+    .map((e) => `${e.method} ${e.path}`);
+};
+
 /**
  * One request to the project's host as `who`, its refused session renewed
  * once. A request that sets its own `authorization` goes out as it is.
  */
 const sendAs = async (base, who, req) => {
-  const go = (token) =>
-    request(`${base}${req.path}`, {
+  const go = async (token) => {
+    const res = await request(`${base}${req.path}`, {
       method: req.method,
       body: req.body,
       contentType: req.contentType,
@@ -1591,6 +1669,10 @@ const sendAs = async (base, who, req) => {
       token,
       redirect: "manual",
     });
+    if (res.status < 400)
+      succeeded.add(`${req.method} ${req.path.split("?")[0]}`);
+    return res;
+  };
   const own = Object.keys(req.headers ?? {}).some(
     (k) => k.toLowerCase() === "authorization",
   );
@@ -2822,6 +2904,7 @@ const check = async (items) => {
   const failed = results.filter((r) => !r.ok && !r.skipped);
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
   await explainFailures(failed);
+  const unproved = await neverSucceeded();
   if (asJson) {
     out(
       JSON.stringify(
@@ -2830,6 +2913,7 @@ const check = async (items) => {
           failed: failed.length,
           skipped: skipped.length,
           results: results.map(({ saves: _, runIds: __, ...r }) => r),
+          neverSucceeded: unproved,
         },
         null,
         2,
@@ -2865,6 +2949,10 @@ const check = async (items) => {
     out(
       `check: ${results.length - failed.length - skipped.length} passed, ${failed.length} failed${skipped.length > 0 ? `, ${skipped.length} skipped` : ""} (${seconds} s)`,
     );
+    if (unproved.length > 0)
+      out(
+        `never succeeded yet (${unproved.length}): ${unproved.join(", ")} — a clean plan does not prove an endpoint runs; add a check that expects each one's 2xx before you call it done`,
+      );
   }
   if (failed.length > 0) throw refused("");
 };
@@ -5151,7 +5239,11 @@ const main = async () => {
     case "user":
       return user(rest[0]);
     case "call":
-      return call(rest[0], rest[1], rest[2], rest[3]);
+      try {
+        return await call(rest[0], rest[1], rest[2], rest[3]);
+      } finally {
+        keepSucceeded();
+      }
     case "tools":
       return tools(rest);
     case "preview":
