@@ -8,7 +8,7 @@ Every page under `references/api/`, `references/functions/` and `references/pack
 | --- | --- | --- |
 | packs | `88d910d37c2f` | `version` on `GET /v1/capability-packs` |
 | functions | `024a47ca75d1808e50a438189d20e4ac32b36223f6b96d239592b931fe192d1e` | `version` on `GET /v1/functions` |
-| api | `d9adc765aacd` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
+| api | `e823aab9d1fa` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
 | codes | `4359656ac505` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |
 
 Function pages: 122 customer functions, key set `760447de6e57`; platform-only, listed live and not documented: `description.brief`, `description.brief-flow`, `description.plan`, `description.write`, `description.write-flow`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`.

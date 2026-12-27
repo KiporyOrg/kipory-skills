@@ -1,7 +1,13 @@
 {
-  "source": "4b953e78316e2980c91af5b0e8dff1c8c6dc0b85",
-  "since": "2026-10-01",
+  "source": "db48e2164f4c8c446102d3b3634f2493ba3cd4df",
+  "since": "2026-10-02",
   "history": [
+    {"sha":"db48e2164f4c"},
+    {"sha":"515fa2c4486c"},
+    {"sha":"0b786227940f","skills":"A version number too large for its column is refused, not a server error, and the guides name code within their count (#4232)"},
+    {"sha":"8ec774849d72"},
+    {"sha":"5fa4c87c1745"},
+    {"sha":"02e4ebdf4f17"},
     {"sha":"4b953e78316e","skills":"Regenerate the generated files of the joined branch"},
     {"sha":"f56258ba9ae1","skills":"A form offers a table's records, dates are types, and a table can keep every save (#4224)"},
     {"sha":"43c56305cd58"},
@@ -995,12 +1001,6 @@
     {"sha":"770d11393332"},
     {"sha":"5933f99ab111","skills":"A charge is its own wallet debit, the nightly spend check keeps the five checks nothing else makes, and charges and ledger entries are append-only by grant (355, PR 1) (#3295)"},
     {"sha":"cd79e0234610"},
-    {"sha":"1fbefffa1362","skills":"An eval run's spend can be read by step: GET /v1/eval-runs/{id}/spend (#3297)"},
-    {"sha":"e4b5590810d3"},
-    {"sha":"3760a24fb2a8","skills":"A preview shares a model step's cached answer with live runs, and a record's processing run logs its soft warnings (#3296)"},
-    {"sha":"8a6f62ff7618","skills":"The customer skills match the platform where the 10-01 agent re-test found them wrong, and seven platform defects it found are fixed (#3294)"},
-    {"sha":"31eb9bcef3be"},
-    {"sha":"c1ede5778917","skills":"An eval suite over a platform flow bills its own project, and deleting a flow deletes its contract suite (352 rulings) (#3291)"},
-    {"sha":"5245b3d50c49"}
+    {"sha":"1fbefffa1362","skills":"An eval run's spend can be read by step: GET /v1/eval-runs/{id}/spend (#3297)"}
   ]
 }
