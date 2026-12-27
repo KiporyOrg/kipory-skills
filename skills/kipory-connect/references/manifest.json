@@ -843,7 +843,7 @@
       "page": "kipory-build/references/api/agents.md"
     },
     "GET /v1/agent-figures/": {
-      "hash": "3b14b46b6c52",
+      "hash": "559996094246",
       "page": "kipory-build/references/api/agents.md"
     },
     "GET /v1/agent-harnesses/": {

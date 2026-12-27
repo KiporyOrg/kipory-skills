@@ -1,7 +1,13 @@
 {
-  "source": "8f264db318f0df495e33b35893a1f6cf879e5354",
+  "source": "149b4b56a8c824054e68e45f4c713c71bfa15f29",
   "since": "2026-10-03",
   "history": [
+    {"sha":"149b4b56a8c8","skills":"fix(app): agents' pages name jobs as jobs and unplayed tests as unplayed (#4265)"},
+    {"sha":"34b68bde771b"},
+    {"sha":"8ce53d889a73"},
+    {"sha":"7d5f8b045aad"},
+    {"sha":"cd1bca98e1d4"},
+    {"sha":"45f4c5e6b609"},
     {"sha":"8f264db318f0"},
     {"sha":"049f7844d6db"},
     {"sha":"f1ed0708254d"},
@@ -995,12 +1001,6 @@
     {"sha":"4bee34ee75f4","skills":"A record reprocess is charged like its first processing, and a run's spend says which operations nobody was charged for (#3335)"},
     {"sha":"a5c1a08c90c9"},
     {"sha":"534176b4dd59","skills":"A key holder reads a project's base URL from the project read and its grant instead of guessing it (#3333)"},
-    {"sha":"1b907da51529","skills":"GET /v1/credits/balance names the node that holds the wallet (#3334)"},
-    {"sha":"a7e23f79e628","skills":"A queued step is billed for the time its job ran, not the time it waited, and the spend read says what each step was charged for (#3332)"},
-    {"sha":"594cb352279e","skills":"sync.mjs names the packs, handlers and routes that differ from the deployment (#3331)"},
-    {"sha":"100086da98ca","skills":"A link is created and edited on a page with one Save, and the Links list shows each link's type and tables (#3330)"},
-    {"sha":"b14dd0413690","skills":"Kipory's own vendor keys are set on /system/secrets, not in env files, and every change raises an alert (362) (#3329)"},
-    {"sha":"d12ca494da6a","skills":"A flow can read TikTok, Instagram, LinkedIn, Reddit, Threads and four ad libraries, and x.posts and youtube.transcript can use a third vendor (361) (#3328)"},
-    {"sha":"d61d4e66ed59","skills":"The text.decide page says a choice always answers, and how to catch a guess (#3325)"}
+    {"sha":"1b907da51529","skills":"GET /v1/credits/balance names the node that holds the wallet (#3334)"}
   ]
 }
