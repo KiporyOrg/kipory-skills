@@ -12,6 +12,8 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | --- | --- | --- |
 | `GET` | [`/v1/agent-chats`](#get-v1-agent-chats) |  |
 | `GET` | [`/v1/agent-chats/{id}`](#get-v1-agent-chats-id) |  |
+| `POST` | [`/v1/agent-chats/{id}/answer`](#post-v1-agent-chats-id-answer) |  |
+| `POST` | [`/v1/agent-chats/{id}/stop`](#post-v1-agent-chats-id-stop) |  |
 | `GET` | [`/v1/agent-drafts`](#get-v1-agent-drafts) |  |
 | `PUT` | [`/v1/agent-drafts`](#put-v1-agent-drafts) |  |
 | `POST` | [`/v1/agent-drafts/discard`](#post-v1-agent-drafts-discard) |  |
@@ -36,7 +38,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 
 ### `GET /v1/agent-chats`
 
-People's conversations with one agent of a project (`?project=<nodeId>&agent=<key>`), newest first. One that started while `conversations.team` was off stands here without its first words.
+People's conversations with one agent of a project (`?project=<nodeId>&agent=<key>`) and the jobs flows gave it, newest first. One that started while `conversations.team` was off stands here without its first words.
 
 **Query**
 
@@ -47,6 +49,7 @@ People's conversations with one agent of a project (`?project=<nodeId>&agent=<ke
 | `version` | `integer` | no | Only those that run by this version of the agent. |
 | `skill` | `string` | no | Only those in which the agent opened this skill. |
 | `passedOn` | `"true"` | no | Only those passed on to a person. |
+| `jobs` | `"true"` | no | Only the jobs flows gave the agent. |
 | `since` | `string` | no | Only those last used from then on. |
 | `limit` | `integer` | no | Conversations in one answer. |
 | `after` | `string` | no | The page AFTER this row — pass back the `nextCursor` you were given. Refused together with `before`. |
@@ -56,7 +59,7 @@ People's conversations with one agent of a project (`?project=<nodeId>&agent=<ke
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `chats` | `object[]` | yes | All conversations with the agent, newest first. |
+| `chats` | `object[]` | yes | The agent's conversations and jobs, newest first. |
 | `paging` | `null` | yes | Always null: this list walks by cursor and is not counted. |
 | `nextCursor` | `string \| null` | yes | Pass back as `after` for the NEXT page along the list's own ordering. NULL means there is nothing further — a short page on its own does not mean the end. |
 | `prevCursor` | `string \| null` | yes | Pass back as `before` for the page BEFORE this one. NULL means this is the first page. |
@@ -71,10 +74,11 @@ Each item of `chats`:
 | `userId` | `string \| null` | yes | Whose it is. |
 | `version` | `integer \| null` | yes | The agent's version it runs by. |
 | `passedOn` | `boolean` | yes | It was passed on to a person. |
+| `job` | `object \| null` | yes | The job a flow gave the agent; null for a person's. |
 | `startedAt` | `string` | yes | When it began. |
 | `lastActiveAt` | `string` | yes | When something was last said in it. |
 | `status` | `"waiting" \| "running" \| "asking" \| "done" \| "stopped" \| "failed"` | yes | How its last turn stands. |
-| `reason` | `"model-calls" \| "tool-calls" \| "time" \| "same-call" \| "credits" \| "person-limit" \| "no-access" \| "answer-cut" \| "empty-answer" \| "model-unavailable" \| "interrupted" \| "person" \| "no-reply" \| "turn-credits" \| null` | yes | Which limit stopped that turn, or why it failed. |
+| `reason` | `"model-calls" \| "tool-calls" \| "time" \| "same-call" \| "credits" \| "person-limit" \| "no-access" \| "answer-cut" \| "empty-answer" \| "model-unavailable" \| "interrupted" \| "person" \| "no-reply" \| "turn-credits" \| "not-done" \| null` | yes | Which limit stopped that turn, or why it failed. |
 | `turns` | `integer` | yes | How often the person wrote. |
 | `steps` | `integer` | yes | How often the model was asked and a tool ran. |
 | `credits` | `integer` | yes | What it cost. |
@@ -106,11 +110,23 @@ Read one of those conversations step by step: what the person wrote, each model 
 | `title` | `string \| null` | yes | Its first words. Absent when you may not read the conversation's words. |
 | `words` | `boolean` | yes | Whether you may read its words. |
 | `userId` | `string \| null` | yes | Whose it is. |
+| `job` | `object \| null` | yes | The job a flow gave the agent; null for a person's. |
+| `helpers` | `object[]` | yes | The helpers it gave parts to, oldest first. |
+| `helps` | `string \| null` | yes | The conversation this one, a helper's, worked for. |
 | `startedAt` | `string` | yes | When it began. |
 | `lastActiveAt` | `string` | yes | When something was last said in it. |
 | `turns` | `object[]` | yes | One for each time the person wrote, oldest first. |
 | `steps` | `object[]` | yes | What was done, oldest first. |
 | `earlier` | `boolean` | yes | There are older steps: read them with `before`. |
+
+Each item of `helpers`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The helper's own conversation: read it too. |
+| `title` | `string \| null` | yes | The start of the part it was given. Absent when you may not read the conversation's words. |
+| `status` | `"waiting" \| "running" \| "asking" \| "done" \| "stopped" \| "failed"` | yes | Where it stands. |
+| `credits` | `integer \| null` | yes | What it cost; the conversation's cost holds it. |
 
 Each item of `turns`:
 
@@ -118,7 +134,7 @@ Each item of `turns`:
 | --- | --- | --- | --- |
 | `id` | `string` | yes | The turn. |
 | `status` | `"waiting" \| "running" \| "asking" \| "done" \| "stopped" \| "failed"` | yes | Where it stands. |
-| `reason` | `"model-calls" \| "tool-calls" \| "time" \| "same-call" \| "credits" \| "person-limit" \| "no-access" \| "answer-cut" \| "empty-answer" \| "model-unavailable" \| "interrupted" \| "person" \| "no-reply" \| "turn-credits" \| null` | yes | Which limit stopped it, or why it failed. |
+| `reason` | `"model-calls" \| "tool-calls" \| "time" \| "same-call" \| "credits" \| "person-limit" \| "no-access" \| "answer-cut" \| "empty-answer" \| "model-unavailable" \| "interrupted" \| "person" \| "no-reply" \| "turn-credits" \| "not-done" \| null` | yes | Which limit stopped it, or why it failed. |
 | `modelCalls` | `integer` | yes | How often the model was asked. |
 | `toolCalls` | `integer` | yes | How many tools ran. |
 | `credits` | `integer \| null` | yes | What it cost; null until it ended. |
@@ -145,9 +161,59 @@ Each item of `steps`:
 | `tool` | `string` | no | The tool. |
 | `how` | `"done" \| "failed" \| "refused" \| "again"` | no | `refused` by a person; `again`: its saved result was given again. |
 | `path` | `string` | no | The agent's own file or skill it opened. |
+| `helper` | `string` | no | The conversation of the helper it gave a part to. |
 | `input` | `unknown` | no | What it was given. Absent when you may not read the conversation's words. |
 | `about` | `"limit-near" \| "answer-now" \| "flow"` | no | A limit is near, the turn has to end, or a flow of the project spoke. |
+| `untrue` | `string[]` | no | Sentences of its done list that were not true. |
+| `last` | `boolean` | no | No try was left to make them true. |
 | `status` | `"open" \| "approved" \| "refused"` | no | Their answer. |
+| `question` | `string` | no | In a job, answer it at `/v1/agent-chats/{id}/answer`. |
+
+### `POST /v1/agent-chats/{id}/answer`
+
+Answer what a job asks before it runs a tool that writes. The agent goes on by itself. Only a job: what an agent asks a person is that person's to answer.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The job's id, as returned when it was created or listed. |
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project. |
+| `question` | `string` | yes | The open question's `question`. |
+| `yes` | `boolean` | yes | `true` runs the tool; `false` refuses it. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `yes` | `boolean` | yes | What the agent was told. It goes on by itself. |
+
+### `POST /v1/agent-chats/{id}/stop`
+
+Stop a job and its helpers. It ends as `stopped`, and the flow its step names starts with what there is of its answer.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The job's id, as returned when it was created or listed. |
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `stopped` | `boolean` | yes | False when it had ended. |
 
 ### `GET /v1/agent-drafts`
 
@@ -240,7 +306,8 @@ Each item of `agents`:
 | `agent` | `string` | yes | The agent's key. |
 | `live` | `integer \| null` | yes | Its live version; null when it was never published. |
 | `draft` | `boolean` | yes | It has changes that are not published. |
-| `conversations` | `integer` | yes | Conversations last used in that time. |
+| `conversations` | `integer` | yes | Conversations last used in that time, jobs included. |
+| `jobs` | `integer` | yes | How many of them are jobs a flow gave it. |
 | `passedOn` | `integer` | yes | How many of them were passed on to a person. |
 | `credits` | `integer` | yes | What they cost. |
 | `tests` | `object` | yes | Its tests, whenever they were played. |
@@ -592,11 +659,23 @@ Read a try of yours, or the play of a test, step by step.
 | `title` | `string \| null` | yes | Its first words. Absent when you may not read the conversation's words. |
 | `words` | `boolean` | yes | Whether you may read its words. |
 | `userId` | `string \| null` | yes | Whose it is. |
+| `job` | `object \| null` | yes | The job a flow gave the agent; null for a person's. |
+| `helpers` | `object[]` | yes | The helpers it gave parts to, oldest first. |
+| `helps` | `string \| null` | yes | The conversation this one, a helper's, worked for. |
 | `startedAt` | `string` | yes | When it began. |
 | `lastActiveAt` | `string` | yes | When something was last said in it. |
 | `turns` | `object[]` | yes | One for each time the person wrote, oldest first. |
 | `steps` | `object[]` | yes | What was done, oldest first. |
 | `earlier` | `boolean` | yes | There are older steps: read them with `before`. |
+
+Each item of `helpers`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The helper's own conversation: read it too. |
+| `title` | `string \| null` | yes | The start of the part it was given. Absent when you may not read the conversation's words. |
+| `status` | `"waiting" \| "running" \| "asking" \| "done" \| "stopped" \| "failed"` | yes | Where it stands. |
+| `credits` | `integer \| null` | yes | What it cost; the conversation's cost holds it. |
 
 Each item of `turns`:
 
@@ -604,7 +683,7 @@ Each item of `turns`:
 | --- | --- | --- | --- |
 | `id` | `string` | yes | The turn. |
 | `status` | `"waiting" \| "running" \| "asking" \| "done" \| "stopped" \| "failed"` | yes | Where it stands. |
-| `reason` | `"model-calls" \| "tool-calls" \| "time" \| "same-call" \| "credits" \| "person-limit" \| "no-access" \| "answer-cut" \| "empty-answer" \| "model-unavailable" \| "interrupted" \| "person" \| "no-reply" \| "turn-credits" \| null` | yes | Which limit stopped it, or why it failed. |
+| `reason` | `"model-calls" \| "tool-calls" \| "time" \| "same-call" \| "credits" \| "person-limit" \| "no-access" \| "answer-cut" \| "empty-answer" \| "model-unavailable" \| "interrupted" \| "person" \| "no-reply" \| "turn-credits" \| "not-done" \| null` | yes | Which limit stopped it, or why it failed. |
 | `modelCalls` | `integer` | yes | How often the model was asked. |
 | `toolCalls` | `integer` | yes | How many tools ran. |
 | `credits` | `integer \| null` | yes | What it cost; null until it ended. |
@@ -631,9 +710,13 @@ Each item of `steps`:
 | `tool` | `string` | no | The tool. |
 | `how` | `"done" \| "failed" \| "refused" \| "again"` | no | `refused` by a person; `again`: its saved result was given again. |
 | `path` | `string` | no | The agent's own file or skill it opened. |
+| `helper` | `string` | no | The conversation of the helper it gave a part to. |
 | `input` | `unknown` | no | What it was given. Absent when you may not read the conversation's words. |
 | `about` | `"limit-near" \| "answer-now" \| "flow"` | no | A limit is near, the turn has to end, or a flow of the project spoke. |
+| `untrue` | `string[]` | no | Sentences of its done list that were not true. |
+| `last` | `boolean` | no | No try was left to make them true. |
 | `status` | `"open" \| "approved" \| "refused"` | no | Their answer. |
+| `question` | `string` | no | In a job, answer it at `/v1/agent-chats/{id}/answer`. |
 
 ### `POST /v1/agent-tries/{id}/stop`
 

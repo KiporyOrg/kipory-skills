@@ -41,6 +41,9 @@ A `record.query` with no `search` clause over one table answers ONE page
   instead answers what it read and a `nextCursor` to continue from — it covers the size bound as well as `max`, except when the first page alone passes that size, which fails whatever `onMore` says: lower `limit` or name fewer `fields`. `max` is at most the project's
   read-pages limit (50 unless Kipory set another); above it the save warns
   `READ_PAGES_OVER_LIMIT` and the run reads at most that limit.
+- **Never read a whole table to search it in an expression.** It works with ten records and fails, or
+  silently leaves rows out under `"onMore": "stop"`, once the table outgrows one value; the save warns
+  `WHOLE_TABLE_READ_OUTGROWS_RESULT`. Put the condition in `clauses`, on a field with the `filter` use.
 - **With `cursor`, `pages` starts at that cursor**, not at the first page: `max` pages from there, and `"onMore": "stop"` answers the `nextCursor` to continue from.
 - **Which page a `cursor` asks for.** Only a path read ends a list: when the path's root is there
   and holds nothing at the path, the step answers an empty page and reads nothing. That is the

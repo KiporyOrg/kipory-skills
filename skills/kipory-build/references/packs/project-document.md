@@ -461,8 +461,12 @@ agent may state the same groups over it, a limit or a tool rule only tighter (`A
 | `questions`           | how long a question waits, and when a mail reminds of it                                       |
 | `chat`                | the panel's greeting, questions to start with, and the files it takes                          |
 | `person`, `ownTools`  | where a conversation is passed on; Kipory's own tools on or off                                |
+| `done`                | what a model checks before a job counts as done                                                |
+| `helpers`             | whether it may split its work among copies of itself                                           |
+| `tell`                | who gets an email when a job has a problem or a question                                       |
 | `texts`               | your words in place of Kipory's sentences to the model                                         |
 
+`limits.callSeconds` is the time of one model call, 900 at most: raise it for long texts or much thinking.
 A harness alone names `moments`: flows that decide before and after the model, a tool and a note, when the context is
 full, at the end and when a conversation is passed on. A flow either names counts it among its dependents. `skills` is a
 section of its own, `{ description, text }` by key: how one kind of work is done, shared by the agents that list it. One

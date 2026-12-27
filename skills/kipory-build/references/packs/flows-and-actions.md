@@ -579,6 +579,10 @@ with no cursor at that path. Everything else reads page one:
 "stop"}` says one page on purpose, and a read with a fixed `limit: 1` asks for one record, so it
   is not warned.
 
+A read with `pages` and no filter takes the whole table. One result holds about 2,400 short
+records, so when it asks for more than fit, the save warns `WHOLE_TABLE_READ_OUTGROWS_RESULT`, also
+while the table is empty: filter in `clauses`, or answer one page and its `nextCursor`.
+
 There are no fan-out, merge, loop or dispatch functions: `each`, `repeat` and `if` are how a flow
 repeats and branches, and a merge is an `out`.
 

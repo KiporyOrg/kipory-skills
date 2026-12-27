@@ -7,6 +7,17 @@ What it may keep, and what its people were told, the team reads and corrects by 
 - **Notes.** `GET /v1/agent-notes` lists the project's notes, those that wait for your yes, and the notes about people in a file with `team: true`. `POST /v1/agent-notes/{id}/decide` takes a waiting one in or throws it away, `POST /v1/agent-notes` adds one of yours, `DELETE /v1/agent-notes/{id}` removes one.
 - **Conversations.** `GET /v1/agent-chats` lists an agent's conversations, `GET /v1/agent-chats/{id}` reads one with every step, its time and cost. One begun while `conversations.team` was off shows no word of it.
 
+## Give one a job
+
+A flow's step `agent.start` gives an agent work with nobody in a chat: put the flow on a schedule, a trigger or an endpoint. Use an agent on the `background@1` harness.
+
+- **The step.** `agent`, `task` and `inputs` say who works on what. `flow` names the flow the job's end starts, `answerInput` its input for the answer, and `problemInput` its input for the reason there is none; both are optional inputs, and one run fills one of them. The step gives a job's id, never the answer: the job starts after the run saves.
+- **Done.** `done.list` holds what must be true of the answer. A model checks each one, and the agent tries again while one is untrue. A sentence about a case that may not happen must allow for that, such as "… ; an answer without a change is right too", or the model finds it untrue. After its last try the job ends as not done, and the flow gets the draft with the problem.
+- **Helpers.** `helpers` lets it split its work among copies of itself. They can't ask, change anything or split further.
+- **A question.** A tool that asks first waits for your team: `POST /v1/agent-chats/{id}/answer` says yes or no, `POST /v1/agent-chats/{id}/stop` ends the job. `tell` says who gets the email.
+
+`GET /v1/agent-chats` lists jobs beside conversations. Preview the flow first: a preview checks the step and gives no job.
+
 ## Change one without its people noticing
 
 An apply of the document is live at once. To try first, work on a draft:

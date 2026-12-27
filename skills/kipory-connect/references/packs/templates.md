@@ -57,9 +57,10 @@ template changes: a table's `uses.search.title` and `onSameData`, a profile's `s
 (`flows.<flow>.serialize`, its key in the flow's input names), and an endpoint no longer does. A
 template may also offer flows as tools to AI apps in a `tools` section; the new project then
 serves them at its own `/mcp` address from its first moment
-(project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`)). A template states no `harnesses`, no `skills` and no `agents`: they are not switched
-on for a new project, so its document would be refused. Kipory's ready agents are no project templates: one is copied into
-a draft of an existing project, and its owner publishes it.
+(project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`)). A template states no `harnesses`, no `skills`, no `agents`
+and no flow with the step `agent.start`: agents are not switched on for a new project, so its document would be refused. Kipory's ready agents are no project templates: one is copied into
+a draft of an existing project, and its owner publishes it. An agent's `from`, such as `assistant@1`, names a set of
+starting settings (its limits, how hard it thinks and so on), never a project template.
 
 **What format 12 moved in a template's document.** A file written as `kipory: 11` reads differently:
 

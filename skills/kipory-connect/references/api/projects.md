@@ -291,6 +291,8 @@ Each item of `texts`:
 | `owed` | `"missing" \| "outdated" \| null` | yes | Why a text is owed for the part; null when none is. `GET /v1/descriptions/owed` lists them with their facts. |
 | `couldNotBeWritten` | `boolean` | yes | Kipory was refused a usable text twice. It asks again when the part changes; a `description` of your own settles it. |
 | `questions` | `string[]` | yes | What Kipory could not tell from the configuration when it wrote the text. Answer by writing the part's own `description`. |
+| `message` | `string \| null` | yes | A refusal's own words, as its caller gets them. Null when they are made as the flow runs, and for a part that is no refusal. |
+| `passesOn` | `string[]` | yes | For a step that calls another flow: the refusals of that flow, and of those it calls, that stop this one too. Their `elementRef`s. |
 
 ### `GET /v1/features`
 

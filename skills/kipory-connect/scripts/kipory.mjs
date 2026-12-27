@@ -71,7 +71,8 @@
 //                              is kept beside it); --defaults: every default stated,
 //                              inherited values as comments; --fingerprints: reserved
 //   plan <doc> [--seen <version>] [--index-switch <when-ready|by-hand>]
-//                              plan a document: one line per error, warnings counted.
+//                              plan a document: one line per error; a warning is printed
+//                              whole once and counted on the last line (--all: all of them).
 //                              --index-switch: when searches move to a new search index it
 //                              builds, by themselves (the default) or when a person
 //                              switches; the apply of that plan keeps it. Also on ship
@@ -724,7 +725,18 @@ const RUN_CATCHES = new Set([
   "READ_PAGES_OVER_LIMIT",
 ]);
 
-const printDiagnostics = (diagnostics) => {
+/** One warning, by what it says and where: the same one again is the same key. */
+const warningKey = (d) =>
+  createHash("sha256")
+    .update(`${d.code}\0${d.field ?? d.at ?? ""}\0${d.message}`)
+    .digest("hex")
+    .slice(0, 12);
+
+/**
+ * `before` holds the warnings an earlier plan of the same file printed: each is
+ * counted, not printed again, unless it is certain to fail at run.
+ */
+const printDiagnostics = (diagnostics, before = new Set()) => {
   const list = Array.isArray(diagnostics) ? diagnostics : [];
   const errors = list.filter((d) => d.severity === "error");
   let edits = false;
@@ -771,21 +783,30 @@ const printDiagnostics = (diagnostics) => {
     // contract row calls that safe. A warning certain to fail at run
     // (`fails`) is always printed whole, as `fails`: the step it names will
     // break. A note (`info`: nothing is wrong) is printed whole when there
-    // are few. The rest are counted by code.
+    // are few. The last line counts every warning by code. Agents cut a
+    // plan's repeated warnings with `grep -v "^warning"` (28 of 49 builds,
+    // 2026-12-27), and lost the new ones with them, so a warning is printed
+    // whole once, and the count starts with a number and comes last.
     const warnings = rest.filter((d) => d.severity === "warning");
     const notes = rest.filter((d) => d.severity === "info");
     const whole = [
       ...warnings.filter(
         (d) =>
-          warnings.length <= WARNINGS_WHOLE ||
           d.fails !== undefined ||
-          d.code.startsWith("JSONATA_") ||
-          d.code === "ENDPOINT_ACCEPTS_NEW_INPUT" ||
-          (RUN_CATCHES.has(d.code) && d.introduced !== false),
+          (!before.has(warningKey(d)) &&
+            (warnings.length <= WARNINGS_WHOLE ||
+              d.code.startsWith("JSONATA_") ||
+              d.code === "ENDPOINT_ACCEPTS_NEW_INPUT" ||
+              (RUN_CATCHES.has(d.code) && d.introduced !== false))),
       ),
       ...(notes.length <= NOTES_WHOLE ? notes : []),
     ];
-    // Warnings first, whole then counted; then the notes, the same way.
+    const counted = (found) => {
+      const byCode = new Map();
+      for (const w of found) byCode.set(w.code, (byCode.get(w.code) ?? 0) + 1);
+      return [...byCode].map(([c, n]) => (n > 1 ? `${c}×${n}` : c)).join(", ");
+    };
+    // Warnings whole, then the notes, then every warning counted.
     for (const severity of ["warning", "info"]) {
       for (const d of whole.filter((w) => w.severity === severity)) {
         out(
@@ -802,16 +823,14 @@ const printDiagnostics = (diagnostics) => {
         } else if (RUN_CATCHES.has(d.code) && d.decision)
           out(`  decide: ${oneLine(d.decision)}`);
       }
-      const found = rest.filter(
-        (d) => d.severity === severity && !whole.includes(d),
-      );
-      if (found.length === 0) continue;
-      const byCode = new Map();
-      for (const w of found) byCode.set(w.code, (byCode.get(w.code) ?? 0) + 1);
-      out(
-        `${found.length} ${severity === "info" ? "note(s)" : `${whole.some((d) => d.severity === "warning") ? "more " : ""}warning(s)`}: ${[...byCode].map(([c, n]) => (n > 1 ? `${c}×${n}` : c)).join(", ")} (--all to read them)`,
-      );
     }
+    if (notes.length > NOTES_WHOLE)
+      out(`${notes.length} note(s): ${counted(notes)} (--all to read them)`);
+    const unprinted = warnings.filter((d) => !whole.includes(d)).length;
+    if (warnings.length > 0)
+      out(
+        `${warnings.length} warning(s) in all: ${counted(warnings)}${unprinted > 0 ? ` (${unprinted} not printed above: --all to read them)` : ""}`,
+      );
   }
   return errors.length;
 };
@@ -867,6 +886,8 @@ const records = (dir) => ({
 const reads = records("reads");
 /** Per (project, file): the plan `plan` made last, which `apply <file>` applies. */
 const plans = records("plans");
+/** Per (project, file): `warnings`, those the file's last plan had, each printed whole once. */
+const told = records("told");
 
 /**
  * A YAML file's basedOn line, as the export writes it: `basedOn: <token>` at
@@ -1239,7 +1260,12 @@ const plan = async (file, command = "plan") => {
       out(GENERATOR_READ(file));
   }
   printContractChanges(p);
-  printDiagnostics(p.diagnostics);
+  const before = new Set(told.get(id, key)?.warnings);
+  printDiagnostics(p.diagnostics, before);
+  const warnings = (p.diagnostics ?? [])
+    .filter((d) => d.severity === "warning")
+    .map(warningKey);
+  told.set(id, key, { warnings: [...new Set(warnings)] });
   const replaced = (p.texts?.replacesPersons ?? []).map((t) => t.path);
   if (replaced.length > 0)
     out(

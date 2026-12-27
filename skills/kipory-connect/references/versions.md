@@ -6,12 +6,12 @@ Every page under `references/api/`, `references/functions/` and `references/pack
 
 | Source | Version | Served live as |
 | --- | --- | --- |
-| packs | `88d910d37c2f` | `version` on `GET /v1/capability-packs` |
-| functions | `024a47ca75d1808e50a438189d20e4ac32b36223f6b96d239592b931fe192d1e` | `version` on `GET /v1/functions` |
-| api | `e823aab9d1fa` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
-| codes | `4359656ac505` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |
+| packs | `a4361be5dc28` | `version` on `GET /v1/capability-packs` |
+| functions | `0ea67c90814ad1a8b396da8cea5a8adbe2e5a486070fd789477bdf7a6467804c` | `version` on `GET /v1/functions` |
+| api | `708730e80b98` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
+| codes | `c98fdf1b5fd5` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |
 
-Function pages: 122 customer functions, key set `760447de6e57`; platform-only, listed live and not documented: `description.brief`, `description.brief-flow`, `description.plan`, `description.write`, `description.write-flow`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`.
+Function pages: 123 customer functions, key set `8105f7227124`; platform-only, listed live and not documented: `description.brief`, `description.brief-flow`, `description.plan`, `description.write`, `description.write-flow`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`.
 
 Kipory's seeded abilities: 60 rows, set `f9c9235c0bc8`; their pages say `Origin: ability`.
 

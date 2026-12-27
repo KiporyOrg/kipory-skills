@@ -504,6 +504,7 @@ schedules:
 - **Start more runs** — The next page in a new run; one run per person
   - flow.continue — Continue with the next page · cursor* cursorInput* inputs → kipory.ContinueResult
   - flow.start-per-person — Start a flow for each person · flow* people* inputs → kipory.PeopleStartResult
+- agent.start — Give an agent a job · agent* task* inputs flow flowInputs answerInput problemInput → kipory.AgentJob
 - event.emit — Send an event · category* event* payload → nothing
 - request.verify-signature — Check a call's signature (one of secret|storedSecret) → boolean
   - `payload*: value` — The text that was signed, usually the call's raw body.

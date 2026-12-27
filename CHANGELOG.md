@@ -2,6 +2,31 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261227.120950 — 2026-12-27
+
+Synced from the Kipory monorepo at `982ff8898`.
+
+Functions added: `agent.start`.
+
+Routes added: `POST /v1/agent-chats/{id}/answer`, `POST /v1/agent-chats/{id}/stop`.
+
+- changed: `skills/kipory-build/references/agents.md`
+- changed: `skills/kipory-build/references/api/agents.md`
+- changed: `skills/kipory-build/references/functions/README.md`
+- added: `skills/kipory-build/references/functions/agent.start.md`
+- changed: `skills/kipory-build/references/packs/flows-and-actions.md`
+- changed: `skills/kipory-build/references/packs/project-document.md`
+- changed: `skills/kipory-build/references/which-function.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/api/projects.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/templates.md`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+- changed: `skills/kipory-data/references/in-flow-record-functions.md`
+- changed: `skills/kipory-diagnose/references/api/runs.md`
+
 ## 1.20261227.53919 — 2026-12-27
 
 Synced from the Kipory monorepo at `db48e2164`.
