@@ -2,6 +2,19 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261227.185755 — 2026-12-27
+
+Synced from the Kipory monorepo at `4221cf18e`.
+
+- changed: `skills/kipory-build/references/agents.md`
+- changed: `skills/kipory-build/references/api/project-document.md`
+- changed: `skills/kipory-build/references/packs/project-document.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/limits.md`
+- changed: `skills/kipory-connect/references/packs/templates.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-fit/SKILL.md`
+
 ## 1.20261227.174401 — 2026-12-27
 
 Synced from the Kipory monorepo at `149b4b56a`.

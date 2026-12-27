@@ -27,32 +27,30 @@ someone that assumption first.
 
 ## The limits
 
-### The model cannot choose what runs next
+### A flow's model step cannot choose what runs next
 
 <!-- absent: no-tool-calling-verb -->
 
-**What is absent.** There is no tool-calling or agentic-loop function. Nothing a flow can run hands
-a model a set of tools and lets it call them until it decides to stop. The model steps a flow has
-generate an object, generate text, stream an object, embed, transcribe, rerank, and decide (a typed
-pick or a probability) — and none of them accepts a tool set.
+**What is absent.** No step of a flow hands a model a set of tools and lets it call them until it
+decides to stop. The model steps a flow has generate an object, generate text, stream an object,
+embed, transcribe, rerank, and decide (a typed pick or a probability) — and none of them accepts a
+tool set.
 
-**Why this is structural rather than a gap nobody filled.** Every model call in the platform goes
-through a single chokepoint that no project code can reach around. A tool loop therefore cannot
-be added _around_ the platform by any project; it could only ever be added as a new capability of
-the platform itself.
+**What does it instead.** An **agent**: a model that works in turns with flows of the project as its
+tools, in a chat with a person or on a job a flow gives it (`agent.start`). Agents, their harnesses
+and skills are part of the project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`). A flow does not wait for its
+agent: the job starts after the run has saved, and its end starts another flow.
 
-**What this means for your design.** Every branch in a flow is authored by you, in advance. A flow
-cannot decide its own next step at runtime. When an idea's shape is "the AI works out what to do",
-it decomposes one of two ways:
+**What this means for your design.** Every branch in a flow is authored by you, in advance. When an
+idea's shape is "the AI works out what to do", take the first of these that fits:
 
 1. **A fixed pipeline** — the steps were always knowable, and the AI's judgment is needed inside a
    step rather than between steps.
 2. **A classification step feeding an `if`** — the model chooses a _label_ (a `text.decide` step
-   is built for this), and the `if` you wrote chooses what runs for that label. The model's judgment is real; the control flow is
-   still yours.
-
-Almost every "agentic" idea is the second shape once it is written down, and the second shape is
-also the one you can test.
+   is built for this), and the `if` you wrote chooses what runs for that label.
+3. **An agent** — the next step can only be known once the last one has answered, or a person talks
+   with it. It costs a model call for each step it takes, and it is tested with messages and
+   sentences that must be true, not with one expected output.
 
 ### Wiring cannot read the clock or roll a die
 

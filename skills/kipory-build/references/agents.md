@@ -1,11 +1,11 @@
 # Agents
 
-An agent is a model that works in turns with instructions, files, skills and flows of the project as its tools: the document's `agents`, `harnesses` and `skills` (`packs/project-document.md`). Everything it does is a setting, and one you leave out is its harness's. Agents are off until Kipory's staff switch them on for a project; a plan then says `AGENT_LIMIT_REACHED`.
+An agent is a model that works in turns with instructions, files, skills and flows of the project as its tools: the document's `agents`, `harnesses` and `skills` (`packs/project-document.md`). Everything it does is a setting, and one you leave out is its harness's. A plan past the project's `agents.per-project` limit says `AGENT_LIMIT_REACHED`; where the limit is 0, agents are not switched on there. An agent has no price of its own: its model calls and the flows it runs cost credits as they do in a flow.
 
 What it may keep, and what its people were told, the team reads and corrects by its own routes (`api/agents.md`):
 
 - **Notes.** `GET /v1/agent-notes` lists the project's notes, those that wait for your yes, and the notes about people in a file with `team: true`. `POST /v1/agent-notes/{id}/decide` takes a waiting one in or throws it away, `POST /v1/agent-notes` adds one of yours, `DELETE /v1/agent-notes/{id}` removes one.
-- **Conversations.** `GET /v1/agent-chats` lists an agent's conversations, `GET /v1/agent-chats/{id}` reads one with every step, its time and cost. One begun while `conversations.team` was off shows no word of it.
+- **Conversations.** `GET /v1/agent-chats` lists an agent's conversations, `GET /v1/agent-chats/{id}` reads one with every step, its time and cost. One begun while `conversations.team` was off shows no word of it. The AI calls of a person's conversation are always logged without words. A flow it runs as a tool is a run like any other: the team reads what the agent gave it.
 
 ## Give one a job
 

@@ -1,7 +1,14 @@
 {
-  "source": "149b4b56a8c824054e68e45f4c713c71bfa15f29",
+  "source": "4221cf18ed733051d40b7169341c80d3d17a6626",
   "since": "2026-10-03",
   "history": [
+    {"sha":"4221cf18ed73"},
+    {"sha":"4e8ea5112285"},
+    {"sha":"13f979541b88"},
+    {"sha":"11123968149f","skills":"fix(agents): an agent knows the day, and Kipory's own lines no longer name a company (#4275)"},
+    {"sha":"423f2f0079ef","skills":"fix(agents): a person's conversation stays out of the AI call log, and an agent's models can be chosen (#4273)"},
+    {"sha":"f5c3b836fa41"},
+    {"sha":"a1c000634778"},
     {"sha":"149b4b56a8c8","skills":"fix(app): agents' pages name jobs as jobs and unplayed tests as unplayed (#4265)"},
     {"sha":"34b68bde771b"},
     {"sha":"8ce53d889a73"},
@@ -994,13 +1001,6 @@
     {"sha":"91c59bbf3909","skills":"A step that runs a sub-flow in process is billed for its own work, not for the time inside the sub-flow (#3345)"},
     {"sha":"1b55b50e160c","skills":"Sign-out on a project's host returns to the project's own app, and url.fetch asks for XML feeds (#3343)"},
     {"sha":"8c1fa05af30f"},
-    {"sha":"0ea161c200f2","skills":"A flow step can call an outside API with a stored key: keyed url.fetch and a new url.send (364) (#3337)"},
-    {"sha":"664845be59d3","skills":"YouTube reads and x.posts answer in the shared social shapes with their own fields typed on top (363) (#3338)"},
-    {"sha":"ff7a77266e80"},
-    {"sha":"f04d631c9eaa"},
-    {"sha":"4bee34ee75f4","skills":"A record reprocess is charged like its first processing, and a run's spend says which operations nobody was charged for (#3335)"},
-    {"sha":"a5c1a08c90c9"},
-    {"sha":"534176b4dd59","skills":"A key holder reads a project's base URL from the project read and its grant instead of guessing it (#3333)"},
-    {"sha":"1b907da51529","skills":"GET /v1/credits/balance names the node that holds the wallet (#3334)"}
+    {"sha":"0ea161c200f2","skills":"A flow step can call an outside API with a stored key: keyed url.fetch and a new url.send (364) (#3337)"}
   ]
 }

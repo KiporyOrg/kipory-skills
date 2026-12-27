@@ -449,8 +449,8 @@ the tool's key.
 A flow a tool names counts the tool among its dependents. What an AI app is shown and how a call is
 answered: anatomy of a dynamic endpoint (capability pack `api-endpoints-anatomy` — `GET /v1/capability-packs/api-endpoints-anatomy`).
 
-⛔ `harnesses` and `agents` are not switched on for customers: a document that states either is refused
-`AGENT_LIMIT_REACHED` until Kipory's staff raise the project's `agents.per-project` limit from 0. Leave both out. Where they are on, an agent states its `harness` (one of the project's or
+How many agents, and how many harnesses, a project may hold is its `agents.per-project` limit; one past it is refused
+`AGENT_LIMIT_REACHED`, and so is the first one where the limit is 0. An agent states its `harness` (one of the project's or
 a template of Kipory's, `assistant@1` or `background@1`), its `models` (`main`; `small` for the notes, `backup` for when
 the main one is away), its `instructions` and `files` of its own, the `skills` it may open, and its `tools`, each a flow
 of the project under the name the model calls it by. A harness starts `from` a template and states what it changes; an
@@ -472,7 +472,8 @@ agent may state the same groups over it, a limit or a tool rule only tighter (`A
 | `texts`               | your words in place of Kipory's sentences to the model                                         |
 
 `limits.callSeconds` is the time of one model call, 900 at most: raise it for long texts or much thinking.
-A job is told that nobody is there to answer (`texts.nobodyThere`), and so is a try of an agent on `background@1`: it
+Every message and every job carries the day and time it was sent, in UTC (`texts.sentAt`), so "this week" needs no date
+in the task; name your time zone in the instructions when it matters. A job is told that nobody is there to answer (`texts.nobodyThere`), and so is a try of an agent on `background@1`: it
 ends with a result, what it assumed, or why it can't be done, never with a question. Say in its task all it needs.
 A harness alone names `moments`: flows that decide before and after the model, a tool and a note, when the context is
 full, at the end and when a conversation is passed on. A flow either names counts it among its dependents. `skills` is a
