@@ -26,6 +26,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `POST` | [`/v1/vocabularies/{id}/check`](#post-v1-vocabularies-id-check) |  |
 | `GET` | [`/v1/vocabularies/{id}/names`](#get-v1-vocabularies-id-names) |  |
 | `POST` | [`/v1/vocabularies/{id}/names/{nameId}`](#post-v1-vocabularies-id-names-nameid) |  |
+| `GET` | [`/v1/vocabularies/{id}/picks`](#get-v1-vocabularies-id-picks) |  |
 | `POST` | [`/v1/vocabularies/{id}/terms`](#post-v1-vocabularies-id-terms) |  |
 | `GET` | [`/v1/vocabularies/{id}/unsure`](#get-v1-vocabularies-id-unsure) |  |
 | `GET` | [`/v1/vocabularies/flows`](#get-v1-vocabularies-flows) |  |
@@ -259,6 +260,8 @@ Each item of `vocabularies`:
 | `description` | `string \| null` | yes | What the terms are about, in a sentence. Whoever picks among them reads it. |
 | `grow` | `boolean` | yes | Whether a name no term has may join the list. `false`: the list is closed, and a record that fits nothing stays without a term. |
 | `apply` | `"ask" \| "auto"` | yes | What the list's own check does with its changes: `ask` proposes them to a person, `auto` makes them. A change of more than a third of the list always waits for a person. |
+| `fileFrom` | `number` | yes | How sure, 0 to 1, Kipory's own choice must be to file a record. One less sure leaves it without a term, and where `grow` is on the record asks for a new name instead. Records filed before keep their terms. A project's own `pick` flow decides this itself. |
+| `sureFrom` | `number` | yes | From here on a filing needs no look. One between `fileFrom` and this is filed and listed by `GET /v1/vocabularies/{id}/unsure`. Never below `fileFrom`. |
 | `size` | `object \| null` | yes | How long the list may grow. Null: as long as it likes. |
 | `termAttributes` | `object[]` | yes | The attributes this vocabulary's terms carry, such as a `group`. Each term's values are checked against it. Removing one removes its values from every term, and changing its type removes the values archived terms hold that no longer fit; both need ADMIN. |
 | `createdBy` | `string` | yes | Who created the vocabulary. |
@@ -290,6 +293,8 @@ Create one vocabulary. With `validateOnly: true` it answers whether the vocabula
 | `description` | `string \| null` | no | What the terms are about, in a sentence. Whoever picks among them reads it. |
 | `grow` | `boolean` | no | Whether a name no term has may join the list. `false` when left out. |
 | `apply` | `"ask" \| "auto"` | no | What the list's own check does with its changes: `ask` proposes them to a person, `auto` makes them. A change of more than a third of the list always waits for a person. |
+| `fileFrom` | `number` | no | How sure, 0 to 1, Kipory's own choice must be to file a record. One less sure leaves it without a term, and where `grow` is on the record asks for a new name instead. Records filed before keep their terms. A project's own `pick` flow decides this itself. |
+| `sureFrom` | `number` | no | From here on a filing needs no look. One between `fileFrom` and this is filed and listed by `GET /v1/vocabularies/{id}/unsure`. Never below `fileFrom`. |
 | `size` | `object \| null` | no | How long the list may grow and which terms stay when it is full. A term a person made or pinned always stays. |
 | `endUsers` | `"use" \| "personal" \| "add"` | no | What the product's own signed-in users may do when a flow files a record in their name (`record.tag`, `chosenBy: "user"`). `use`: choose among the terms, for everybody. `personal`: file for themselves, under terms or names of their own that nobody else reads. `add`: as `use`, and a new name joins the list at once. |
 | `offered` | `boolean` | no | Whether other projects of the organization may follow this list. Turned off, theirs keep the terms they have and go on as their own. |
@@ -330,6 +335,8 @@ Each item of `diagnostics`:
 | `description` | `string \| null` | yes | What the terms are about, in a sentence. Whoever picks among them reads it. |
 | `grow` | `boolean` | yes | Whether a name no term has may join the list. `false`: the list is closed, and a record that fits nothing stays without a term. |
 | `apply` | `"ask" \| "auto"` | yes | What the list's own check does with its changes: `ask` proposes them to a person, `auto` makes them. A change of more than a third of the list always waits for a person. |
+| `fileFrom` | `number` | yes | How sure, 0 to 1, Kipory's own choice must be to file a record. One less sure leaves it without a term, and where `grow` is on the record asks for a new name instead. Records filed before keep their terms. A project's own `pick` flow decides this itself. |
+| `sureFrom` | `number` | yes | From here on a filing needs no look. One between `fileFrom` and this is filed and listed by `GET /v1/vocabularies/{id}/unsure`. Never below `fileFrom`. |
 | `size` | `object \| null` | yes | How long the list may grow. Null: as long as it likes. |
 | `termAttributes` | `object[]` | yes | The attributes this vocabulary's terms carry, such as a `group`. Each term's values are checked against it. Removing one removes its values from every term, and changing its type removes the values archived terms hold that no longer fit; both need ADMIN. |
 | `createdBy` | `string` | yes | Who created the vocabulary. |
@@ -382,6 +389,8 @@ Read one vocabulary by id, with the `version` its PATCH takes; `expand` adds its
 | `description` | `string \| null` | yes | What the terms are about, in a sentence. Whoever picks among them reads it. |
 | `grow` | `boolean` | yes | Whether a name no term has may join the list. `false`: the list is closed, and a record that fits nothing stays without a term. |
 | `apply` | `"ask" \| "auto"` | yes | What the list's own check does with its changes: `ask` proposes them to a person, `auto` makes them. A change of more than a third of the list always waits for a person. |
+| `fileFrom` | `number` | yes | How sure, 0 to 1, Kipory's own choice must be to file a record. One less sure leaves it without a term, and where `grow` is on the record asks for a new name instead. Records filed before keep their terms. A project's own `pick` flow decides this itself. |
+| `sureFrom` | `number` | yes | From here on a filing needs no look. One between `fileFrom` and this is filed and listed by `GET /v1/vocabularies/{id}/unsure`. Never below `fileFrom`. |
 | `size` | `object \| null` | yes | How long the list may grow. Null: as long as it likes. |
 | `termAttributes` | `object[]` | yes | The attributes this vocabulary's terms carry, such as a `group`. Each term's values are checked against it. Removing one removes its values from every term, and changing its type removes the values archived terms hold that no longer fit; both need ADMIN. |
 | `createdBy` | `string` | yes | Who created the vocabulary. |
@@ -428,6 +437,8 @@ Relabel a vocabulary, rename its key, declare the attributes its terms carry (`t
 | `description` | `string \| null` | no | Say anew what the terms are about, or null to remove it. |
 | `grow` | `boolean` | no | Open the list to new names, or close it. |
 | `apply` | `"ask" \| "auto"` | no | What the list's own check does with its changes: `ask` proposes them to a person, `auto` makes them. A change of more than a third of the list always waits for a person. |
+| `fileFrom` | `number` | no | How sure, 0 to 1, Kipory's own choice must be to file a record. One less sure leaves it without a term, and where `grow` is on the record asks for a new name instead. Records filed before keep their terms. A project's own `pick` flow decides this itself. |
+| `sureFrom` | `number` | no | From here on a filing needs no look. One between `fileFrom` and this is filed and listed by `GET /v1/vocabularies/{id}/unsure`. Never below `fileFrom`. |
 | `size` | `object \| null` | no | Replace the list's size whole, or null to remove it. A list already longer is made shorter by its next check. |
 | `endUsers` | `"use" \| "personal" \| "add"` | no | What the product's own signed-in users may do when a flow files a record in their name (`record.tag`, `chosenBy: "user"`). `use`: choose among the terms, for everybody. `personal`: file for themselves, under terms or names of their own that nobody else reads. `add`: as `use`, and a new name joins the list at once. |
 | `offered` | `boolean` | no | Whether other projects of the organization may follow this list. Turned off, theirs keep the terms they have and go on as their own. |
@@ -440,7 +451,7 @@ Relabel a vocabulary, rename its key, declare the attributes its terms carry (`t
 
 One of 2 shapes:
 
-Shape 1, with `id`, `project`, `key`, `label`, `description`, `grow`, `apply`, `size`, `termAttributes`, `createdBy`, `version`, `createdAt`, `updatedAt`, `lastFiledAt`, `listVersion`, `nextCheckAt`, `checkError`, `endUsers`, `offered`, `follows`, `touched`:
+Shape 1, with `id`, `project`, `key`, `label`, `description`, `grow`, `apply`, `fileFrom`, `sureFrom`, `size`, `termAttributes`, `createdBy`, `version`, `createdAt`, `updatedAt`, `lastFiledAt`, `listVersion`, `nextCheckAt`, `checkError`, `endUsers`, `offered`, `follows`, `touched`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
@@ -451,6 +462,8 @@ Shape 1, with `id`, `project`, `key`, `label`, `description`, `grow`, `apply`, `
 | `description` | `string \| null` | yes | What the terms are about, in a sentence. Whoever picks among them reads it. |
 | `grow` | `boolean` | yes | Whether a name no term has may join the list. `false`: the list is closed, and a record that fits nothing stays without a term. |
 | `apply` | `"ask" \| "auto"` | yes | What the list's own check does with its changes: `ask` proposes them to a person, `auto` makes them. A change of more than a third of the list always waits for a person. |
+| `fileFrom` | `number` | yes | How sure, 0 to 1, Kipory's own choice must be to file a record. One less sure leaves it without a term, and where `grow` is on the record asks for a new name instead. Records filed before keep their terms. A project's own `pick` flow decides this itself. |
+| `sureFrom` | `number` | yes | From here on a filing needs no look. One between `fileFrom` and this is filed and listed by `GET /v1/vocabularies/{id}/unsure`. Never below `fileFrom`. |
 | `size` | `object \| null` | yes | How long the list may grow. Null: as long as it likes. |
 | `termAttributes` | `object[]` | yes | The attributes this vocabulary's terms carry, such as a `group`. Each term's values are checked against it. Removing one removes its values from every term, and changing its type removes the values archived terms hold that no longer fit; both need ADMIN. |
 | `createdBy` | `string` | yes | Who created the vocabulary. |
@@ -1112,6 +1125,39 @@ Each item of `diagnostics`:
 | `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
 | `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
 
+### `GET /v1/vocabularies/{id}/picks`
+
+What Kipory's own choice answered for the last records filed in this vocabulary: the term, how sure it was, and whether the record was filed under it. A record left without a term because the choice was less sure than `fileFrom` is here too, which `unsure` does not show. Read it to set `fileFrom` and `sureFrom`. Records a person chose for, and choices a flow made, are left out.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The vocabulary's id, as returned when it was created or listed. |
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `limit` | `integer` | no | How many records, the last filed first. There is no cursor. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `records` | `object[]` | yes | The records, the last filed first. |
+
+Each item of `records`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `recordId` | `string` | yes | The record's id. |
+| `table` | `string` | yes | The key of the record's table. |
+| `identity` | `object` | yes | What to call it. |
+| `term` | `object \| null` | yes | The term it chose, whether or not the record was filed under it. Null when none fitted. |
+| `score` | `number` | yes | How sure it was, 0 to 1. 0 when no term fitted. |
+| `filed` | `boolean` | yes | Whether the record is filed under that term. |
+
 ### `POST /v1/vocabularies/{id}/terms`
 
 Create terms under this vocabulary — one or up to 500 — as top terms, all under one `parentTermId`, or as a tree in one call: `under` names the `code` of the row a term stands under. Or load a whole ready-made list with `readyMade` (`GET /v1/vocabularies/ready-made`). A term that says what it `means` is filed far better. A `key` you send is honoured; omitted, it is derived from the label. A key the vocabulary already holds is reused and reported `existed` with the label and status it carries (a seed never relabels or revives it), so re-sending a grown list is safe. With `validateOnly: true` it answers each row's key and outcome, writing nothing. To rename, archive, merge or delete one term: `/v1/terms/{id}`. To state the vocabulary's WHOLE term list, removals included: its `terms` in `POST /v1/projects/{nodeId}/document` (preview it with `/plan`).
@@ -1179,7 +1225,7 @@ Each item of `diagnostics`:
 
 ### `GET /v1/vocabularies/{id}/unsure`
 
-The records that a model filed in this vocabulary with a score below 0.5 and that nobody looked at, with the terms they got. Filing one by hand (`PUT /v1/records/{id}/vocabularies/{vocabularyKey}`), with the same terms or others, takes it off this list.
+The records that a model filed in this vocabulary with a score below its `sureFrom` and that nobody looked at, with the terms they got. Filing one by hand (`PUT /v1/records/{id}/vocabularies/{vocabularyKey}`), with the same terms or others, takes it off this list.
 
 **Path parameters**
 
@@ -1261,7 +1307,7 @@ Each item of `vocabularies`:
 | `names` | `object[]` | yes | The names most records ask for, at most 20. |
 | `namesTotal` | `integer` | yes | How many names wait in all. |
 | `proposal` | `object \| null` | yes | The change its check proposes, if one waits. |
-| `unsure` | `integer` | yes | Records a model filed with a score below 0.5 and nobody looked at. |
+| `unsure` | `integer` | yes | Records a model filed with a score below the vocabulary's `sureFrom` and nobody looked at. |
 | `checkError` | `string \| null` | yes | Why its last check failed. It is tried again by itself. |
 
 ### `GET /v1/vocabularies/offered`

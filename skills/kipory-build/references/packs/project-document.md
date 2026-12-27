@@ -451,6 +451,7 @@ agent may state the same groups over it, a limit or a tool rule only tighter (`A
 | Group                 | Sets                                                                                           |
 | --------------------- | ---------------------------------------------------------------------------------------------- |
 | `limits`, `toolRules` | when a turn stops and what happens then; whether a tool that writes runs, asks or proposes     |
+| `thinking`            | how hard its models think: less gives the first words sooner, `auto` leaves it to the model    |
 | `context`             | when and how a long conversation is made shorter                                               |
 | `memory`              | what it remembers, by file: whose, what belongs there, who may write and read it, for how long |
 | `conversations`       | how long talks are kept and whether the team reads them                                        |
@@ -463,9 +464,13 @@ A harness alone names `moments`: flows that decide before and after the model, a
 full, at the end and when a conversation is passed on. A flow either names counts it among its dependents. `skills` is a
 section of its own, `{ description, text }` by key: how one kind of work is done, shared by the agents that list it. One
 that an agent lists cannot be deleted. A value that fits nothing is `AGENT_SETTING_UNFIT`, saying what to write.
+An apply publishes: each agent it changes is live at once, as a new version. The
+document never holds an agent's draft, versions or tests, so an apply loses none of them; try a change on a draft first
+(`/v1/agent-drafts`, `/v1/agent-tries`).
 
 A flow's row may state `serialize`, its one-at-a-time rule (format 13): `{ key: [<input>, …],
-line?, maxWaitMs? }`, each key part an input of the flow or a field inside one (`order.accountId`).
+line?, maxWaitMs? }`, each key part an input of the flow, a field inside one (`order.accountId`) or `userInfo.userId`, the
+signed-in caller. `key: []` is one line for every call.
 Every call that waits for the flow — an endpoint's and a tool's — takes that line. An endpoint row
 no longer states it: `serialize` on an endpoint is refused at `endpoints.<key>.serialize`, naming
 `flows.<flow>.serialize` as its place.
@@ -931,6 +936,9 @@ protects it here, and surfaces as a finding on the row's path.
 
 A term in `terms` may carry `labels` (by language) and `attributes` (the values the vocabulary's
 `termAttributes` declares); the export leaves out empty ones, and a stated term with none holds none.
+
+A vocabulary states how sure Kipory's own choice must be: under `fileFrom` a record gets no term, and
+under `sureFrom` a filed one is listed for a person. Left out they are 0 and 0.5, as before the two.
 
 A vocabulary's `terms` are stated whole, like every owned collection: an active term the document
 does not name is REMOVED, through the term's own delete. A term nests others in `children`. A term a record still

@@ -52,7 +52,7 @@ First check you need a flow at all; usually you don't. A table files its records
 | `references/pictures.md`                                           | drawing a picture with `image.generate`: its settings, its limits, a refusal  |
 | `references/checking.md`                                           | the save-time proof and its fixes, dry runs, previews, what needs ADMIN       |
 | `references/first-flow.md` · `references/row-by-row.md`            | one flow built step by step; the step kinds and the step routes               |
-| `references/agents.md`                                             | what an agent is, and what its team reads of notes and conversations          |
+| `references/agents.md`                                             | an agent: drafts, tries, tests, publishing; notes and conversations           |
 | `references/functions/README.md` · `references/functions/<key>.md` | every function in a line; one function's settings and a worked example        |
 | `references/functions/expressions.md`                              | the functions an expression may call beyond JSONata's own                     |
 | `references/packs/*.md` · `references/api/*.md`                    | the platform's judgment pages and every route's fields                        |

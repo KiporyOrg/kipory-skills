@@ -200,6 +200,7 @@ What filing would answer for up to 20 stored records, saving nothing: the terms 
 | `vocabulary` | `string` | yes | The vocabulary they are filed in: one the table lists in `uses.vocabularies` with `from` fields. |
 | `records` | `string[] \| integer` | no | The records to try, by id, or how many of the newest. The newest 5 when left out. |
 | `with` | `object` | no | The table's settings for this vocabulary as you are writing them, tried in place of the saved ones. The table need not list the vocabulary yet. |
+| `terms` | `object[]` | no | A list of terms as you are writing it, to choose from instead of the saved one. The vocabulary need not exist yet; `with` then says how the table would file by it. |
 | `validateOnly` | `boolean` | no | `true` answers how many records it would file and what that is expected to cost, filing and charging nothing. |
 
 **Response `200`**
@@ -219,8 +220,10 @@ Each item of `results`:
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `record` | `string` | yes | The record's id. |
+| `identity` | `object` | yes | What to call it. |
 | `now` | `string[]` | yes | The keys of the terms it has today, in this vocabulary. |
-| `terms` | `object[]` | yes | The terms it would be filed under. Empty when none fits. |
+| `terms` | `object[]` | yes | The terms it would be filed under. Empty when none fits, or when the choice is less sure than the vocabulary's `fileFrom`. |
+| `pick` | `object \| null` | yes | What Kipory's own choice was, before `fileFrom` says whether it is filed. Null when a flow picks, or the record holds nothing to read. |
 | `error` | `string \| null` | yes | Why it could not be filed. Null when it could. |
 
 Shape 2, with `records`, `estimate`:

@@ -133,6 +133,19 @@ read says how it stands in `filings`: who chose and how sure (`score`), or why i
 - Filing that changes a record's terms sends the platform event `record.filed`, so an
   event trigger (capability pack `triggers` — `GET /v1/capability-packs/triggers`) can start a flow. Do not write a flow that polls for terms.
 
+### How sure it must be
+
+Each choice has a score from 0 to 1. Two settings of the vocabulary say what it leads to:
+
+- **`fileFrom`** (0 when left out): a less sure choice is not filed. The record then fits nothing, so a
+  growing list asks for a new name. It does not apply to your own pick flow.
+- **`sureFrom`** (0.5 when left out): a filing below it is made, and listed for a person under
+  `GET /v1/vocabularies/{id}/unsure`.
+
+⭐ **Set them by your own records.** `GET /v1/vocabularies/{id}/picks` lists the last choices with their
+scores, those that filed nothing included. `sureFrom` below `fileFrom` is refused
+(`VOCABULARY_LIMITS_CROSSED`).
+
 ### Records you already have
 
 Changing `from`, or `guidance` or a meaning, files nothing that is stored: it would cost credits
@@ -140,8 +153,8 @@ nobody asked for. `GET /v1/record-filings` counts the records of a table by how 
 fields or settings that changed since; `failed`; `waiting`; and `locked`, a person's choice. Then:
 
 1. `POST /v1/record-filings/try` shows what up to 20 records would get, beside what they have, and
-   saves nothing. `with` tries table settings you have not saved, such as `guidance`. A term's `means` is
-   read as it is saved: save the new wording first, which files nothing, and then try.
+   saves nothing. `with` tries table settings you have not saved, such as `guidance`, and `terms` a list
+   you have not saved, so you can try a vocabulary before you create it.
 2. `POST /v1/record-filings` with `validateOnly: true` says how many records and the expected cost.
 3. The same call without it files them: `scope: "due"` for those left behind, `"all"` when the terms
    changed. `POST /v1/record-filings/stop` ends it.
@@ -221,7 +234,7 @@ wrong merge is not lost work.
 
 Climb only as far as you need. Each step costs more upkeep than the one before:
 
-1. **Settings:** `max` on the table; `size` and `apply` on the vocabulary.
+1. **Settings:** `max` on the table; `fileFrom`, `size` and `apply` on the vocabulary.
 2. **Words:** `means` and `alsoCalled` and `examples` on a term, `guidance` on the table.
 3. **A formula** in `size.keep`.
 4. **Your own flow** in one of two places. It answers; Kipory checks and saves.
@@ -281,7 +294,7 @@ under two terms counts under both, so the numbers do not add up to the total.
 
 Every reason is given, not only the one that set the state. `stats.filed` is the number to watch
 afterwards: how many of the model's choices people kept, and how many they corrected.
-`GET /v1/vocabularies/{id}/unsure` lists the records that the model filed with a score below 0.5.
+`GET /v1/vocabularies/{id}/unsure` lists the records that the model filed with a score below `sureFrom`.
 
 ## Labels in other languages, and term attributes
 

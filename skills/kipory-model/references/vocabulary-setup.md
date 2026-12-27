@@ -31,7 +31,8 @@ Read this when records need a topic, a category or tags. `references/packs/vocab
 - **Let the size rule look now:** `POST /v1/vocabularies/{id}/check`, first with `validateOnly: true`.
 - **Answer a proposed change:** `POST /v1/vocabularies/{id}/changes/{changeId}/apply`, or `POST /v1/vocabularies/{id}/changes/{changeId}/drop` for no. It is the person's call: show them the terms it names first.
 - **Go back:** `GET /v1/vocabularies/{id}/changes` lists the versions, and `POST /v1/vocabularies/{id}/changes/{changeId}/undo` takes back the newest.
-- **See where the model was unsure:** `GET /v1/vocabularies/{id}/unsure`, records filed with a score below 0.5. Several under one term mean its `means` needs work.
+- **See where the model was unsure:** `GET /v1/vocabularies/{id}/unsure`, records filed with a score below the list's `sureFrom` (0.5 unless set). Several under one term mean its `means` needs work.
+- **Set how sure it must be:** `GET /v1/vocabularies/{id}/picks` has the model's last choices with their scores. Read where the wrong ones start: a list's `fileFrom` leaves a record under it without a term, and `sureFrom` lists the ones between for a person.
 - **A known outside list:** `GET /v1/vocabularies/ready-made` has them, with the licence to show the person.
 - **A list another project of the organization offers:** `GET /v1/vocabularies/offered?project=` names them; create yours with `follows`, and it changes when theirs does.
 - **Your own flow:** `GET /v1/vocabularies/flows?for=pick` (or `upkeep`) lists the project's flows that fit.

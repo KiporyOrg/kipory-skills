@@ -506,7 +506,9 @@ flow's, not the endpoint's (`flows.<flow>.serialize`, format 13): `"serialize": 
 names inputs of the flow (or fields inside one, `order.accountId`), and every call that waits for
 the flow — an endpoint's synchronous call and a tool's — whose values are all equal waits, before
 the flow runs, for the one ahead of it, in order of arrival; calls with other values run in
-parallel. Flows naming the same `line` take turns with each other (book and cancel). A call whose
+parallel. Flows naming the same `line` take turns with each other (book and cancel). `"key": []` is one line for
+every call of the flow, and `"key": ["userInfo.userId"]` one for each signed-in person. Never add an
+optional input to serve as the key: a call without it waits for nobody (`SERIALIZE_KEY_MAY_BE_ABSENT`). A call whose
 turn does not come within `maxWaitMs`, or within what its own wait leaves for a run, answers 409
 `SERIALIZE_KEY_BUSY` with `Retry-After` and ran nothing. An `async: true` endpoint, a stream, a
 schedule, a trigger and a `flow.invoke` step of another flow are not held back. An endpoint that states `serialize` is refused, naming

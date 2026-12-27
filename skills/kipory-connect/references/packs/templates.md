@@ -57,7 +57,8 @@ template changes: a table's `uses.search.title`, a profile's `search.rerank`, an
 template may also offer flows as tools to AI apps in a `tools` section; the new project then
 serves them at its own `/mcp` address from its first moment
 (project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`)). A template states no `harnesses`, no `skills` and no `agents`: they are not switched
-on for a new project, so its document would be refused.
+on for a new project, so its document would be refused. Kipory's ready agents are no project templates: one is copied into
+a draft of an existing project, and its owner publishes it.
 
 **What format 12 moved in a template's document.** A file written as `kipory: 11` reads differently:
 
@@ -149,6 +150,7 @@ project document, with the document's own rules. These decide what lands:
 
 - A vocabulary that omits `termAttributes` declares none, and a term that states no labels in other
   languages or attribute values holds none: a stated element is whole.
+- A vocabulary may state `fileFrom` and `sureFrom`, how sure a filing must be. One that omits them starts with 0 and 0.5.
 - A relation that omits `properties`, or states `null`, lands with no properties type — over a
   relation the project already holds too, since a stated element is whole.
 

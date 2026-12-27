@@ -6,14 +6,18 @@ Read the printed text on a scan or a photo of paper.
 
 A page with writing it could not read is marked, so a flow can send it to an AI step.
 
+- **Origin:** `ability`
 - **Group:** files · **Phase:** `ingest` · **Effect class:** `read`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `converges`
 - **I/O:** `file` → `kipory.ScannedText`
 - **Also found as:** ocr, scan, scanned pdf, photo of paper, receipt, recognize text, text from picture
 - **Reads:** One PDF or picture: JPEG, PNG, WebP, TIFF or an iPhone's HEIC. PDF pages with text of their own are read as text. Handwriting is not read, only marked. _(shape hint: `file`)_
 - **Emits:** One `kipory.ScannedText`: `text`, the `pages` with `needsReview` and `unreadAreas`, and `nextCursor` while pages remain.
+- **Use it:** When the text is in a picture: a scanned PDF, a photographed receipt, a fax.
+- **When not:** Not for handwriting, or for a PDF whose text can be selected: document.read-page reads that faster.
+- **Returns:** The text of each page, and which pages a person or an AI step should check.
 - **Inputs (`with`):** `file`
-- **Queue:** 1 attempt, no backoff; waits up to 3 min; cache 30 days — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh)
+- **Queue:** 1 attempt, no backoff; waits up to 3 min; cache 30 days — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh); an answer that brought nothing (empty, not found, private) is kept 1 hour at most, and one Kipory could not read is never kept
 
 ## Config
 
@@ -22,6 +26,7 @@ A page with writing it could not read is marked, so a flow can send it to an AI 
 | `languages` | string[] of `en` \| `ar` \| `de` \| `es` \| `fr` \| `he` \| `it` \| `pt` \| `ru` \| `uk`, 1 to 4 items | no | `["en"]` | Languages on the page, the main one first; others are misread. |
 | `cursor` | union | no | — | The previous read's nextCursor; unset, from the first page. |
 | `maxPages` | integer, 1 to 20 | no | `10` | Most pages one read returns. |
+| `fields` | string[], at least 1 item | no | — | Keep only these fields of each item (top-level names of its type). Absent: every field. |
 
 ### `cursor` — one of
 
