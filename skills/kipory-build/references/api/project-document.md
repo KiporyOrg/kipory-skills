@@ -33,7 +33,7 @@ Public: no credential needed.
 | `kipory` | `14` | yes | The document format version. Required, first. A version this build does not read is refused with `DOCUMENT_VERSION_UNSUPPORTED`. |
 | `basedOn` | `string` | no | The read this document was made from: `<nodeId>@<version>`, the project it was exported from and that project's version then. The export writes it (not in its `plain` form); keep it in the file. A plan with no `basedOn` query reads it here, so a change made after your read is never overwritten silently. Planned on another project it is refused (422 `VALIDATION_FAILED`, `details.reason` `BASED_ON_OTHER_PROJECT`): to apply the file there, plan it with that project's current version as `?basedOn=<version>`. |
 | `project` | `object` | no | The project's own settings. Optional in a partial document. |
-| `requires` | `object` | no | What the project needs from its organization and vault: derived on export and checked on plan. Only whose account each service and connection uses (`services`, `connections.<slug>.account`) is stored at apply; the rest is never applied. A missing connection is an error; a missing secret or address, a differing fingerprint or an entry nothing uses is a warning. |
+| `requires` | `object` | no | What the project needs from its organization and vault: derived on export and checked on plan. Only whose account each service and connection uses (`services`, `connections.<slug>.account`) and the services people have their own key for (`personKeys`) are stored at apply; the rest is never applied. A missing connection is an error; a missing secret or address, a differing fingerprint or an entry nothing uses is a warning. |
 | `types` | `object` | no | Types, each written as its JSON Schema, keyed by key. The reserved key `prune: true` removes every row of this map the document does not name; absence alone never deletes. |
 | `tables` | `object` | no | Tables, keyed by key. The reserved key `prune: true` removes every row of this map the document does not name; absence alone never deletes. |
 | `relations` | `object` | no | Relations, each stating its ends (`from` and `to`, or `between`), keyed by key. The reserved key `prune: true` removes every row of this map the document does not name; absence alone never deletes. |
@@ -640,6 +640,7 @@ What the project needs from its organization and vault, read off its flows' step
 | `missing` | `integer` | yes | How many entries below are missing: a connection, an operation, a secret or a sending address. Zero when the project has everything it needs. |
 | `connections` | `object[]` | yes | The connections the steps call (`<slug>.<operation>`): the organization's, and any function no code or connection serves, read as a missing connection by its first word. |
 | `secrets` | `object[]` | yes | The vault entries the steps name. |
+| `personKeys` | `object[]` | yes | The services people reach with their own key, declared in `requires.personKeys`. |
 | `services` | `object[]` | yes | The catalog services the steps call: each function with whether the project can run it now (446) and, for a service that signs in, whose account it is used on (445). |
 | `emailAddresses` | `object[]` | yes | The sending addresses the steps name beyond the project's default one, by sender. |
 
@@ -660,6 +661,20 @@ Each item of `secrets`:
 | `entry` | `string` | yes | The vault entry as `<type>/<purpose>`. |
 | `present` | `boolean \| null` | yes | Whether it is stored and switched on for the project or an organization above it; null when that could not be read. |
 | `usedBy` | `object[]` | yes | The steps that name it. |
+
+Each item of `personKeys`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `title` | `string` | yes | What people call the service: `Parcel Express`. Shown where a person stores their key. |
+| `host` | `string` | yes | The one host the key may be sent to: `api.example.com`. A request to any other host with it is refused. |
+| `header` | `string` | yes | The header the key goes in: `Authorization` or `X-Api-Key`. |
+| `scheme` | `string` | no | A word written before the key, one space between: `Bearer`. Absent: the key alone. |
+| `help` | `string` | no | An https page that says where a person finds their key. Shown beside the field. |
+| `name` | `string` | yes | The name the steps use. |
+| `connected` | `integer` | yes | How many people have stored a key that works. |
+| `needsReconnect` | `integer` | yes | How many people's keys can't be used: the service refused it, or the host changed since they stored it. |
+| `usedBy` | `object[]` | yes | The steps that use it. |
 
 Each item of `services`:
 

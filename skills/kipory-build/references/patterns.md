@@ -117,6 +117,7 @@ A run that acts for nobody — a schedule, a trigger, an API key — reads, upda
 
 - `{ kind: project }` — everyone in the project; its test users only while the project's `testUsersInStarts` setting is on (otherwise the answer's `testUsersLeftOut` says how many it skipped);
 - `{ kind: linked, relationId, recordId }` — the people who own a record linked to one record (the followers of a feed), each once;
+- `{ kind: with-key, key }` — the people whose own key of that name (`requires.personKeys`) is connected;
 - `{ kind: list, userIds }` — ids an earlier step gave; ids not in the project are dropped.
 
 Each run acts for its person, so the called flow writes that person's records, and the project pays. The runs start once the starting run saves, so a failed run starts nobody, and a start replayed after a crash starts nobody twice. The step's value is a `kipory.PeopleStartResult` — how many, never who. A preview starts nobody. It is refused in a run that already acts for a person (`START_NEEDS_NO_PERSON`) and for a set over the limit (`PEOPLE_SET_TOO_LARGE`).

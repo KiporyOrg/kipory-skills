@@ -60,7 +60,7 @@ serves them at its own `/mcp` address from its first moment
 (project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`)). A template states no `harnesses`, no `skills`, no `agents`
 and no flow with the step `agent.start`: agents are not switched on for a new project, so its document would be refused. Kipory's ready agents are no project templates: one is copied into
 a draft of an existing project, and its owner publishes it. An agent's `from`, such as `assistant@1`, names a set of
-starting settings (its limits, how hard it thinks and so on), never a project template.
+starting settings (its limits, how hard it thinks, the words Kipory adds to a message and so on), never a project template.
 
 **What format 12 moved in a template's document.** A file written as `kipory: 11` reads differently:
 
@@ -132,7 +132,9 @@ Four things to know about the result:
   project, a template that states `agents` is refused, as a document is.
 - The answer carries `requires` — the secrets the project will not work without, and the catalog
   services its steps call with whose account each is used on (`requires.services`, as
-  the project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`) states them). A template never holds a secret
+  the project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`) states them). A template's document may also declare
+  keys each person stores for themselves (`requires.personKeys`): the declaration comes with the
+  project, the keys never do. A template never holds a secret
   value, so storing those is your next call.
 - In the project's history the whole template is ONE entry, a document apply, at the project's
   first version. Nothing records which template it came from: the project is yours from the first

@@ -93,7 +93,7 @@ here as on `POST /v1/api-endpoints`, a
 table's `owner` is `user` or `project` here as on `POST /v1/tables` and on a
 record (the stored `USER` / `PROJECT` is refused, in a document as on the row) — with
 `sharing: true` beside it on a `user` table whose records are shared by grants, and
-`onSameData: keep-every` on a `project` table that keeps every save
+`onSameData: keep-every` or `keep-one` on a `project` table, which says what equal data does
 (tables (capability pack `tables-and-types` — `GET /v1/capability-packs/tables-and-types`)) — a flow input that is one of a table's records says
 `recordOf` and `callersSee` (flows (capability pack `flows-and-actions` — `GET /v1/capability-packs/flows-and-actions`)), and a
 relation's `producer` / `cardinality` are `join-record`, `many-to-one`, … as on
@@ -203,6 +203,11 @@ service whose account is left out takes its default, and the export writes every
 `connections.<slug>.account` says the same of a connection. A stated service Kipory's catalog lacks
 is `REQUIRES_SERVICE_UNKNOWN`; a stated function no step calls is `REQUIRES_UNUSED`.
 
+`personKeys` declares a key that each person stores for themselves, by the name a step writes in
+`secret`: `title`, `host`, `header`, and optionally `scheme` and `help` (Secrets (capability pack `secrets` — `GET /v1/capability-packs/secrets`)). It
+is configuration, not only a need: an apply stores it, and leaving `requires` out leaves it as it
+is.
+
 A plan reads each function's needs on the project as it stands: what the project still lacks is one
 `FUNCTION_NEEDS_SETUP` warning per service and need, naming the steps and the fix; a step on a
 function the project switched off is the error `FUNCTION_SWITCHED_OFF`, naming who switched it off
@@ -214,7 +219,7 @@ runs or work that follows the save may. A flow
 that hands content written outside Kipory to a model step and sends the model's answer outside is
 the warning `OUTSIDE_CONTENT_TO_SEND`: text in that content can steer what is sent.
 
-A flow with a step on a `user` service must state `caller: user`, or the plan answers
+A flow with a step on a `user` service, or on a declared person key, must state `caller: user`, or the plan answers
 `SERVICE_ACCOUNT_NEEDS_PERSON`; a schedule, a trigger or a table's processing that starts such a flow
 is `FLOW_CALLER_NEVER_SIGNED_IN` — start it once per person with `flow.start-per-person`, or declare
 the service `account: project`. A level the service does not offer is `ACCOUNT_LEVEL_NOT_OFFERED`; a
@@ -467,6 +472,8 @@ agent may state the same groups over it, a limit or a tool rule only tighter (`A
 | `texts`               | your words in place of Kipory's sentences to the model                                         |
 
 `limits.callSeconds` is the time of one model call, 900 at most: raise it for long texts or much thinking.
+A job is told that nobody is there to answer (`texts.nobodyThere`), and so is a try of an agent on `background@1`: it
+ends with a result, what it assumed, or why it can't be done, never with a question. Say in its task all it needs.
 A harness alone names `moments`: flows that decide before and after the model, a tool and a note, when the context is
 full, at the end and when a conversation is passed on. A flow either names counts it among its dependents. `skills` is a
 section of its own, `{ description, text }` by key: how one kind of work is done, shared by the agents that list it. One

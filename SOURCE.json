@@ -1,7 +1,16 @@
 {
-  "source": "982ff8898038b5806903b0895fa863ce4a41b013",
-  "since": "2026-10-02",
+  "source": "8f264db318f0df495e33b35893a1f6cf879e5354",
+  "since": "2026-10-03",
   "history": [
+    {"sha":"8f264db318f0"},
+    {"sha":"049f7844d6db"},
+    {"sha":"f1ed0708254d"},
+    {"sha":"346ea83e4d91"},
+    {"sha":"ae5ef1b5869c","skills":"Regenerate the generated files of the joined branch"},
+    {"sha":"825e743e5ccb"},
+    {"sha":"f77364657372","skills":"A job never ends with a question nobody can answer (479) (#4253)"},
+    {"sha":"68d79a2ab761"},
+    {"sha":"33c6563a33c7","skills":"Each person's own key for an outside service, and three checks on a save (484) (#4255)"},
     {"sha":"982ff8898038"},
     {"sha":"634e9e740ec1"},
     {"sha":"748c3aea3529","skills":"Regenerate the generated files of the joined branch"},
@@ -992,15 +1001,6 @@
     {"sha":"100086da98ca","skills":"A link is created and edited on a page with one Save, and the Links list shows each link's type and tables (#3330)"},
     {"sha":"b14dd0413690","skills":"Kipory's own vendor keys are set on /system/secrets, not in env files, and every change raises an alert (362) (#3329)"},
     {"sha":"d12ca494da6a","skills":"A flow can read TikTok, Instagram, LinkedIn, Reddit, Threads and four ad libraries, and x.posts and youtube.transcript can use a third vendor (361) (#3328)"},
-    {"sha":"d61d4e66ed59","skills":"The text.decide page says a choice always answers, and how to catch a guess (#3325)"},
-    {"sha":"4edf028196e7","skills":"A facet that mints candidates reuses them, a placeholder for nothing is never a term, and a record's terms say their status (#3327)"},
-    {"sha":"0d8fb0e79fed"},
-    {"sha":"e09c48c6f8d9","skills":"A flow can read a map place's card and its reviews: place.details and place.reviews (360) (#3323)"},
-    {"sha":"528f0876b750"},
-    {"sha":"b146a9d2d6d9"},
-    {"sha":"a3459b6df91a","skills":"text.detect-language answers from a clear lead over the runner-up, on a detector that does not read one letter sequence as a language (#3321)"},
-    {"sha":"f004bf4ce095"},
-    {"sha":"3f4c9c733a0c"},
-    {"sha":"9a2a747290a2"}
+    {"sha":"d61d4e66ed59","skills":"The text.decide page says a choice always answers, and how to catch a guess (#3325)"}
   ]
 }

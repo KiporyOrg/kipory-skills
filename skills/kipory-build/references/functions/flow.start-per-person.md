@@ -44,6 +44,13 @@ Each run acts for its person; the project pays. They start once this run saves; 
 | `kind` | `list` | yes | — | A list of people an earlier step produced. |
 | `userIds` | string | yes | — | A list of person ids; ids outside the project are dropped. |
 
+**`kind: with-key`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `kind` | `with-key` | yes | — | The people who stored a working key of their own. |
+| `key` | string | yes | — | The key's name in `requires.personKeys`, as the steps' `secret` names it. |
+
 ## Worked example
 
 Every morning a schedule starts the digest flow once for each person, so each person's digest is their own record.

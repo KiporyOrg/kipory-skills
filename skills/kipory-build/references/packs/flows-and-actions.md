@@ -264,7 +264,7 @@ take is refused (`STEP_SETTING_UNKNOWN`) with a fix to the nearest one it does.
 is a read: `day` above is the flow input.
 
 **A template reads too.** `{{clubMember.name}}` in a `text.interpolate` template or a `text.generate`
-prompt is a required read of `clubMember.name`, proved like any other. A placeholder that names a whole object or list (`{{order}}` where `order` is an object, `{{items}}` where it is a list) is refused at save, `INTERPOLATE_BARE_STRUCTURED_SLOT`: it would render empty. A path that lands on one (`{{query.records}}`) is refused too. Name a field (`{{order.total}}`), write `{{order | json}}`, or loop over a list with `{{#items}}…{{/items}}`. A field named through a list is every item's, joined with commas: `{{query.records.content}}`.
+prompt is a required read of `clubMember.name`, proved like any other. A placeholder that names a whole object or list (`{{order}}` where `order` is an object, `{{items}}` where it is a list) is refused at save, `INTERPOLATE_BARE_STRUCTURED_SLOT`: it would render empty. A path that lands on one (`{{query.records}}`) is refused too. Name a field (`{{order.total}}`), write `{{order | json}}`, or loop over a list with `{{#items}}…{{/items}}`. A field named through a list is every item's, joined with commas: `{{query.records.content}}`. Without the braces a name is only a word: `prompt: promptText` asks the model "promptText" (`PROMPT_IS_A_PATH`); write `{{promptText}}`.
 
 **An expression decides its own value.** `value.build` has no per-field `when`: write the condition
 inside one expression, `{expr: "clubMember.vip ? 'Gold box'"}` — with no else it answers nothing, and
@@ -552,7 +552,8 @@ each other.
 
 `flow.start-per-person` starts a flow once for each of a set of people:
 `with: {flow, inputs, people}`, the inputs judged by that flow's signature. Its value is what it
-started.
+started. `people: {kind: with-key, key: <name>}` takes only the people who stored their own key for
+a service (Secrets (capability pack `secrets` — `GET /v1/capability-packs/secrets`)).
 
 `text.generate-later` starts a flow once for each answer. The question costs the model's lower price
 because it can wait up to a day, and this run never sees the answer: it arrives in the started
@@ -612,7 +613,9 @@ them live with what each takes — treat that list as open.
 round.** So `{eq: [x, {literal: null}]}` never holds (`CONDITION_EQUALS_NULL`): to ask "is it
 missing", write `{not: {has: x}}`; to ask "is it there", `{has: x}`. A test takes a path, a
 literal or an expression, never `{path, optional}` or `{path, default}`: on nothing it is already
-false. A condition that errors (an `expr` that throws) fails its block; it never counts as a pass.
+false. The same goes for a field left out instead of answered false: `record.create` gives `keyTaken`
+only as `true`, so "is the record new?" is `{not: {eq: [save.keyTaken, true]}}`, and a test for
+`false` is refused (`RECEIPT_FLAG_NEVER_FALSE`). A condition that errors (an `expr` that throws) fails its block; it never counts as a pass.
 
 ## Nothing and empty
 
@@ -693,6 +696,8 @@ function runs (nothing is charged for it). Apply the fix unless that failure is 
 | `FLOW_PATH_HAS_NO_END`           | error    | a path ends without `return` or `fail` while outputs are required                                                                                                                                                |
 | `CALL_INPUT_MISSING`             | error    | a `flow.invoke` leaves out a required input of the called flow                                                                                                                                                   |
 | `CONDITION_EQUALS_NULL`          | error    | a test compares with `{literal: null}`                                                                                                                                                                           |
+| `RECEIPT_FLAG_NEVER_FALSE`       | error    | a test asks whether `keyTaken` or `personGone` of a `record.create` is false; it is `true` or left out                                                                                                           |
+| `PROMPT_IS_A_PATH`               | warning  | a whole prompt is only the name of a step or an input, so the model is asked that word; write `{{<name>}}`                                                                                                       |
 
 The three codes for a name out of sight (and `PARALLEL_READS_SIBLING`, a `parallel` child reading a
 sibling) are raised in a `repeat`'s `next` and in a `default` too, whether or not the `default` is

@@ -200,6 +200,55 @@ How it behaves:
 - `url.send` reads it when the request is delivered, after the run. A secret removed or narrowed by
   then fails that delivery, the run has already finished, and no read reports it.
 
+## Each person's own key: `requires.personKeys`
+
+An `http_credential` is one key for everyone. When every person of the project has an account of
+their own at the service, declare the key as each person's own in the project document:
+
+```yaml kipory:request=project-document
+kipory: 14
+requires:
+  personKeys:
+    parcel-express:
+      title: Parcel Express
+      host: api.parcel-express.example
+      header: Authorization
+      scheme: Bearer
+      help: https://parcel-express.example/account/keys
+```
+
+`title` is what a person reads. `host` is the one exact host the key may be sent to, `header` the
+request header it goes in, `scheme` (optional) one word before it, and `help` (optional) an https
+page that says where to find the key. A step names it like any stored credential:
+`with: { url: …, secret: parcel-express }` on `url.fetch`, `url.fetch-as-file` or `url.send`.
+
+⛔ **Never ask for the key in a form of your own, and never keep it in a table or a flow input.**
+Every flow, trace and reader of that table could read it. The person pastes it on Kipory's page:
+
+1. The page calls `GET /v1/me/accounts` on the project's host with the person's session. An entry
+   with `kind: "key"` is a declared key: `status` is null (none yet), `connected` or
+   `needs-reconnect`, `accountLabel` its last four characters, `reason` what is wrong.
+2. `POST /v1/me/accounts/{service}/connect-link` (`parcel-express` here) with `{ "returnTo": "/settings" }` answers a
+   `url`, good once and for ten minutes. Send the browser there. After the save it comes back to
+   `/settings?connected=parcel-express`.
+3. `DELETE /v1/me/accounts/{service}` deletes the key.
+
+How it behaves:
+
+- A run sends the key of the person it runs for, never the project's and never another person's.
+  With none stored, the step fails `account-not-connected` before any request.
+- The flow states `caller: user`, or the plan answers `SERVICE_ACCOUNT_NEEDS_PERSON`. On a clock,
+  start it once per person: `flow.start-per-person` with
+  `people: { kind: with-key, key: parcel-express }` takes only people whose key is connected.
+- An answer of 401 marks that person's key `needs-reconnect`; the next accepted call or a new key
+  clears it. A 403 fails the step and marks nothing.
+- A saved answer (`cache`) read with the key is reused for the same person and key only.
+- Change `host` and every stored key stops, `needs-reconnect`, until its person agrees to the new
+  address on the same page.
+- `PERSON_KEY_NAME_TAKEN`: the name is a service people sign in to, or one the document already
+  states an account for. Choose another.
+- `GET /v1/secrets` never lists a person's key, and nobody but its person can replace it.
+
 ## A webhook's signing secret: `signing_secret`
 
 A sender that signs its webhooks (a payment provider, a code host, a shop platform) gives you a

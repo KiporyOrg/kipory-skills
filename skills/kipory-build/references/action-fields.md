@@ -105,7 +105,7 @@ with:
 
 ## 5. The step's value
 
-A step has one value, read by its key: `save.recordId`, `boxes.records`, `line`. A function's extra results are fields of that value — `record.create` answers `recordId` (and `keyTaken` under `onKeyTaken: skip`), `record.query` answers `records` and `nextCursor`, `record.read` a list of records.
+A step has one value, read by its key: `save.recordId`, `boxes.records`, `line`. A function's extra results are fields of that value — `record.create` answers `recordId` (and `keyTaken: true` when the record was there already; a new one leaves it out, never `false`), `record.query` answers `records` and `nextCursor`, `record.read` a list of records.
 
 **Some values may be nothing, and the save knows which**: the value of `text.decide`, `url.fetch`, `url.scrape`, `url.metadata`, `web.search`, `place.details`, `youtube.video`, `file.stats`, `image.metadata`, the social profile and post reads and others; a field the type marks optional; an expression it cannot prove answers a value. A step that reads such a value as required is the save warning `STEP_INPUT_MAY_BE_ABSENT` (a field: `STEP_INPUT_FIELD_MAY_BE_ABSENT`; a `return` of a required output: `FLOW_OUTPUT_MAY_BE_NOTHING`), and a run that finds nothing there fails. Fail first when it is missing (an `if` on `{not: {has: x}}` that fails with your own code), read it inside `if: [{test: {has: x}, …}]`, or as `{path: x, optional: true}` — each finding carries the fix. A `default` (`$default(…, …)` in an expression) only for a real fallback the product wants (`[]`, 0 for a count, a label), never an id, owner, amount or status.
 

@@ -252,9 +252,12 @@ spelling (`USER`, `PROJECT`) is refused on the wire.
   Rows carry no user, creation needs no user (so a schedule can write), and the idempotent id
   substitutes the project for the user, so repeated ingests of one payload converge on **one**
   record rather than one per subscriber.
-  - **`onSameData` says what a repeat is.** `"keep-one"` (the default) is the line above, right for
+  - **`onSameData` says what a repeat is.** `"keep-one"` is the line above, right for
     ingests and jobs that run again. `"keep-every"` makes a new record at every save, right for a
-    history: a price that goes back to an earlier value is a second reading. A run started again
+    history: a price that goes back to an earlier value is a second reading, and two equal payments
+    are two. ⚠️ **State it on every `project` table with no `key` that a flow creates records in.** Unsaid,
+    the table keeps one, reads back `onSameData: null`, and each such flow is warned
+    `RECORD_CREATE_MERGES_EQUAL`. A run started again
     after a failure still saves once, as does a `POST /v1/records` resent with its `requestId`. Change it at any time; it decides the saves from then on. A
     table with a natural key can't hold two equal records, so the two together are refused
     (`TABLE_ON_SAME_DATA_HAS_KEY`), and so is the setting on a user-scoped table.

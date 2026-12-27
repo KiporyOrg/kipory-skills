@@ -56,7 +56,7 @@ Each item of `held`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `service` | `string` | yes | The service's slug (`parcel-mail`), or a connection's. |
+| `service` | `string` | yes | The service's slug (`parcel-mail`), a connection's, or the name of a key each person has of their own. |
 | `family` | `string` | yes | The sign-in family. |
 | `level` | `"project" \| "organization"` | yes | Who holds it: the project, or its organization. |
 | `status` | `"connected" \| "needs-reconnect" \| "needs-more-access" \| "sign-in-unreachable" \| "revoked"` | yes | Where an account stands: `connected`; `needs-reconnect` (the provider refused the saved sign-in, or a campaign asked for a new one: sign in again); `needs-more-access` (a step needs permissions the sign-in did not give: sign in again to allow them); `sign-in-unreachable` (the sign-in server did not answer; Kipory keeps trying); `revoked` (staff revoked it: sign in again). |
@@ -69,7 +69,7 @@ Each item of `services`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `service` | `string` | yes | The service's slug (`parcel-mail`), or a connection's. |
+| `service` | `string` | yes | The service's slug (`parcel-mail`), a connection's, or the name of a key each person has of their own. |
 | `family` | `string` | yes | The sign-in family the service signs in by (`parcel`): the key of its sign-in apps (`GET /v1/nodes/{nodeId}/sign-in-apps`). |
 | `mode` | `"user" \| "project"` | yes | Whose account a project's steps use on a service: `user` (the person the run acts for; never falls back to the project's) or `project` (the project's, then the organization's). |
 | `people` | `object` | yes | How many people's accounts are in each status. |
@@ -79,7 +79,7 @@ Each item of `people`:
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `userId` | `string` | yes | The person whose own account it is. |
-| `service` | `string` | yes | The service's slug (`parcel-mail`), or a connection's. |
+| `service` | `string` | yes | The service's slug (`parcel-mail`), a connection's, or the name of a key each person has of their own. |
 | `status` | `"connected" \| "needs-reconnect" \| "needs-more-access" \| "sign-in-unreachable" \| "revoked"` | yes | Where an account stands: `connected`; `needs-reconnect` (the provider refused the saved sign-in, or a campaign asked for a new one: sign in again); `needs-more-access` (a step needs permissions the sign-in did not give: sign in again to allow them); `sign-in-unreachable` (the sign-in server did not answer; Kipory keeps trying); `revoked` (staff revoked it: sign in again). |
 | `accountLabel` | `string \| null` | yes | Which account it is, as the provider names it; null when the provider named none. |
 | `since` | `string` | yes | When the account took this status. |
@@ -94,7 +94,7 @@ End the organization's own account on a service: it stops being used at once; in
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `nodeId` | `string` | yes | The organization's node id. |
-| `service` | `string` | yes | The service's slug (`parcel-mail`), or a connection's. |
+| `service` | `string` | yes | The service's slug (`parcel-mail`), a connection's, or the name of a key each person has of their own. |
 
 **Query**
 
@@ -118,7 +118,7 @@ Sign the organization's own account on a service in: answers the provider's sign
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `nodeId` | `string` | yes | The organization's node id. |
-| `service` | `string` | yes | The service's slug (`parcel-mail`), or a connection's. |
+| `service` | `string` | yes | The service's slug (`parcel-mail`), a connection's, or the name of a key each person has of their own. |
 
 **Request body**
 
@@ -428,7 +428,7 @@ Each item of `held`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `service` | `string` | yes | The service's slug (`parcel-mail`), or a connection's. |
+| `service` | `string` | yes | The service's slug (`parcel-mail`), a connection's, or the name of a key each person has of their own. |
 | `family` | `string` | yes | The sign-in family. |
 | `level` | `"project" \| "organization"` | yes | Who holds it: the project, or its organization. |
 | `status` | `"connected" \| "needs-reconnect" \| "needs-more-access" \| "sign-in-unreachable" \| "revoked"` | yes | Where an account stands: `connected`; `needs-reconnect` (the provider refused the saved sign-in, or a campaign asked for a new one: sign in again); `needs-more-access` (a step needs permissions the sign-in did not give: sign in again to allow them); `sign-in-unreachable` (the sign-in server did not answer; Kipory keeps trying); `revoked` (staff revoked it: sign in again). |
@@ -441,7 +441,7 @@ Each item of `services`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `service` | `string` | yes | The service's slug (`parcel-mail`), or a connection's. |
+| `service` | `string` | yes | The service's slug (`parcel-mail`), a connection's, or the name of a key each person has of their own. |
 | `family` | `string` | yes | The sign-in family the service signs in by (`parcel`): the key of its sign-in apps (`GET /v1/nodes/{nodeId}/sign-in-apps`). |
 | `mode` | `"user" \| "project"` | yes | Whose account a project's steps use on a service: `user` (the person the run acts for; never falls back to the project's) or `project` (the project's, then the organization's). |
 | `people` | `object` | yes | How many people's accounts are in each status. |
@@ -451,7 +451,7 @@ Each item of `people`:
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `userId` | `string` | yes | The person whose own account it is. |
-| `service` | `string` | yes | The service's slug (`parcel-mail`), or a connection's. |
+| `service` | `string` | yes | The service's slug (`parcel-mail`), a connection's, or the name of a key each person has of their own. |
 | `status` | `"connected" \| "needs-reconnect" \| "needs-more-access" \| "sign-in-unreachable" \| "revoked"` | yes | Where an account stands: `connected`; `needs-reconnect` (the provider refused the saved sign-in, or a campaign asked for a new one: sign in again); `needs-more-access` (a step needs permissions the sign-in did not give: sign in again to allow them); `sign-in-unreachable` (the sign-in server did not answer; Kipory keeps trying); `revoked` (staff revoked it: sign in again). |
 | `accountLabel` | `string \| null` | yes | Which account it is, as the provider names it; null when the provider named none. |
 | `since` | `string` | yes | When the account took this status. |
@@ -466,7 +466,7 @@ End the project's own account on a service: it stops being used at once; in the 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `nodeId` | `string` | yes | Node id of the project. |
-| `service` | `string` | yes | The service's slug (`parcel-mail`), or a connection's. |
+| `service` | `string` | yes | The service's slug (`parcel-mail`), a connection's, or the name of a key each person has of their own. |
 
 **Query**
 
@@ -490,7 +490,7 @@ Sign the project's own account on a service in: answers the provider's sign-in a
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `nodeId` | `string` | yes | Node id of the project. |
-| `service` | `string` | yes | The service's slug (`parcel-mail`), or a connection's. |
+| `service` | `string` | yes | The service's slug (`parcel-mail`), a connection's, or the name of a key each person has of their own. |
 
 **Request body**
 
@@ -513,7 +513,7 @@ End one person's own account on a service in this project (FR-033): it stops bei
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `nodeId` | `string` | yes | Node id of the project. |
-| `service` | `string` | yes | The service's slug (`parcel-mail`), or a connection's. |
+| `service` | `string` | yes | The service's slug (`parcel-mail`), a connection's, or the name of a key each person has of their own. |
 | `userId` | `string` | yes | The person whose account ends. |
 
 **Query**

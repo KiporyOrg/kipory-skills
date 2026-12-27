@@ -6,10 +6,10 @@ Every page under `references/api/`, `references/functions/` and `references/pack
 
 | Source | Version | Served live as |
 | --- | --- | --- |
-| packs | `a4361be5dc28` | `version` on `GET /v1/capability-packs` |
-| functions | `0ea67c90814ad1a8b396da8cea5a8adbe2e5a486070fd789477bdf7a6467804c` | `version` on `GET /v1/functions` |
-| api | `708730e80b98` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
-| codes | `c98fdf1b5fd5` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |
+| packs | `c9aaf58f9617` | `version` on `GET /v1/capability-packs` |
+| functions | `e9b33ef08f1e62de5a17355b56dc42d61da1c30e323f1ef8439f14e3678da699` | `version` on `GET /v1/functions` |
+| api | `fd6582c20eac` | `info["x-kipory-surface-version"]` on `GET /v1/openapi.json` |
+| codes | `ed0cd197b45c` | `info["x-kipory-refusal-codes-version"]` on `GET /v1/openapi.json` |
 
 Function pages: 123 customer functions, key set `8105f7227124`; platform-only, listed live and not documented: `description.brief`, `description.brief-flow`, `description.plan`, `description.write`, `description.write-flow`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`.
 
