@@ -80,8 +80,10 @@ an endpoint's — see schedules (capability pack `schedules` — `GET /v1/capabi
 of the event type it listens to, an optional `filter`, the flow (`flowId`), and the inputs keyed by
 the flow's input names; optionally a display `label`, a `watch` and an
 `overlapPolicy` of `skip` or `allow` — ⚠️ omitting the policy means the provider's
-`overlapDefault` for a trigger on a source (capability pack `sources` — `GET /v1/capability-packs/sources`)'s event (`allow` for Telegram), and `skip`
-for a trigger on your own events.
+`overlapDefault` for a trigger on a source (capability pack `sources` — `GET /v1/capability-packs/sources`)'s event (`allow` for Telegram, `skip`
+for a webhook), and `allow` for a trigger on your own events: twenty events at once are twenty runs,
+side by side. State `skip` for a flow that reads the whole state again, where one run covers them
+all; an event that arrives meanwhile is recorded as `skipped` and never run.
 
 In the project document a trigger is a row of the top-level `triggers` map, and its selector is
 one value, `event: <category>/<key>`:
@@ -435,8 +437,8 @@ Its failures still count: it reads `failing`, and `GET /v1/projects/{nodeId}/ale
 `failureTrigger: true`. They are never told — no `health.failing` or `health.recovered` comes of
 them — and never bring a schedule or trigger closer to a pause.
 
-A trigger on a platform event defaults to `overlapPolicy: "allow"` — skipping a `run.failed`
-because its flow was still busy would lose the report — is never paused by the platform, and
+A trigger on a platform event runs for every event, as `overlapPolicy: "allow"` is its default
+(skipping a `run.failed` because its flow was still busy would lose the report). It is never paused by the platform, and
 runs in a slot of its own, so a project whose runs fill its concurrency cap can still be told.
 
 ### Prove the failure trigger before something fails

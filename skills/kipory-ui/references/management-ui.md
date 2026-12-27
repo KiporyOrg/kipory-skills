@@ -11,22 +11,24 @@ Every project whose UI is on serves two UIs on its host. The users' UI is the se
 
 ## On, off, written or derived
 
-| The section says                  | `/admin`                                                                                                 |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| no `admin`                        | on, derived: one records page per table, plus the team endpoints' pages                                  |
-| `admin: { pages: { … } }`         | exactly the written pages; nothing is derived                                                            |
-| `admin: { home: …, menu: [ … ] }` | derived pages, with the home or menu you name                                                            |
-| `admin: off`                      | not served; `/admin` is a users' address no page may take                                                |
-| `users: off`                      | only `/admin`; `/` answers as a project with no UI. Top-level `pages`, `home`, `menu` and `data` must go |
-| `ui: off`                         | both UIs off                                                                                             |
+| The section says                  | `/admin`                                                                                                          |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| no `admin`                        | on, derived: one records page per table, plus the team endpoints' pages                                           |
+| `admin: { pages: { … } }`         | exactly the written pages; nothing is derived                                                                     |
+| `admin: { home: …, menu: [ … ] }` | derived pages, with the home or menu you name                                                                     |
+| `admin: off`                      | not served; `/admin` is a users' address no page may take                                                         |
+| `users: off`                      | only `/admin`; `/` answers as a project with no UI. Top-level `pages`, `home`, `login`, `menu` and `data` must go |
+| `ui: off`                         | both UIs off                                                                                                      |
 
 `name` and `theme` are stated once, at the top, and both UIs use them. **Each UI is decided on its own**: writing management pages leaves the users' pages derived, and writing users' pages leaves `/admin` derived.
 
 ## The derived pages
 
-- **Tables.** One page per table at `/admin/tables/<table>`, keyed `table-<table>`, holding a `records` of that table and titled by its key in words (`salesReports` is "Sales reports").
+- **Tables.** One page per table at `/admin/tables/<table>`, keyed `table-<table>`, holding a `records` of that table and titled by its key in words, in the plural (`salesReports` is "Sales reports", `book` "Books"), with the table's description under the title. In a `website` the page reads like mail: the records on the left, the chosen one whole on the right.
+- **The overview.** `/admin` opens on each table with its number of records and the newest ones, unless a page of yours is at `/admin`.
+- **Working data.** A table whose records have no name to show, and that no endpoint lists by its name, is work of your flows (a sent reminder, a part of a text): it stands apart, at the end of the menu and of the overview.
 - **Team endpoints.** The `auth: team` endpoints are grouped and placed by the same rules as the users' pages (`references/default-ui.md`), with a leading `admin` word dropped from each path, after a namespace word too, and `/admin` put in front: `/v1/admin/reports` and `/v1/app/admin/reports` both give `/admin/reports`, never `/admin/admin/reports`. A key the users' UI also derives becomes `admin-<key>`.
-- **The menu** lists the endpoints' pages first, then a "Tables" group.
+- **The menu** lists the endpoints' pages first, then a "Tables" group and, when there is any, a "Working data" one.
 
 A users' UI never derives a page for a team endpoint, and a users' page that would start with `/admin` moves under `/app`.
 

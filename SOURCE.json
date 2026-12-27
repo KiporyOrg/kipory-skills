@@ -1,7 +1,16 @@
 {
-  "source": "4221cf18ed733051d40b7169341c80d3d17a6626",
-  "since": "2026-10-03",
+  "source": "0933cdf5d2a2e1370b90c4513a203e5faf02e839",
+  "since": "2026-10-04",
   "history": [
+    {"sha":"0933cdf5d2a2","skills":"Repairs of the joined branch, and its generated files"},
+    {"sha":"5f954755c866"},
+    {"sha":"22c1ba74384a"},
+    {"sha":"576213ac6a7a","skills":"A new trigger runs its flow for every event, also when several arrive together (#4285)"},
+    {"sha":"ca2d9c102bc8","skills":"A file Kipory reads itself stays with Kipory, and says so (478) (#4279)"},
+    {"sha":"5c297e2e9196"},
+    {"sha":"3a20056bf44b","skills":"A project's pages follow one of three templates, and wear its logo, colour and spacing (#4276)"},
+    {"sha":"598892fb8755","skills":"A project's login in two faces, and management only after it (#4270)"},
+    {"sha":"1bf1bcbce25e"},
     {"sha":"4221cf18ed73"},
     {"sha":"4e8ea5112285"},
     {"sha":"13f979541b88"},
@@ -992,15 +1001,6 @@
     {"sha":"f87954bac2c4","skills":"A reader of a step that still owes its output type is typed from that type, not as `object`, so a document that moves a kept step's handler applies (#3354)"},
     {"sha":"463f1e270641"},
     {"sha":"c2110545a125","skills":"A project document that changes a kept step's handler stores the new handler's output type, and the packs and the skills guide say what a step's output type follows (#3350)"},
-    {"sha":"8485918df0bc","skills":"The three-band term resolver asks a decision model to break a tie, and the default thresholds are 0.30 and 0.80 (#3349)"},
-    {"sha":"5d8fbfeb2970","skills":"An eval suite says whether its runs save the records its flow writes (#3347)"},
-    {"sha":"db4015669c89"},
-    {"sha":"108067dc9f3b"},
-    {"sha":"0730156448e0"},
-    {"sha":"a0152199b753","skills":"The customer skills say what the platform does today: two full review passes, generated pages that show nested config, and four new lint checks (#3344)"},
-    {"sha":"91c59bbf3909","skills":"A step that runs a sub-flow in process is billed for its own work, not for the time inside the sub-flow (#3345)"},
-    {"sha":"1b55b50e160c","skills":"Sign-out on a project's host returns to the project's own app, and url.fetch asks for XML feeds (#3343)"},
-    {"sha":"8c1fa05af30f"},
-    {"sha":"0ea161c200f2","skills":"A flow step can call an outside API with a stored key: keyed url.fetch and a new url.send (364) (#3337)"}
+    {"sha":"8485918df0bc","skills":"The three-band term resolver asks a decision model to break a tie, and the default thresholds are 0.30 and 0.80 (#3349)"}
   ]
 }

@@ -689,6 +689,18 @@ text input as base64 or text. No page sends a header input, so an endpoint that 
 it. A `live` component runs a stream endpoint, the only place one may be
 named: its progress events show by label, then its `body` is drawn with the answer as `result`.
 
+`ui.login` is the face of the users' sign-in page: `card`, one card in the middle, or `split`, the form
+beside a panel in the project's accent with its name and description. Left out, it is `split` when anyone
+may sign up, the project's description has 1 to 160 characters, and the pages are a library or written;
+else `card`.
+
+`ui.template` says what the pages are for: `library` (things to look at or read; menu on top, lists as
+covers or a reading list), `workspace` (things to act on; menu at the side, a start page with counts) or
+`website` (nobody signs in; the description beside the main form). Left out, derived pages take the one the
+endpoints call for, and a plan that would switch it carries the note `PAGES_TEMPLATE_SWITCHES`; written
+pages have none. `ui.theme` also takes `density` (`normal`, `compact`) and `logo`, an `https` address or a
+small PNG, JPEG or WebP picture as a `data:` address of at most 20,000 characters.
+
 `ui.assistant` puts one of the project's `agents` beside its pages, in a panel a signed-in person opens
 with a button in the top bar: `{ agent, label, pages }`. `label` (at most 24 characters, "Help" when
 absent) names the button; `pages` lists the page keys that have it, every page when absent. An agent the
@@ -707,7 +719,7 @@ organization that owns the project and platform staff, and to no one else. `ui.a
 absent or with no pages, it is derived: one page per table holding a `records` component, plus
 pages for the `auth: team` endpoints with a leading `admin` word dropped from each path. Written
 `ui.admin.pages` are the whole management UI, and each UI is derived or written on its own.
-`ui.users: off` serves only `/admin`, and then top-level `pages`, `home`, `menu` and `data` must be
+`ui.users: off` serves only `/admin`, and then top-level `pages`, `home`, `login`, `menu` and `data` must be
 absent. A management page's path starts with `/admin` and a users' page's never does
 (`UI_PATH_INVALID`); a page key is unique across both, so `acceptBreaks.pages` names one page and
 a management page breaks and is accepted as a users' page is; `records` is drawn only on a

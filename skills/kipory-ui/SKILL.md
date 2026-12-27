@@ -1,6 +1,6 @@
 ---
 name: kipory-ui
-description: Give a Kipory project its own web UI as configuration — the document's `ui` section, with pages built from a closed catalog of components (tables, lists, facts, forms, buttons, tabs, dialogs), a menu and a four-setting theme, drawn by the platform on the project's own host while the API stays on /v1. Use when the user wants people to open the product in a browser, asks for screens, an admin panel or the team's management pages at /admin, a dashboard or a public page to share, when a plan is refused with a UI_ code or a page shows as unavailable, when the pages the platform derives from the endpoints need changing, or when deciding who may sign up (open or invite-only) and whether users can find each other. Not for the endpoints themselves (kipory-expose), not for a web app you build yourself, which Kipory can host (kipory-site), and not for a native app.
+description: Give a Kipory project its own web UI as configuration — the document's `ui` section, with pages built from a closed catalog of components (tables, lists, facts, forms, buttons, tabs, dialogs), a menu and a theme with a logo, drawn by the platform on the project's own host while the API stays on /v1. Use when the user wants people to open the product in a browser, asks for screens, an admin panel or the team's management pages at /admin, a dashboard or a public page to share, when a plan is refused with a UI_ code or a page shows as unavailable, when the pages the platform derives from the endpoints need changing, or when deciding who may sign up (open or invite-only) and whether users can find each other. Not for the endpoints themselves (kipory-expose), not for a web app you build yourself, which Kipory can host (kipory-site), and not for a native app.
 license: MIT
 ---
 
@@ -144,16 +144,16 @@ A person may paste a request copied from the operator app's Site section, which 
 
 ## References
 
-| File                                | What it answers                                                                                   |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `references/pages-and-values.md`    | a page's settings, `data` and `every`, `state`, `dialogs`, `each`; templates, conditions, formats |
-| `references/components.md`          | the layout and display components, `live` included, each with its settings and an example         |
-| `references/forms-and-actions.md`   | `form` and its 12 controls, `pick`, `search`, `filter`, `button`, `link`, `menu`, the actions     |
-| `references/menu-and-theme.md`      | the menu (items, groups, links, `show`), `home`, `layout`, `ui.data`, the icons, the theme        |
-| `references/checks.md`              | every `UI_*` code with its fix; breaking a page; `acceptBreaks.pages`; broken pages               |
-| `references/default-ui.md`          | how pages are derived from the endpoints, how to name endpoints for it, `GET /v1/_ui`             |
-| `references/sign-in-and-sharing.md` | serving and sign-in, public pages and link previews, `signUp`, `findPeople`, `pick: people`       |
-| `references/management-ui.md`       | `/admin`: `ui.admin`, `ui.users`, `records`, team endpoints in pages, the team row, reading it    |
+| File                                | What it answers                                                                                          |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `references/pages-and-values.md`    | a page's settings, `data` and `every`, `state`, `dialogs`, `each`; templates, conditions, formats        |
+| `references/components.md`          | the layout and display components, `live` included, each with its settings and an example                |
+| `references/forms-and-actions.md`   | `form` and its 12 controls, `pick`, `search`, `filter`, `button`, `link`, `menu`, the actions            |
+| `references/menu-and-theme.md`      | the menu (items, groups, links, `show`), `home`, `layout`, `ui.data`, the template, the icons, the theme |
+| `references/checks.md`              | every `UI_*` code with its fix; breaking a page; `acceptBreaks.pages`; broken pages                      |
+| `references/default-ui.md`          | how pages are derived from the endpoints, how to name endpoints for it, `GET /v1/_ui`                    |
+| `references/sign-in-and-sharing.md` | serving and sign-in, public pages and link previews, `signUp`, `findPeople`, `pick: people`              |
+| `references/management-ui.md`       | `/admin`: `ui.admin`, `ui.users`, `records`, team endpoints in pages, the team row, reading it           |
 
 ## Then
 

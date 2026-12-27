@@ -129,6 +129,9 @@ Four things to know about the result:
   `POST` and `DELETE` on one path (save, unsave) becomes one toggle where the record says its state;
   settings are changed in place behind an Edit, and the menu groups them under "Settings", forms-only
   pages under "Tools", and puts terms and privacy at its foot (`foot: true`).
+- `ui.login` in a template, `card` or `split`, fixes the sign-in page's face; leave it out and the new
+  project's own description and sign-up setting decide. `ui.template` likewise: leave it out and the
+  project's content picks library, workspace or website.
 - `ui.assistant` in a template names one of the template's own `agents`. Where the new project's limit
   `agents.per-project` is 0, a template that states `agents` is refused, as a document is.
 - The answer carries `requires` — the secrets the project will not work without, and the catalog

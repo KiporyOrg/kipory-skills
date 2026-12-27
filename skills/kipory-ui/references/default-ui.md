@@ -9,7 +9,7 @@
 <!-- field-ok: priceCents — an example of an amount in hundredths -->
 <!-- field-ok: createdAt — an example of a record's created time -->
 
-With the UI on and no pages written (`ui: {}`, or `pages` absent or empty), the platform derives an app from the project's endpoints: lists, a page per record, and forms. It reads only each endpoint's method, path, inputs, answer and flow label. The same endpoints always give the same pages. Nothing here is enforced: an endpoint named another way is still drawn, as a form or a section, never refused.
+With the UI on and no pages written (`ui: {}`, or `pages` absent or empty), the platform derives an app from the project's endpoints: lists, a page per record, and forms. Its template follows them too (`menu-and-theme.md`). It reads only each endpoint's method, path, inputs, answer and flow label. The same endpoints give the same pages. Nothing here is enforced: an endpoint named another way is still drawn, as a form or a section.
 
 ## How endpoints are grouped
 

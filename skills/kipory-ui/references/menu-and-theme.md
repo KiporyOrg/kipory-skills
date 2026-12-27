@@ -8,18 +8,30 @@ Each example is a whole `ui` section for the worked model (`SKILL.md`), with its
 
 Every page is drawn inside one shell: the project's name, the menu, and an account corner with the signed-in person's name, picture and sign-out. The account corner is not configurable. On a narrow screen the menu collapses and every layout stacks.
 
-| Setting     | Means                                                                                                                                                                                                                                                                                        |
-| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`      | the name in the shell and on the sign-in page; default: the project's name                                                                                                                                                                                                                   |
-| `home`      | the page served at `/`, one whose path has no `{…}`; default: the first such page in the menu, else the first such page. When it needs sign-in, a signed-out visitor at `/` is sent to the first public page whose path has no `{…}` instead (the menu's first, else any; never a foot page) |
-| `layout`    | where the menu sits: `side` (the default) or `top`                                                                                                                                                                                                                                           |
-| `data`      | endpoint reads made once per visit, by key; only a menu item's `show` reads them                                                                                                                                                                                                             |
-| `menu`      | the menu; default: every page whose path needs no id, in the order they are written                                                                                                                                                                                                          |
-| `assistant` | the project's agent beside its pages: `{ agent, label, pages }`; default: none. Agents are off until Kipory switches them on for the project                                                                                                                                                 |
-| `theme`     | the look, below                                                                                                                                                                                                                                                                              |
-| `pages`     | the pages by key; absent or empty, the platform derives them (`default-ui.md`)                                                                                                                                                                                                               |
+| Setting     | Means                                                                                                                                                                                                                                                                                                     |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`      | the name in the shell and on the sign-in page; default: the project's name                                                                                                                                                                                                                                |
+| `home`      | the page served at `/`, one whose path has no `{…}`; default: the first such page in the menu, else the first such page. When it needs sign-in, a signed-out visitor at `/` is sent to the first public page whose path has no `{…}` instead (the menu's first, else any; never a foot page)              |
+| `template`  | what the pages are for: `library`, `workspace` or `website` (below); default: chosen from the endpoints while the pages are derived                                                                                                                                                                       |
+| `layout`    | where the menu sits: `side` or `top`; default: `top` for a library or a website, else `side`                                                                                                                                                                                                              |
+| `login`     | the face of the sign-in page: `card`, one card in the middle, or `split`, the form beside a panel in the accent with the project's name and description; default: `split` for a library, or for written pages, when anyone may sign up and the project's description has 1 to 160 characters, else `card` |
+| `data`      | endpoint reads made once per visit, by key; only a menu item's `show` reads them                                                                                                                                                                                                                          |
+| `menu`      | the menu; default: every page whose path needs no id, in the order they are written                                                                                                                                                                                                                       |
+| `assistant` | the project's agent beside its pages: `{ agent, label, pages }`; default: none. Agents are off until Kipory switches them on for the project                                                                                                                                                              |
+| `theme`     | the look, below                                                                                                                                                                                                                                                                                           |
+| `pages`     | the pages by key; absent or empty, the platform derives them (`default-ui.md`)                                                                                                                                                                                                                            |
 
 With no `pages` written, `home` and `menu` name the derived pages.
+
+## The template
+
+| `template`  | For                                            | What changes                                                                                                                                       |
+| ----------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `library`   | things people look at or read                  | the menu on top; the lists come first in it, drawn as covers, or as a reading list when rows have a text; long texts in a reading face             |
+| `workspace` | things people act on                           | the menu at the side; with two lists or more, a derived "Start" page at `/` counts up to four and shows the first rows of two                      |
+| `website`   | a project whose endpoints are all `auth: none` | the menu on top; the project's description beside its first form; the team's sign-in is a small link at the foot; `/admin` reads records like mail |
+
+While the pages are derived and no `template` is written, the platform picks one from the rows the list endpoints answer. Every drawn endpoint `auth: none`: `website`. Otherwise a list whose rows have a status, a price, a quantity, an email, a phone or a start or due date counts as work; one whose rows have a picture, or a `title` beside an author, a summary or a text, counts as reading; more reading lists than work lists is a `library`, anything else a `workspace`. A change that would switch it says so in its plan (`PAGES_TEMPLATE_SWITCHES`, a note). Written pages have no template until the section names one, and then it changes only their look, never what they hold.
 
 ## The assistant
 
@@ -111,14 +123,16 @@ card box layers help
 
 ## The theme
 
-Four settings, and nothing else:
+Six settings, and nothing else:
 
-| Setting      | Values                                       | Default     |
-| ------------ | -------------------------------------------- | ----------- |
-| `accent`     | one colour, `"#rrggbb"`                      | `"#0f5daa"` |
-| `appearance` | `light`, `dark`, `auto` (follows the device) | `auto`      |
-| `radius`     | `none`, `small`, `medium`, `large`           | `medium`    |
-| `font`       | `sans`, `serif`, `rounded`, `mono`           | `sans`      |
+| Setting      | Values                                        | Default                                                                                |
+| ------------ | --------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `accent`     | one colour, `"#rrggbb"`                       | `"#0f5daa"`; for derived pages or a named template, one of eight by the project's name |
+| `appearance` | `light`, `dark`, `auto` (follows the device)  | `auto`                                                                                 |
+| `radius`     | `none`, `small`, `medium`, `large`            | `medium`                                                                               |
+| `font`       | `sans`, `serif`, `rounded`, `mono`            | `sans`                                                                                 |
+| `density`    | `normal`, `compact`                           | `normal`                                                                               |
+| `logo`       | an `https` address or a small `data:` picture | the project's initials                                                                 |
 
 ```yaml
 ui:
@@ -137,6 +151,8 @@ The page itself is the platform's: warm paper, dark ink and hairline rules, in a
 | `medium` | 3px                 | 0                               |
 | `large`  | 8px                 | 6px                             |
 
-`font` picks the reading face: `sans` Instrument Sans, `serif` Source Serif 4, `rounded` Nunito, `mono` IBM Plex Mono. Figures, amounts, dates and ids are always IBM Plex Mono, and column heads, card titles and fact labels are its capitals. The fonts are served by the platform. The one thing a page shows from another site is an `https` picture a record names, shown from its own site (sign-in-and-sharing.md). There is no logo, no custom CSS and no other colour to set. The sign-in page follows the theme too.
+`font` picks the reading face: `sans` Instrument Sans, `serif` Source Serif 4, `rounded` Nunito, `mono` IBM Plex Mono. Figures, amounts, dates and ids are always IBM Plex Mono, and column heads, card titles and fact labels are its capitals. The fonts are served by the platform. The one thing a page shows from another site is an `https` picture a record names, shown from its own site (sign-in-and-sharing.md). There is no custom CSS and no other colour to set.
+
+`logo` is an `https` address, or a small PNG, JPEG or WebP picture written into the setting as a `data:` address of at most 20,000 characters (128 pixels wide is plenty). It stands in the menu, on the sign-in page and in the browser tab, where the project's initials stand without one. The Look page in the Kipory app takes a file, makes it small enough and offers the logo's own colour as `accent`. `density: compact` draws rows and cards closer together. The sign-in page follows the theme too.
 
 A colour written as `#fff` or `orange` is refused naming the setting (`UI_VALUE_INVALID`); write all six digits, in quotes, since `#` starts a YAML comment.
