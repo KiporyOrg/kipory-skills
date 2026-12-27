@@ -51,7 +51,7 @@ POST /v1/flows
 }
 ```
 
-- **`inputs` and `outputs` are maps by name**, both required (`{}` declares none). Each value is `{type, list?, optional?, description?}`; `type` is a registered type's key, and `string`, `number`, `boolean`, `object` resolve without being declared. Read back, each carries the type's resolved id beside its key.
+- **`inputs` and `outputs` are maps by name**, both required (`{}` declares none). Each value is `{type, list?, optional?, description?}`; `type` is a registered type's key, and `string`, `number`, `boolean`, `date`, `datetime`, `object` resolve without being declared. Read back, each carries the type's resolved id beside its key.
 - **A value is required unless it says `optional: true`.** An optional input may be left out by a caller; an optional output may be left out by the flow. A list is `list: true`. In a document the short forms `string?` and `string[]` say the same (section 8).
 - **`key` is permanent and kebab-case**; `label` is display text you can change any time.
 - **A flow with no steps does not start**: a call answers `FLOW_NOT_AUTHORED`. Step 2 gives it steps.

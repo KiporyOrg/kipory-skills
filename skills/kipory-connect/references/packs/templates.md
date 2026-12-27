@@ -49,8 +49,9 @@ spelled, and what is refused.
   is gone, and the query's `limit` says how many. The order `by: meaning` is `by: search`.
 
 Format 14 has since gained optional members, absent from every template written before them, so no
-template changes: a table's `uses.search.title`, a profile's `search.rerank`, and a `search` clause's
-`rerank` and `preferNewer` (project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`)).
+template changes: a table's `uses.search.title` and `onSameData`, a profile's `search.rerank`, a
+`search` clause's `rerank` and `preferNewer`, and a flow input's `recordOf` with `callersSee`
+(project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`)).
 
 **What format 13 moved.** One thing: a flow states its one-at-a-time rule
 (`flows.<flow>.serialize`, its key in the flow's input names), and an endpoint no longer does. A
@@ -153,6 +154,8 @@ project document, with the document's own rules. These decide what lands:
 - A vocabulary may state `fileFrom` and `sureFrom`, how sure a filing must be. One that omits them starts with 0 and 0.5.
 - A relation that omits `properties`, or states `null`, lands with no properties type — over a
   relation the project already holds too, since a stated element is whole.
+- A template's vocabulary is not offered and follows no list: `offeredTo` and `follows` name an
+  organization and a project of yours. Offer it once it is yours, with `PATCH /v1/vocabularies/{id}`.
 
 Read it with `GET /v1/templates/{slug}`, plan it against your project to see what it would add or
 change, and apply it like any other document. A template carries no `basedOn` (a read names one

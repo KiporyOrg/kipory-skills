@@ -158,6 +158,7 @@ Apply a kept plan: `{planId, note}`, the plan from `POST …/document/plan` with
 | `costs` | `object[]` | no | On a plan: each function the document's steps call that runs on Kipory's account at a price, once, with the steps that call it. Absent when none does. |
 | `reaches` | `object[]` | no | On a plan: which steps of the document reach someone outside the project, whom, and on whose key. A function whose steps differ by their settings is listed once for each answer. A step that is not listed, or is switched off, reaches nobody itself. What it sets going is not counted: the steps of a flow it runs, and work that follows the save (a record's processing, its search index, a flow an event starts), may still reach someone. Absent when no step reaches anyone. |
 | `permissions` | `object` | no | What the caller's role lets an apply of this document do. |
+| `texts` | `object` | no | The plain-words texts the changed parts owe. Absent when none is owed or replaced, and while Kipory does not keep this project's texts this way yet. Never gates a plan. |
 | `applied` | `true` | yes | The plan is now the project's configuration. Also true when it changed nothing — nothing was written, and the project already says what the document says. |
 | `appliedVersion` | `string` | yes | The project's structure version after the apply and the writes it owed after its commit (seeding or relabelling a vocabulary's terms, each a version of its own): above `version` when anything moved — by more than one when such writes ran — and equal to it when nothing did. When someone else's write landed among those, it is the apply's own version. |
 
@@ -326,6 +327,7 @@ _No fields._
 | `costs` | `object[]` | no | On a plan: each function the document's steps call that runs on Kipory's account at a price, once, with the steps that call it. Absent when none does. |
 | `reaches` | `object[]` | no | On a plan: which steps of the document reach someone outside the project, whom, and on whose key. A function whose steps differ by their settings is listed once for each answer. A step that is not listed, or is switched off, reaches nobody itself. What it sets going is not counted: the steps of a flow it runs, and work that follows the save (a record's processing, its search index, a flow an event starts), may still reach someone. Absent when no step reaches anyone. |
 | `permissions` | `object` | no | What the caller's role lets an apply of this document do. |
+| `texts` | `object` | no | The plain-words texts the changed parts owe. Absent when none is owed or replaced, and while Kipory does not keep this project's texts this way yet. Never gates a plan. |
 
 Each item of `changes`:
 
@@ -480,6 +482,7 @@ A plan kept by `POST …/document/plan`, as it answered, with whether it was app
 | `costs` | `object[]` | no | On a plan: each function the document's steps call that runs on Kipory's account at a price, once, with the steps that call it. Absent when none does. |
 | `reaches` | `object[]` | no | On a plan: which steps of the document reach someone outside the project, whom, and on whose key. A function whose steps differ by their settings is listed once for each answer. A step that is not listed, or is switched off, reaches nobody itself. What it sets going is not counted: the steps of a flow it runs, and work that follows the save (a record's processing, its search index, a flow an event starts), may still reach someone. Absent when no step reaches anyone. |
 | `permissions` | `object` | no | What the caller's role lets an apply of this document do. |
+| `texts` | `object` | no | The plain-words texts the changed parts owe. Absent when none is owed or replaced, and while Kipory does not keep this project's texts this way yet. Never gates a plan. |
 | `state` | `"open" \| "applied"` | yes | `open` until it is applied; an applied plan cannot be applied again. |
 | `plannedBy` | `string` | yes | Who planned it: `user:<id>`, `key:<id>`. |
 | `label` | `string \| null` | yes | The planning session's label. |

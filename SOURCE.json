@@ -1,7 +1,17 @@
 {
-  "source": "056f92da11c182496a6adeff53ebe361b8955065",
+  "source": "4b953e78316e2980c91af5b0e8dff1c8c6dc0b85",
   "since": "2026-10-01",
   "history": [
+    {"sha":"4b953e78316e","skills":"Regenerate the generated files of the joined branch"},
+    {"sha":"f56258ba9ae1","skills":"A form offers a table's records, dates are types, and a table can keep every save (#4224)"},
+    {"sha":"43c56305cd58"},
+    {"sha":"d0526589d335","skills":"Studio, first part: true texts of a project, handed in by agents, paid by agreement (#4216)"},
+    {"sha":"9c5f0b4987cd","skills":"A list is offered to a level, with its followers and suggestions (483) (#4215)"},
+    {"sha":"791bb228a335"},
+    {"sha":"26c8abc051a5","skills":"Console names the flow that starts another flow (#4214)"},
+    {"sha":"243fba00c435"},
+    {"sha":"ba2e5f00a57e"},
+    {"sha":"faa17de9fb07"},
     {"sha":"056f92da11c1","skills":"Regenerate the generated files of the joined branch"},
     {"sha":"063e37accf3d","skills":"A flow takes one call at a time for everyone, or for each signed-in person (#4213)"},
     {"sha":"5a50d26e2034","skills":"A step after an AI decision is not amber for an empty call (#4214)"},
@@ -991,16 +1001,6 @@
     {"sha":"8a6f62ff7618","skills":"The customer skills match the platform where the 10-01 agent re-test found them wrong, and seven platform defects it found are fixed (#3294)"},
     {"sha":"31eb9bcef3be"},
     {"sha":"c1ede5778917","skills":"An eval suite over a platform flow bills its own project, and deleting a flow deletes its contract suite (352 rulings) (#3291)"},
-    {"sha":"5245b3d50c49"},
-    {"sha":"6f2fd922c364"},
-    {"sha":"69704e2e7619"},
-    {"sha":"296d624e956c","skills":"A document step may leave out description, condition, enabled and outputSchema, as POST /v1/steps lets it, and a step's refused field is named on the step's path (#3286)"},
-    {"sha":"b75866b51ca4"},
-    {"sha":"05037e5e49b1"},
-    {"sha":"684c8750bad1","skills":"A flow's digest covers its signature, every run writes one step log with frames that name what ran, and the governance audit logs are append-only (353, PR 1) (#3279)"},
-    {"sha":"0d52b8ca01e7","skills":"What the agent re-test found is fixed: one project id on every surface, honest plans and refusals, mail to any address under a project cap, and skill text that matches the platform (354) (#3280)"},
-    {"sha":"e47781006967"},
-    {"sha":"01cf82cc099f"},
-    {"sha":"caebed419231"}
+    {"sha":"5245b3d50c49"}
   ]
 }

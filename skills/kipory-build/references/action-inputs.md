@@ -19,9 +19,11 @@ A type is named **by its key**: `{ "kind": "ref", "ref": "BookCard" }`, in a doc
 | `{ "kind": "record", "valueType": <ref> }`       | a string-keyed map                                                  |
 | `{ "kind": "recordRef", "table": "<type>" }`     | one stored record's id                                              |
 
-The built-ins (`string`, `number`, `boolean`, `object`, `file`, …) and the platform's own types (`kipory.RecordRead`, `kipory.RecordQueryPage`, `kipory.UserInfo`, `kipory.ProjectInfo`, …) are named by key like yours.
+The built-ins (`string`, `number`, `boolean`, `date`, `datetime`, `object`, `file`, …) and the platform's own types (`kipory.RecordRead`, `kipory.RecordQueryPage`, `kipory.UserInfo`, `kipory.ProjectInfo`, …) are named by key like yours.
 
 **A flow's inputs and outputs are maps by name**, each a type key: `BookCard`, `BookCard?` (optional), `BookCard[]` (a list), `BookCard[]?`; or the long form `{ "type": "BookCard", "list": true, "optional": true, "title": "Book", "description": "…" }` with only `type` required; `title` is the name a screen shows beside the key, and changing it changes no contract. A flow gives its outputs only through a `return` step.
+
+**An input that takes a record says which table's**: `{ "type": "string", "recordOf": "concert", "callersSee": ["title", "startsAt"] }`. A caller sends the record's id, and one that is not there is refused 422 before the run, so no step checks it. `callersSee` lets everyone who may call the flow read those fields of the records, so that a form offers them by name; leave it out where the records are nobody else's business.
 
 **Only `text.generate` and `text.decide` declare a type for their answer**, in `with.outputSchema`; every other function types its own value. A list type's `maxItems` is held at run: a step whose declared answer is a list past it fails `OUTPUT_TYPE_MISMATCH`, naming the count and the bound.
 

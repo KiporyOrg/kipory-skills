@@ -92,7 +92,10 @@ an endpoint's `responseBody` (one flow output sent as the whole body), `status`,
 here as on `POST /v1/api-endpoints`, a
 table's `owner` is `user` or `project` here as on `POST /v1/tables` and on a
 record (the stored `USER` / `PROJECT` is refused, in a document as on the row) — with
-`sharing: true` beside it on a `user` table whose records are shared by grants — and a
+`sharing: true` beside it on a `user` table whose records are shared by grants, and
+`onSameData: keep-every` on a `project` table that keeps every save
+(tables (capability pack `tables-and-types` — `GET /v1/capability-packs/tables-and-types`)) — a flow input that is one of a table's records says
+`recordOf` and `callersSee` (flows (capability pack `flows-and-actions` — `GET /v1/capability-packs/flows-and-actions`)), and a
 relation's `producer` / `cardinality` are `join-record`, `many-to-one`, … as on
 `POST /v1/relations` (the camelCase `joinRecord` / `manyToOne` is refused), and an eval
 suite's `coverageMode` is `strict` or `report-only` as on `POST /v1/eval-suites`, its `scoreRules`
@@ -550,6 +553,11 @@ project already had is listed too: a warning or a note on a step this document c
 `introduced: false`. It was there before your change and does not make `ok` false; it is shown
 because you are editing that step.
 
+`texts`, where the project keeps its words this way, lists the descriptions the changed parts owe
+(`owed`: missing, or written before the part changed, each with the facts to write it from) and each
+description a person wrote that this document replaces (`replacesPersons`). Write the owed ones into
+the document's `description` fields and ship them with the change. They never make `ok` false.
+
 ⛔ **`moved`: what someone else changed after your read.** Every element the document states or
 changes — and every key it would create — that another person, key or session changed after
 `basedOn` is listed with who, when, their note and label, and what they changed. Any here makes
@@ -947,6 +955,11 @@ finding on `vocabularies.<key>.terms` naming the term; state it to keep it. Alia
 terms are not configuration: they are never exported and never removed this way. All of it is written in the
 apply's own transaction, as one version of the list that can be undone
 (`POST /v1/vocabularies/{id}/changes/{changeId}/undo`).
+
+A vocabulary's `offered` and `offeredTo` say which projects may follow it, and `follows` names the
+list it copies. `offeredTo` is the id of an organization above THIS project: in a document taken to
+a project elsewhere it is refused `VOCABULARY_OFFER_REFUSED`, so leave it out there. A plan that
+ends an offer for projects that follow warns `VOCABULARY_OFFER_ENDS` and names them.
 
 Work owed after the commit can still fail. The apply then answers `200` and `applied: true`, with a
 `warning` diagnostic `DOCUMENT_EFFECT_FAILED` on the path that owed it. Read the diagnostics of a

@@ -11,8 +11,14 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | Method | Path | Notes |
 | --- | --- | --- |
 | `GET` | [`/v1/descriptions`](#get-v1-descriptions) |  |
+| `GET` | [`/v1/descriptions/agreement`](#get-v1-descriptions-agreement) |  |
+| `PUT` | [`/v1/descriptions/agreement`](#put-v1-descriptions-agreement) |  |
+| `DELETE` | [`/v1/descriptions/agreement`](#delete-v1-descriptions-agreement) |  |
+| `POST` | [`/v1/descriptions/confirm`](#post-v1-descriptions-confirm) |  |
 | `POST` | [`/v1/descriptions/describe`](#post-v1-descriptions-describe) |  |
 | `GET` | [`/v1/descriptions/history`](#get-v1-descriptions-history) |  |
+| `GET` | [`/v1/descriptions/owed`](#get-v1-descriptions-owed) |  |
+| `GET` | [`/v1/descriptions/texts`](#get-v1-descriptions-texts) |  |
 | `GET` | [`/v1/features`](#get-v1-features) |  |
 | `POST` | [`/v1/features`](#post-v1-features) |  |
 | `DELETE` | [`/v1/features/{id}`](#delete-v1-features-id) |  |
@@ -74,9 +80,97 @@ Each item of `elements`:
 | `derivedAtVersion` | `string` | yes | The structure version the description was written at. |
 | `describedAt` | `string` | yes | When it was written (ISO 8601). |
 
+### `GET /v1/descriptions/agreement`
+
+Who pays for the texts Kipory writes about a project, what they cost this month, and about what the ones owed now would cost. Agree with `PUT` on this path, withdraw with `DELETE`. Texts you write yourself (`description` in the project document) never cost anything.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The project's node id. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `open` | `boolean` | yes | Whether this project can agree. False: Kipory does not offer it here yet. |
+| `paidBy` | `"project" \| "kipory" \| "nobody"` | yes | Who pays for the texts Kipory writes now. `nobody`: Kipory writes none until someone agrees. |
+| `agreement` | `object \| null` | yes | The agreement in force; null when there is none. |
+| `spentThisMonth` | `integer \| null` | yes | What the writing charged the project since the month began (UTC); null when it could not be measured. |
+| `owed` | `object \| null` | yes | What waits to be written; null while `open` is false. |
+
+### `PUT /v1/descriptions/agreement`
+
+Agree that the project's payer pays for the texts Kipory writes, up to `monthlyLimit` credits a UTC month, or change that limit. After it, a changed part whose text is missing or outdated is written by itself. Needs ADMIN and a signed-in person: an API key can't agree to a price. Read the expected cost first with `GET` on this path.
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The project's node id. |
+| `monthlyLimit` | `integer` | yes | The most the writing may take in a UTC month, in credits. A call that started before the limit was reached still charges. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `open` | `boolean` | yes | Whether this project can agree. False: Kipory does not offer it here yet. |
+| `paidBy` | `"project" \| "kipory" \| "nobody"` | yes | Who pays for the texts Kipory writes now. `nobody`: Kipory writes none until someone agrees. |
+| `agreement` | `object \| null` | yes | The agreement in force; null when there is none. |
+| `spentThisMonth` | `integer \| null` | yes | What the writing charged the project since the month began (UTC); null when it could not be measured. |
+| `owed` | `object \| null` | yes | What waits to be written; null while `open` is false. |
+
+### `DELETE /v1/descriptions/agreement`
+
+Withdraw the agreement to pay for the texts Kipory writes. It writes nothing more at the project's cost; the texts already written stay. Needs ADMIN and a signed-in person. To agree again, `PUT` on this path.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The project's node id. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `open` | `boolean` | yes | Whether this project can agree. False: Kipory does not offer it here yet. |
+| `paidBy` | `"project" \| "kipory" \| "nobody"` | yes | Who pays for the texts Kipory writes now. `nobody`: Kipory writes none until someone agrees. |
+| `agreement` | `object \| null` | yes | The agreement in force; null when there is none. |
+| `spentThisMonth` | `integer \| null` | yes | What the writing charged the project since the month began (UTC); null when it could not be measured. |
+| `owed` | `object \| null` | yes | What waits to be written; null while `open` is false. |
+| `id` | `string` | yes | The project's node id. |
+| `deleted` | `true` | yes | The agreement is withdrawn. |
+
+### `POST /v1/descriptions/confirm`
+
+Say that outdated texts are still true, without writing them again: each part's own `description` counts as current from the facts you read (`asOf` from `GET /v1/descriptions/owed`, a plan or an apply). One that changed since your read is refused in the answer, the others are confirmed. No configuration change and no charge. To write another text, change `description` in the project document.
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The project's node id. |
+| `texts` | `object[]` | yes | The texts that are still true. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `confirmed` | `string[]` | yes | The `elementRef`s whose text now counts as current. |
+| `refused` | `object[]` | yes | The ones left as they were, each with why. |
+
+Each item of `refused`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `elementRef` | `string` | yes | The part. |
+| `reason` | `"unknown" \| "no-text" \| "changed"` | yes | `unknown`: the project has no such part. `no-text`: it has no `description` of its own to confirm. `changed`: the part changed after your read; read its facts again. |
+
 ### `POST /v1/descriptions/describe`
 
-Ask the platform to describe the project's elements now instead of after its usual delay. Answers 202 whether or not a run started — `enqueued` and `reason` say which. The platform pays; there is no charge. Read the result with `GET /v1/descriptions` a few minutes later.
+Ask the platform to describe the project's elements now instead of after its usual delay. Answers 202 whether or not a run started — `enqueued` and `reason` say which. It starts nothing where nobody pays for the texts (`GET /v1/descriptions/agreement`). Read the result with `GET /v1/descriptions` a few minutes later.
 
 **Request body**
 
@@ -89,7 +183,7 @@ Ask the platform to describe the project's elements now instead of after its usu
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `enqueued` | `boolean` | yes | Whether this request started a run. False is not an error — see `reason`. |
-| `reason` | `"already-queued" \| "switched-off" \| "switched-off-platform" \| "ceiling-reached"` | no | Why nothing started, present only when `enqueued` is false. `already-queued` — a run is already coming; `switched-off` — the project's describer is off; `switched-off-platform` — the platform's describer is off for every project; `ceiling-reached` — the project spent its daily allowance of model calls. |
+| `reason` | `"already-queued" \| "switched-off" \| "switched-off-platform" \| "ceiling-reached" \| "no-agreement"` | no | Why nothing started, present only when `enqueued` is false. `already-queued` — a run is already coming; `switched-off` — the project's describer is off; `switched-off-platform` — the platform's describer is off for every project; `ceiling-reached` — the project spent its daily allowance of model calls; `no-agreement` — nobody agreed to pay for the texts (`PUT /v1/descriptions/agreement`). |
 
 ### `GET /v1/descriptions/history`
 
@@ -129,6 +223,74 @@ Each item of `versions`:
 | `confidence` | `"high" \| "medium" \| "low"` | yes | How sure the description is, given what the platform knew. |
 | `derivedAtVersion` | `string` | yes | The structure version the description was written at. |
 | `describedAt` | `string` | yes | When it was written (ISO 8601). |
+
+### `GET /v1/descriptions/owed`
+
+The texts a project owes: each part nobody described, or that changed after its text, with its facts and where the text goes in the project document. Costs nothing. Write them with your next `POST /v1/projects/{nodeId}/document`; a text that is still true is confirmed with `POST /v1/descriptions/confirm`. A plan and an apply list the ones of the parts they change under `texts`. Walk the pages with `after` = `nextCursor`.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The project's node id. |
+| `after` | `string` | no | The page AFTER this row — pass back the `nextCursor` you were given. Refused together with `before`. |
+| `before` | `string` | no | The page BEFORE this row — pass back the `prevCursor` you were given. Refused together with `after`. |
+| `limit` | `integer` | no | Texts a page. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `started` | `boolean` | yes | Whether Kipory keeps this project's texts in this way yet. False: nothing is listed. |
+| `owed` | `object[]` | yes | This page of them, parts of one flow together. |
+| `nextCursor` | `string \| null` | yes | Pass back as `after` for the NEXT page along the list's own ordering. NULL means there is nothing further — a short page on its own does not mean the end. |
+| `prevCursor` | `string \| null` | yes | Pass back as `before` for the page BEFORE this one. NULL means this is the first page. |
+| `paging` | `object` | yes | Which page this is, and how many are owed in all. |
+
+Each item of `owed`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `kind` | `"project" \| "flow" \| "step" \| "table" \| "endpoint" \| "schedule" \| "trigger" \| "vocabulary" \| "event-type" \| "feature"` | yes | What kind of element. |
+| `elementRef` | `string` | yes | `<kind>:<id>`, as in `GET /v1/descriptions`. A step's id is `<flow id>:<step key>`. |
+| `name` | `string` | yes | What the part is called. |
+| `refusal` | `boolean` | yes | A `fail` step whose message reaches the caller: its text says when the flow refuses. |
+| `path` | `string \| null` | yes | Where its text goes in the project document, e.g. `flows.borrow.steps.save.description`. Null for a feature: set its `line` with `POST /v1/features`. |
+| `reason` | `"missing" \| "outdated"` | yes | `missing`: nobody described the part. `outdated`: the part changed after its text; send a new one, or confirm it if it is still true. |
+| `current` | `object \| null` | yes | The text as it stands; null when there is none. |
+| `facts` | `string` | yes | What the configuration says of the part, with the conditions it runs under: what a true text is written from. Long ones are cut. |
+| `asOf` | `string` | yes | A mark of these facts, to confirm the text against. |
+
+### `GET /v1/descriptions/texts`
+
+What every part of a project does, in plain words: one text for each, whoever wrote it, saying whose it is and whether the part changed since. A part's own `description` in the project document comes before the one Kipory writes. For the texts that are missing or outdated, with what to write them from, read `GET /v1/descriptions/owed`; for Kipory's own texts alone and the describer's state, `GET /v1/descriptions`.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The project's node id. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `started` | `boolean` | yes | Whether Kipory keeps this project's texts in this way yet. False: `texts` is empty; read `GET /v1/descriptions`. |
+| `structureVersion` | `string` | yes | The configuration version the texts were read against. |
+| `texts` | `object[]` | yes | Every part of the project that has a text or should have one. |
+
+Each item of `texts`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `kind` | `"project" \| "flow" \| "step" \| "table" \| "endpoint" \| "schedule" \| "trigger" \| "vocabulary" \| "event-type" \| "feature"` | yes | What kind of element. |
+| `elementRef` | `string` | yes | `<kind>:<id>`, as in `GET /v1/descriptions`. A step's id is `<flow id>:<step key>`. |
+| `name` | `string` | yes | What the part is called. |
+| `refusal` | `boolean` | yes | A `fail` step whose message reaches the caller: its text says when the flow refuses. |
+| `text` | `object \| null` | yes | The one text the part shows; null when it has none. |
+| `owed` | `"missing" \| "outdated" \| null` | yes | Why a text is owed for the part; null when none is. `GET /v1/descriptions/owed` lists them with their facts. |
+| `couldNotBeWritten` | `boolean` | yes | Kipory was refused a usable text twice. It asks again when the part changes; a `description` of your own settles it. |
+| `questions` | `string[]` | yes | What Kipory could not tell from the configuration when it wrote the text. Answer by writing the part's own `description`. |
 
 ### `GET /v1/features`
 
@@ -690,7 +852,7 @@ Each item of `relations`:
 | `via` | `string \| null` | yes | The reference of the step that carries the relation, when `from` is a flow and a step of it is what acts — an invoke, for one. |
 | `through` | `string \| null` | yes | Set when the relation is reached through a sub-flow: the reference of the flow invoked on the way. The relation belongs to that sub-flow, not to the flow that invokes it. |
 | `switchedOff` | `boolean` | yes | True when the step, schedule, trigger or evaluation suite behind the relation is switched off; a step in a switched-off block is off too. |
-| `detail` | `string \| null` | yes | A short fact the verb needs, when it has one: a schedule's cron and time zone, an endpoint's mode (sync, queued, streamed), an evaluation suite's name, `process: later` on a create that leaves the new records unprocessed for now — or, on a relation to something that no longer exists, the name the configuration still uses for it. |
+| `detail` | `string \| null` | yes | A short fact the verb needs, when it has one: a schedule's cron and time zone, an endpoint's mode (sync, queued, streamed), an evaluation suite's name, `process: later` on a create that leaves the new records unprocessed for now, `in its own run` on an `invokes` that starts runs of the flow and does not wait for them — or, on a relation to something that no longer exists, the name the configuration still uses for it. |
 | `unresolved` | `"missing-element" \| "type-not-stated" \| null` | yes | Why `to` is null: `missing-element` — the configuration names something that no longer exists; `type-not-stated` — the step acts on record ids whose type the configuration does not state. Null when resolved. |
 | `feeds` | `object[] \| null` | yes | On a resolved relation that starts a flow: what the starter puts into each input the flow declares, in its order, then any input it names that the flow does not declare. Null on every other relation. |
 

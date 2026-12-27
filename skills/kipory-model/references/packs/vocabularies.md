@@ -275,11 +275,17 @@ under two terms counts under both, so the numbers do not add up to the total.
 
 - **Ready-made:** `GET /v1/vocabularies/ready-made` lists them with their publisher and licence;
   `POST /v1/vocabularies/{id}/terms` with `readyMade` loads one whole.
-- **From another project of your organization:** one with `offered: true` can be followed;
-  `GET /v1/vocabularies/offered` names them. Create yours with `follows: { project, vocabulary }`: it
-  copies that list now and whenever it changes there.
+- **From another project of your organization:** `GET /v1/vocabularies/offered` names the lists offered to
+  yours. Create yours with `follows: { project, vocabulary }`: it copies that list now and whenever it
+  changes there.
   State no `grow` and no `size` and no `termAttributes`, and edit its terms where they come from
-  (`VOCABULARY_FOLLOWED`).
+  (`VOCABULARY_FOLLOWED`). For one that is missing, `POST /v1/vocabularies/{id}/suggestions` on yours: it
+  waits for a person in the list's own project, and `GET` on the same path says what became of it.
+- **To other projects:** `offered: true` lets every project of the top organization follow the list.
+  `offeredTo` narrows that to one organization above your project, by an id from `levels` in
+  `GET /v1/vocabularies/offered`. `GET /v1/vocabularies/{id}/followers` names who follows. A follower
+  that a change no longer reaches keeps the terms as its own list for good, so send the change with
+  `validateOnly: true` first: `VOCABULARY_OFFER_ENDS` names them.
 - **From a file:** up to 500 rows a call, with `code` and `under` (the `code` of the row above) for a
   tree.
 

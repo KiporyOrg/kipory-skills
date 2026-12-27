@@ -24,9 +24,12 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `POST` | [`/v1/vocabularies/{id}/changes/{changeId}/drop`](#post-v1-vocabularies-id-changes-changeid-drop) |  |
 | `POST` | [`/v1/vocabularies/{id}/changes/{changeId}/undo`](#post-v1-vocabularies-id-changes-changeid-undo) |  |
 | `POST` | [`/v1/vocabularies/{id}/check`](#post-v1-vocabularies-id-check) |  |
+| `GET` | [`/v1/vocabularies/{id}/followers`](#get-v1-vocabularies-id-followers) |  |
 | `GET` | [`/v1/vocabularies/{id}/names`](#get-v1-vocabularies-id-names) |  |
 | `POST` | [`/v1/vocabularies/{id}/names/{nameId}`](#post-v1-vocabularies-id-names-nameid) |  |
 | `GET` | [`/v1/vocabularies/{id}/picks`](#get-v1-vocabularies-id-picks) |  |
+| `GET` | [`/v1/vocabularies/{id}/suggestions`](#get-v1-vocabularies-id-suggestions) |  |
+| `POST` | [`/v1/vocabularies/{id}/suggestions`](#post-v1-vocabularies-id-suggestions) |  |
 | `POST` | [`/v1/vocabularies/{id}/terms`](#post-v1-vocabularies-id-terms) |  |
 | `GET` | [`/v1/vocabularies/{id}/unsure`](#get-v1-vocabularies-id-unsure) |  |
 | `GET` | [`/v1/vocabularies/flows`](#get-v1-vocabularies-flows) |  |
@@ -274,7 +277,9 @@ Each item of `vocabularies`:
 | `checkError` | `string \| null` | yes | Why its last check failed. It is tried again by itself. |
 | `endUsers` | `"use" \| "personal" \| "add"` | yes | What the product's own signed-in users may do when a flow files a record in their name (`record.tag`, `chosenBy: "user"`). `use`: choose among the terms, for everybody. `personal`: file for themselves, under terms or names of their own that nobody else reads. `add`: as `use`, and a new name joins the list at once. |
 | `offered` | `boolean` | yes | Whether other projects of the organization may follow this list. Turned off, theirs keep the terms they have and go on as their own. |
+| `offeredTo` | `string \| null` | yes | How far the offer reaches: the id of an organization above this project, one of the `levels` of `GET /v1/vocabularies/offered`. Projects below it may follow the list. Null: the whole top organization. |
 | `follows` | `object \| null` | yes | The list of another project this one copies. Its terms and their attributes are changed there and arrive here within minutes; `checkError` says why they did not. Null: its terms are its own. |
+| `stoppedFollowing` | `object \| null` | yes | The list it followed until that ended by itself. Its terms stayed and are this project's own since. Null: nothing to tell; send null in a PATCH once it was read. |
 | `stats` | `object` | no | Term counts, present only when you pass `expand=stats`. Derived from the terms themselves, not stored on the vocabulary. |
 | `samples` | `string[]` | no | Up to four example term labels, present only when you pass `expand=samples`. |
 | `readiness` | `object` | no | Whether the vocabulary is actually working, present only when you pass `expand=readiness`. Costs two extra queries for the whole list, not per vocabulary. |
@@ -298,6 +303,7 @@ Create one vocabulary. With `validateOnly: true` it answers whether the vocabula
 | `size` | `object \| null` | no | How long the list may grow and which terms stay when it is full. A term a person made or pinned always stays. |
 | `endUsers` | `"use" \| "personal" \| "add"` | no | What the product's own signed-in users may do when a flow files a record in their name (`record.tag`, `chosenBy: "user"`). `use`: choose among the terms, for everybody. `personal`: file for themselves, under terms or names of their own that nobody else reads. `add`: as `use`, and a new name joins the list at once. |
 | `offered` | `boolean` | no | Whether other projects of the organization may follow this list. Turned off, theirs keep the terms they have and go on as their own. |
+| `offeredTo` | `string \| null` | no | How far the offer reaches: the id of an organization above this project, one of the `levels` of `GET /v1/vocabularies/offered`. Projects below it may follow the list. Null: the whole top organization. |
 | `follows` | `object \| null` | no | Copy the list another project of the organization offers, now and whenever it changes. Its terms, their attributes and its description come from there, so state no `grow`, `size` or `termAttributes`. |
 | `termAttributes` | `object[]` | no | The attributes this vocabulary's terms carry, such as a `group`: each a key, a type (`text`, `number`, `boolean`) and whether every term must give it. Omit for none. |
 | `validateOnly` | `boolean` | no | Check this body and answer what would happen, writing nothing. 200 with a verdict — see the validate response. ⚠️ THAT IS A VERDICT ABOUT THE BODY, NOT ABOUT EVERY FAILURE: a 4xx still answers 4xx. A refusal the platform makes ABOUT YOUR DRAFT rides the 200; a request it could not look at — an id that addresses nothing, a role it will not serve — answers the status it always did. Default false. |
@@ -349,7 +355,9 @@ Each item of `diagnostics`:
 | `checkError` | `string \| null` | yes | Why its last check failed. It is tried again by itself. |
 | `endUsers` | `"use" \| "personal" \| "add"` | yes | What the product's own signed-in users may do when a flow files a record in their name (`record.tag`, `chosenBy: "user"`). `use`: choose among the terms, for everybody. `personal`: file for themselves, under terms or names of their own that nobody else reads. `add`: as `use`, and a new name joins the list at once. |
 | `offered` | `boolean` | yes | Whether other projects of the organization may follow this list. Turned off, theirs keep the terms they have and go on as their own. |
+| `offeredTo` | `string \| null` | yes | How far the offer reaches: the id of an organization above this project, one of the `levels` of `GET /v1/vocabularies/offered`. Projects below it may follow the list. Null: the whole top organization. |
 | `follows` | `object \| null` | yes | The list of another project this one copies. Its terms and their attributes are changed there and arrive here within minutes; `checkError` says why they did not. Null: its terms are its own. |
+| `stoppedFollowing` | `object \| null` | yes | The list it followed until that ended by itself. Its terms stayed and are this project's own since. Null: nothing to tell; send null in a PATCH once it was read. |
 | `stats` | `object` | no | Term counts, present only when you pass `expand=stats`. Derived from the terms themselves, not stored on the vocabulary. |
 | `samples` | `string[]` | no | Up to four example term labels, present only when you pass `expand=samples`. |
 | `readiness` | `object` | no | Whether the vocabulary is actually working, present only when you pass `expand=readiness`. Costs two extra queries for the whole list, not per vocabulary. |
@@ -403,7 +411,9 @@ Read one vocabulary by id, with the `version` its PATCH takes; `expand` adds its
 | `checkError` | `string \| null` | yes | Why its last check failed. It is tried again by itself. |
 | `endUsers` | `"use" \| "personal" \| "add"` | yes | What the product's own signed-in users may do when a flow files a record in their name (`record.tag`, `chosenBy: "user"`). `use`: choose among the terms, for everybody. `personal`: file for themselves, under terms or names of their own that nobody else reads. `add`: as `use`, and a new name joins the list at once. |
 | `offered` | `boolean` | yes | Whether other projects of the organization may follow this list. Turned off, theirs keep the terms they have and go on as their own. |
+| `offeredTo` | `string \| null` | yes | How far the offer reaches: the id of an organization above this project, one of the `levels` of `GET /v1/vocabularies/offered`. Projects below it may follow the list. Null: the whole top organization. |
 | `follows` | `object \| null` | yes | The list of another project this one copies. Its terms and their attributes are changed there and arrive here within minutes; `checkError` says why they did not. Null: its terms are its own. |
+| `stoppedFollowing` | `object \| null` | yes | The list it followed until that ended by itself. Its terms stayed and are this project's own since. Null: nothing to tell; send null in a PATCH once it was read. |
 | `stats` | `object` | no | Term counts, present only when you pass `expand=stats`. Derived from the terms themselves, not stored on the vocabulary. |
 | `samples` | `string[]` | no | Up to four example term labels, present only when you pass `expand=samples`. |
 | `readiness` | `object` | no | Whether the vocabulary is actually working, present only when you pass `expand=readiness`. Costs two extra queries for the whole list, not per vocabulary. |
@@ -442,7 +452,9 @@ Relabel a vocabulary, rename its key, declare the attributes its terms carry (`t
 | `size` | `object \| null` | no | Replace the list's size whole, or null to remove it. A list already longer is made shorter by its next check. |
 | `endUsers` | `"use" \| "personal" \| "add"` | no | What the product's own signed-in users may do when a flow files a record in their name (`record.tag`, `chosenBy: "user"`). `use`: choose among the terms, for everybody. `personal`: file for themselves, under terms or names of their own that nobody else reads. `add`: as `use`, and a new name joins the list at once. |
 | `offered` | `boolean` | no | Whether other projects of the organization may follow this list. Turned off, theirs keep the terms they have and go on as their own. |
+| `offeredTo` | `string \| null` | no | How far the offer reaches: the id of an organization above this project, one of the `levels` of `GET /v1/vocabularies/offered`. Projects below it may follow the list. Null: the whole top organization. |
 | `follows` | `object \| null` | no | Null stops following: the terms stay, and are this vocabulary's own from then on. A list cannot start to follow later. |
+| `stoppedFollowing` | `null` | no | Null: it was read that this list follows none any more. |
 | `acceptBreaks` | `object` | no | With a new `key`: the endpoints and tables whose callers the rename may break, by key. The vocabulary's own key moving is no change a caller meets, and an endpoint and a flow-backed table both follow their flow as it is now, so they meet nothing else. Needs an admin of the project. |
 | `version` | `integer` | yes | The version you last read. REQUIRED; a stale one is refused 409. A write on another resource can move this version; the response of that write lists the rows it touched under `touched`. |
 | `validateOnly` | `boolean` | no | Check this patch against the stored row and answer what would happen, writing nothing. 200 with a verdict — see the validate response. ⚠️ THAT IS A VERDICT ABOUT THE BODY, NOT ABOUT EVERY FAILURE: a 4xx still answers 4xx. A refusal the platform makes ABOUT YOUR DRAFT rides the 200; a request it could not look at — an id that addresses nothing, a role it will not serve, a `version` the row has moved past — answers the status it always did. Default false. |
@@ -451,7 +463,7 @@ Relabel a vocabulary, rename its key, declare the attributes its terms carry (`t
 
 One of 2 shapes:
 
-Shape 1, with `id`, `project`, `key`, `label`, `description`, `grow`, `apply`, `fileFrom`, `sureFrom`, `size`, `termAttributes`, `createdBy`, `version`, `createdAt`, `updatedAt`, `lastFiledAt`, `listVersion`, `nextCheckAt`, `checkError`, `endUsers`, `offered`, `follows`, `touched`:
+Shape 1, with `id`, `project`, `key`, `label`, `description`, `grow`, `apply`, `fileFrom`, `sureFrom`, `size`, `termAttributes`, `createdBy`, `version`, `createdAt`, `updatedAt`, `lastFiledAt`, `listVersion`, `nextCheckAt`, `checkError`, `endUsers`, `offered`, `offeredTo`, `follows`, `stoppedFollowing`, `touched`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
@@ -476,7 +488,9 @@ Shape 1, with `id`, `project`, `key`, `label`, `description`, `grow`, `apply`, `
 | `checkError` | `string \| null` | yes | Why its last check failed. It is tried again by itself. |
 | `endUsers` | `"use" \| "personal" \| "add"` | yes | What the product's own signed-in users may do when a flow files a record in their name (`record.tag`, `chosenBy: "user"`). `use`: choose among the terms, for everybody. `personal`: file for themselves, under terms or names of their own that nobody else reads. `add`: as `use`, and a new name joins the list at once. |
 | `offered` | `boolean` | yes | Whether other projects of the organization may follow this list. Turned off, theirs keep the terms they have and go on as their own. |
+| `offeredTo` | `string \| null` | yes | How far the offer reaches: the id of an organization above this project, one of the `levels` of `GET /v1/vocabularies/offered`. Projects below it may follow the list. Null: the whole top organization. |
 | `follows` | `object \| null` | yes | The list of another project this one copies. Its terms and their attributes are changed there and arrive here within minutes; `checkError` says why they did not. Null: its terms are its own. |
+| `stoppedFollowing` | `object \| null` | yes | The list it followed until that ended by itself. Its terms stayed and are this project's own since. Null: nothing to tell; send null in a PATCH once it was read. |
 | `stats` | `object` | no | Term counts, present only when you pass `expand=stats`. Derived from the terms themselves, not stored on the vocabulary. |
 | `samples` | `string[]` | no | Up to four example term labels, present only when you pass `expand=samples`. |
 | `readiness` | `object` | no | Whether the vocabulary is actually working, present only when you pass `expand=readiness`. Costs two extra queries for the whole list, not per vocabulary. |
@@ -1026,6 +1040,32 @@ Each item of `changes`:
 | `label` | `string` | no | `rename`: the new name. |
 | `reason` | `string` | no | Why, for the person who decides. |
 
+### `GET /v1/vocabularies/{id}/followers`
+
+The projects whose lists follow this one. Look here before you end its offer or offer it to fewer: each one it does not reach any more keeps its terms as its own.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The vocabulary's id, as returned when it was created or listed. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `followers` | `object[]` | yes | The lists of other projects that follow this one. |
+
+Each item of `followers`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The other project's slug. |
+| `vocabulary` | `string` | yes | The key of its vocabulary. |
+| `name` | `string` | yes | The project's name. |
+| `label` | `string` | yes | Its list's display text. |
+| `within` | `string \| null` | yes | The nearest organization that holds both projects. An offer to one below it does not reach this follower. |
+
 ### `GET /v1/vocabularies/{id}/names`
 
 The names that records asked for and this vocabulary does not have, those most records ask for first. They wait here while `grow` is on; `state` reads the ones already answered.
@@ -1061,6 +1101,7 @@ Each item of `names`:
 | `near` | `object \| null` | yes | A term that may mean the same. Such a name is never added without a person or the project's own flow. |
 | `term` | `object \| null` | yes | Once accepted: the term its records are filed under. |
 | `records` | `integer` | yes | How many records ask for it now. |
+| `suggestedBy` | `string[]` | yes | The slugs of the projects following this list whose people suggested it. |
 | `createdAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
 
 ### `POST /v1/vocabularies/{id}/names/{nameId}`
@@ -1089,7 +1130,7 @@ Answer a waiting name: make it a term (`as: term`), another name of a term (`oth
 
 One of 2 shapes:
 
-Shape 1, with `id`, `vocabulary`, `name`, `means`, `state`, `under`, `near`, `term`, `records`, `createdAt`:
+Shape 1, with `id`, `vocabulary`, `name`, `means`, `state`, `under`, `near`, `term`, `records`, `suggestedBy`, `createdAt`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
@@ -1102,6 +1143,7 @@ Shape 1, with `id`, `vocabulary`, `name`, `means`, `state`, `under`, `near`, `te
 | `near` | `object \| null` | yes | A term that may mean the same. Such a name is never added without a person or the project's own flow. |
 | `term` | `object \| null` | yes | Once accepted: the term its records are filed under. |
 | `records` | `integer` | yes | How many records ask for it now. |
+| `suggestedBy` | `string[]` | yes | The slugs of the projects following this list whose people suggested it. |
 | `createdAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
 
 Shape 2, with `ok`, `diagnostics`, `complete`:
@@ -1157,6 +1199,88 @@ Each item of `records`:
 | `term` | `object \| null` | yes | The term it chose, whether or not the record was filed under it. Null when none fitted. |
 | `score` | `number` | yes | How sure it was, 0 to 1. 0 when no term fitted. |
 | `filed` | `boolean` | yes | Whether the record is filed under that term. |
+
+### `GET /v1/vocabularies/{id}/suggestions`
+
+The terms this project suggested for the list this vocabulary follows, the newest first, each with the answer it got there. Empty for a list that follows none.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The vocabulary's id, as returned when it was created or listed. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `suggestions` | `object[]` | yes | The newest first, at most 200. |
+
+Each item of `suggestions`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The suggestion's id. |
+| `name` | `string` | yes | The name, as it was first asked for there. |
+| `means` | `string \| null` | yes | What would belong under it. |
+| `state` | `"waiting" \| "accepted" \| "dismissed"` | yes | `waiting` for that project; `accepted`, once the list has it; or `dismissed`: it was turned down. |
+| `term` | `object \| null` | yes | Once accepted: the term it became, or that has it as another name. |
+| `createdAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+
+### `POST /v1/vocabularies/{id}/suggestions`
+
+Suggest a term for the list this vocabulary follows. It waits there with the names that records ask for (`GET /v1/vocabularies/{id}/names`), and that project decides; once it is a term, it arrives here with the next copy. Only the name, what it means and the term above it are sent. A name that was turned down before answers `dismissed`. With `validateOnly: true` it answers whether it would be refused, writing nothing.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The vocabulary's id, as returned when it was created or listed. |
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `name` | `string` | yes | The term's name. |
+| `means` | `string` | no | What belongs under it, in one sentence. |
+| `parentTermId` | `string \| null` | no | The term of this vocabulary it would stand under. Left out: at the top. |
+| `validateOnly` | `boolean` | no | Check this suggestion and answer what would happen, writing nothing. 200 with a verdict — see the validate response. ⚠️ THAT IS A VERDICT ABOUT THE BODY, NOT ABOUT EVERY FAILURE: a 4xx still answers 4xx. A refusal the platform makes ABOUT YOUR DRAFT rides the 200; a request it could not look at — an id that addresses nothing, a role it will not serve — answers the status it always did. Default false. |
+
+**Response `200`**
+
+One of 2 shapes:
+
+Shape 1, with `id`, `name`, `means`, `state`, `term`, `createdAt`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The suggestion's id. |
+| `name` | `string` | yes | The name, as it was first asked for there. |
+| `means` | `string \| null` | yes | What would belong under it. |
+| `state` | `"waiting" \| "accepted" \| "dismissed"` | yes | `waiting` for that project; `accepted`, once the list has it; or `dismissed`: it was turned down. |
+| `term` | `object \| null` | yes | Once accepted: the term it became, or that has it as another name. |
+| `createdAt` | `string` | yes | An ISO-8601 instant. Responses always carry UTC with a `Z` suffix (e.g. 2026-08-15T12:34:56.789Z); requests may use any valid offset. |
+
+Shape 2, with `ok`, `diagnostics`, `complete`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `ok` | `boolean` | yes | Whether this body would be accepted. False exactly when some finding below has `severity: "error"`. ⚠️ TRUE IS NOT A GUARANTEE OF A SUCCESSFUL WRITE: a uniqueness rule can still refuse it when another write lands first. Read it as a snapshot, and read `complete` beside it. |
+| `diagnostics` | `object[]` | yes | Every finding, errors and warnings together, worst first. An empty list with `ok: true` means every rule that could be evaluated passed. |
+| `complete` | `boolean` | yes | Whether every rule ran. False means checking stopped early because an earlier finding made the later rules unanswerable — fix what is listed and validate again, because more may appear. ⚠️ A SHORTER LIST IS NOT A HEALTHIER DRAFT. |
+
+Each item of `diagnostics`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `code` | `string` | yes | Stable identifier for the rule that produced this finding. Branch on it rather than on the message. Treat an unrecognised code as a generic finding of its stated severity, not as an error. |
+| `severity` | `"error" \| "warning" \| "info"` | yes | `error` means this body will not save as it stands; `warning` is advisory and blocks nothing (`fails` says when it is certain to fail at run); `info` is a note that blocks nothing and says nothing is wrong: how the platform will run what was written, something it left alone or could not check, or a shorter way to write it. GATE ON THIS, never on `code`. |
+| `fails` | `"stated" \| "state" \| "held"` | no | Present only on a `warning` that is certain: what it reports fails, is refused or does nothing when it runs. It still blocks nothing here. Its value says where the cause lives: `stated` — in the document or the step itself, so a project-document plan that introduces it is refused; `state` — in the project's setup outside the document (a secret, a sender address, a sign-in app), which never refuses a plan; `held` — a value saved before the check existed. |
+| `stored` | `true` | no | Present when the finding is on a step saved before and left unchanged by this write. A rule that would refuse a new or edited step reports it on such a step as a `warning`, under the same `code`, so an old step keeps saving; edit the step and the rule applies in full. |
+| `accepted` | `object` | no | Present when the step's `accept` names this finding's code: a warning the author looked at and accepted, answered as a note (`severity: info`). Remove the entry from the step's `accept` to see it as a warning again. |
+| `message` | `string` | yes | What is wrong, in one line, safe to show a person. Wording may change — do not parse it. |
+| `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
+| `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
 
 ### `POST /v1/vocabularies/{id}/terms`
 
@@ -1309,10 +1433,11 @@ Each item of `vocabularies`:
 | `proposal` | `object \| null` | yes | The change its check proposes, if one waits. |
 | `unsure` | `integer` | yes | Records a model filed with a score below the vocabulary's `sureFrom` and nobody looked at. |
 | `checkError` | `string \| null` | yes | Why its last check failed. It is tried again by itself. |
+| `stoppedFollowing` | `object \| null` | yes | The list it followed until that ended by itself. Its terms stayed and are this project's own since. Null: nothing to tell; send null in a PATCH once it was read. |
 
 ### `GET /v1/vocabularies/offered`
 
-List the vocabularies a project may follow: those that other projects of its organization offer (`offered: true`). Create one here with `follows` and it copies that list, now and whenever it changes there.
+List the vocabularies a project may follow: those that other projects offer to an organization above it. Create one here with `follows` and it copies that list, now and whenever it changes there. `levels` are the organizations this project can offer a list of its own to (`offeredTo`).
 
 **Query**
 
@@ -1324,7 +1449,16 @@ List the vocabularies a project may follow: those that other projects of its org
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
+| `levels` | `object[]` | yes | The organizations above this project, the nearest first: how far it can offer a list of its own. |
 | `vocabularies` | `object[]` | yes | The lists other projects of the organization offer. State `project` and `vocabulary` of one as `follows` on a create. |
+
+Each item of `levels`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The organization's id: an `offeredTo`. |
+| `name` | `string` | yes | The organization's name. |
+| `projects` | `integer` | yes | How many other projects are below it. |
 
 Each item of `vocabularies`:
 

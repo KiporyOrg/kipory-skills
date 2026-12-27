@@ -2,6 +2,40 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261227.40010 — 2026-12-27
+
+Synced from the Kipory monorepo at `4b953e783`.
+
+Routes added: `DELETE /v1/descriptions/agreement`, `GET /v1/descriptions/agreement`, `GET /v1/descriptions/owed`, `GET /v1/descriptions/texts`, `GET /v1/vocabularies/{id}/followers`, `GET /v1/vocabularies/{id}/suggestions`, `POST /v1/descriptions/confirm`, `POST /v1/vocabularies/{id}/suggestions`, `PUT /v1/descriptions/agreement`.
+
+- changed: `skills/kipory-build/SKILL.md`
+- changed: `skills/kipory-build/references/action-inputs.md`
+- changed: `skills/kipory-build/references/answers.md`
+- changed: `skills/kipory-build/references/api/project-document.md`
+- changed: `skills/kipory-build/references/first-flow.md`
+- changed: `skills/kipory-build/references/functions/README.md`
+- changed: `skills/kipory-build/references/functions/record.create.md`
+- changed: `skills/kipory-build/references/packs/flows-and-actions.md`
+- changed: `skills/kipory-build/references/packs/project-document.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/api/projects.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/templates.md`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/session-start.md`
+- added: `skills/kipory-connect/references/texts.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+- changed: `skills/kipory-data/references/pitfalls.md`
+- changed: `skills/kipory-expose/references/consumer.md`
+- changed: `skills/kipory-model/references/api/tables.md`
+- changed: `skills/kipory-model/references/api/vocabularies-and-terms.md`
+- changed: `skills/kipory-model/references/packs/tables-and-types.md`
+- changed: `skills/kipory-model/references/packs/vocabularies.md`
+- changed: `skills/kipory-model/references/vocabulary-setup.md`
+- changed: `skills/kipory-operate/references/api/spend.md`
+- changed: `skills/kipory-ui/references/forms-and-actions.md`
+
 ## 1.20261227.11339 — 2026-12-27
 
 Synced from the Kipory monorepo at `056f92da1`.

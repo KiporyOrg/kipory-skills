@@ -58,6 +58,11 @@
 //                              keeps one a person set or looked at, printed as kept; a
 //                              clear removes it. --dry-run answers whether it would be
 //                              accepted and what it would keep, and stores nothing
+//   texts                      the parts whose text is missing or older than the part, each
+//                              with its place in the document and the facts a true text is
+//                              written from: write it there and ship. Also after a ship
+//   texts --true <path>[,<path>…]
+//                              the text at that place still holds: it counts as current
 //   pull [file.yaml] [--plain] [--defaults] [--fingerprints]
 //                              the project as it is now, as YAML carrying its read
 //                              (basedOn), to project.kipory.yaml: edit it, ship it.
@@ -255,6 +260,7 @@ const VALUED = new Set([
   "feature",
   "set-by",
   "looked",
+  "true",
 ]);
 /** Flags that may be given more than once; each value is kept, in order. */
 const REPEATED = new Set(["header", "home", "also"]);
@@ -1234,6 +1240,13 @@ const plan = async (file, command = "plan") => {
   }
   printContractChanges(p);
   printDiagnostics(p.diagnostics);
+  const replaced = (p.texts?.replacesPersons ?? []).map((t) => t.path);
+  if (replaced.length > 0)
+    out(
+      `replaces words a person wrote: ${replaced.join(", ")}; keep theirs unless they asked`,
+    );
+  // A ship says what is owed once, after its apply.
+  if (command === "plan" && p.ok) sayOwedTexts(id, p.texts);
   return p;
 };
 
@@ -1395,6 +1408,7 @@ const apply = async (named, rerun) => {
   for (const d of a?.diagnostics ?? [])
     if (d.code === "DOCUMENT_EFFECT_FAILED")
       out(`warning ${d.code} ${d.field ?? "-"}: ${oneLine(d.message)}`);
+  sayOwedTexts(id, a?.texts);
   return a;
 };
 
@@ -4845,6 +4859,122 @@ const homesAfterShip = async () => {
   }
 };
 
+// ── texts ───────────────────────────────────────────────────────────────────
+
+/** How a listed text is named: its place in the document, or its feature. */
+const placeOfText = (t) => t.path ?? `feature ${t.name}`;
+
+/** Keeps the mark of each part's facts as they were shown, which `--true` sends. */
+const keepShownTexts = (id, owed) => {
+  const shown = { ...state.read("texts.json")?.[id] };
+  for (const t of owed)
+    shown[placeOfText(t)] = { ref: t.elementRef, asOf: t.asOf };
+  state.write("texts.json", { ...state.read("texts.json"), [id]: shown });
+};
+
+/** After a plan or an apply: which changed parts owe a text, and where it goes. */
+const sayOwedTexts = (id, texts) => {
+  const owed = texts?.owed ?? [];
+  if (owed.length === 0) return;
+  keepShownTexts(id, owed);
+  const more = texts.notListed > 0 ? ` and ${texts.notListed} more` : "";
+  out(
+    `texts owed: ${owed.map((t) => `${placeOfText(t)} (${t.reason})`).join(", ")}${more}`,
+  );
+  out(
+    "kipory texts prints what each part does: write a line for it there and ship, or, when an outdated one still holds, kipory texts --true <path>",
+  );
+};
+
+const confirmTexts = async (id, paths) => {
+  const shown = state.read("texts.json")?.[id] ?? {};
+  const unread = paths.filter((p) => shown[p] === undefined);
+  if (unread.length > 0)
+    throw usage(
+      `not on the list as you last read it: ${unread.join(", ")}; run kipory texts and name a path it prints`,
+    );
+  const answer = ok(
+    await api("POST", "/v1/descriptions/confirm", {
+      project: id,
+      texts: paths.map((p) => ({
+        elementRef: shown[p].ref,
+        asOf: shown[p].asOf,
+      })),
+    }),
+    "confirming the texts",
+  );
+  if (asJson) out(JSON.stringify(answer, null, 2));
+  else {
+    if (answer.confirmed.length > 0)
+      out(`${answer.confirmed.length} confirmed as still true`);
+    const why = {
+      unknown: "the project has no such part now",
+      "no-text":
+        "it has no description of its own in the document: write one there",
+      changed:
+        "the part changed after you read it: run kipory texts and look again",
+    };
+    for (const r of answer.refused)
+      out(
+        `${paths.find((p) => shown[p].ref === r.elementRef) ?? r.elementRef}: ${why[r.reason] ?? r.reason}`,
+      );
+  }
+  if (answer.refused.length > 0) throw refused("");
+};
+
+const texts = async () => {
+  const id = await projectId();
+  if (flags.has("true")) {
+    const named = flags.get("true");
+    const paths =
+      typeof named === "string"
+        ? named
+            .split(",")
+            .map((p) => p.trim())
+            .filter(Boolean)
+        : [];
+    if (paths.length === 0)
+      throw usage("texts --true needs the paths kipory texts printed");
+    return confirmTexts(id, [...new Set(paths)]);
+  }
+  const owed = [];
+  let after;
+  let first;
+  do {
+    const query = new URLSearchParams({
+      project: id,
+      limit: "100",
+      ...(after ? { after } : {}),
+    });
+    const page = ok(
+      await api("GET", `/v1/descriptions/owed?${query}`),
+      "reading the texts owed",
+    );
+    first ??= page;
+    owed.push(...page.owed);
+    after = page.nextCursor;
+  } while (after);
+  keepShownTexts(id, owed);
+  if (asJson)
+    return out(
+      JSON.stringify({
+        started: first.started,
+        total: first.paging.total,
+        owed,
+      }),
+    );
+  if (!first.started)
+    return out("Kipory does not keep this project's texts this way yet");
+  if (owed.length === 0) return out("no text is owed");
+  for (const t of owed) {
+    out(`${placeOfText(t)}  (${t.reason}${t.refusal ? ", a refusal" : ""})`);
+    if (t.current)
+      out(`  now, by ${t.current.author}: ${oneLine(t.current.description)}`);
+    for (const line of t.facts.split("\n"))
+      if (line.trim() !== "") out(`  | ${line}`);
+  }
+};
+
 // ── docs ────────────────────────────────────────────────────────────────────
 
 const markdownFiles = (dir) => {
@@ -5176,6 +5306,7 @@ const COMMAND_FLAGS = {
   picture: ["kind", "tag", "feature", "set-by", "looked"],
   features: ["home", "also", "dry-run"],
   explained: [],
+  texts: ["true"],
   pull: ["plain", "defaults", "fingerprints"],
   connect: ["pair", "base", "agent", "no-note"],
   "new-project": ["name", "slug"],
@@ -5271,6 +5402,8 @@ const main = async () => {
       return features(rest[0]);
     case "explained":
       return explained();
+    case "texts":
+      return texts();
     case "pull":
       return pull(rest[0]);
     case "docs":

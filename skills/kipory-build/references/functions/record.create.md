@@ -7,7 +7,7 @@ Create a new record of the type you choose.
 With a processing flow, the record is processed after the run; `process: later` holds it for Queue for processing.
 
 - **Group:** records · **Phase:** `inline` · **Effect class:** `record-mutation`
-- **Re-run:** a retry inside the run `converges` · a new run of the same input `may-repeat` — A record owned by a user is keyed on the run's idempotency key, so a new run creates a second one unless its caller sends the same Idempotency-Key; a record the project owns converges.
+- **Re-run:** a retry inside the run `converges` · a new run of the same input `may-repeat` — A record owned by a user is keyed on the run's idempotency key, so a new run creates a second one unless its caller sends the same Idempotency-Key; a record the project owns converges, unless its table keeps every save.
 - **I/O:** `submission object` → `kipory.RecordCreate`
 - **Also found as:** save, save to table, store, add a row, insert, new record, spreadsheet
 - **Reads:** The new record's fields (`fields`, or the object `data` names) and optional file ids. `null` leaves an optional field unset; a field off the type's shape fails the step. _(shape hint: `submission object`)_

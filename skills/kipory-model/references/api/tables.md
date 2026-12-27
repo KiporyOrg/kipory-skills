@@ -59,6 +59,7 @@ Each item of `tables`:
 | `description` | `string \| null` | yes | This table's own description, separate from the type's. |
 | `flowId` | `string \| null` | yes | Processing flow bound to this table. Non-null means records are created pending and processed by this flow; null means they are stored as submitted. |
 | `owner` | `"user" \| "project"` | yes | Who owns records of this table. `user` — each record belongs to one end user, who sees only their own. `project` — records form a shared pool every user of the project can see. This also decides whether search results are isolated per user. |
+| `onSameData` | `"keep-one" \| "keep-every" \| null` | yes | What happens when data equal to a record is saved again. `keep-one`: that record is answered and nothing is added. `keep-every`: each save is a new record. Null on a `user` table, where each save is always a new record. |
 | `sharing` | `boolean` | yes | Whether records can be shared with people and teams (`record.grant`). Always false on a `project` table. |
 | `dataFields` | `string[]` | yes | Top-level property names declared in `definition`. |
 | `contentFields` | `object[]` | yes | Every field a read or list may project, submitted and processed together. Base fields like `id` and `createdAt` are not listed — they always emit and are not selectable. |
@@ -110,6 +111,7 @@ Create a table that takes its data shape from an existing type. With `validateOn
 | `uses` | `object` | no | What the table's fields are for, grouped by use (`key`, `filter`, `search`, `stream`, `vocabularies`, `join`). Omit for a table whose fields are stored with the record and read whole. A link is stated on its relation, not here. Every projection — `searchable`, `queryable`, `relations`, the natural key, the vocabulary links — is derived and cannot be sent directly. |
 | `computed` | `object` | no | Fields Kipory keeps from related records (`rollup`, `lookup`) or the record itself (`formula`). Omit for none. |
 | `reprocessOn` | `object[]` | no | Run the table's processing flow again for a record when its related records join, leave or change. Omit for never. |
+| `onSameData` | `"keep-one" \| "keep-every"` | no | What to do when data equal to a record is saved again. `keep-one`: answer that record and add nothing, for a list of things. `keep-every`: add a record for each save, for a history such as prices; a retry of the same run still adds one. A `project` table only, and `keep-every` not with a `key`. Omit for `keep-one`. |
 | `sharing` | `boolean` | no | `true` lets each record be shared with people and teams (`record.grant`); they then read it as its owner does. A `user` table only. Omit for off. |
 | `validateOnly` | `boolean` | no | Check this body and answer what would happen, writing nothing. 200 with a verdict — see the validate response. ⚠️ THAT IS A VERDICT ABOUT THE BODY, NOT ABOUT EVERY FAILURE: a 4xx still answers 4xx. A refusal the platform makes ABOUT YOUR DRAFT rides the 200; a request it could not look at — an id that addresses nothing, a role it will not serve — answers the status it always did. Default false. |
 
@@ -208,6 +210,7 @@ Each item of `renames`:
 | `description` | `string \| null` | yes | This table's own description, separate from the type's. |
 | `flowId` | `string \| null` | yes | Processing flow bound to this table. Non-null means records are created pending and processed by this flow; null means they are stored as submitted. |
 | `owner` | `"user" \| "project"` | yes | Who owns records of this table. `user` — each record belongs to one end user, who sees only their own. `project` — records form a shared pool every user of the project can see. This also decides whether search results are isolated per user. |
+| `onSameData` | `"keep-one" \| "keep-every" \| null` | yes | What happens when data equal to a record is saved again. `keep-one`: that record is answered and nothing is added. `keep-every`: each save is a new record. Null on a `user` table, where each save is always a new record. |
 | `sharing` | `boolean` | yes | Whether records can be shared with people and teams (`record.grant`). Always false on a `project` table. |
 | `dataFields` | `string[]` | yes | Top-level property names declared in `definition`. |
 | `contentFields` | `object[]` | yes | Every field a read or list may project, submitted and processed together. Base fields like `id` and `createdAt` are not listed — they always emit and are not selectable. |
@@ -393,6 +396,7 @@ Read one table by id, with any `expand` sections — the derived contract, the p
 | `description` | `string \| null` | yes | This table's own description, separate from the type's. |
 | `flowId` | `string \| null` | yes | Processing flow bound to this table. Non-null means records are created pending and processed by this flow; null means they are stored as submitted. |
 | `owner` | `"user" \| "project"` | yes | Who owns records of this table. `user` — each record belongs to one end user, who sees only their own. `project` — records form a shared pool every user of the project can see. This also decides whether search results are isolated per user. |
+| `onSameData` | `"keep-one" \| "keep-every" \| null` | yes | What happens when data equal to a record is saved again. `keep-one`: that record is answered and nothing is added. `keep-every`: each save is a new record. Null on a `user` table, where each save is always a new record. |
 | `sharing` | `boolean` | yes | Whether records can be shared with people and teams (`record.grant`). Always false on a `project` table. |
 | `dataFields` | `string[]` | yes | Top-level property names declared in `definition`. |
 | `contentFields` | `object[]` | yes | Every field a read or list may project, submitted and processed together. Base fields like `id` and `createdAt` are not listed — they always emit and are not selectable. |
@@ -516,6 +520,7 @@ Update one table: its key, description, shape (`dataTypeId` to point at another 
 | `uses` | `object` | no | Replace the table's whole `uses` statement. Omit to keep the current one. Sent whole, never merged; the order of `filter` means nothing. The links its relations state are kept. Every projection is re-derived in the same transaction. |
 | `computed` | `object \| null` | no | Replace the table's computed fields, whole. Omit to keep them; null to remove them all (their values go too). |
 | `reprocessOn` | `object[] \| null` | no | Replace when the table's processing runs again because related records changed. Omit to keep; null for never. |
+| `onSameData` | `"keep-one" \| "keep-every"` | no | Change what happens when data equal to a record is saved again: `keep-one` or `keep-every`. It applies to saves from then on. A `project` table only. Omit to keep. |
 | `sharing` | `boolean` | no | Turn sharing records with people and teams on or off. A `user` table only. Omit to keep. |
 | `renameComputed` | `object` | no | Rename computed fields: old name → new name. Send `computed` with the field under its new name; its kept values and every computed field of another table reading it move with it, without a recompute. |
 | `indexSwitch` | `"by-hand" \| "when-ready"` | no | When searches move to a new index this change builds. `when-ready` (the default): they move by themselves once every table is written and the tables' kept questions, run once on the new index and charged, find their records; a missed question, a run that could not be made, or a stored search the switch would break makes it wait for a person instead (`held` on the build). `by-hand`: they stay on the index in use until someone switches with `PATCH /v1/search-index-builds/{id}`, after comparing with `POST /v1/records/compare-search`. A table moved into an open build of other tables takes that build's setting; asking the other one is refused. A change that needs no new index ignores it. |
@@ -527,7 +532,7 @@ Update one table: its key, description, shape (`dataTypeId` to point at another 
 
 One of 2 shapes:
 
-Shape 1, with `id`, `dataTypeId`, `dataTypeKey`, `project`, `key`, `description`, `flowId`, `owner`, `sharing`, `dataFields`, `contentFields`, `uses`, `searchable`, `relations`, `queryable`, `naturalKey`, `computed`, `computedFields`, `reprocessOn`, `hasRecords`, `recordCount`, `version`, `createdAt`, `updatedAt`, `touched`:
+Shape 1, with `id`, `dataTypeId`, `dataTypeKey`, `project`, `key`, `description`, `flowId`, `owner`, `onSameData`, `sharing`, `dataFields`, `contentFields`, `uses`, `searchable`, `relations`, `queryable`, `naturalKey`, `computed`, `computedFields`, `reprocessOn`, `hasRecords`, `recordCount`, `version`, `createdAt`, `updatedAt`, `touched`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
@@ -541,6 +546,7 @@ Shape 1, with `id`, `dataTypeId`, `dataTypeKey`, `project`, `key`, `description`
 | `description` | `string \| null` | yes | This table's own description, separate from the type's. |
 | `flowId` | `string \| null` | yes | Processing flow bound to this table. Non-null means records are created pending and processed by this flow; null means they are stored as submitted. |
 | `owner` | `"user" \| "project"` | yes | Who owns records of this table. `user` — each record belongs to one end user, who sees only their own. `project` — records form a shared pool every user of the project can see. This also decides whether search results are isolated per user. |
+| `onSameData` | `"keep-one" \| "keep-every" \| null` | yes | What happens when data equal to a record is saved again. `keep-one`: that record is answered and nothing is added. `keep-every`: each save is a new record. Null on a `user` table, where each save is always a new record. |
 | `sharing` | `boolean` | yes | Whether records can be shared with people and teams (`record.grant`). Always false on a `project` table. |
 | `dataFields` | `string[]` | yes | Top-level property names declared in `definition`. |
 | `contentFields` | `object[]` | yes | Every field a read or list may project, submitted and processed together. Base fields like `id` and `createdAt` are not listed — they always emit and are not selectable. |

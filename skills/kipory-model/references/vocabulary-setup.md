@@ -35,6 +35,8 @@ Read this when records need a topic, a category or tags. `references/packs/vocab
 - **Set how sure it must be:** `GET /v1/vocabularies/{id}/picks` has the model's last choices with their scores. Read where the wrong ones start: a list's `fileFrom` leaves a record under it without a term, and `sureFrom` lists the ones between for a person.
 - **A known outside list:** `GET /v1/vocabularies/ready-made` has them, with the licence to show the person.
 - **A list another project of the organization offers:** `GET /v1/vocabularies/offered?project=` names them; create yours with `follows`, and it changes when theirs does.
+- **A term that a followed list lacks:** `POST /v1/vocabularies/{id}/suggestions` on yours sends it to the project that keeps the list, and people there decide. `GET /v1/vocabularies/{id}/suggestions` says what became of each. Only the text you type is sent, no records.
+- **Offer your own:** `offered: true`, with `offeredTo` for one organization above yours instead of all. `GET /v1/vocabularies/{id}/followers` names who follows. Offering it to fewer lets some of them go for good: send `validateOnly: true` first, and show the person the projects its warning names.
 - **Your own flow:** `GET /v1/vocabularies/flows?for=pick` (or `upkeep`) lists the project's flows that fit.
 
 ## What goes wrong
@@ -43,5 +45,5 @@ Read this when records need a topic, a category or tags. `references/packs/vocab
 - **One record keeps its old terms.** A person chose them. Nothing automatic changes that until `{ release: true }`.
 - **A key is refused `409 RECORD_FILING_LOCKED`.** The same, met by a key.
 - **A change is refused `VOCABULARY_FULL`.** The list is at `size.max`: archive one, or raise it.
-- **`VOCABULARY_FOLLOWED`.** The list belongs to another project. Change its terms there.
+- **`VOCABULARY_FOLLOWED`.** The list belongs to another project. Change its terms there, or suggest the missing one.
 - **A term edit answers `409 VERSION_CONFLICT`.** Read the term's `version` from `GET /v1/terms` (paged: walk `after`) and send it again.

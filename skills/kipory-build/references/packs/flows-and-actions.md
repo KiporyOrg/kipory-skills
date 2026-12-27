@@ -41,7 +41,7 @@ A flow is `{key, label, description, inputs, outputs, steps}`:
 - **`key`** — kebab-case (`renew-members`), fixed at create, refused (not lower-cased) in any other
   form. `label` is the display text and changes freely.
 - **`inputs` and `outputs`** — maps by name. Authored, each value is a type name — a
-  registered type (`string`, `number`, `boolean`, a library type or one of your project's) — with
+  registered type (`string`, `number`, `boolean`, `date`, `datetime`, a library type or one of your project's) — with
   `?` when it is optional and `[]` when it is a list (`string?`, `Note[]`, `number[]?`), or the long
   form `{type, list, optional, internal, title, description}` with only `type` required, for a
   value that needs a `title`, a `description` or is `internal`. A `title` is the name a screen
@@ -52,6 +52,24 @@ A flow is `{key, label, description, inputs, outputs, steps}`:
   schedules and triggers: no endpoint binds it (one binding by name leaves it out, a written
   binding of it is refused), and it must be optional for an endpoint on the flow to be served. An
   output cannot be `internal`.
+- **A day or a moment is `date` or `datetime`.** `date` is `"2026-05-01"`; `datetime` is
+  `"2026-05-01T18:30:00Z"`, with its zone. A caller who sends other text ("next Tuesday") is refused
+  422 before the run, and a form draws a date control. Either fits a text input and text fits either
+  inside a flow, so only what a caller sends is checked. A table's field says the same with
+  `format: date` or `format: date-time` on a string.
+- **An input that is one of a table's records** is
+  `{type: string, recordOf: concert, callersSee: [title, startsAt]}`: its value is the record's id
+  (with `list: true`, several ids).
+  - The run does not start unless the record is there, and within reach of the person the run acts
+    for: 422 `VALIDATION_FAILED`, reason `FLOW_INPUT_INVALID`, before any step and any charge. So
+    write no `record.read` only to check it. The check is made where the run starts: a flow another
+    flow calls may be handed a record made in the same run.
+  - `callersSee` names up to 6 top-level fields that each hold one value. **Whoever may call an
+    endpoint on the flow reads those fields of every record** they could choose, on a public
+    endpoint everyone: a form lists the records by them, and a read of
+    `/v1/_choices/{endpoint}/{input}` on the project's own address answers them. Leave it out and callers get no list; the id is still checked.
+  - A renamed table or field is renamed here too; one in use here can't be removed
+    (`FLOW_INPUT_RECORD_UNKNOWN` at save when either is not there).
 - **`steps`** — the list, in written order. A step is `key` plus **exactly one kind**:
 
 | Kind       | Shape                                                                                     | Its value                                      |

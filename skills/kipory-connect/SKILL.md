@@ -47,6 +47,8 @@ kipory docs record query cursor         the best-matching section of the deeper 
 
 **Name the feature of what you ship.** Features are the parts of the product ("Orders"): read `./kipory features` before you plan, and after a ship home each flow, table, vocabulary and project event type you added; endpoints, schedules and triggers follow their flow. One that fits none gets its own feature, in one file: `{"features": [{"key": "gift-wrap", "name": "Gift wrap", "line": "Orders wrapped as gifts", "icon": "gift"}], "homes": {"flow:wrap-order": "gift-wrap"}}`. Icons are a fixed list: `references/features.md`.
 
+**Say what each part does.** Give each flow, step, `fail` and table you add or change a one-line `description` in plain words, with its condition ("When a note is given, shortens it"). A ship prints the `texts owed:`; `./kipory texts` shows each with its facts: `references/texts.md`.
+
 ## Check: prove it as people, in one call
 
 A check file lists requests to the project's host as test users, in order, and what each should answer. Users live in `.kipory/` (20 a project).

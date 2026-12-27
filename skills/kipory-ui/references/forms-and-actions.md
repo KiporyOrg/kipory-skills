@@ -92,6 +92,8 @@ One level only: a property that is itself an object is one field, drawn as an in
 | `pick`      | an id chosen from a list endpoint of the project, or from people                                                                                                     |
 | `amount`    | a number in hundredths, only when `fields` names it: typed as 45.00, sent as 4500                                                                                    |
 
+An input whose flow says `recordOf` with `callersSee` needs no `fields` entry: the form offers that table's records by those fields, newest first, with a search, and sends the id. It works in a public form, where a `pick` needs a public list endpoint.
+
 An `amount` takes "45.50", "45,50", "1,234.50" and "1.234,50"; one mark with exactly three digits after it groups thousands ("1,500" and "1.500" are 1,500.00).
 
 **`options`** replaces the choices of a `select`, `radio` or `checkbox`. Read from a list the page holds, its values are that list's ids: a list input with `options` is a checkbox list, which sends the ids ticked (none ticked sends `[]`); `options` never goes with `pick`, and its values must be of the input's type.

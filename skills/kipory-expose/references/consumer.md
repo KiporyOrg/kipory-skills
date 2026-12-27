@@ -38,6 +38,8 @@ A VIEWER principal — session or key — is refused on any call that counts as 
 
 **An asynchronous `flow` endpoint (`async: true`).** `202 { id, status, statusPath }`. `statusPath` is **relative** to the project host: `/v1/_invocations/{id}`, which answers `{ id, status, acceptedAt, startedAt, attempt, output?, code?, error?, failure?, waiting? }` with status `PENDING`, `PROCESSING`, `READY` or `FAILED`. A `FAILED` read carries `code` — the one the same call made synchronously would answer (`FLOW_FAILED`, `RECORD_NOT_FOUND`, `QUOTA_EXHAUSTED`…) — when one names the failure, and `failure`, the run's closing record. `output` appears only on READY and is re-validated against the endpoint's current response contract — an edited contract turns the read into a 502. The read is owner-scoped: an unknown, foreign or another project's id is the same 404 `No such invocation.`
 
+**An input that takes a record's id** (its description says of which table): a GET of `/v1/_choices/{endpoint}/{input}` on the project host answers `{ items: [{ id, values }], truncated }`, the newest 50 records by the fields the project shows, to whoever may call the endpoint, a public one without a credential. `?q=` searches those fields and `?id=` (repeated) reads the ones already chosen. It is free, and 404 where the project shows callers no fields.
+
 **A `stream` or `subscribe` endpoint.** The response is `text/event-stream`; see below.
 
 ## Server-sent events
