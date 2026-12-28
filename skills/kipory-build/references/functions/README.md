@@ -2,11 +2,11 @@
 
 # Function catalog
 
-126 customer functions, one page each, listed under the group the catalog files them in. An action in a flow is one of these plus its config. `GET /v1/functions` lists 11 more, marked `run.platformOnly: true`: `description.brief`, `description.brief-flow`, `description.plan`, `description.write`, `description.write-flow`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`. They run only inside the platform's own flows; a project flow naming one is refused at save, so they have no page here. Confirm the key against `GET /v1/functions` on your deployment before you author an action — the catalog's `version` this was generated from is in kipory-connect/references/versions.md; if the live one differs, the live one wins.
+127 customer functions, one page each, listed under the group the catalog files them in. An action in a flow is one of these plus its config. `GET /v1/functions` lists 11 more, marked `run.platformOnly: true`: `description.brief`, `description.brief-flow`, `description.plan`, `description.write`, `description.write-flow`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`. They run only inside the platform's own flows; a project flow naming one is refused at save, so they have no page here. Confirm the key against `GET /v1/functions` on your deployment before you author an action — the catalog's `version` this was generated from is in kipory-connect/references/versions.md; if the live one differs, the live one wins.
 
 Each line carries the function's phase, then what an action on it spends:
 
-- `ingest` (85) — the heavy, paid, IO-bound actions: cached, retried, and run inside the run that waits on them.
+- `ingest` (86) — the heavy, paid, IO-bound actions: cached, retried, and run inside the run that waits on them.
 - `inline` (40) — runs synchronously inside the flow engine, in order.
 - `control` (1) — steers the run rather than carrying data: branch, fan out, merge, call a sub-flow.
 - vendor key — spends a vendor credential: the project's own from its secrets, or the platform's.
@@ -52,10 +52,10 @@ _Read public pages, search the web, look up places. Can be slow and cost money._
   - [`url.scrape`](url.scrape.md) — Fetch a web page · `ingest` · vendor key · `string` → `kipory.ScrapedPage`
   - [`url.screenshot`](url.screenshot.md) — Take a page screenshot · `ingest` · vendor key · `string` → `file`
 - [`web.search`](web.search.md) — Search the web · `ingest` · vendor key · `string` → `kipory.WebSearchResults`
-- **Site rankings and traffic** — A country's top sites; a site's visits
+- **Site figures and reviews** — Top sites; one site's visits and search figures; what people say about a company or app
   - [`web.rankings`](web.rankings.md) — Fetch top websites · `ingest` · vendor key · `string` → `kipory.TopSiteRanking`
   - [`web.traffic`](web.traffic.md) — Fetch website traffic · `ingest` · vendor key · `string` → `kipory.SiteTrafficMetrics`
-- **Places** — Find places, a listing, its reviews; coordinates to a city
+- **Places** — Find places or hotels, a listing, its reviews; coordinates to a city
   - [`location.resolve`](location.resolve.md) — Find a place from a map point · `ingest` · `kipory.Location` → `kipory.Place`
   - [`place.details`](place.details.md) — Fetch a place · `ingest` · vendor key · `string` → `kipory.PlaceCard`
   - [`place.reviews`](place.reviews.md) — Fetch place reviews · `ingest` · vendor key · `string` → `kipory.PlaceReviews`
@@ -126,7 +126,7 @@ _Public accounts, posts, comments and ads on a network. Paid, cached. Pick a fam
   - [`telegram.resolve-channel`](telegram.resolve-channel.md) — Fetch a Telegram channel · `ingest` · `string` → `kipory.TelegramChannelResolution`
   - [`telegram.search-channels`](telegram.search-channels.md) — Search Telegram channels · `ingest` · vendor key · `string` → `kipory.TelegramChannelSearchResults`
 
-## Files (`files`, 20)
+## Files (`files`, 21)
 
 _What a file holds, a new file from it, or a link to it._
 
@@ -152,6 +152,7 @@ _What a file holds, a new file from it, or a link to it._
   - [`image.resize`](image.resize.md) — Resize an image · `ingest` · `file` → `file`
   - [`pdf.from-markdown`](pdf.from-markdown.md) — Make a PDF · `ingest` · `string` → `file`
   - [`pdf.screenshot`](pdf.screenshot.md) — Save a PDF page as an image · `ingest` · `file` → `file`
+  - [`video.render`](video.render.md) — Make a video · `ingest` · `any+` → `file`
 - [`file.download-url`](file.download-url.md) — Create a download link · `inline` · `file` → `string`
 
 ## Records (`records`, 17)

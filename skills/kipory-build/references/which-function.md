@@ -21,7 +21,7 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
 - **Web and maps** (`web`) — judgment: `kipory-gather`
   - Read a web page: `url.fetch`, `url.fetch-as-file`, `url.metadata`, `url.scrape`, `url.screenshot`
   - Search the web: `web.search`
-  - Site rankings and traffic: `web.rankings`, `web.traffic`
+  - Site figures and reviews: `web.rankings`, `web.traffic`
   - Places: `location.resolve`, `place.details`, `place.reviews`, `place.search`
 - **Social and channels** (`social`) — judgment: `kipory-gather`; watching a channel is `kipory-channels` (`packs/sources.md`)
   - Posts of an account: `<network>.posts` (facebook, instagram, linkedin, reddit, threads, tiktok, x, youtube)
@@ -37,7 +37,7 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
 - **Files** (`files`) — judgment: `kipory-extract`
   - Read a file: `document.read-page`, `document.read-scan`, `email.read-file`, `file.read-rows`, `file.read-text`, `image.decode-qr`, `pdf.parse`
   - File details: `audio.metadata`, `file.stats`, `image.metadata`
-  - Make a file: `audio.write-subtitles`, `file.copy`, `file.from-base64`, `file.unpack`, `file.write-rows`, `file.write-text`, `image.resize`, `pdf.from-markdown`, `pdf.screenshot`
+  - Make a file: `audio.write-subtitles`, `file.copy`, `file.from-base64`, `file.unpack`, `file.write-rows`, `file.write-text`, `image.resize`, `pdf.from-markdown`, `pdf.screenshot`, `video.render`
   - Create a download link: `file.download-url`
 - **Records** (`records`) — judgment: `references/records-and-endpoints.md`, `record-query.md`, `queries.md`; links and history: `kipory-data`'s `references/in-flow-record-functions.md`
   - Read records: `record.query`, `record.read`

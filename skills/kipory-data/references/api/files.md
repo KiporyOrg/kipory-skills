@@ -2,7 +2,7 @@
 
 # Files
 
-Bytes attached to records. Upload is a two-step handshake — ask for an upload URL, put the bytes there, confirm — and download is a signed URL, never the bytes through the API.
+Bytes attached to records. Upload is a two-step handshake — ask for an upload URL, put the bytes there, confirm — and download is a signed URL, never the bytes through the API. A function that makes a video of a real person keeps who agreed to it; `/v1/shown-people` lists those entries and removes one when the person asks (ADMIN).
 
 Fields are listed one level deep with the text the API itself carries; a response field that is a list of objects also lists the fields of each item. The full shape of every request and response is `GET /v1/openapi.json` on the deployment you are building on, and it wins if the two disagree.
 
@@ -18,6 +18,8 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `GET` | [`/v1/files/{id}/download-url`](#get-v1-files-id-download-url) |  |
 | `GET` | [`/v1/files/raw/{token}`](#get-v1-files-raw-token) |  |
 | `POST` | [`/v1/files/upload-url`](#post-v1-files-upload-url) |  |
+| `GET` | [`/v1/shown-people`](#get-v1-shown-people) |  |
+| `DELETE` | [`/v1/shown-people/{id}`](#delete-v1-shown-people-id) |  |
 
 ### `GET /v1/files`
 
@@ -196,3 +198,60 @@ Ask for somewhere to put a file: answers the file's id and a presigned URL to PU
 | `uploadUrl` | `string` | yes | PUT the bytes here directly. Do not send them through this API — this URL points at storage. |
 | `key` | `string` | yes | Where the object lives in storage. |
 | `expiresAt` | `string` | yes | When this upload URL stops working. Ask for a new one rather than retrying an expired URL. |
+
+### `GET /v1/shown-people`
+
+Who the project's steps said is shown in the videos and pictures they had made, newest first: each person's name, the day they agreed, the proof and the file. An entry with no name says that nobody real is shown. Remove a person who asks for it with `DELETE /v1/shown-people/{id}`.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The project, by its node id. |
+| `limit` | `integer` | no | How many to answer at most. |
+| `after` | `string` | no | The page AFTER this row — pass back the `nextCursor` you were given. Refused together with `before`. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `people` | `object[]` | yes | The newest first. |
+| `nextCursor` | `string \| null` | yes | Pass back as `after` for the NEXT page along the list's own ordering. NULL means there is nothing further — a short page on its own does not mean the end. |
+| `prevCursor` | `string \| null` | yes | Always null: this list is walked forward only. |
+| `paging` | `null` | yes | Always null: the list is walked, never counted. |
+
+Each item of `people`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The entry's id. |
+| `functionKey` | `string` | yes | The function that made the file. |
+| `runId` | `string \| null` | yes | The run it was made in. |
+| `name` | `string \| null` | yes | The person's name; null when the step said nobody real is shown. |
+| `agreedOn` | `string \| null` | yes | The day they agreed, such as `2026-12-01`; null with `name`. |
+| `proof` | `object \| null` | yes | What shows that they agreed; null with `name`. |
+| `fileKey` | `string \| null` | yes | The key of the file that shows them; null when none was made. |
+| `at` | `string` | yes | When the step said it. |
+
+### `DELETE /v1/shown-people/{id}`
+
+Remove one person's entry: the name, the date and the proof's address are gone for good. The video and a proof stored as a Kipory file stay; delete those by themselves. Entries: `GET /v1/shown-people?project=`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The entry's id, as returned when it was created or listed. |
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The project, by its node id. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `deleted` | `true` | yes | Always `true` — the route answers 200 only on success. |
+| `id` | `string` | yes | Id of the row that was removed. |

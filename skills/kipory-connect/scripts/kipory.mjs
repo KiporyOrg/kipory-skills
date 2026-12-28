@@ -74,6 +74,7 @@
 //                              plan a document: one line per error; a warning is printed
 //                              whole once and counted on the last line (--all: all of them);
 //                              one that no run reports (`check`) is printed until repaired.
+//                              Then those earlier applies left in flows this plan did not judge
 //                              --index-switch: when searches move to a new search index it
 //                              builds, by themselves (the default) or when a person
 //                              switches; the apply of that plan keeps it. Also on ship
@@ -752,6 +753,47 @@ const warningKey = (d) =>
     .digest("hex")
     .slice(0, 12);
 
+/** What a file's record keeps of a warning it applied. */
+const keptWarning = (d) => ({
+  key: warningKey(d),
+  code: d.code,
+  field: d.field ?? d.at ?? "-",
+  ...(saidUntilRepaired(d) ? { said: cut(oneLine(d.message), 300) } : {}),
+});
+
+/**
+ * The warnings this file's applies left in flows the plan did not judge, so its
+ * answer is silent about them. An unchanged document's plan judges every flow,
+ * and leaves none. Two products were called finished on a last "0 warnings"
+ * that covered one flow (parcel-tracker and complaint-desk, 2026-12-27).
+ */
+const standingElsewhere = (p, applied = []) => {
+  if (p.health === undefined || p.health.judged?.wholeProject === true)
+    return [];
+  const at = (d) => `${d.code}\0${d.field ?? d.at ?? "-"}`;
+  const answered = new Set([
+    ...(p.diagnostics ?? []).map(at),
+    ...(p.health.fixed ?? []).map(at),
+  ]);
+  return applied.filter((w) => !answered.has(at(w)));
+};
+
+const printStanding = (standing) => {
+  for (const w of standing)
+    if (w.said) out(`check ${w.code} ${w.field}: (still there) ${w.said}`);
+  if (standing.length > 0)
+    out(
+      `${standing.length} more from earlier applies still stand in what this change leaves alone: ${countedByCode(standing)} (plan the file unchanged after its apply to list them)`,
+    );
+};
+
+/** Findings counted by code: `A×2, B`. */
+const countedByCode = (found) => {
+  const byCode = new Map();
+  for (const w of found) byCode.set(w.code, (byCode.get(w.code) ?? 0) + 1);
+  return [...byCode].map(([c, n]) => (n > 1 ? `${c}×${n}` : c)).join(", ");
+};
+
 /**
  * `before` holds the warnings an earlier plan of the same file printed: each is
  * counted, not printed again, unless it is certain to fail at run or in
@@ -832,11 +874,6 @@ const printDiagnostics = (diagnostics, before = new Set()) => {
       ),
       ...(notes.length <= NOTES_WHOLE ? notes : []),
     ];
-    const counted = (found) => {
-      const byCode = new Map();
-      for (const w of found) byCode.set(w.code, (byCode.get(w.code) ?? 0) + 1);
-      return [...byCode].map(([c, n]) => (n > 1 ? `${c}×${n}` : c)).join(", ");
-    };
     // Warnings whole, then the notes, then every warning counted.
     for (const severity of ["warning", "info"]) {
       for (const d of whole.filter((w) => w.severity === severity)) {
@@ -854,11 +891,13 @@ const printDiagnostics = (diagnostics, before = new Set()) => {
       }
     }
     if (notes.length > NOTES_WHOLE)
-      out(`${notes.length} note(s): ${counted(notes)} (--all to read them)`);
+      out(
+        `${notes.length} note(s): ${countedByCode(notes)} (--all to read them)`,
+      );
     const unprinted = warnings.filter((d) => !whole.includes(d)).length;
     if (warnings.length > 0)
       out(
-        `${warnings.length} warning(s) in all: ${counted(warnings)}${unprinted > 0 ? ` (${unprinted} not printed above: --all to read them)` : ""}`,
+        `${warnings.length} warning(s) in all: ${countedByCode(warnings)}${unprinted > 0 ? ` (${unprinted} not printed above: --all to read them)` : ""}`,
       );
   }
   return errors.length;
@@ -915,7 +954,10 @@ const records = (dir) => ({
 const reads = records("reads");
 /** Per (project, file): the plan `plan` made last, which `apply <file>` applies. */
 const plans = records("plans");
-/** Per (project, file): `warnings`, those the file's last plan had, each printed whole once. */
+/**
+ * Per (project, file): `warnings`, those the file's last plan had, each printed
+ * whole once; `applied`, those its applies left in the project.
+ */
 const told = records("told");
 
 /**
@@ -1235,6 +1277,9 @@ const plan = async (file, command = "plan") => {
       }
     }
   }
+  const lastTold = told.get(id, key);
+  const standing = standingElsewhere(p, lastTold?.applied);
+  const warned = (p.diagnostics ?? []).filter((d) => d.severity === "warning");
   plans.set(id, key, {
     planId: p.planId ?? null,
     version: p.version,
@@ -1243,6 +1288,11 @@ const plan = async (file, command = "plan") => {
     read: p.basedOn ?? read ?? null,
     carried: (text !== doc.text ? seen : carried) ?? null,
     sent: sha(text === undefined ? readFileSync(file) : Buffer.from(text)),
+    // What stands once this plan is applied.
+    warnings: [
+      ...standing,
+      ...warned.filter((d) => !d.accepted).map(keptWarning),
+    ],
     ...(indexSwitch === undefined ? {} : { indexSwitch }),
   });
   if (asJson) {
@@ -1289,12 +1339,14 @@ const plan = async (file, command = "plan") => {
       out(GENERATOR_READ(file));
   }
   printContractChanges(p);
-  const before = new Set(told.get(id, key)?.warnings);
-  printDiagnostics(p.diagnostics, before);
-  const warnings = (p.diagnostics ?? [])
-    .filter((d) => d.severity === "warning")
-    .map(warningKey);
-  told.set(id, key, { warnings: [...new Set(warnings)] });
+  printDiagnostics(p.diagnostics, new Set(lastTold?.warnings));
+  printStanding(standing);
+  told.set(id, key, {
+    warnings: [
+      ...new Set([...warned, ...standing].map((d) => d.key ?? warningKey(d))),
+    ],
+    applied: lastTold?.applied ?? [],
+  });
   const replaced = (p.texts?.replacesPersons ?? []).map((t) => t.path);
   if (replaced.length > 0)
     out(
@@ -1395,6 +1447,10 @@ const apply = async (named, rerun) => {
   }
   const a = ok(res, "applying the plan");
   plans.drop(id, key);
+  told.set(id, key, {
+    warnings: told.get(id, key)?.warnings ?? [],
+    applied: last.warnings ?? [],
+  });
   // The file's next read is the basedOn the apply answered, moved only while
   // the file still holds the text that was planned: a text changed since is
   // not what the engine checked. The project has changed either way, so a
@@ -2917,6 +2973,23 @@ const waitsOf = (items) => {
 /** Past this, a check may outlast the agent's own command (Claude Code's Bash call ends at 120 s). */
 const LONG_WAIT = 100_000;
 
+/**
+ * Said once a project, when every check passes and every endpoint answered: what a finished
+ * product still lacked on 2026-12-27. Three builds of museum-archive passed
+ * their own checks and broke on lists as long as the task said; two moved
+ * products kept test changes on real people's records, or lost records to a
+ * clean-up.
+ */
+const sayBeforeDone = () => {
+  const said = state.read("before-done.json") ?? {};
+  // Nothing listed is nothing known to be proved.
+  if (said[usersProject] || !provedSoFar().endpoints?.length) return;
+  state.write("before-done.json", { ...said, [usersProject]: true });
+  out(
+    "before you call it done: check the longest list and the largest request the task names, not only small ones; put back what your tests changed on records you did not create, and delete test records by the ids you made, never by what is left over",
+  );
+};
+
 const check = async (items) => {
   const started = Date.now();
   const { sure, bound } = waitsOf(items);
@@ -3022,6 +3095,7 @@ const check = async (items) => {
       out(
         `never succeeded yet (${unproved.length}): ${unproved.join(", ")} — a clean plan does not prove an endpoint runs; add a check that expects each one's 2xx before you call it done`,
       );
+    else if (failed.length === 0 && skipped.length === 0) sayBeforeDone();
   }
   if (failed.length > 0) throw refused("");
 };

@@ -5,6 +5,10 @@ Every write to a record, a link or a record's term keeps what the row held befor
 or put the whole project back to how it was at a time. Use it when a flow wrote or deleted the
 wrong things — the most likely disaster when a backend is built by an agent.
 
+**Cleaning up after a test is a delete like any other.** Choose the records by the ids your test
+created, read the list and its count first, and only then delete. "Everything that is not from the
+old system" also names what real people wrote meanwhile.
+
 ## Undo one run — `POST /v1/runs/{runId}/undo` (ADMIN)
 
 ```json

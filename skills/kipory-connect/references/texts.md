@@ -39,7 +39,7 @@ A part with `questions` (`GET /v1/descriptions/texts?project={nodeId}`) is one K
 
 ## Over HTTP
 
-`GET /v1/descriptions/texts?project={nodeId}` reads every part's one text, who wrote it and whether it is outdated. `GET /v1/descriptions/owed?project={nodeId}` pages what is owed, and `POST /v1/descriptions/confirm { project, texts: [{ elementRef, asOf }] }` (EDITOR) says a text still holds, with the `asOf` you read beside its facts. `started: false` means the deployment does not keep the project's texts this way yet: nothing is owed.
+`GET /v1/descriptions/texts?project={nodeId}` reads every part's one text, who wrote it and whether it is outdated. `GET /v1/descriptions/owed?project={nodeId}` pages what is owed, and `POST /v1/descriptions/confirm { project, texts: [{ elementRef, asOf }] }` (EDITOR) says a text still holds, with the `asOf` you read beside its facts.
 
 ## When Kipory writes, and who pays
 

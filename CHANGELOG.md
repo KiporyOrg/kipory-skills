@@ -2,6 +2,38 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261228.73625 — 2026-12-28
+
+Synced from the Kipory monorepo at `ece00735b`.
+
+Functions added: `video.render`.
+
+Routes added: `DELETE /v1/shown-people/{id}`, `DELETE /v1/video-designs/{key}`, `GET /v1/shown-people/`, `GET /v1/video-designs/`, `GET /v1/video-designs/{key}`, `GET /v1/video-designs/{key}/tries/{id}`, `PATCH /v1/video-designs/{key}`, `POST /v1/video-designs/`, `POST /v1/video-designs/{key}/tries`, `POST /v1/video-designs/{key}/use`, `POST /v1/video-designs/{key}/versions`.
+
+- changed: `skills/kipory-build/SKILL.md`
+- changed: `skills/kipory-build/references/answers.md`
+- changed: `skills/kipory-build/references/api/functions-and-models.md`
+- added: `skills/kipory-build/references/api/video-designs.md`
+- changed: `skills/kipory-build/references/functions/README.md`
+- added: `skills/kipory-build/references/functions/video.render.md`
+- changed: `skills/kipory-build/references/queries.md`
+- changed: `skills/kipory-build/references/record-query.md`
+- added: `skills/kipory-build/references/videos.md`
+- changed: `skills/kipory-build/references/which-function.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/api/projects.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/texts.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+- changed: `skills/kipory-data/references/api/files.md`
+- changed: `skills/kipory-data/references/files-and-imports.md`
+- changed: `skills/kipory-data/references/undo-and-rewind.md`
+- changed: `skills/kipory-fit/SKILL.md`
+- changed: `skills/kipory-ui/references/default-ui.md`
+- changed: `skills/kipory-ui/references/pages-and-values.md`
+
 ## 1.20261228.60710 — 2026-12-28
 
 Synced from the Kipory monorepo at `c6493ea2d`.

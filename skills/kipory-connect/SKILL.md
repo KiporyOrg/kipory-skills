@@ -332,10 +332,10 @@ schedules:
   - url.scrape — Fetch a web page · url* onlyMainContent excludeTags includeTags mainContentFallbackMinChars timeoutMs fields → kipory.ScrapedPage
   - url.screenshot — Take a page screenshot · url* viewportWidth format jpegQuality maxBytes timeoutMs failureMode → file
 - web.search — Search the web · query* maxResults maxPages countryCode languageCode resultsLanguage since after before sites excludeSites includeUrlContains excludeUrlContains fields → kipory.WebSearchResults
-- **Site rankings and traffic** — A country's top sites; a site's visits
+- **Site figures and reviews** — Top sites; one site's visits and search figures; what people say about a company or app
   - web.rankings — Fetch top websites · country* category limit fields → kipory.TopSiteRanking
   - web.traffic — Fetch website traffic · source* fields → kipory.SiteTrafficMetrics
-- **Places** — Find places, a listing, its reviews; coordinates to a city
+- **Places** — Find places or hotels, a listing, its reviews; coordinates to a city
   - location.resolve — Find a place from a map point · location* language fields → kipory.Place
   - place.details — Fetch a place · place* language maxImages fields → kipory.PlaceCard
   - place.reviews — Fetch place reviews · place* maxReviews sort since language origin includeReviewerDetails fields → kipory.PlaceReviews
@@ -398,6 +398,7 @@ schedules:
   - image.resize — Resize an image · image* maxWidth maxHeight fit format quality autoOrient maxInputBytes maxInputPixels → file
   - pdf.from-markdown — Make a PDF · text* title logo pictures rows columns footer pageNumbers paper landscape color name → file
   - pdf.screenshot — Save a PDF page as an image · file* page format jpegQuality viewportScale maxInputBytes maxOutputBytes → file
+  - video.render — Make a video · design* values → file
 - file.download-url — Create a download link · file* neverExpires ttlSeconds keep → string
 
 **Records** (`records`) — Read and change the project's records: their fields, links and shares. Tagging is in Vocabularies.

@@ -94,11 +94,11 @@ Who pays for the texts Kipory writes about a project, what they cost this month,
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `open` | `boolean` | yes | Whether this project can agree. False: Kipory does not offer it here yet. |
-| `paidBy` | `"project" \| "kipory" \| "nobody"` | yes | Who pays for the texts Kipory writes now. `nobody`: Kipory writes none until someone agrees. |
+| `open` | `boolean` | yes | Whether Kipory writes texts here at all. False on an installation that switched them off: agreeing starts nothing. |
+| `paidBy` | `"project" \| "nobody"` | yes | Who pays for the texts Kipory writes now. `nobody`: Kipory writes none until someone agrees. |
 | `agreement` | `object \| null` | yes | The agreement in force; null when there is none. |
 | `spentThisMonth` | `integer \| null` | yes | What the writing charged the project since the month began (UTC); null when it could not be measured. |
-| `owed` | `object \| null` | yes | What waits to be written; null while `open` is false. |
+| `owed` | `object` | yes | What waits to be written. |
 
 ### `PUT /v1/descriptions/agreement`
 
@@ -115,11 +115,11 @@ Agree that the project's payer pays for the texts Kipory writes, up to `monthlyL
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `open` | `boolean` | yes | Whether this project can agree. False: Kipory does not offer it here yet. |
-| `paidBy` | `"project" \| "kipory" \| "nobody"` | yes | Who pays for the texts Kipory writes now. `nobody`: Kipory writes none until someone agrees. |
+| `open` | `boolean` | yes | Whether Kipory writes texts here at all. False on an installation that switched them off: agreeing starts nothing. |
+| `paidBy` | `"project" \| "nobody"` | yes | Who pays for the texts Kipory writes now. `nobody`: Kipory writes none until someone agrees. |
 | `agreement` | `object \| null` | yes | The agreement in force; null when there is none. |
 | `spentThisMonth` | `integer \| null` | yes | What the writing charged the project since the month began (UTC); null when it could not be measured. |
-| `owed` | `object \| null` | yes | What waits to be written; null while `open` is false. |
+| `owed` | `object` | yes | What waits to be written. |
 
 ### `DELETE /v1/descriptions/agreement`
 
@@ -135,11 +135,11 @@ Withdraw the agreement to pay for the texts Kipory writes. It writes nothing mor
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `open` | `boolean` | yes | Whether this project can agree. False: Kipory does not offer it here yet. |
-| `paidBy` | `"project" \| "kipory" \| "nobody"` | yes | Who pays for the texts Kipory writes now. `nobody`: Kipory writes none until someone agrees. |
+| `open` | `boolean` | yes | Whether Kipory writes texts here at all. False on an installation that switched them off: agreeing starts nothing. |
+| `paidBy` | `"project" \| "nobody"` | yes | Who pays for the texts Kipory writes now. `nobody`: Kipory writes none until someone agrees. |
 | `agreement` | `object \| null` | yes | The agreement in force; null when there is none. |
 | `spentThisMonth` | `integer \| null` | yes | What the writing charged the project since the month began (UTC); null when it could not be measured. |
-| `owed` | `object \| null` | yes | What waits to be written; null while `open` is false. |
+| `owed` | `object` | yes | What waits to be written. |
 | `id` | `string` | yes | The project's node id. |
 | `deleted` | `true` | yes | The agreement is withdrawn. |
 
@@ -241,7 +241,6 @@ The texts a project owes: each part nobody described, or that changed after its 
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `started` | `boolean` | yes | Whether Kipory keeps this project's texts in this way yet. False: nothing is listed. |
 | `owed` | `object[]` | yes | This page of them, parts of one flow together. |
 | `nextCursor` | `string \| null` | yes | Pass back as `after` for the NEXT page along the list's own ordering. NULL means there is nothing further — a short page on its own does not mean the end. |
 | `prevCursor` | `string \| null` | yes | Pass back as `before` for the page BEFORE this one. NULL means this is the first page. |
@@ -275,7 +274,6 @@ What every part of a project does, in plain words: one text for each, whoever wr
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `started` | `boolean` | yes | Whether Kipory keeps this project's texts in this way yet. False: `texts` is empty; read `GET /v1/descriptions`. |
 | `structureVersion` | `string` | yes | The configuration version the texts were read against. |
 | `texts` | `object[]` | yes | Every part of the project that has a text or should have one. |
 

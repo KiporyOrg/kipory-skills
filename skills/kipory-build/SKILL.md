@@ -49,7 +49,7 @@ First check you need a flow at all; usually you don't. A table files its records
 | `references/record-query.md`                                       | `record.query`: a per-user feed, the clause grammar, totals                   |
 | `references/queries.md`, `references/query-endpoints.md`           | queries under a table; a named query in a flow and the query endpoint         |
 | `references/models.md`                                             | which model function, `text.decide`, bindings, prices, half-price waiting     |
-| `references/pictures.md`                                           | drawing a picture with `image.generate`: its settings, its limits, a refusal  |
+| `references/pictures.md`, `references/videos.md`                   | a picture by a model (`image.generate`); videos from a design                 |
 | `references/checking.md`                                           | the save-time proof and its fixes, dry runs, previews, what needs ADMIN       |
 | `references/first-flow.md` · `references/row-by-row.md`            | one flow built step by step; the step kinds and the step routes               |
 | `references/agents.md`                                             | an agent: drafts, tries, tests, publishing; notes and conversations           |
