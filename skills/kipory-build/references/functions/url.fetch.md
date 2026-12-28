@@ -16,6 +16,7 @@ Reads JSON, plain text or an XML feed. A 4xx answer fails the step; its failure 
 - **Inputs (`with`):** `url`
 - **External dependency:** the open web — Fetches whatever the URL points at, through the SSRF guard. No vendor — the site itself is the dependency. A service that needs a key takes a stored request credential, named in `secret`.
 - **Step credential:** a step may name a stored secret of type `http_credential` in `secret`, by its purpose; resolved from the project's node and the organisations above it, with no platform fallback.
+- **Step credential:** a step may name a stored secret of type `proxy` in `proxy`, by its purpose; resolved from the project's node and the organisations above it, with no platform fallback.
 - **Rate limit:** 60 per min in bucket `outbound-request`, counted per project and host addressed — shared with `url.fetch-as-file`
 - **Queue:** 3 attempts, exponential from 500 ms; waits up to 1 min; cache 1 day — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh)
 
@@ -34,6 +35,8 @@ Reads JSON, plain text or an XML feed. A 4xx answer fails the step; its failure 
 | `contentType` | string, at most 128 characters | no | — | The content type of a `text` body. |
 | `secret` | string, at most 128 characters | no | — | The name of a stored request credential to send. ⚠️ Sent only over `https`; if the credential lists hosts, any other host fails. |
 | `userAgent` | `kipory` \| `browser` | no | `"kipory"` when unset | `kipory`, the default, or `browser` for a site refusing Kipory's reader. |
+| `proxy` | string, at most 128 characters | no | — | The name of a stored proxy to send the request through. ⚠️ For `https` addresses only, and the traffic counts on your own proxy plan. |
+| `proxyCountry` | string | no | — | Two letters, like `DE`: the country the proxy sends it from. ⚠️ Works when the stored proxy's user name holds `{country}`, and only for a country your plan has. |
 | `responseAs` | `text` \| `json` \| `json-list` \| `feed` | no | `"text"` when unset | `text` (default), `json` (object), `json-list` (list) or `feed` (RSS or Atom). ⚠️ Under `json` a list arrives under `value`; `json-list` and `feed` fail on any other answer, and `feed` on a 5xx. |
 | `maxItems` | integer, 1 to 300 | no | `100` when unset | Under `feed`, how many items to keep, in the feed's order. ⚠️ 100 unless set; a feed value over the run's value cap fails the step. |
 

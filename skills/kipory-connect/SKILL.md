@@ -326,7 +326,7 @@ schedules:
 **Web and maps** (`web`) — Read public pages, search the web, look up places. Can be slow and cost money.
 
 - **Read a web page** — Raw JSON, text or a feed (fetch); a rendered page (scrape); its head (metadata); a picture; its file
-  - url.fetch — Fetch text from a web address · url* timeoutMs maxBytes maxRedirects method query headers body bodyAs contentType secret userAgent responseAs maxItems → string
+  - url.fetch — Fetch text from a web address · url* timeoutMs maxBytes maxRedirects method query headers body bodyAs contentType secret userAgent proxy proxyCountry responseAs maxItems → string
   - url.fetch-as-file — Fetch a web address as a file · url* maxBytes timeoutMs maxRedirects allowedMimePatterns failureMode method query headers body bodyAs contentType secret userAgent → file
   - url.metadata — Fetch a page's title and preview · url* timeoutMs maxBytes maxRedirects userAgent → kipory.UrlMeta
   - url.scrape — Fetch a web page · url* onlyMainContent excludeTags includeTags mainContentFallbackMinChars timeoutMs fields → kipory.ScrapedPage

@@ -94,7 +94,7 @@ Who pays for the texts Kipory writes about a project, what they cost this month,
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `open` | `boolean` | yes | Whether Kipory writes texts here at all. False on an installation that switched them off: agreeing starts nothing. |
+| `open` | `boolean` | yes | Whether Kipory can write texts here now. False on an installation that switched them off, and, before anyone agreed, while Kipory's own AI account refuses calls: agreeing is refused then. |
 | `paidBy` | `"project" \| "nobody"` | yes | Who pays for the texts Kipory writes now. `nobody`: Kipory writes none until someone agrees. |
 | `agreement` | `object \| null` | yes | The agreement in force; null when there is none. |
 | `spentThisMonth` | `integer \| null` | yes | What the writing charged the project since the month began (UTC); null when it could not be measured. |
@@ -115,7 +115,7 @@ Agree that the project's payer pays for the texts Kipory writes, up to `monthlyL
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `open` | `boolean` | yes | Whether Kipory writes texts here at all. False on an installation that switched them off: agreeing starts nothing. |
+| `open` | `boolean` | yes | Whether Kipory can write texts here now. False on an installation that switched them off, and, before anyone agreed, while Kipory's own AI account refuses calls: agreeing is refused then. |
 | `paidBy` | `"project" \| "nobody"` | yes | Who pays for the texts Kipory writes now. `nobody`: Kipory writes none until someone agrees. |
 | `agreement` | `object \| null` | yes | The agreement in force; null when there is none. |
 | `spentThisMonth` | `integer \| null` | yes | What the writing charged the project since the month began (UTC); null when it could not be measured. |
@@ -135,7 +135,7 @@ Withdraw the agreement to pay for the texts Kipory writes. It writes nothing mor
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `open` | `boolean` | yes | Whether Kipory writes texts here at all. False on an installation that switched them off: agreeing starts nothing. |
+| `open` | `boolean` | yes | Whether Kipory can write texts here now. False on an installation that switched them off, and, before anyone agreed, while Kipory's own AI account refuses calls: agreeing is refused then. |
 | `paidBy` | `"project" \| "nobody"` | yes | Who pays for the texts Kipory writes now. `nobody`: Kipory writes none until someone agrees. |
 | `agreement` | `object \| null` | yes | The agreement in force; null when there is none. |
 | `spentThisMonth` | `integer \| null` | yes | What the writing charged the project since the month began (UTC); null when it could not be measured. |

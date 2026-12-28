@@ -137,13 +137,13 @@ the other way a function reads a key: see the request credential below.)
 The `custom` type is in the same position: it stores a value under a name of your choosing, and no
 function reads it. Storing an outside service's API key as a `custom` secret does not make that
 service reachable from a flow — store it as an `http_credential` instead, and a webhook's signing
-secret as a `signing_secret`.
+secret as a `signing_secret`, and a rented proxy's login as a `proxy`.
 
 ## A key for a service that has no function: `http_credential`
 
 A function whose catalog entry carries `stepCredentials` lets a **step** name secrets of its own,
 one entry per setting. Today that is `url.fetch`, `url.fetch-as-file` and `url.send` (a request
-credential in `secret`), `url.send` again (a signing secret in `sign.storedSecret`, which signs
+credential in `secret`), `url.fetch` again (a stored proxy in `proxy`), `url.send` again (a signing secret in `sign.storedSecret`, which signs
 the body it sends) and `request.verify-signature` (a signing secret in `storedSecret`). The
 purpose is yours to choose; the step writes it in the setting the entry's `configPath` names.
 
@@ -248,6 +248,30 @@ How it behaves:
 - `PERSON_KEY_NAME_TAKEN`: the name is a service people sign in to, or one the document already
   states an account for. Choose another.
 - `GET /v1/secrets` never lists a person's key, and nobody but its person can replace it.
+
+## A proxy to send a request through: `proxy`
+
+Some sites answer by country, or refuse a server's address. A proxy you rent (Webshare is one)
+sends the request from an address of its own. Store its login once:
+
+```
+POST /v1/secrets
+{ "node": "<project id>", "type": "proxy", "purpose": "webshare",
+  "value": { "host": "p.webshare.io", "port": "80",
+             "username": "yourname-{country}-rotate", "password": "<the proxy's password>" } }
+```
+
+A `url.fetch` step then names it: `with: { url: …, proxy: webshare, proxyCountry: DE }`.
+
+- `{country}` in the user name is where the step's country goes, in small letters (`{COUNTRY}` for
+  capitals). A step that names no country leaves it out, with the dash before it. A step that names
+  one for a proxy without `{country}` fails.
+- Only `https` addresses go through a proxy, redirects included: the proxy then sees which host is
+  read and nothing of what is said.
+- The proxy is always yours, and so is its bill: Kipory has none to fall back to.
+- When the proxy refuses, the step fails with its status and its own word for why. A wrong login, or
+  no address in that country, fails for good; a busy proxy is tried again.
+- A proxy does not change what a site allows. Read its terms, and your proxy provider's.
 
 ## A webhook's signing secret: `signing_secret`
 
@@ -377,8 +401,8 @@ Apple still signs people in and loses only the later revocation of the grant.
 
 The list of keys here is the list of vendor and sign-in purposes actually read: one of those
 stored under a purpose that appears nowhere in it is never used. A request credential
-(`http_credential`) and a signing secret (`signing_secret`) are not listed — a step reads each by the
-name in its config.
+(`http_credential`), a proxy (`proxy`) and a signing secret (`signing_secret`) are not listed — a
+step reads each by the name in its config.
 
 ⛔ **Do not rebuild this by listing every ancestor and taking the first active row.** That
 reconstruction cannot see the effective-status gate, so it reports a suspended organisation's key

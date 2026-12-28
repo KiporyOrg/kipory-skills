@@ -758,13 +758,13 @@ const keptWarning = (d) => ({
   key: warningKey(d),
   code: d.code,
   field: d.field ?? d.at ?? "-",
-  ...(saidUntilRepaired(d) ? { said: cut(oneLine(d.message), 300) } : {}),
+  said: cut(oneLine(d.message), 300),
+  ...(saidUntilRepaired(d) ? { check: true } : {}),
 });
 
 /**
  * The warnings this file's applies left in flows the plan did not judge, so its
- * answer is silent about them. An unchanged document's plan judges every flow,
- * and leaves none. Two products were called finished on a last "0 warnings"
+ * answer is silent about them. Two products were called finished on a last "0 warnings"
  * that covered one flow (parcel-tracker and complaint-desk, 2026-12-27).
  */
 const standingElsewhere = (p, applied = []) => {
@@ -779,11 +779,15 @@ const standingElsewhere = (p, applied = []) => {
 };
 
 const printStanding = (standing) => {
+  const all = flags.get("all") === true;
   for (const w of standing)
-    if (w.said) out(`check ${w.code} ${w.field}: (still there) ${w.said}`);
+    if (w.check || all)
+      out(
+        `${w.check ? "check" : "warning"} ${w.code} ${w.field}: (still there) ${w.said}`,
+      );
   if (standing.length > 0)
     out(
-      `${standing.length} more from earlier applies still stand in what this change leaves alone: ${countedByCode(standing)} (plan the file unchanged after its apply to list them)`,
+      `${standing.length} more from earlier applies still stand in what this change leaves alone: ${countedByCode(standing)}${all || standing.every((w) => w.check) ? "" : " (--all to read them)"}`,
     );
 };
 

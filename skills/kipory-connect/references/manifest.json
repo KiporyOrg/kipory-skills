@@ -66,7 +66,7 @@
       "page": "kipory-model/references/packs/search-profiles.md"
     },
     "secrets": {
-      "hash": "be0be88b81e3",
+      "hash": "007d582e430f",
       "page": "kipory-secrets/references/packs/secrets.md"
     },
     "sources": {
@@ -512,7 +512,7 @@
       "page": "kipory-build/references/functions/tiktok.transcript.md"
     },
     "url.fetch": {
-      "hash": "0547507412ce",
+      "hash": "dd33d2809a29",
       "page": "kipory-build/references/functions/url.fetch.md"
     },
     "url.fetch-as-file": {
@@ -617,7 +617,7 @@
       "page": "kipory-expose/references/api/api-endpoints.md"
     },
     "DELETE /v1/descriptions/agreement": {
-      "hash": "2af3ac0dd7d0",
+      "hash": "3fedc8fa26f2",
       "page": "kipory-connect/references/api/projects.md"
     },
     "DELETE /v1/devices/{id}": {
@@ -941,7 +941,7 @@
       "hash": "b7bb5254795b"
     },
     "GET /v1/bootstrap/": {
-      "hash": "813497cdd2fe",
+      "hash": "6c629318fcba",
       "page": "kipory-connect/references/api/bootstrap.md"
     },
     "GET /v1/bootstrap/stream": {
@@ -972,7 +972,7 @@
       "page": "kipory-connect/references/api/projects.md"
     },
     "GET /v1/descriptions/agreement": {
-      "hash": "db9e5085c407",
+      "hash": "3a0748ed28e5",
       "page": "kipory-connect/references/api/projects.md"
     },
     "GET /v1/descriptions/history": {
@@ -1131,7 +1131,7 @@
       "page": "kipory-build/references/api/flows.md"
     },
     "GET /v1/functions/": {
-      "hash": "1394e890a03d",
+      "hash": "146a2b87c7cf",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "GET /v1/functions/search": {
@@ -1139,7 +1139,7 @@
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "GET /v1/functions/{key}": {
-      "hash": "cad17f7e34c9",
+      "hash": "f576aa9e2892",
       "page": "kipory-build/references/api/functions-and-models.md"
     },
     "GET /v1/grant/": {
@@ -1625,7 +1625,7 @@
       "page": "kipory-model/references/api/search-profiles.md"
     },
     "GET /v1/secrets/": {
-      "hash": "baee2bfd23c8",
+      "hash": "733cf7b673c9",
       "page": "kipory-secrets/references/api/secrets.md"
     },
     "GET /v1/secrets/catalog": {
@@ -1641,7 +1641,7 @@
       "page": "kipory-gather/references/api/services.md"
     },
     "GET /v1/services/{slug}": {
-      "hash": "beb0c85e7b6e",
+      "hash": "d7ff138bf8bf",
       "page": "kipory-gather/references/api/services.md"
     },
     "GET /v1/services/{slug}/icon": {
@@ -2394,7 +2394,7 @@
       "page": "kipory-model/references/api/search-profiles.md"
     },
     "POST /v1/secrets/": {
-      "hash": "9ecec5f058df",
+      "hash": "ee384b29cd88",
       "page": "kipory-secrets/references/api/secrets.md"
     },
     "POST /v1/sources/{id}/signing-secret": {
@@ -2502,7 +2502,7 @@
       "page": "kipory-build/references/api/agents.md"
     },
     "PUT /v1/descriptions/agreement": {
-      "hash": "9815ea6cd4ba",
+      "hash": "684db9f4ffe6",
       "page": "kipory-connect/references/api/projects.md"
     },
     "PUT /v1/flows/{id}/steps": {
@@ -2560,7 +2560,7 @@
       "page": "kipory-data/references/api/records.md"
     },
     "PUT /v1/secrets/{id}": {
-      "hash": "404802b2082c",
+      "hash": "e5f2472adf5c",
       "page": "kipory-secrets/references/api/secrets.md"
     }
   },
