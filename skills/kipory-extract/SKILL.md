@@ -44,6 +44,9 @@ content" throws away every scanned page it will ever be given. `document.read-sc
 | `file.read-text`        | any file                               | UTF-8 contents                          | it is text already                         |
 | `email.read-file`       | an .eml or .msg file                   | sender, subject, text, attachment names | someone sends a saved email                |
 | `file.unpack`           | a zip or a saved email                 | the files inside, as a list             | each file inside needs its own steps       |
+| `file.write-rows`       | a list of objects                      | an Excel file                           | people want the rows in a spreadsheet      |
+| `file.write-text`       | text, such as `text.csv`'s             | a CSV, text, JSON or other text file    | a text has to be downloaded or emailed     |
+| `pdf.from-markdown`     | Markdown, with pictures and rows       | a PDF with a logo and page numbers      | a report, an invoice, a letter             |
 | `audio.transcribe`      | audio                                  | the spoken words                        | a recording has to become searchable       |
 | `audio.write-subtitles` | a speaker transcript with times        | an SRT or VTT file                      | a video needs subtitles                    |
 | `audio.metadata`        | audio                                  | duration, codec, tags                   | you need length or format without decoding |
@@ -125,11 +128,11 @@ many tokens. It can give each piece its headings and pages: `references/document
   `ttlSeconds` (5 minutes when unset, 7 days at most) — whenever the link leaves your own system.
   A link to a run's working file is the exception: it ends with the file (below).
 - **A file a step produces outside a record's processing flow is a working file.** In a run an
-  endpoint, a schedule or a trigger started, `url.screenshot`, `url.fetch-as-file`, `pdf.screenshot`
-  and `image.resize` hand their file to the steps after them, and the file is removed when the run
-  ends. The step that produced it then carries a `warned` entry in the run's timeline
-  (`detail.kind: "file-not-kept"`); it is a statement, not a failure. The one way to take the file
-  out of the run is a `file.download-url` step in the same run, and it decides how long:
+  endpoint, a schedule or a trigger started, `url.screenshot`, `url.fetch-as-file`, `pdf.screenshot`,
+  `image.resize` and the steps that make a file hand theirs to the steps after them, and the file is
+  removed when the run ends. The step that produced it then carries a `warned` entry in the run's timeline
+  (`detail.kind: "file-not-kept"`); it is a statement, not a failure. Besides an
+  email, a `file.download-url` step in the same run takes the file out of it, and decides how long:
   - **By default the file stays 7 days** from the moment it was produced, then a daily pass removes
     it. Its link ends with it, `neverExpires` or not, and once the file is gone the link answers
     410 `FILE_REMOVED`. The producing step carries a `warned` note
@@ -145,13 +148,8 @@ many tokens. It can give each piece its headings and pages: `references/document
   not. To keep a file with a record, produce it in that table's processing flow: it stays with the
   record. A preview's files live 7 days.
 
-- **Copy a stored file with `file.copy`, never by downloading its link.** `url.fetch-as-file` refuses
-  the platform's own `/v1/files/raw/…` links (the API's address is private, so the SSRF guard blocks
-  it). `file.copy` takes the file reference itself, reads the bytes from storage and saves them as a new
-  file, which a record's processing flow keeps like any file it produced. It copies only files of the
-  run's own project, person or preview; any other fails `FILE_OUT_OF_SCOPE`, and a reference whose
-  file is gone fails `FILE_NOT_STORED`. The copy keeps the type stored with the bytes. So keep the
-  file reference on the record next to any link you make to it.
+- **Copy a stored file with `file.copy`**, never by downloading its link: `url.fetch-as-file` refuses
+  the platform's own links. Making and emailing files: `references/document-flows.md`.
 - **`file.read-text` cuts a long text, and fails only on a file over its size cap.** One step value
   holds 500,000 characters: a longer text is cut there, ends in `[TRUNCATED]`, and the run carries a
   warning but succeeds. Read a long document in pages with `document.read-page` instead.
@@ -179,9 +177,9 @@ many tokens. It can give each piece its headings and pages: `references/document
 
 ## References
 
-| File                           | What it answers                                                         |
-| ------------------------------ | ----------------------------------------------------------------------- |
-| `references/document-flows.md` | the PDF, scan, image, email, zip and audio pipelines, with the branches |
+| File                           | What it answers                                                     |
+| ------------------------------ | ------------------------------------------------------------------- |
+| `references/document-flows.md` | the PDF, scan, image, email, zip and audio pipelines, making a file |
 
 Per-function config tables live with the function catalog in `kipory-build`.
 

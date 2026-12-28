@@ -399,7 +399,7 @@ project without its own key for that vendor fetches through — stopped serving:
 calls on its own side (`degraded` on `GET /v1/platform-status`). The platform tells
 each project whose flows hold a step that can run only on that account, once when it stops and
 once (`vendor.available`) when it serves again — not again in between. For the account of an AI
-provider a project reaches through its models (OpenAI, Anthropic, Google, xAI, OpenRouter) it also
+provider a project reaches through its models (OpenAI, Anthropic, Google, xAI, OpenRouter, Nebius) it also
 tells each project with an AI call to that provider in the last 7 days — model steps, record
 embeddings and searches by meaning; such an event's `functions` is empty and its message names those
 calls. Cohere and TypeSafe are reached only through `text.rerank` and `text.decide`, so their steps

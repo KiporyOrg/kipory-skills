@@ -280,7 +280,7 @@ schedules:
 11. **Endpoints**: GET, POST, PATCH or DELETE (no PUT); a path starts `/v1/<a word of yours>/` (`/v1/app/boxes`, not `/v1/boxes`); a parameter is `{ in: path }` or `{ in: query }`, and a stated `inputs` reads only declared ones (`ENDPOINT_INPUT_UNSATISFIED`); `status`: 200, 201, 202, 204 or 206. `auth: team`: its organization or a key; `none`: public: 60 calls/min in all, 60 an address; `publicRpm` (to 600) sets the total, an address up to 120; spend unlimited unless `project.credits.publicEndpointsLimit: { credits, per: day }` caps it (`1000000` = $1); if its flow calls a model or vendor, the plan warns its worst day.
 12. **Changing a flow or type an endpoint or tool serves**: a safe change applies unasked; a break needs an admin to name every breaking row (the 409's fix names them) in the top-level `acceptBreaks: { endpoints: [list-notes], tables: [note] }` (an editor key: `CONTRACT_BREAK_FORBIDDEN`).
 
-**A refused plan** prints one line per error with its path and, mostly, a `fix:`: apply each error's first fix in one edit, then ship again. Only `error` refuses, but read every warning. `kipory docs <CODE>` explains any code.
+**A refused plan** prints each error, its path and mostly a `fix:`: apply all first fixes in one edit, ship again. Only `error` refuses, but read warnings; repair each `check`: no run reports it. `kipory docs <CODE>` explains.
 
 ## Every function, one line
 
@@ -388,12 +388,15 @@ schedules:
   - audio.metadata — Extract audio details · audio* duration → kipory.AudioMetadata
   - file.stats — Extract file details · file* → kipory.FileStats
   - image.metadata — Extract image details · image* segments includeRawDebug → kipory.FileMetadata
-- **Make a file** — The files inside a zip or email, a smaller image, a PDF page as an image, a copy
+- **Make a file** — Excel, CSV or PDF; the files inside a zip or email, a smaller image, a copy
   - audio.write-subtitles — Make a subtitle file · transcript* format name lineLength showSpeakers → file
   - file.copy — Copy a file · file* maxBytes → file
   - file.from-base64 — Save base64 content as a file · content* name contentType maxBytes allowedMimePatterns → file
   - file.unpack — Unpack a zip or an email · file* maxFiles inlinePictures → file[]
+  - file.write-rows — Make an Excel file · rows* columns sheetName name moreSheets rightToLeft → file
+  - file.write-text — Save text as a file · text* type name → file
   - image.resize — Resize an image · image* maxWidth maxHeight fit format quality autoOrient maxInputBytes maxInputPixels → file
+  - pdf.from-markdown — Make a PDF · text* title logo pictures rows columns footer pageNumbers paper landscape color name → file
   - pdf.screenshot — Save a PDF page as an image · file* page format jpegQuality viewportScale maxInputBytes maxOutputBytes → file
 - file.download-url — Create a download link · file* neverExpires ttlSeconds keep → string
 
@@ -522,7 +525,7 @@ schedules:
   - gives: A `boolean`: `true` when the signature matches. A wrong or missing one answers 401 `SIGNATURE_INVALID` and stops the run (the default), or gives `false` with `onMismatch: output`.
   - e.g. `with: {"payload":"raw","signature":"sig","secret":"shop.record.data.paymentSecret"}`
 
-**Send** (`send`) — Reach a person or a system. Nothing leaves until the run is saved.
+**Send** (`send`) — Reach a person or a system. Emails, notifications and requests leave once the run is saved.
 
 - **Message a person** — An email or a phone notification
   - email.send — Send an email → string
@@ -532,6 +535,7 @@ schedules:
     - `sender: string` — One of the project's senders; left out, its default address.
     - `html: value` — Optional HTML version of the message.
     - `replyTo: string` — Optional address replies go to, instead of the sending address.
+    - `attachments: value` — Files to attach: each value one file, or a list of files.
     - gives: The message's id — not a receipt: it leaves only if the run finishes and saves. Past the project's daily mail cap the step fails (`project-mail-cap-reached`).
     - e.g. `with: {"sender":"digest","to":"draft.to","subject":"draft.subject","text":"draft.body"}`
   - push.send — Send a push notification · recipient kind title body data collapseKey threadId badge sound urgency expiresIn → kipory.PushSendResult

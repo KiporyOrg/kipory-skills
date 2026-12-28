@@ -2,6 +2,30 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261228.60710 — 2026-12-28
+
+Synced from the Kipory monorepo at `c6493ea2d`.
+
+Functions added: `file.write-rows`, `file.write-text`, `pdf.from-markdown`.
+
+- changed: `skills/kipory-build/references/functions/README.md`
+- changed: `skills/kipory-build/references/functions/email.send.md`
+- added: `skills/kipory-build/references/functions/file.write-rows.md`
+- added: `skills/kipory-build/references/functions/file.write-text.md`
+- added: `skills/kipory-build/references/functions/pdf.from-markdown.md`
+- changed: `skills/kipory-build/references/which-function.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+- changed: `skills/kipory-extract/SKILL.md`
+- changed: `skills/kipory-extract/references/document-flows.md`
+- changed: `skills/kipory-operate/references/packs/triggers.md`
+- changed: `skills/kipory-secrets/references/api/secrets.md`
+- changed: `skills/kipory-secrets/references/packs/secrets.md`
+- changed: `skills/kipory-ui/references/default-ui.md`
+
 ## 1.20261227.204432 — 2026-12-27
 
 Synced from the Kipory monorepo at `0933cdf5d`.

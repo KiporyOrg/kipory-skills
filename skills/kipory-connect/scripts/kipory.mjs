@@ -72,7 +72,8 @@
 //                              inherited values as comments; --fingerprints: reserved
 //   plan <doc> [--seen <version>] [--index-switch <when-ready|by-hand>]
 //                              plan a document: one line per error; a warning is printed
-//                              whole once and counted on the last line (--all: all of them).
+//                              whole once and counted on the last line (--all: all of them);
+//                              one that no run reports (`check`) is printed until repaired.
 //                              --index-switch: when searches move to a new search index it
 //                              builds, by themselves (the default) or when a person
 //                              switches; the apply of that plan keeps it. Also on ship
@@ -198,7 +199,9 @@ const LEVEL_WORD = { error: "error", warning: "warning", info: "note" };
 const levelOf = (d) =>
   (d.severity === "warning" && d.fails !== undefined
     ? "fails"
-    : (LEVEL_WORD[d.severity] ?? d.severity)) +
+    : saidUntilRepaired(d)
+      ? "check"
+      : (LEVEL_WORD[d.severity] ?? d.severity)) +
   // On a step saved before the rule: it refuses once that step is edited.
   (d.stored === true ? " [stored]" : "") +
   // A warning the step's `accept` names, printed with the author's reason.
@@ -725,6 +728,23 @@ const RUN_CATCHES = new Set([
   "READ_PAGES_OVER_LIMIT",
 ]);
 
+/**
+ * Mistakes that no run reports: a prompt that is only a step's name asks the
+ * model that word, and equal records become one until the table says what they
+ * do. Every plan and ship prints them whole, as `check`, until the document is
+ * repaired: printed once as a `warning`, agents' filters cut them, and the ship
+ * that followed only counted them (crm and timesheets, 2026-12-27).
+ */
+const SAID_UNTIL_REPAIRED = new Set([
+  "PROMPT_IS_A_PATH",
+  "RECORD_CREATE_MERGES_EQUAL",
+]);
+const saidUntilRepaired = (d) =>
+  SAID_UNTIL_REPAIRED.has(d.code) &&
+  d.severity === "warning" &&
+  d.introduced !== false &&
+  !d.accepted;
+
 /** One warning, by what it says and where: the same one again is the same key. */
 const warningKey = (d) =>
   createHash("sha256")
@@ -734,7 +754,8 @@ const warningKey = (d) =>
 
 /**
  * `before` holds the warnings an earlier plan of the same file printed: each is
- * counted, not printed again, unless it is certain to fail at run.
+ * counted, not printed again, unless it is certain to fail at run or in
+ * `SAID_UNTIL_REPAIRED`.
  */
 const printDiagnostics = (diagnostics, before = new Set()) => {
   const list = Array.isArray(diagnostics) ? diagnostics : [];
@@ -789,11 +810,21 @@ const printDiagnostics = (diagnostics, before = new Set()) => {
     // whole once, and the count starts with a number and comes last.
     const warnings = rest.filter((d) => d.severity === "warning");
     const notes = rest.filter((d) => d.severity === "info");
+    // One choice on a table answers for every step that saves to it.
+    const tablesTold = new Set();
+    const toldFirst = (d) => {
+      const table = d.details?.table;
+      if (table === undefined) return true;
+      const id = `${d.code}\0${table}`;
+      return !tablesTold.has(id) && tablesTold.add(id);
+    };
     const whole = [
       ...warnings.filter(
         (d) =>
           d.fails !== undefined ||
-          (!before.has(warningKey(d)) &&
+          (saidUntilRepaired(d) && toldFirst(d)) ||
+          (!saidUntilRepaired(d) &&
+            !before.has(warningKey(d)) &&
             (warnings.length <= WARNINGS_WHOLE ||
               d.code.startsWith("JSONATA_") ||
               d.code === "ENDPOINT_ACCEPTS_NEW_INPUT" ||
@@ -812,15 +843,13 @@ const printDiagnostics = (diagnostics, before = new Set()) => {
         out(
           `${levelOf(d)} ${d.code} ${d.field ?? d.at ?? "-"}:${alreadyThere(d)} ${oneLine(d.message)}`,
         );
-        const fix =
-          RUN_CATCHES.has(d.code) && Array.isArray(d.fixes)
-            ? d.fixes[0]
-            : undefined;
+        const tellsFix = RUN_CATCHES.has(d.code) || saidUntilRepaired(d);
+        const fix = tellsFix && Array.isArray(d.fixes) ? d.fixes[0] : undefined;
         if (fix) {
           out(`  fix: ${oneLine(fix.title)}`);
           if (fix.edit)
             out(`    edit: ${cut(oneLine(JSON.stringify(fix.edit)), 300)}`);
-        } else if (RUN_CATCHES.has(d.code) && d.decision)
+        } else if (tellsFix && d.decision)
           out(`  decide: ${oneLine(d.decision)}`);
       }
     }

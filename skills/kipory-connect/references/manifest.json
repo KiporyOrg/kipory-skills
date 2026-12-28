@@ -66,7 +66,7 @@
       "page": "kipory-model/references/packs/search-profiles.md"
     },
     "secrets": {
-      "hash": "24ffb52e4e6c",
+      "hash": "be0be88b81e3",
       "page": "kipory-secrets/references/packs/secrets.md"
     },
     "sources": {
@@ -82,7 +82,7 @@
       "page": "kipory-connect/references/packs/templates.md"
     },
     "triggers": {
-      "hash": "97e18e5341cc",
+      "hash": "de5af7a965a4",
       "page": "kipory-operate/references/packs/triggers.md"
     },
     "vocabularies": {
@@ -120,7 +120,7 @@
       "page": "kipory-build/references/functions/email.read-file.md"
     },
     "email.send": {
-      "hash": "f2a3b8fe6766",
+      "hash": "677323cc30ab",
       "page": "kipory-build/references/functions/email.send.md"
     },
     "event.emit": {
@@ -170,6 +170,14 @@
     "file.unpack": {
       "hash": "3b9020a1646b",
       "page": "kipory-build/references/functions/file.unpack.md"
+    },
+    "file.write-rows": {
+      "hash": "811377e4da00",
+      "page": "kipory-build/references/functions/file.write-rows.md"
+    },
+    "file.write-text": {
+      "hash": "2d69c164dd83",
+      "page": "kipory-build/references/functions/file.write-text.md"
     },
     "flow.continue": {
       "hash": "dc50ed3f74a0",
@@ -266,6 +274,10 @@
     "location.resolve": {
       "hash": "78f27aec86d3",
       "page": "kipory-build/references/functions/location.resolve.md"
+    },
+    "pdf.from-markdown": {
+      "hash": "bed3945a5e40",
+      "page": "kipory-build/references/functions/pdf.from-markdown.md"
     },
     "pdf.parse": {
       "hash": "24fce15d4413",
@@ -1609,7 +1621,7 @@
       "page": "kipory-secrets/references/api/secrets.md"
     },
     "GET /v1/secrets/resolution": {
-      "hash": "eebe68b2e3a7",
+      "hash": "32143dee0ff6",
       "page": "kipory-secrets/references/api/secrets.md"
     },
     "GET /v1/services/": {
@@ -2506,7 +2518,7 @@
   },
   "codes": {
     "refusal-codes": {
-      "hash": "fe0918a97041",
+      "hash": "d64038f7a4ca",
       "page": "kipory-connect/references/refusal-codes.md"
     }
   }

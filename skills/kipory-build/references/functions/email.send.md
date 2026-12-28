@@ -9,8 +9,8 @@ Send one email to one person.
 - **Group:** send · **Phase:** `inline` · **Effect class:** `idempotent-side-effect`
 - **Re-run:** a retry inside the run `converges` · a new run of the same input `may-repeat` — Each run stages its own message, so a new run of the same input sends it again.
 - **I/O:** `to, subject, text` → `string`
-- **Also found as:** mail, notify by email, email someone, send message, newsletter
-- **Reads:** `to` (any address), `subject` and `text` (plus an optional `html`), each a slot path, fixed value or expression, and optionally one of the project's named senders. _(shape hint: `to, subject, text`)_
+- **Also found as:** mail, notify by email, email someone, send message, newsletter, attachment
+- **Reads:** `to` (any address), `subject` and `text` (plus an optional `html`), each a slot path, fixed value or expression, and optionally `attachments` and one of the project's named senders. _(shape hint: `to, subject, text`)_
 - **Emits:** The message's id — not a receipt: it leaves only if the run finishes and saves. Past the project's daily mail cap the step fails (`project-mail-cap-reached`).
 - **External dependency:** Kipory mail — Delivered by Kipory's own mail service from the sending address; no key of the project's own.
 
@@ -24,6 +24,7 @@ Send one email to one person.
 | `text` | union | yes | — | The plain-text body, required even with HTML. ⚠️ On a schedule that re-runs every step, this sends again every tick. |
 | `html` | union | no | — | Optional HTML version of the message. ⚠️ The plain-text body is still required; an HTML-only message reads blank in text clients. |
 | `replyTo` | string | no | — | Optional address replies go to, instead of the sending address. ⚠️ Left empty, replies go to the catch-all mailbox, which a person must sort by hand. |
+| `attachments` | union[] | no | — | Files to attach: each value one file, or a list of files. ⚠️ At most 10 files and 10 MB together; programs, scripts and web pages are refused. |
 
 ### `to` — one of
 
@@ -80,6 +81,24 @@ Send one email to one person.
 | `expr` | string | yes | — |  |
 
 ### `html` — one of
+
+- `string`
+- `number`
+- `boolean`
+
+**An object with `literal`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `literal` | any | yes | — |  |
+
+**An object with `expr`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `expr` | string | yes | — |  |
+
+### `attachments` — each item is one of
 
 - `string`
 - `number`

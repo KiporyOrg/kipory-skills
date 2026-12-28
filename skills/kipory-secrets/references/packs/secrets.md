@@ -54,7 +54,7 @@ most common reason to touch this surface at all.
 **A stored `api_key` whose purpose is an AI provider's id serves every AI call that goes to that
 provider**: generation, extraction, embedding, transcription, image generation, re-ranking and
 decisions, in a flow step, a record's embedding and a search alike. `GET /v1/secrets/resolution`
-lists the purposes: `anthropic`, `openai`, `google`, `xai`, `openrouter`, `cohere`, `typesafe` and
+lists the purposes: `anthropic`, `openai`, `google`, `xai`, `openrouter`, `cohere`, `typesafe`, `nebius` and
 the rest. The provider invoices you, and the platform charges the run's compute only: no model
 price and no fee per call.
 
@@ -314,6 +314,12 @@ name the service does not declare, or a value its kind refuses (a host that coul
 host) is 422, naming each; nothing is stored. They are clear text, kept beside the key, never a
 secret, and the request is built with them (`{{account.<name>}}`). A rotate replaces them with the
 value.
+
+Read what a service's key is made of before you store it: its row in `GET /v1/secrets/resolution`
+carries `ownKey { taken, label, inTwoParts, variables }`. `variables` are the ones above, each with
+its `title` and an `example`. `inTwoParts: true` means the value is `{ "apiKey", "keyId" }`, an ID
+and a secret sent together. `taken: false` means the service connects only by signing in: a key
+stored for it is never used.
 
 ## Address by node, not by project
 

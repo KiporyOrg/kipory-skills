@@ -132,6 +132,44 @@ streaming shapes, and `kipory-operate` covers running it on a schedule instead.
 The transcript is cached on the file, the model and the language together, so a re-run makes no
 model call — the step still adds its compute time — and a changed language hint is a fresh bill.
 
+## Rows or a text become a file, and leave by email
+
+```yaml
+- key: sheet
+  function: file.write-rows
+  with:
+    rows: orders.records
+    columns: [id, { field: customer.name, header: Customer }, total]
+    name: { literal: orders }
+- key: report
+  function: pdf.from-markdown
+  with: { text: summary, title: { literal: "This week's orders" } }
+- key: send
+  function: email.send
+  with:
+    to: member.email
+    subject: { literal: "This week's orders" }
+    text: { literal: "The report and the rows are attached." }
+    attachments: [report, sheet]
+```
+
+- **A CSV file is two steps**: `text.csv` makes the text, `file.write-text` with `type: csv` saves it.
+- **An email takes 10 files and 10 MB together**, all of the same project. Programs, scripts and web
+  pages are refused (`ATTACHMENT_REFUSED`). Send a `file.download-url` link to a larger file.
+- **A working file that was emailed stays 7 days**, like one a link was made to.
+- **A PDF fetches nothing from the web.** Give its pictures as files in `pictures`; the text places one
+  by its name, as a Markdown picture, and the rows with `[[table]]`.
+
+## A stored file is copied
+
+**Copy a stored file with `file.copy`, never by downloading its link.** `url.fetch-as-file` refuses
+the platform's own `/v1/files/raw/…` links (the API's address is private, so the SSRF guard blocks
+it). `file.copy` takes the file reference itself, reads the bytes from storage and saves them as a new
+file, which a record's processing flow keeps like any file it produced. It copies only files of the
+run's own project, person or preview; any other fails `FILE_OUT_OF_SCOPE`, and a reference whose
+file is gone fails `FILE_NOT_STORED`. The copy keeps the type stored with the bytes. So keep the
+file reference on the record next to any link you make to it.
+
 ## Where these attach
 
 The extracted text is only useful if something keeps it. The usual route needs no write step at
