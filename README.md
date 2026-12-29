@@ -2,7 +2,7 @@
 
 Skills that teach a coding agent how to build a product on **Kipory**, over its HTTP API.
 
-Kipory is the platform a product runs on. Your agent describes the product, and Kipory checks the description and runs it: its data and search, its processes with AI steps, its API, its web pages and its sign-in, with no server to write. A product on Kipory is a **project**, and a project is not code — its flows, tables, HTTP endpoints, triggers, schedules, pages, vocabularies and events are validated configuration rows you author by calling the design API. So an agent with an API key can build a whole product without writing a server, which is what these skills are for. A web or mobile app of your own is a client of what the project exposes.
+Kipory is the platform a product runs on. Your agent describes the product, and Kipory checks the description and runs it: its data and search, its processes with AI steps, its AI agents, its API, its web pages and its sign-in, with no server to write. A product on Kipory is a **project**, and a project is not code — its flows, tables, HTTP endpoints, triggers, schedules, pages, agents, vocabularies and events are validated configuration rows you author by calling the design API. So an agent with an API key can build a whole product without writing a server, which is what these skills are for. A web or mobile app of your own is a client of what the project exposes, and Kipory can host the web app's files.
 
 ## Words on the site and in the API
 
@@ -95,13 +95,14 @@ Every generated file opens with a stamp naming its source, and the content hashe
 | `kipory-connect`  | **Start here.** Prove the deployment and the key, see what the project holds, and the `kipory` command that plans, applies and tests in single calls                              |
 | `kipory-fit`      | Decide whether the product should run on Kipory, and how much of it — when designing a product or choosing its stack, before another backend is chosen                            |
 | `kipory-plan`     | Turn an idea into a build sheet — everything that will exist, before authoring                                                                                                    |
-| `kipory-model`    | Tables and types, vocabularies and terms, relations, the search profile that makes records searchable                                                                             |
+| `kipory-model`    | Tables and types, vocabularies that file records by themselves, relations, the search profile that makes records searchable                                                       |
 | `kipory-build`    | Build and edit flows over the function catalog: steps, blocks, values, health, preview, checkpoints                                                                               |
 | `kipory-data`     | Read and write records, files and links by hand: import, correct, reprocess, delete; the processing stream                                                                        |
 | `kipory-gather`   | Reach outside the project: fetch and scrape pages, call an API with or without a stored key, send a request to an outside system, web search, social platforms, places, geocoding |
-| `kipory-extract`  | Turn a file into something a flow can use: PDF text, page renders, transcripts, image data, signed links                                                                          |
+| `kipory-extract`  | Turn a file into something a flow can use (PDF, scans, Word, Excel, CSV, email, audio, images), and make Excel, CSV and PDF files                                                 |
 | `kipory-retrieve` | Search the project's own records and answer over them: search, re-rank, and sanitize                                                                                              |
-| `kipory-expose`   | Put a flow on HTTP as the product's own endpoint — sync, async or streaming — and sign its users in                                                                               |
+| `kipory-expose`   | Put a flow on HTTP as the product's own endpoint — sync, async or streaming — or offer it to AI apps as a tool, and sign its users in                                             |
+| `kipory-agents`   | Build an AI agent: an assistant beside the product's pages, or one that works through a job in the background, with your flows as its tools; try, test and read it                |
 | `kipory-ui`       | Give the project its own web pages as configuration — derived from the endpoints, or written from a closed catalog — on its own host                                              |
 | `kipory-site`     | Host a web app of your own on the project: publish a build's folder, preview it, go live, go back, with sign-in and the API at its address                                        |
 | `kipory-prove`    | Pin what "working" means: eval suites — assertions for pass/fail, scorer flows for quality, the run-to-run delta                                                                  |
@@ -126,7 +127,7 @@ The project's id is not one of them. The key reads its own grant — its node, i
 
 ## Contributing
 
-These files are **mirrored from a private monorepo** on every merge to its main branch, so an edit made here is overwritten by the next sync. **Please open an issue rather than a pull request.** The most useful report is _"this skill told me to do X and the platform refused"_ — that is the failure these files exist to prevent and the one that is hardest to catch from the inside.
+These files are **mirrored from a private monorepo**, from the release Kipory runs, shortly after each release, so an edit made here is overwritten by the next sync. **Please open an issue rather than a pull request.** The most useful report is _"this skill told me to do X and the platform refused"_ — that is the failure these files exist to prevent and the one that is hardest to catch from the inside.
 
 What stands behind them: on every build of the monorepo, each skill's frontmatter is checked against the Agent Skills spec; every endpoint citation is resolved against the route manifest, with the parameter names the API uses; every route a customer's key can never call is refused from prose that would prescribe it — a curated table, complete for the gates it has learned to see; every cited capability pack is one the deployment actually serves; links stay inside the skill that ships them; every route and function the generated references document is named somewhere in the hand-written text, or excused with a reason; an `expand` value is checked against the route it is written beside; a sentence saying a route does not exist is checked for the day it does; the generated references are compared byte for byte with their generators; and the mirror is measured against this repository daily. What none of that can see is **prose** — a sentence about what the platform re-checks, caches or refuses resolves no route and names no id. That is the class of error most worth reporting.
 

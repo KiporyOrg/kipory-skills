@@ -2,6 +2,104 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261229.130003 — 2026-12-29
+
+Synced from the Kipory monorepo at `ba26d7a7b`.
+
+Routes added: `DELETE /v1/features/suggestion`, `DELETE /v1/nodes/{nodeId}/logo`, `GET /v1/agent-pairings/places`, `GET /v1/descriptions/story`, `GET /v1/descriptions/story/contents`, `GET /v1/features/suggestion`, `GET /v1/service-jobs/`, `GET /v1/services/{slug}/jobs/{job}`, `POST /v1/features/suggestion`, `POST /v1/flows/{id}/steps/propose`, `PUT /v1/nodes/{nodeId}/logo`.
+
+- changed: `.agents/plugins/marketplace.json`
+- added: `.claude-plugin/icon.png`
+- changed: `.claude-plugin/marketplace.json`
+- changed: `.claude-plugin/plugin.json`
+- changed: `.codex-plugin/plugin.json`
+- changed: `README.md`
+- added: `skills/kipory-agents/SKILL.md`
+- changed: `skills/kipory-build/references/api/agents.md`
+- added: `skills/kipory-agents/references/example.md`
+- added: `skills/kipory-agents/references/settings.md`
+- added: `skills/kipory-agents/references/try-and-watch.md`
+- changed: `skills/kipory-build/SKILL.md`
+- changed: `skills/kipory-build/references/action-inputs.md`
+- removed: `skills/kipory-build/references/agents.md`
+- changed: `skills/kipory-build/references/api/flow-checkpoints.md`
+- changed: `skills/kipory-build/references/api/flows.md`
+- changed: `skills/kipory-build/references/api/functions-and-models.md`
+- changed: `skills/kipory-build/references/api/project-document.md`
+- changed: `skills/kipory-build/references/api/steps.md`
+- changed: `skills/kipory-build/references/endpoint-answers.md`
+- changed: `skills/kipory-build/references/functions/README.md`
+- changed: `skills/kipory-build/references/functions/event.emit.md`
+- added: `skills/kipory-build/references/learned.md`
+- changed: `skills/kipory-build/references/models.md`
+- changed: `skills/kipory-build/references/packs/flow-checkpoints.md`
+- changed: `skills/kipory-build/references/packs/flows-and-actions.md`
+- changed: `skills/kipory-build/references/packs/project-document.md`
+- changed: `skills/kipory-build/references/row-by-row.md`
+- changed: `skills/kipory-build/references/which-function.md`
+- changed: `skills/kipory-channels/SKILL.md`
+- changed: `skills/kipory-channels/references/pitfalls.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/api/nodes-and-organizations.md`
+- changed: `skills/kipory-connect/references/api/projects.md`
+- changed: `skills/kipory-connect/references/api/routes-a-key-cannot-call.md`
+- changed: `skills/kipory-connect/references/features.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/limits.md`
+- changed: `skills/kipory-connect/references/packs/project-provisioning.md`
+- changed: `skills/kipory-connect/references/packs/templates.md`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/texts.md`
+- changed: `skills/kipory-connect/references/turn-zero.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+- added: `skills/kipory-connect/scripts/records.mjs`
+- changed: `skills/kipory-connect/scripts/sync.mjs`
+- changed: `skills/kipory-data/references/api/records.md`
+- changed: `skills/kipory-data/references/csv-import.md`
+- changed: `skills/kipory-data/references/files-and-imports.md`
+- changed: `skills/kipory-diagnose/references/api/runs.md`
+- changed: `skills/kipory-evolve/references/refusals-and-cascades.md`
+- changed: `skills/kipory-evolve/references/rehearsals.md`
+- changed: `skills/kipory-expose/references/api/api-endpoints.md`
+- changed: `skills/kipory-expose/references/api/end-users.md`
+- changed: `skills/kipory-expose/references/api/mcp-tools.md`
+- changed: `skills/kipory-expose/references/packs/api-endpoints-anatomy.md`
+- changed: `skills/kipory-expose/references/pitfalls.md`
+- changed: `skills/kipory-fit/SKILL.md`
+- changed: `skills/kipory-gather/references/api/services.md`
+- changed: `skills/kipory-gather/references/services.md`
+- changed: `skills/kipory-model/references/api/relations.md`
+- changed: `skills/kipory-model/references/api/tables.md`
+- changed: `skills/kipory-model/references/api/types.md`
+- changed: `skills/kipory-model/references/api/vocabularies-and-terms.md`
+- changed: `skills/kipory-model/references/packs/relations-and-links.md`
+- changed: `skills/kipory-model/references/packs/tables-and-types.md`
+- changed: `skills/kipory-model/references/packs/vocabularies.md`
+- changed: `skills/kipory-model/references/pitfalls.md`
+- changed: `skills/kipory-operate/SKILL.md`
+- changed: `skills/kipory-operate/references/api/failures.md`
+- changed: `skills/kipory-operate/references/api/project-config.md`
+- changed: `skills/kipory-operate/references/api/schedules.md`
+- changed: `skills/kipory-operate/references/api/spend.md`
+- changed: `skills/kipory-operate/references/api/triggers.md`
+- changed: `skills/kipory-operate/references/packs/credits.md`
+- changed: `skills/kipory-operate/references/packs/events.md`
+- changed: `skills/kipory-operate/references/packs/project-config.md`
+- changed: `skills/kipory-operate/references/packs/schedules.md`
+- changed: `skills/kipory-operate/references/packs/triggers.md`
+- changed: `skills/kipory-plan/SKILL.md`
+- changed: `skills/kipory-plan/references/build-sheet-example.md`
+- changed: `skills/kipory-plan/references/packs/planning-protocol.md`
+- changed: `skills/kipory-retrieve/SKILL.md`
+- changed: `skills/kipory-secrets/SKILL.md`
+- changed: `skills/kipory-secrets/references/packs/secrets.md`
+- changed: `skills/kipory-site/SKILL.md`
+- changed: `skills/kipory-ui/SKILL.md`
+- changed: `skills/kipory-ui/references/checks.md`
+- changed: `skills/kipory-ui/references/menu-and-theme.md`
+- changed: `skills/kipory-ui/references/pages-and-values.md`
+
 ## 1.20261228.101520 — 2026-12-28
 
 Synced from the Kipory monorepo at `477efaf91`.

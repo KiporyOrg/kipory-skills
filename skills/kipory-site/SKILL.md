@@ -57,7 +57,7 @@ if (res.status === 401) showSignIn();
 - **Relative paths, always.** The same build then works on the live address, on every preview and in local development.
 - **Never put an API key in the app.** Everything in the folder is public. A file that holds a Kipory key refuses the whole version, but no check knows every other service's key: a call that needs one belongs in a flow (`kipory-secrets`).
 - Refusals, streams, paging and rate limits are as for any caller: `kipory-expose`, `references/consumer.md` and `references/errors.md`.
-- An endpoint a visitor may call before signing in states `auth: none` (`kipory-expose`).
+- An endpoint a visitor may call before signing in states `auth: none`, or `auth: optional` when it answers signed-in people more (`kipory-expose`).
 
 ## Sign people in
 
@@ -116,4 +116,4 @@ Have the development server pass `/v1` on to the project and sign it in as a tes
 
 ## Then
 
-`kipory-expose` for an endpoint the app needs and does not have, and for the sign-in settings. `kipory-prove` to keep those endpoints answering as the app expects. `kipory-diagnose` when a call from the app fails.
+`kipory-expose` for an endpoint the app needs and does not have, and for the sign-in settings. `kipory-prove` to keep those endpoints answering as the app expects. `kipory-diagnose` when a call from the app fails. `kipory-ui` when people should talk to an AI assistant: its panel (`kipory-agents`) stands beside the pages Kipory draws, not in a hosted app.

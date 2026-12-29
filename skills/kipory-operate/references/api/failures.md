@@ -56,6 +56,7 @@ Each item of `runs`:
 | `runId` | `string` | yes | The run. Read it at `GET /v1/runs/{runId}`; its steps at `GET /v1/runs/{runId}/timeline`. |
 | `flowId` | `string \| null` | yes | The flow the run ran, by its row id; null when none was named. |
 | `filed` | `object \| null` | yes | The class and code the run is filed under — a failed run's own, a partial run's commonest absorbed one. Null on a run closed before classes were kept. |
+| `message` | `string \| null` | yes | What the failed step said, first line, at most 200 characters; null for a failure that is not the flow's own, or where no step failed. |
 | `subject` | `object` | yes | What the run ran for. |
 | `verdict` | `"failed" \| "partial"` | yes | `failed`: the run failed and applied nothing. `partial`: it finished and applied its changes, having carried on past a failure it was told to tolerate. |
 | `closing` | `object` | yes | How the run closed, from its closing record. |

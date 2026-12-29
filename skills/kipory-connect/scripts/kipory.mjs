@@ -16,7 +16,7 @@
 //                              adds a short Kipory section to AGENTS.md (made when absent)
 //                              and, where the agent reads another file, to a CLAUDE.md or
 //                              GEMINI.md (see writeStandingNote), unless --no-note
-//   new-project --name <name> [--slug <slug>]
+//   new-project --name <name> [--slug <slug>] [--organization <id>]
 //                              create a project with an organization key and write its id
 //                              to .env as KIPORY_PROJECT_ID
 //   report <json>              file a report: '{"trying": …, "happened": …, "impact": …}';
@@ -85,10 +85,15 @@
 //                              the apply, what has no feature yet (or that the project has none)
 //   check <spec>               run a list of requests as test users; one line per failure
 //   user <name>                a test user, made once and remembered
+//   user --limit <1-100>       how many test users the project may hold (20 unless set)
+//   user --starts <on|off>     whether a start for everyone also starts test users
 //   call <user|-|key> <METHOD> <path> [json | --body <json> | --body-file <file> [--type <t>]]
 //        [-H 'name: value']… [--pages [--page-param cursor]] [--times <n>] [--out <file>]
+//        [--get <field>]
 //                              call the project's own host as that user, as no one (-) or
-//                              with the API key (key), which a team endpoint takes
+//                              with the API key (key), which a team endpoint takes. --get:
+//                              one field of the answer alone (items[0].id; $ is all of it),
+//                              for a shell variable. A file that holds JSON is sent as JSON
 //   tools [-] [<name> [json]]  the project's tools as an AI app sees them at its /mcp
 //                              address, with the key (-: with no credential, the public
 //                              ones); with a name, call that tool: its outputs, or its
@@ -98,13 +103,40 @@
 //   preview <flow> [--as <user|nobody|me>] [--input <json>] [--apply] [--fan-out-cap <n|uncapped>]
 //                              run a flow in the sandbox, print each write
 //   preview --schedule <key> [--input <json>] [--apply]   a schedule's flow, as it fires
+//   preview … --at <+8d|time>  the same at another time: the run reads it as runInfo.now, so
+//                              a reminder or a link that ends is tried without waiting
+//                              (+90s, +30m, +12h, +8d, -1d, or an ISO time). What it stores
+//                              carries the real time. --apply keeps its writes only while
+//                              the project has no real person. In a checks file:
+//                              {"schedule": "daily", "at": "{{now+8d}}"}
+//   runs [<flow>] [--wait <seconds>]
+//                              the last hour's runs: how many ended how, and why the latest
+//                              failed. --wait: first until nothing is going any more, runs
+//                              and records waiting for one, at most that long (exit 1 past
+//                              it): use it in place of a sleep after work in the background
+//   records import <table> <file> [--user <name>] [--hold]
+//                              store a list of records: the file is a JSON list of the
+//                              table's fields ([{"title": "Dune"}, …]) or a generator of
+//                              one. Sent in blocks, waiting when Kipory asks for it. A record
+//                              whose natural key is there already is updated, so sending the
+//                              file again is safe. --user: whose they are, a test user, for a
+//                              table with an owner. --hold: do not run the table's flow
+//   records list <table> [--user <name>]
+//                              the newest records, a line each: id, status, name, whose
+//   records clear <table> (--test-users | --user <name> | --confirm <table>) [--dry-run]
+//                              delete records, for good. Of a table with an owner only what
+//                              test users own; of a shared table all of them, once --confirm
+//                              names it again. It needs an admin key
 //   find <words…> [--report]   can Kipory do this? the functions that do it, under "Ready
 //                              now" and "Needs setup" (each with what it lacks and where to
 //                              fix it), or an honest "cannot" with the nearest, naming a
 //                              service Kipory does not have (--report files the miss)
-//   services [<slug>]          every service: what it does, the account it runs on, its
+//   services [<slug> [<job>]] [--job <job>]
+//                              every service: what it does, the account it runs on, its
 //                              lowest price, its functions and whether this project can use
-//                              it now; with a slug, its functions, each with what it needs
+//                              it now (--job: those that do one job); with a slug, its
+//                              functions, each with what it needs, and its jobs; with a job,
+//                              that job's card: when to use which, and what is not here
 //   site                       your own frontend, as Kipory serves it: its address, the live
 //                              version, those kept to go back to, what the plan has left
 //   site publish <folder> [--live] [--note <text>]
@@ -174,6 +206,7 @@ import {
 } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { records as tableRecords } from "./records.mjs";
 import { site } from "./site.mjs";
 
 const SKILLS = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -237,6 +270,8 @@ const SWITCHES = new Set([
   "dry-run",
   "no-note",
   "live",
+  "hold",
+  "test-users",
 ]);
 const VALUED = new Set([
   "note",
@@ -252,6 +287,7 @@ const VALUED = new Set([
   "out",
   "times",
   "page-param",
+  "get",
   "schedule",
   "seen",
   "index-switch",
@@ -260,12 +296,20 @@ const VALUED = new Set([
   "agent",
   "name",
   "slug",
+  "organization",
   "kind",
   "tag",
   "feature",
   "set-by",
   "looked",
   "true",
+  "wait",
+  "limit",
+  "starts",
+  "user",
+  "confirm",
+  "at",
+  "job",
 ]);
 /** Flags that may be given more than once; each value is kept, in order. */
 const REPEATED = new Set(["header", "home", "also"]);
@@ -688,6 +732,13 @@ const printContractChanges = (answer) => {
           ? "breaking, not accepted"
           : "breaking";
     const changes = Array.isArray(r.changes) ? r.changes : [];
+    // It reaches nobody and asks for nothing: named in one line.
+    if (r.uncalled === true && !r.accepted) {
+      out(
+        `contract ${r.kind} ${r.key}: changed (${changes.length}), and only test users ever called it, so nothing to accept`,
+      );
+      if (flags.get("all") !== true) continue;
+    }
     out(
       `contract ${r.kind} ${r.key}: ${state}${breaking ? "" : ` (${changes.length} change${changes.length === 1 ? "" : "s"})`}`,
     );
@@ -864,6 +915,12 @@ const printDiagnostics = (diagnostics, before = new Set()) => {
       const id = `${d.code}\0${table}`;
       return !tablesTold.has(id) && tablesTold.add(id);
     };
+    const codesTold = new Set(
+      warnings.filter((d) => before.has(warningKey(d))).map((d) => d.code),
+    );
+    /** The first of each code, so that no kind of warning is only a count. */
+    const firstOfCode = (d) =>
+      !codesTold.has(d.code) && codesTold.add(d.code) !== undefined;
     const whole = [
       ...warnings.filter(
         (d) =>
@@ -874,6 +931,7 @@ const printDiagnostics = (diagnostics, before = new Set()) => {
             (warnings.length <= WARNINGS_WHOLE ||
               d.code.startsWith("JSONATA_") ||
               d.code === "ENDPOINT_ACCEPTS_NEW_INPUT" ||
+              (d.introduced !== false && firstOfCode(d)) ||
               (RUN_CATCHES.has(d.code) && d.introduced !== false))),
       ),
       ...(notes.length <= NOTES_WHOLE ? notes : []),
@@ -1206,7 +1264,15 @@ const plan = async (file, command = "plan") => {
   const seen = seenRead(id);
   const indexSwitch = indexSwitchAsked();
   const entry = reads.get(id, key);
-  const read = seen ?? carried ?? entry?.read;
+  // A second file, or a generated one: nothing changed since this folder's own
+  // last apply, so what the project holds is what was written here.
+  const own =
+    seen === undefined && carried === undefined && entry?.read === undefined
+      ? state.read("applied.json")?.[id]
+      : undefined;
+  const ownStands =
+    own !== undefined && String(versionOf(own)) === (await currentVersion(id));
+  const read = seen ?? carried ?? entry?.read ?? (ownStands ? own : undefined);
   // A first plan with no read sends none, and the engine decides: it keeps
   // such a plan only on a project with nothing authored, and refuses it 422
   // everywhere else.
@@ -1253,6 +1319,13 @@ const plan = async (file, command = "plan") => {
     throw refused("");
   }
   const p = ok(res, "planning the document");
+  if (ownStands && p.planId) {
+    reads.set(id, key, { ...entry, read });
+    if (!asJson)
+      out(
+        `${file} is read as of version ${versionOf(own)}: this folder's last apply, with nothing changed since`,
+      );
+  }
   // Said after looking, and checked by the engine (a plan it ran, so kept):
   // the file's read from now on, in its own text when it carries one.
   let text = doc.text;
@@ -1451,6 +1524,7 @@ const apply = async (named, rerun) => {
   }
   const a = ok(res, "applying the plan");
   plans.drop(id, key);
+  sayAgainAfterApply(id);
   told.set(id, key, {
     warnings: told.get(id, key)?.warnings ?? [],
     applied: last.warnings ?? [],
@@ -1462,6 +1536,10 @@ const apply = async (named, rerun) => {
   const answered = typeof a?.basedOn === "string" ? a.basedOn : undefined;
   const notes = [];
   if (answered !== undefined) {
+    state.write("applied.json", {
+      ...state.read("applied.json"),
+      [id]: answered,
+    });
     const entry = reads.get(id, key) ?? {};
     const now = existsSync(last.path) ? readFileSync(last.path) : undefined;
     const unchanged = now !== undefined && sha(now) === last.sent;
@@ -1524,6 +1602,7 @@ const apply = async (named, rerun) => {
     if (d.code === "DOCUMENT_EFFECT_FAILED")
       out(`warning ${d.code} ${d.field ?? "-"}: ${oneLine(d.message)}`);
   sayOwedTexts(id, a?.texts);
+  await sayOwedInAll(id);
   return a;
 };
 
@@ -1630,7 +1709,7 @@ const makeUser = async (name) => {
     // `testUserLimit`) says where to raise it, so no refusal page is read.
     const setting = res.json?.details?.setting;
     throw refused(
-      `making test user ${name}: ${refusal(res)}${known.length > 0 ? `\nremembered users: ${known.join(", ")}` : ""}${typeof setting === "string" ? `\nraise ${setting} in the project's settings: PATCH /v1/projects/{nodeId}/settings, or reuse a remembered user` : ""}`,
+      `making test user ${name}: ${refusal(res)}${known.length > 0 ? `\nremembered users: ${known.join(", ")}` : ""}${typeof setting === "string" ? `\nreuse a remembered user, or raise it: kipory user --limit 100` : ""}`,
     );
   }
   const all = users();
@@ -1643,8 +1722,43 @@ const makeUser = async (name) => {
   return all[name];
 };
 
+/** `user --limit <n>` and `user --starts <on|off>`: the project's two settings on test users. */
+const userSettings = async () => {
+  const set = {};
+  const limit = flags.get("limit");
+  if (limit !== undefined) {
+    if (!/^\d+$/.test(limit) || Number(limit) < 1 || Number(limit) > 100)
+      throw usage("--limit takes a whole number 1-100");
+    set.testUserLimit = Number(limit);
+  }
+  const starts = flags.get("starts");
+  if (starts !== undefined) {
+    if (starts !== "on" && starts !== "off")
+      throw usage("--starts takes on or off");
+    set.testUsersInStarts = starts === "on";
+  }
+  if (Object.keys(set).length === 0) return false;
+  const id = await projectId();
+  ok(
+    await api("PATCH", `/v1/projects/${encodeURIComponent(id)}/settings`, set),
+    "changing the test users' settings",
+  );
+  if (asJson) out(JSON.stringify(set));
+  else
+    out(
+      Object.entries(set)
+        .map(([k, v]) => `${k} is ${v}`)
+        .join(", "),
+    );
+  return true;
+};
+
 const user = async (name) => {
-  if (!name) throw usage("name the user: user <name>");
+  if ((await userSettings()) && !name) return;
+  if (!name)
+    throw usage(
+      "name the user: user <name>; or change a setting: user --limit <1-100>, user --starts <on|off>",
+    );
   if (name === NOBODY || name === ME)
     throw usage(
       `${name} is not a test user's name: preview --as ${name} means ${name === ME ? "you, the caller" : "no one"}`,
@@ -1975,19 +2089,37 @@ const withQuery = (path, name, value) => {
   return `${q < 0 ? path : path.slice(0, q)}?${params}`;
 };
 
+/** The names a list takes its cursor under: a query endpoint's, then the one most flows give theirs. */
+const CURSOR_NAMES = ["after", "cursor"];
+
 /**
- * Every page of a list, following `nextCursor` with `?<param>=` (a view's
- * `after`; a flow's own cursor input otherwise), the items joined.
+ * Every page of a list, following `nextCursor` with `?<param>=`, the items
+ * joined. With no name given, the second page tells: a list that refuses
+ * `after`, or answers its first page again, is asked with `cursor`.
  */
-const sendPages = async (base, who, req, param = "after") => {
+const sendPages = async (base, who, req, named) => {
   const items = [];
+  let param = named ?? CURSOR_NAMES[0];
   let cursor;
+  let first;
   for (let page = 1; ; page++) {
-    const res = await sendAs(base, who, {
-      ...req,
-      path:
-        cursor === undefined ? req.path : withQuery(req.path, param, cursor),
-    });
+    const ask = (name) =>
+      sendAs(base, who, {
+        ...req,
+        path:
+          cursor === undefined ? req.path : withQuery(req.path, name, cursor),
+      });
+    let res = await ask(param);
+    if (page === 1) first = res.text;
+    else if (page === 2 && named === undefined) {
+      const missed = (a) =>
+        a.status < 200 || a.status >= 300 || a.text === first;
+      const other = missed(res) ? await ask(CURSOR_NAMES[1]) : undefined;
+      if (other && !missed(other)) {
+        res = other;
+        param = CURSOR_NAMES[1];
+      }
+    }
     const p = pageOf(res.json);
     if (res.status < 200 || res.status >= 300 || !p)
       return { res, pages: page, items, paged: p !== undefined };
@@ -2020,7 +2152,7 @@ const bodyWords = (res, limit, more) => {
 // ── call ────────────────────────────────────────────────────────────────────
 
 const CALL_USAGE =
-  "call <user|-> <METHOD> <path> [json | --body <json> | --body-file <file> [--type <t>]] [-H 'name: value']… [--pages [--page-param cursor]] [--times <n>] [--out <file>]";
+  "call <user|-> <METHOD> <path> [json | --body <json> | --body-file <file> [--type <t>]] [-H 'name: value']… [--pages [--page-param cursor]] [--times <n>] [--out <file>] [--get <field>]";
 
 const parseHeaders = (list) => {
   const headers = {};
@@ -2030,6 +2162,18 @@ const parseHeaders = (list) => {
     headers[h.slice(0, i).trim().toLowerCase()] = h.slice(i + 1).trim();
   }
   return headers;
+};
+
+/** Whether a file's bytes are one JSON object or list: a body, not an upload. */
+const isJsonText = (bytes) => {
+  const text = bytes.toString("utf8").trim();
+  if (!/^[{[]/.test(text)) return false;
+  try {
+    JSON.parse(text);
+    return true;
+  } catch {
+    return false;
+  }
 };
 
 const call = async (who, method, path, body) => {
@@ -2065,7 +2209,9 @@ const call = async (who, method, path, body) => {
     body: sent,
     contentType:
       type ??
-      (typeof file === "string" ? "application/octet-stream" : undefined),
+      (typeof file === "string" && !isJsonText(sent)
+        ? "application/octet-stream"
+        : undefined),
   };
   const base = await host();
   usersProject = await projectId();
@@ -2107,7 +2253,7 @@ const call = async (who, method, path, body) => {
     const param =
       typeof flags.get("page-param") === "string"
         ? flags.get("page-param")
-        : "after";
+        : undefined;
     const { res, pages, items, paged, more } = await sendPages(
       base,
       who,
@@ -2146,6 +2292,17 @@ const call = async (who, method, path, body) => {
 
   const res = await sendAs(base, who, req);
   const location = res.headers.location;
+  // One field alone, for a shell variable; a refusal prints as it always does.
+  const field = flags.get("get");
+  if (typeof field === "string" && res.status < 400) {
+    const v = valueAt(res.json, field);
+    if (v === undefined)
+      throw refused(
+        `${res.status}, and its body has no ${field}: ${cut(oneLine(res.text), 300)}`,
+      );
+    out(typeof v === "string" ? v : JSON.stringify(v));
+    return;
+  }
   if (typeof flags.get("out") === "string") {
     writeFileSync(flags.get("out"), res.bytes);
     out(
@@ -2166,6 +2323,12 @@ const call = async (who, method, path, body) => {
     if (location) out(`location: ${location}`);
     const words = bodyWords(res, full ? undefined : BODY_CUT, "--full for all");
     if (words) out(words);
+    // A 5xx names a step at most: its run says why. Last, where `tail` keeps it.
+    if (res.status >= 500)
+      for (const id of runIdsOf([res])) {
+        const why = await runFailure(id).catch(() => undefined);
+        if (why) out(runFailureWords(why));
+      }
   }
   if (res.status >= 400) throw refused("");
 };
@@ -2216,7 +2379,42 @@ const SIGN_KEYS = new Set([
 ]);
 const WAIT_MAX = 120_000;
 /** Names a template reads without a request saving them. */
-const BUILT_IN = ["nonce", "i", "user", "timestamp", "body", "signature"];
+const BUILT_IN = [
+  "nonce",
+  "i",
+  "user",
+  "timestamp",
+  "body",
+  "signature",
+  "now",
+  "week",
+];
+const TIME_UNITS = { s: 1e3, m: 6e4, h: 36e5, d: 864e5 };
+/**
+ * `{{now+90s}}`: that moment, as an ISO time. `{{week+3}}`: the Thursday
+ * (Monday is 0) of a week picked anew for each run, 4 to 500 weeks ahead, as a
+ * date, so a file that books or counts days passes a second time too.
+ * Undefined for any other name.
+ */
+const timeNamed = (name, vars) => {
+  const near = /^now(?:([+-])(\d+)([smhd]))?$/.exec(name);
+  if (near) {
+    const by = near[1] ? Number(near[2]) * TIME_UNITS[near[3]] : 0;
+    return new Date(Date.now() + (near[1] === "-" ? -by : by)).toISOString();
+  }
+  const day = /^week(?:\+(\d+))?$/.exec(name);
+  if (!day || vars[WEEK] === undefined) return undefined;
+  return new Date(vars[WEEK] + Number(day[1] ?? 0) * TIME_UNITS.d)
+    .toISOString()
+    .slice(0, 10);
+};
+/** The Monday a run's `{{week}}` stands for, kept under a name no file can save. */
+const WEEK = "week.monday";
+const pickWeek = () => {
+  const today = Math.floor(Date.now() / TIME_UNITS.d);
+  const monday = today - ((today + 3) % 7);
+  return (monday + 7 * randomInt(4, 501)) * TIME_UNITS.d;
+};
 
 const isStatus = (v) =>
   isTemplate(v) ||
@@ -2231,7 +2429,7 @@ const isPaths = (v) =>
   Array.isArray(v) && v.every((p) => typeof p === "string");
 /** A whole `{{name}}`: filled before it is judged, so it may stand for a number. */
 const isTemplate = (v) =>
-  typeof v === "string" && /^\{\{\s*[\w.-]+\s*\}\}$/.test(v);
+  typeof v === "string" && /^\{\{\s*[\w.+-]+\s*\}\}$/.test(v);
 const isCount = (n) => (Number.isInteger(n) && n >= 0) || isTemplate(n);
 /** What each `expect` key holds; anything else is refused before a request is sent. */
 const EXPECT_SHAPES = [
@@ -2318,6 +2516,50 @@ const loadSpec = (file) => {
   return items;
 };
 
+/** An item that runs a flow or a schedule in place of sending a request. */
+const RUN_KEYS = new Set([
+  "schedule",
+  "flow",
+  "input",
+  "at",
+  "as",
+  "name",
+  "save",
+  "expect",
+]);
+const isRunItem = (item) => "schedule" in item || "flow" in item;
+const validateRunItem = (item, where) => {
+  const unknown = Object.keys(item).filter((k) => !RUN_KEYS.has(k));
+  if (unknown.length > 0)
+    throw usage(
+      `${where}: an item that runs a flow takes ${[...RUN_KEYS].join(", ")}, not ${unknown.join(", ")}`,
+    );
+  if ("schedule" in item && "flow" in item)
+    throw usage(`${where}: name the schedule or the flow, not both`);
+  if (typeof (item.schedule ?? item.flow) !== "string")
+    throw usage(`${where}: name it by its key, {"schedule": "daily"}`);
+  if ("schedule" in item && "as" in item)
+    throw usage(`${where}: a schedule runs as nobody: leave "as" out`);
+  if (
+    "as" in item &&
+    (typeof item.as !== "string" || ["", "key"].includes(item.as))
+  )
+    throw usage(
+      `${where}: a flow runs as nobody, or "as" a test user, which keeps no writes`,
+    );
+  if (
+    "input" in item &&
+    (!item.input || typeof item.input !== "object" || Array.isArray(item.input))
+  )
+    throw usage(`${where}: input is an object of the flow's inputs`);
+  if (
+    "at" in item &&
+    !isTemplate(item.at) &&
+    (typeof item.at !== "string" || movedTime(item.at) === undefined)
+  )
+    throw usage(`${where}: at is a time, as "{{now+8d}}" or "+8d"`);
+};
+
 const validateItem = (item, where, top) => {
   if (!item || typeof item !== "object" || Array.isArray(item))
     throw usage(`${where}: a request is an object`);
@@ -2347,10 +2589,15 @@ const validateItem = (item, where, top) => {
     );
     return;
   }
+  if (isRunItem(item)) {
+    validateRunItem(item, where);
+    validateSaveAndExpect(item, where);
+    return;
+  }
   const unknown = Object.keys(item).filter((k) => !ITEM_KEYS.has(k));
   if (unknown.length > 0)
     throw usage(
-      `${where}: ${unknown.join(", ")} ${unknown.length > 1 ? "are" : "is"} not a request key; the keys are ${[...ITEM_KEYS].join(", ")}${top ? ", or wait, parallel" : ""}`,
+      `${where}: ${unknown.join(", ")} ${unknown.length > 1 ? "are" : "is"} not a request key; the keys are ${[...ITEM_KEYS].join(", ")}${top ? ", or wait, parallel, schedule, flow" : ""}`,
     );
   if (typeof item.as !== "string" || item.as === "")
     throw usage(
@@ -2392,21 +2639,7 @@ const validateItem = (item, where, top) => {
     );
   if (item.pages !== undefined && item.times !== undefined)
     throw usage(`${where}: pages and times do not go together`);
-  if (item.save !== undefined) {
-    if (
-      !item.save ||
-      typeof item.save !== "object" ||
-      Object.values(item.save).some((p) => typeof p !== "string")
-    )
-      throw usage(`${where}: save is {"<name>": "<path in the answer>"}`);
-    const bad = Object.keys(item.save).filter(
-      (k) => !/^[A-Za-z_]\w*$/.test(k) || BUILT_IN.includes(k),
-    );
-    if (bad.length > 0)
-      throw usage(
-        `${where}: ${bad.join(", ")} cannot be a saved name (letters, digits, _; not ${BUILT_IN.join(", ")})`,
-      );
-  }
+  validateSaveAndExpect(item, where);
   if (item.sign !== undefined) {
     if (
       !item.sign ||
@@ -2421,6 +2654,24 @@ const validateItem = (item, where, top) => {
     if (extra.length > 0)
       throw usage(
         `${where}: sign takes ${[...SIGN_KEYS].join(", ")}, not ${extra.join(", ")}`,
+      );
+  }
+};
+
+const validateSaveAndExpect = (item, where) => {
+  if (item.save !== undefined) {
+    if (
+      !item.save ||
+      typeof item.save !== "object" ||
+      Object.values(item.save).some((p) => typeof p !== "string")
+    )
+      throw usage(`${where}: save is {"<name>": "<path in the answer>"}`);
+    const bad = Object.keys(item.save).filter(
+      (k) => !/^[A-Za-z_]\w*$/.test(k) || BUILT_IN.includes(k),
+    );
+    if (bad.length > 0)
+      throw usage(
+        `${where}: ${bad.join(", ")} cannot be a saved name (letters, digits, _; not ${BUILT_IN.join(", ")})`,
       );
   }
   if (item.expect !== undefined) {
@@ -2480,22 +2731,31 @@ const valueAt = (value, path) => {
 
 const show = (v) => cut(oneLine(JSON.stringify(v) ?? "nothing"), 120);
 
-/** Fills `{{name}}` from what earlier requests saved, the users, the run. */
+/**
+ * Fills `{{name}}` from what earlier requests saved, the users, the run.
+ * `\\{{name}}` is sent as `{{name}}`: a product may hold templates of its own.
+ */
 const fill = (value, vars, inPath = false) => {
   const look = (name) => {
     if (name in vars) return vars[name];
+    const time = timeNamed(name, vars);
+    if (time !== undefined) return time;
     const user = /^user\.(.+)\.id$/.exec(name);
     if (user) {
       const u = users()[user[1]];
       if (u?.id) return u.id;
       throw new Unsaved(`{{${name}}}: no test user ${user[1]} in this check`);
     }
-    throw new Unsaved(`{{${name}}} is not saved by an earlier request`, name);
+    throw new Unsaved(
+      `{{${name}}} is not saved by an earlier request (to send the braces themselves: \\\\{{${name}}})`,
+      name,
+    );
   };
   if (typeof value === "string") {
-    const whole = /^\{\{\s*([\w.-]+)\s*\}\}$/.exec(value);
+    const whole = /^\{\{\s*([\w.+-]+)\s*\}\}$/.exec(value);
     if (whole) return look(whole[1]);
-    return value.replace(/\{\{\s*([\w.-]+)\s*\}\}/g, (_, name) => {
+    return value.replace(/\\?\{\{\s*([\w.+-]+)\s*\}\}/g, (found, name) => {
+      if (found.startsWith("\\")) return found.slice(1);
       const v = look(name);
       if (!inPath) return typeof v === "string" ? v : JSON.stringify(v);
       // In a path, a value is one segment or one query value, encoded.
@@ -2838,8 +3098,108 @@ const runIdsOf = (answers) =>
     ),
   ].filter((id) => typeof id === "string" && id !== "");
 
+/** `+8d`, `-90s` or an ISO time, as an ISO time; undefined for anything else. */
+const movedTime = (text) => {
+  if (/^[+-]\d+[smhd]$/.test(text)) return timeNamed(`now${text}`, {});
+  if (!/^\d{4}-\d\d-\d\d(T|$)/.test(text)) return undefined;
+  const at = new Date(text);
+  return Number.isNaN(at.getTime()) ? undefined : at.toISOString();
+};
+
+let elements;
+/** The project's schedules and flows, read once for a whole checks file. */
+const elementsOf = (id) =>
+  (elements ??= Promise.all(
+    ["schedules", "flows"].map(
+      async (what) =>
+        ok(
+          await api("GET", `/v1/${what}?project=${encodeURIComponent(id)}`),
+          `listing ${what}`,
+        )[what] ?? [],
+    ),
+  ));
+/** The element of that key, or the miss that names those there are. */
+const keyed = (list, key, what) => {
+  const found = list.find((e) => e.key === key);
+  if (found) return found;
+  throw new Miss(
+    `no ${what} ${key}; the project's: ${list.map((e) => e.key).join(", ") || "none"}`,
+  );
+};
+
+/**
+ * One run of a flow or a schedule, answered as a request is: the flow's
+ * outputs with 200, or the status and code a live call would answer.
+ */
+const runAnswer = async (item, vars) => {
+  const [schedules, flows] = await elementsOf(usersProject);
+  const schedule =
+    item.schedule === undefined
+      ? undefined
+      : keyed(schedules, item.schedule, "schedule");
+  const flowId = schedule?.flowId ?? keyed(flows, item.flow, "flow").id;
+  const person = item.as === undefined || item.as === "-" ? undefined : item.as;
+  let now;
+  if (item.at !== undefined) {
+    const at = String(fill(item.at, vars));
+    now = movedTime(at);
+    if (now === undefined) throw new Miss(`at is no time: ${show(at)}`);
+  }
+  const res = await api(
+    "POST",
+    `/v1/flows/${encodeURIComponent(flowId)}/preview`,
+    {
+      input: {
+        kind: "slots",
+        inputs: { ...schedule?.inputs, ...fill(item.input ?? {}, vars) },
+        ...(person === undefined
+          ? { principal: "no-end-user" }
+          : {
+              principal: "end-user",
+              runAsUserId: (users()[person] ?? (await makeUser(person))).id,
+            }),
+      },
+      apply: person === undefined,
+      fanOutCap: "uncapped",
+      ...(now === undefined ? {} : { now }),
+    },
+  );
+  if (res.status !== 200) return res;
+  const { errors, flowOutput, missingRequiredOutput } = res.json;
+  const failed =
+    errors[0] ??
+    (missingRequiredOutput
+      ? {
+          status: 422,
+          code: "FLOW_OUTPUT_MISSING",
+          message: `the run gave no ${missingRequiredOutput}`,
+        }
+      : undefined);
+  const json = failed
+    ? {
+        code: failed.code,
+        message: failed.message,
+        ...(failed.stepKey ? { step: failed.stepKey } : {}),
+        ...(failed.reason ? { details: { reason: failed.reason } } : {}),
+      }
+    : flowOutput;
+  const text = JSON.stringify(json);
+  return {
+    ...res,
+    status: failed ? (failed.status ?? 500) : 200,
+    json,
+    text,
+    bytes: Buffer.from(text),
+    // The run is the preview's own: its request id names no run to explain.
+    headers: { "content-type": "application/json" },
+  };
+};
+
 /** One item: sent (n times at once, or every page), judged, polled while `eventually` lasts. */
-const runItem = async (base, item, vars, n) => {
+const labelOf = (item, vars) => {
+  if (item.name) return item.name;
+  if (isRunItem(item))
+    return `${item.schedule === undefined ? `flow ${item.flow}` : `schedule ${item.schedule}`}${item.at === undefined ? "" : ` at ${item.at}`}`;
   const { method, path } = requestOf(item, "");
   let shown = path;
   try {
@@ -2847,7 +3207,10 @@ const runItem = async (base, item, vars, n) => {
   } catch {
     // A path naming a value nothing saved is shown as written; the miss says why.
   }
-  const label = item.name ?? `${item.as} ${method} ${shown}`;
+  return `${item.as} ${method} ${shown}`;
+};
+const runItem = async (base, item, vars, n) => {
+  const label = labelOf(item, vars);
   const deadline = Date.now() + (item.eventually ?? 0);
   const started = Date.now();
   let noted = started;
@@ -2857,14 +3220,16 @@ const runItem = async (base, item, vars, n) => {
     let final = false;
     let needs;
     let stopped;
+    let waited = false;
     // One time for this try: what a request carries and what it expects agree.
     const timestamp = secondsNow();
     try {
       answers = await Promise.all(
         Array.from({ length: item.times ?? 1 }, async (_, i) => {
+          if (isRunItem(item)) return runAnswer(item, vars);
           const req = buildRequest(item, { ...vars, i, timestamp });
           if (!item.pages) return sendAs(base, item.as, req);
-          const param = item.pages === true ? "after" : item.pages.param;
+          const param = item.pages === true ? undefined : item.pages.param;
           const walked = await sendPages(base, item.as, req, param);
           if (walked.more)
             throw new Miss(
@@ -2909,7 +3274,7 @@ const runItem = async (base, item, vars, n) => {
           `stopped after ${tries} ${tries === 1 ? "try" : "tries"} (${secs(ms)} s): ${stopped.path} is ${show(stopped.status)}: the record failed${stopped.statusError ? ` — statusError: ${show(stopped.statusError)}` : ""}${stopped.failureClass ? ` — failure class: ${show(stopped.failureClass)}` : ""}`,
         );
       else if (misses.length > 0 && item.eventually && !final)
-        misses.push(
+        waited = misses.push(
           `still missing after ${tries} ${tries === 1 ? "try" : "tries"} (${secs(ms)} s)`,
         );
       // Saved from the first answer that succeeded: with `times`, the
@@ -2939,6 +3304,7 @@ const runItem = async (base, item, vars, n) => {
         tries,
         ms: Date.now() - started,
         ...(stopped ? { stopped } : {}),
+        ...(waited ? { waited: true } : {}),
       };
     }
     if (Date.now() - noted >= PROGRESS_EVERY) {
@@ -2977,21 +3343,35 @@ const waitsOf = (items) => {
 /** Past this, a check may outlast the agent's own command (Claude Code's Bash call ends at 120 s). */
 const LONG_WAIT = 100_000;
 
+const BEFORE_DONE_FILE = "before-done.json";
+const TIDY_BY_ID =
+  "put back what your tests changed on records you did not create, and delete test records by the ids you made, never by what is left over";
+
 /**
- * Said once a project, when every check passes and every endpoint answered: what a finished
- * product still lacked on 2026-12-27. Three builds of museum-archive passed
- * their own checks and broke on lists as long as the task said; two moved
- * products kept test changes on real people's records, or lost records to a
- * clean-up.
+ * What a finished product still lacked on 2026-12-27, said when every check
+ * passes and every endpoint answered: whole the first time, then its half
+ * about test data once after each apply. Said once a project, it was used up
+ * by the first build: on 2026-12-28 an agent testing a later change deleted
+ * every record people had left there.
  */
 const sayBeforeDone = () => {
-  const said = state.read("before-done.json") ?? {};
+  const every = state.read(BEFORE_DONE_FILE) ?? {};
+  const said = every[usersProject];
   // Nothing listed is nothing known to be proved.
-  if (said[usersProject] || !provedSoFar().endpoints?.length) return;
-  state.write("before-done.json", { ...said, [usersProject]: true });
+  if (said === true || !provedSoFar().endpoints?.length) return;
+  state.write(BEFORE_DONE_FILE, { ...every, [usersProject]: true });
   out(
-    "before you call it done: check the longest list and the largest request the task names, not only small ones; put back what your tests changed on records you did not create, and delete test records by the ids you made, never by what is left over",
+    said === "changed"
+      ? `this project may hold people's records now: ${TIDY_BY_ID}`
+      : `before you call it done: check the longest list and the largest request the task names, not only small ones; ${TIDY_BY_ID}`,
   );
+};
+
+/** An apply after the words were said makes the next passing check say them again. */
+const sayAgainAfterApply = (id) => {
+  const every = state.read(BEFORE_DONE_FILE) ?? {};
+  if (every[id] === true)
+    state.write(BEFORE_DONE_FILE, { ...every, [id]: "changed" });
 };
 
 const check = async (items) => {
@@ -3015,10 +3395,16 @@ const check = async (items) => {
         : it.as && !NOT_A_USER.has(it.as) && everyone.add(it.as),
     );
   walk(items);
+  // A user only named by id (`{{user.dana.id}}`) exists before it is asked for.
+  for (const [, name] of JSON.stringify(items).matchAll(
+    /\{\{\s*user\.([\w-]+)\.id\s*\}\}/g,
+  ))
+    everyone.add(name);
   // Made up front, at once: each name once, so no two requests make one user.
   await Promise.all([...everyone].map((who) => sessionOf(who)));
   const vars = {
     nonce: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+    [WEEK]: pickWeek(),
   };
   const results = [];
   /** Each name a request was to save and did not, with that request's number. */
@@ -3049,7 +3435,7 @@ const check = async (items) => {
   const skipped = results.filter((r) => r.skipped);
   const failed = results.filter((r) => !r.ok && !r.skipped);
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
-  await explainFailures(failed);
+  await explainFailures(failed, started).catch(() => undefined);
   const unproved = await neverSucceeded();
   if (asJson) {
     out(
@@ -3058,7 +3444,9 @@ const check = async (items) => {
           passed: results.length - failed.length - skipped.length,
           failed: failed.length,
           skipped: skipped.length,
-          results: results.map(({ saves: _, runIds: __, ...r }) => r),
+          results: results.map(
+            ({ saves: _, runIds: __, waited: ___, ...r }) => r,
+          ),
           neverSucceeded: unproved,
         },
         null,
@@ -3175,8 +3563,9 @@ const recordRunIds = async (recordId) => {
  * After a failed check, each failed request's own run, so the cause is on the
  * screen without a preview or a request sent again. Never throws: the check's result stands without it.
  */
-const explainFailures = async (failed) => {
+const explainFailures = async (failed, since) => {
   let left = RUN_FAILURES_SHOWN;
+  const told = new Set();
   for (const r of failed)
     for (const id of [
       ...(r.runIds ?? []),
@@ -3186,15 +3575,128 @@ const explainFailures = async (failed) => {
       const why = await runFailure(id).catch(() => undefined);
       if (!why) continue;
       left -= 1;
+      told.add(id);
       r.runs = [...(r.runs ?? []), why];
     }
+  // An answer still awaited names no run: the work behind it runs by itself.
+  const awaited = failed.find((r) => r.waited && !r.runs);
+  if (!awaited) return;
+  const query = new URLSearchParams({
+    project: await projectId(),
+    since: new Date(since).toISOString(),
+    outcome: "failed",
+    limit: String(RUN_FAILURES_SHOWN),
+  });
+  const res = await api("GET", `/v1/runs?${query}`);
+  if (res.status !== 200) return;
+  for (const { runId } of res.json?.runs ?? []) {
+    if (left === 0) return;
+    if (told.has(runId)) continue;
+    const why = await runFailure(runId).catch(() => undefined);
+    if (!why) continue;
+    left -= 1;
+    awaited.runs = [...(awaited.runs ?? []), { ...why, meanwhile: true }];
+  }
 };
 
 const runFailureWords = (w) => {
   const where = [w.step && `step ${w.step}`, w.function, w.code]
     .filter(Boolean)
     .join(" · ");
-  return `run ${w.runId} of ${w.flow ?? "a flow"} failed${where ? `: ${where}` : ""}${w.message ? ` — ${cut(oneLine(w.message), 300)}` : ""}`;
+  return `${w.meanwhile ? "meanwhile " : ""}run ${w.runId} of ${w.flow ?? "a flow"} failed${where ? `: ${where}` : ""}${w.message ? ` — ${cut(oneLine(w.message), 300)}` : ""}`;
+};
+
+// ── runs ────────────────────────────────────────────────────────────────────
+
+const RUNS_SINCE = 60 * 60 * 1000;
+/** Reads in a row that find nothing going: work handed on is a run only once a worker takes it. */
+const QUIET_READS = 3;
+const QUIET_PAUSE = 1000;
+
+/** What is still going, as words, or nothing: runs, and records that wait for theirs. */
+const stillGoing = async (query, flowKey) => {
+  const going = ok(
+    await api("GET", `/v1/runs?${query}&outcome=running&limit=100`),
+    "reading the runs",
+  );
+  const byFlow = new Map();
+  for (const run of going?.runs ?? []) {
+    const key = run.flow?.key ?? "a flow";
+    byFlow.set(key, (byFlow.get(key) ?? 0) + 1);
+  }
+  const words = [...byFlow].map(([key, n]) => `${n} of ${key}`);
+  // A record names no flow, so a wait for one flow reads only its runs.
+  if (flowKey === undefined) {
+    const project = encodeURIComponent(await projectId());
+    const res = await api(
+      "GET",
+      `/v1/records?project=${project}&subject=any&status=pending&limit=1`,
+    );
+    const waiting = res.status === 200 ? (res.json?.records ?? []).length : 0;
+    if (waiting > 0)
+      words.push(
+        `${res.json.paging?.total ?? "some"} record(s) waiting for a run`,
+      );
+  }
+  return words;
+};
+
+/**
+ * The runs of the last hour, and a wait until none is going. In the build
+ * sessions of 2026-12 agents slept 409 minutes in 76 of 169 sessions for work
+ * in the background, and read its failures with scripts of their own.
+ */
+const runs = async (flowKey) => {
+  const wait = flags.get("wait");
+  const most = wait === undefined ? 0 : Number(wait);
+  if (!Number.isInteger(most) || most < 0 || most > 3600)
+    throw usage(`--wait takes whole seconds, at most 3600; not ${wait}`);
+  const query = new URLSearchParams({
+    project: await projectId(),
+    since: new Date(Date.now() - RUNS_SINCE).toISOString(),
+    ...(flowKey === undefined ? {} : { flowKey }),
+  });
+  const started = Date.now();
+  let going = await stillGoing(query, flowKey);
+  if (most > 0) {
+    let quiet = going.length === 0 ? 1 : 0;
+    while (quiet < QUIET_READS && Date.now() - started < most * 1000) {
+      await sleep(QUIET_PAUSE);
+      going = await stillGoing(query, flowKey);
+      quiet = going.length === 0 ? quiet + 1 : 0;
+    }
+  }
+  const failed = ok(
+    await api("GET", `/v1/runs?${query}&outcome=failed&outcomes=1&limit=5`),
+    "reading the failed runs",
+  );
+  const why = [];
+  for (const run of failed?.runs ?? []) {
+    const failure = await runFailure(run.runId).catch(() => undefined);
+    if (failure) why.push({ ...failure, startedAt: run.startedAt });
+  }
+  const seconds = secs(Date.now() - started);
+  if (asJson)
+    out(
+      JSON.stringify(
+        { going, seconds, outcomes: failed?.outcomes ?? null, failed: why },
+        null,
+        2,
+      ),
+    );
+  else {
+    for (const f of why) out(`${f.startedAt}  ${runFailureWords(f)}`);
+    const ended = Object.entries(failed?.outcomes ?? {})
+      .filter(([, n]) => n > 0)
+      .map(([how, n]) => `${n} ${how}`);
+    out(`last hour: ${ended.join(", ") || "no runs"}`);
+    out(
+      going.length > 0
+        ? `still going${most > 0 ? ` after ${seconds} s` : ""}: ${going.join(", ")}`
+        : `nothing is going${most > 0 ? ` (${seconds} s)` : ""}`,
+    );
+  }
+  if (most > 0 && going.length > 0) throw refused("");
 };
 
 // ── preview ─────────────────────────────────────────────────────────────────
@@ -3299,6 +3801,15 @@ const preview = async (flowKey) => {
     const u = users()[as] ?? (await makeUser(as));
     Object.assign(input, { principal: "end-user", runAsUserId: u.id });
   }
+  let now;
+  if (flags.has("at")) {
+    now = movedTime(flags.get("at"));
+    if (now === undefined)
+      throw usage(
+        "--at takes a time from now, +90s, +30m, +12h or +8d (or -1d), or an ISO time",
+      );
+    note = `${note ? `${note}; ` : ""}at ${now}: the run reads it as runInfo.now, and what it stores carries the real time`;
+  }
   let fanOutCap;
   const capFlag = flags.get("fan-out-cap");
   if (typeof capFlag === "string") {
@@ -3309,14 +3820,25 @@ const preview = async (flowKey) => {
     )
       throw usage("--fan-out-cap takes a whole number 1-1000, or uncapped");
   }
-  const queued = ok(
-    await api("POST", `/v1/flows/${encodeURIComponent(flow.id)}/preview-runs`, {
+  const asked = await api(
+    "POST",
+    `/v1/flows/${encodeURIComponent(flow.id)}/preview-runs`,
+    {
       input,
       apply: flags.get("apply") === true,
       ...(fanOutCap === undefined ? {} : { fanOutCap }),
-    }),
-    "queueing the preview",
+      ...(now === undefined ? {} : { now }),
+    },
   );
+  if (
+    asked.status === 422 &&
+    given === undefined &&
+    asked.json?.details?.field !== "now"
+  )
+    throw refused(
+      `queueing the preview: ${refusal(asked)}\ngive the flow's inputs as one JSON object: kipory preview ${schedule ? `--schedule ${schedule.key}` : flow.key}${typeof as === "string" ? ` --as ${as}` : ""} --input '{"<input>": <value>}'`,
+    );
+  const queued = ok(asked, "queueing the preview");
   const runId = queued?.runId;
   let run;
   for (let i = 0; i < 120; i++) {
@@ -3490,10 +4012,11 @@ const SERVICE_ACCOUNT = {
   mixed: "mixed",
 };
 
-/** A price as the directory gives it: credits per call, or per 100 items. */
+/** A price as the directory gives it: per call, per 100 items, or times the service's own charge. */
 const fromWords = (from) => {
   if (!from) return "compute only";
   const n = Number(Number(from.credits).toFixed(3));
+  if (from.per === "cost") return `${n} times what the service charges`;
   return `from ${n} credit${n === 1 ? "" : "s"} per ${from.per === "call" ? "call" : `${from.perCount} items`}`;
 };
 
@@ -3540,12 +4063,12 @@ const serviceFunctionLineOf = (f) => {
 };
 
 /** Every page of a keyset list: `nextCursor` back as `after` until there is none. */
-const everyPage = async (path, what, list, missing) => {
+const everyPage = async (path, what, list, missing, only = {}) => {
   const items = [];
   let first;
   let after;
   for (let page = 0; page < 100; page++) {
-    const query = new URLSearchParams({ project: await projectId() });
+    const query = new URLSearchParams({ project: await projectId(), ...only });
     if (after) query.set("after", after);
     const res = await api("GET", `${path}?${query}`);
     if (res.status === 404 && missing) throw refused(missing);
@@ -3558,19 +4081,67 @@ const everyPage = async (path, what, list, missing) => {
   return { first, items };
 };
 
+/** What an answer says in place of a feature no function here does. */
+const gapLineOf = (g) =>
+  `  ${g.partOf ? `${g.partOf}: ` : ""}${g.says} ${
+    g.instead
+      ? `Instead: ${g.instead}`
+      : g.cannotWhy
+        ? `Cannot be added: ${g.cannotWhy}`
+        : "No function for it yet."
+  }`;
+
+/** One job of one service (`GET /v1/services/{slug}/jobs/{job}`): when to use which function, and what is not here. */
+const serviceJob = async (slug, job) => {
+  const res = await api(
+    "GET",
+    `/v1/services/${encodeURIComponent(slug)}/jobs/${encodeURIComponent(job)}?${new URLSearchParams({ project: await projectId() })}`,
+  );
+  if (res.status === 404)
+    throw refused(
+      `no job ${job} of a service ${slug} here: kipory services ${slug} lists its jobs`,
+    );
+  const { vendors: _marks, ...card } = ok(res, `reading ${slug}'s ${job}`);
+  if (asJson) return out(JSON.stringify(card, null, 2));
+  out(`${card.service.name}: ${card.job.label} (${card.job.key})`);
+  if (card.job.alsoDoneBy.length > 0)
+    out(`also done by: ${card.job.alsoDoneBy.join(", ")}`);
+  for (const u of card.uses) {
+    out(serviceFunctionLineOf(u));
+    if (u.when) out(`    use it: ${u.when}`);
+    if (u.whenNot) out(`    not: ${u.whenNot}`);
+    for (const l of card.limits.filter((l) => l.function === u.key))
+      out(`    leaves out: ${l.lacks}`);
+  }
+  if (card.notHere.length > 0) out("not here:");
+  for (const g of card.notHere) out(gapLineOf(g));
+};
+
 /**
- * The service directory (`GET /v1/services`), or one service and its
- * functions with what each needs (`GET /v1/services/{slug}`), every page.
+ * The service directory (`GET /v1/services`), one service with its functions
+ * and jobs (`GET /v1/services/{slug}`), every page, or one job's card.
  */
-const services = async (slug) => {
+const services = async (slug, job) => {
+  if (slug !== undefined && flags.has("job"))
+    throw usage(
+      "--job lists the services that do a job; for one service's job: kipory services <slug> <job>",
+    );
+  if (job !== undefined) return serviceJob(slug, job);
   if (slug === undefined) {
     const { items } = await everyPage(
       "/v1/services",
       "reading the services",
       "services",
+      undefined,
+      flags.has("job") ? { job: flags.get("job") } : {},
     );
     if (asJson) return out(JSON.stringify({ services: items }, null, 2));
-    if (items.length === 0) return out("no services yet");
+    if (items.length === 0)
+      return out(
+        flags.has("job")
+          ? `no service with a function for the job ${flags.get("job")}: kipory find "<what>" names each match's job`
+          : "no services yet",
+      );
     for (const s of items) out(serviceLineOf(s));
     out("");
     out(
@@ -3591,12 +4162,35 @@ const services = async (slug) => {
     return out(JSON.stringify({ ...service, functions: items }, null, 2));
   out(serviceLineOf({ ...service, functions: items.length }));
   for (const f of items) out(serviceFunctionLineOf(f));
+  /* A deployment older than this client answers no jobs. */
+  const jobs = service.jobs ?? [];
+  if (jobs.length === 0) return;
+  out("");
+  out(`its jobs, each with a card: kipory services ${slug} <job>`);
+  for (const j of jobs)
+    out(
+      `  ${j.key} — ${j.label} · ${j.functions.length > 0 ? j.functions.join(", ") : "no function here"}${j.notHere > 0 ? ` · ${j.notHere} not here` : ""}`,
+    );
 };
 
 // ── connect ─────────────────────────────────────────────────────────────────
 
 /** The first line of the shim `connect` writes; a file without it is not ours. */
 const SHIM_MARK = "# kipory: this folder's kipory command";
+
+/** The organizations the key acts on; an api before `organizations` names one, its node. */
+const organizationsOf = (g) =>
+  g?.organizations ?? (g?.node?.kind === "organization" ? [g.node] : []);
+
+const orgNames = (orgs) => orgs.map((o) => `"${o.name}" (${o.id})`).join(", ");
+
+/** What the key acts on, in words. */
+const reachOf = (g) => {
+  const orgs = organizationsOf(g);
+  return orgs.length === 1
+    ? `organization ${orgNames(orgs)}`
+    : `${orgs.length} organizations: ${orgNames(orgs)}`;
+};
 
 /**
  * `./kipory`: a two-line shell script that runs this file, so an agent writes
@@ -3635,10 +4229,12 @@ const connect = async () => {
           {
             node: g?.node,
             role: g?.role,
+            organizations: organizationsOf(g),
             projects: projects.map((p) => ({
               id: p.id,
               slug: p.slug,
               name: p.name,
+              ...(p.organization ? { organization: p.organization } : {}),
             })),
             ...extra,
           },
@@ -3647,19 +4243,20 @@ const connect = async () => {
         ),
       );
     else if (projects.length === 0) {
+      out(`no project yet: the key is ${g?.role ?? "a key"} on ${reachOf(g)}`);
       out(
-        `no project yet: the key is ${g?.role ?? "a key"} on organization "${g?.node?.name}" (${g?.node?.id})`,
-      );
-      out(
-        `make one: ./kipory new-project --name "<name>" [--slug <slug>]; it writes KIPORY_PROJECT_ID to ${ENV_FILE}`,
+        `make one: ./kipory new-project --name "<name>" [--slug <slug>]${organizationsOf(g).length > 1 ? " --organization <id> (ask the person which)" : ""}; it writes KIPORY_PROJECT_ID to ${ENV_FILE}`,
       );
     } else {
       out(
-        `the key is ${g?.role ?? "a key"} on organization "${g?.node?.name}" (${g?.node?.id}) and reaches ${projects.length} projects:`,
+        `the key is ${g?.role ?? "a key"} on ${reachOf(g)} and reaches ${projects.length} projects:`,
       );
+      const orgs = organizationsOf(g);
+      const inOrg = (p) =>
+        orgs.length > 1 ? orgs.find((o) => o.id === p.organization)?.name : "";
       for (const p of projects)
         out(
-          `  ${p.name ?? p.slug ?? p.id}  ${p.id}${p.slug ? `  ${p.slug}` : ""}`,
+          `  ${p.name ?? p.slug ?? p.id}  ${p.id}${p.slug ? `  ${p.slug}` : ""}${inOrg(p) ? `  in ${inOrg(p)}` : ""}`,
         );
       out(
         `choose one: set KIPORY_PROJECT_ID=<id> in ${ENV_FILE}, then ./kipory connect; or make a new one with ./kipory new-project --name "<name>"`,
@@ -3871,7 +4468,7 @@ const apiAddress = (raw) => {
 
 /**
  * `connect --pair <CODE> --base <url>`: trade the one-time code the person's
- * prompt holds for an owner key on their organization, and keep it in .env.
+ * prompt holds for an owner key on what they chose, and keep it in .env.
  * Everything that could stop the write is asked first, so a code is never
  * spent on a key that cannot be kept. The key is written, never printed. A
  * project id from an earlier key is removed: it belongs to that key.
@@ -3974,6 +4571,10 @@ const pair = async () => {
   const result = {
     ...(note ? { standingNote: note } : {}),
     organization: { id: j.nodeId, name: j.organizationName },
+    ...(j.projectName
+      ? { project: { id: j.nodeId, name: j.projectName } }
+      : {}),
+    ...(j.organizations ? { organizations: j.organizations } : {}),
     envFile: ENV_FILE,
     keyName,
     replacedKey: replaced,
@@ -3987,7 +4588,7 @@ const pair = async () => {
   };
   if (!asJson) {
     out(
-      `paired: an owner key on organization "${j.organizationName}" (${j.nodeId}) is in ${ENV_FILE} as KIPORY_API_KEY${replaced ? ", replacing the key that was there" : ""}, beside KIPORY_BASE_URL; it is named "${keyName}" on the Keys page${ignore === "added" ? `; ${outOfGit.added.join(" and ")} added to .gitignore` : ""}`,
+      `paired: an owner key on ${j.projectName ? `project "${j.projectName}" (${j.nodeId}) alone` : j.everyOrganization ? `every organization the person owns, new ones too: ${orgNames(j.organizations)},` : `organization "${j.organizationName}" (${j.nodeId})`} is in ${ENV_FILE} as KIPORY_API_KEY${replaced ? ", replacing the key that was there" : ""}, beside KIPORY_BASE_URL; it is named "${keyName}" on the Keys page${ignore === "added" ? `; ${outOfGit.added.join(" and ")} added to .gitignore` : ""}`,
     );
     if (note?.written.length)
       out(
@@ -4205,28 +4806,43 @@ const aboutSlug = (j) =>
   );
 
 /**
- * `new-project --name <name> [--slug <slug>]`: create a project under the
- * organization the key acts on (an owner key, as `connect --pair` writes),
+ * `new-project --name <name> [--slug <slug>] [--organization <id>]`: create a
+ * project under the organization the key acts on (an owner key, as `connect
+ * --pair` writes), or the one named when it acts on several,
  * and write its id to the env file as KIPORY_PROJECT_ID. Never prints the key.
  */
 const newProject = async () => {
   const name = flags.get("name");
   if (typeof name !== "string" || name.trim() === "")
-    throw usage('new-project --name "<name>" [--slug <slug>]');
+    throw usage(
+      'new-project --name "<name>" [--slug <slug>] [--organization <id>]',
+    );
   const slug =
     typeof flags.get("slug") === "string" && flags.get("slug").trim() !== ""
       ? flags.get("slug").trim().toLowerCase()
       : slugOf(name.trim());
   const target = envTarget();
   const g = ok(await api("GET", "/v1/grant"), "GET /v1/grant");
-  if (g?.node?.kind !== "organization")
+  const orgs = organizationsOf(g);
+  if (orgs.length === 0)
     throw usage(
       `new-project needs a key on an organization; this key acts on ${g?.node?.kind ?? "a node"} "${g?.node?.name ?? ""}" (${g?.node?.id ?? "?"}). Pair again from the Kipory app for an organization key`,
+    );
+  const asked = flags.get("organization");
+  // By id, or by a name only one of them has.
+  const named =
+    typeof asked === "string"
+      ? orgs.filter((o) => o.id === asked.trim() || o.name === asked.trim())
+      : orgs;
+  const parent = named.length === 1 ? named[0] : undefined;
+  if (parent === undefined)
+    throw usage(
+      `new-project: ${asked === undefined ? "the key acts on several organizations: ask the person which, and" : `no organization ${asked} here:`} give --organization <id>, one of ${orgNames(orgs)}`,
     );
   const res = await api("POST", "/v1/projects", {
     name: name.trim(),
     slug,
-    parentNodeId: g.node.id,
+    parentNodeId: parent.id,
   });
   if (res.status === 409 && res.json?.code === "PROJECT_ADDRESS_TAKEN")
     throw refused(
@@ -4979,6 +5595,15 @@ const homesAfterShip = async () => {
       )
       .map((e) => `${e.kind}:${e.key}`);
     if (waiting.length === 0) return;
+    // Once a project while it has no feature, then once for each set of them:
+    // said after every ship, nobody read it, and agents cut the lines beside it.
+    const said = state.read("homes-said.json") ?? {};
+    const now = list.json.features.length === 0 ? "none" : waiting.join(" ");
+    if (said[id] === now) return;
+    state.write("homes-said.json", {
+      ...said,
+      [id]: now,
+    });
     if (list.json.features.length === 0) return out(NO_FEATURES_YET);
     const shown = waiting.slice(0, 12);
     out(
@@ -5017,6 +5642,27 @@ const sayOwedTexts = (id, texts) => {
   out(
     "kipory texts prints what each part does: write a line for it there and ship, or, when an outdated one still holds, kipory texts --true <path>",
   );
+};
+
+/**
+ * After an apply: what the whole project still owes, and what leaving it means.
+ * Said even when this ship owes nothing, because an agent reads the list of one
+ * ship as optional and closes the build with it. Only a hint: the ship stands.
+ */
+const sayOwedInAll = async (id) => {
+  try {
+    const answer = await api(
+      "GET",
+      `/v1/descriptions/owed?${new URLSearchParams({ project: id, limit: "1" })}`,
+    );
+    const total = answer.json?.paging?.total ?? 0;
+    if (answer.status !== 200 || total === 0) return;
+    out(
+      `${total} text${total === 1 ? "" : "s"} owed in the whole project: people read the product by them in Studio; what you leave out Kipory writes, once an admin agreed to its price`,
+    );
+  } catch {
+    // A hint only.
+  }
 };
 
 const confirmTexts = async (id, paths) => {
@@ -5091,13 +5737,10 @@ const texts = async () => {
   if (asJson)
     return out(
       JSON.stringify({
-        started: first.started,
         total: first.paging.total,
         owed,
       }),
     );
-  if (!first.started)
-    return out("Kipory does not keep this project's texts this way yet");
   if (owed.length === 0) return out("no text is owed");
   for (const t of owed) {
     out(`${placeOfText(t)}  (${t.reason}${t.refusal ? ", a refusal" : ""})`);
@@ -5280,31 +5923,56 @@ const quietConfig = (md) => {
   return { md, names };
 };
 
-// The sections of these skills that best match the words, best first.
+/** A word as the search compares it: `records` and `record` are one, a name keeps its dots and dashes. */
+const wordsOf = (text) =>
+  (text.toLowerCase().match(/[a-z0-9]+(?:[._-][a-z0-9]+)*/g) ?? [])
+    .flatMap((w) => (/[._-]/.test(w) ? [w, ...w.split(/[._-]/)] : [w]))
+    .map((w) => (w.length > 3 ? w.replace(/(?<!s)s$/, "") : w));
+
+/** A page that explains comes before one that lists: an API route's fields, every refusal's code. */
+const pageWeight = (file) => {
+  const page = relative(SKILLS, file);
+  if (/refusal-codes\.md$|references\/api\//.test(page)) return 0.5;
+  return /\/(?:packs|functions)\//.test(page) ? 0.8 : 1;
+};
+
+/**
+ * The sections of these skills that best match the words, best first (BM25).
+ * A rare word counts more than a common one, and a short section that is
+ * about a word more than a long one that names it: `serialize`, asked in 56 of
+ * 169 build sessions of 2026-12, used to open a page that mentions it once.
+ */
 const searchSkills = (terms) => {
+  const asked = [...new Set(terms.flatMap((t) => wordsOf(t)))];
+  const sections = markdownFiles(SKILLS).flatMap((file) =>
+    sectionsOf(file).map((s) => {
+      const counts = new Map();
+      const words = wordsOf(s.text);
+      for (const w of words) counts.set(w, (counts.get(w) ?? 0) + 1);
+      return { s, counts, size: words.length, head: wordsOf(s.heading) };
+    }),
+  );
+  const mean = sections.reduce((n, x) => n + x.size, 0) / sections.length;
+  const rare = new Map(
+    asked.map((t) => {
+      const n = sections.filter((x) => x.counts.has(t)).length;
+      return [t, Math.log(1 + (sections.length - n + 0.5) / (n + 0.5))];
+    }),
+  );
   const scored = [];
-  for (const file of markdownFiles(SKILLS)) {
-    for (const s of sectionsOf(file)) {
-      const head = s.heading.toLowerCase();
-      const body = s.text.toLowerCase();
-      let score = 0;
-      let matched = 0;
-      for (const t of terms) {
-        const inHead = head.includes(t);
-        const count = body.split(t).length - 1;
-        if (inHead || count > 0) matched++;
-        score +=
-          (inHead ? 3 : 0) +
-          Math.min(count, 5) +
-          (body.includes(`\`${t}\``) ? 2 : 0);
-      }
-      if (matched === 0) continue;
-      // Every word found counts most; a long section is not better for being long.
-      score =
-        (score * (matched / terms.length) ** 2) /
-        Math.log2(8 + s.text.length / 400);
-      scored.push({ ...s, score });
+  for (const { s, counts, size, head } of sections) {
+    let score = 0;
+    let matched = 0;
+    for (const t of asked) {
+      const n = counts.get(t) ?? 0;
+      if (n === 0) continue;
+      matched++;
+      const often = (n * 2.2) / (n + 1.2 * (0.25 + (0.75 * size) / mean));
+      score += rare.get(t) * (often + (head.includes(t) ? 1.5 : 0));
     }
+    if (matched === 0) continue;
+    score *= (matched / asked.length) ** 0.5 * pageWeight(s.file);
+    scored.push({ ...s, score });
   }
   return scored.sort((a, b) => b.score - a.score);
 };
@@ -5422,7 +6090,7 @@ const COMMAND_FLAGS = {
   apply: ["note", "all", "index-switch"],
   ship: ["check", "note", "all", "seen", "index-switch"],
   check: ["all"],
-  user: [],
+  user: ["limit", "starts"],
   call: [
     "full",
     "header",
@@ -5433,8 +6101,9 @@ const COMMAND_FLAGS = {
     "body",
     "body-file",
     "type",
+    "get",
   ],
-  preview: ["as", "input", "apply", "fan-out-cap", "schedule"],
+  preview: ["as", "input", "apply", "fan-out-cap", "schedule", "at"],
   summary: [],
   picture: ["kind", "tag", "feature", "set-by", "looked"],
   features: ["home", "also", "dry-run"],
@@ -5442,12 +6111,14 @@ const COMMAND_FLAGS = {
   texts: ["true"],
   pull: ["plain", "defaults", "fingerprints"],
   connect: ["pair", "base", "agent", "no-note"],
-  "new-project": ["name", "slug"],
+  "new-project": ["name", "slug", "organization"],
   report: [],
   docs: ["more", "full"],
+  runs: ["wait"],
   find: ["report"],
-  services: [],
+  services: ["job"],
   site: ["live", "note"],
+  records: ["user", "hold", "test-users", "confirm", "dry-run"],
   tools: [],
 };
 /** Flags no command reads together: one of each pair is ignored otherwise. */
@@ -5455,6 +6126,9 @@ const APART = [
   ["pages", "times"],
   ["pages", "out"],
   ["times", "out"],
+  ["get", "pages"],
+  ["get", "times"],
+  ["get", "out"],
   ["body", "body-file"],
 ];
 
@@ -5512,13 +6186,42 @@ const main = async () => {
       return tools(rest);
     case "preview":
       return preview(rest[0]);
+    case "runs":
+      return runs(rest[0]);
     case "find":
       return find(rest);
     case "services":
-      return services(rest[0]);
+      return services(rest[0], rest[1]);
     case "site":
       return site(
         { api, ok, out, usage, refused, projectId, asJson, flags },
+        rest,
+      );
+    case "records":
+      return tableRecords(
+        {
+          api,
+          ok,
+          out,
+          usage,
+          refused,
+          refusal,
+          oneLine,
+          cut,
+          projectId,
+          asJson,
+          flags,
+          isGenerator,
+          runGenerator,
+          testUser: async (name) => {
+            usersProject = await projectId();
+            return (users()[name] ?? (await makeUser(name))).id;
+          },
+          knownUser: (project, name) => {
+            usersProject = project;
+            return users()[name]?.id;
+          },
+        },
         rest,
       );
     case "connect":
@@ -5551,11 +6254,16 @@ const main = async () => {
   }
 };
 
+/** Ends once the pipe has all of it: an exit before that cuts a long `--json` at 64 KB. */
+const leave = (code) => {
+  process.stdout.write("", () => process.exit(code));
+};
+
 main().catch((err) => {
   if (err instanceof Exit) {
     if (err.message) process.stderr.write(`${err.message}\n`);
-    process.exit(err.code);
+    return leave(err.code);
   }
   process.stderr.write(`${err?.stack ?? err}\n`);
-  process.exit(2);
+  leave(2);
 });

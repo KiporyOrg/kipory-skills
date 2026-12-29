@@ -114,7 +114,7 @@ Each of these is a trap with its explanation and remedy in [references/pitfalls.
 - A source takes no write
 - `createdByUserId` is always null for a key
 - Releasing the last hold stops future events.
-- `postgres` cannot be watched yet, and no Kipory service reports events yet.
+- `postgres` cannot be watched yet, and a service only for the events its page lists.
 
 ## References
 

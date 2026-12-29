@@ -1,8 +1,8 @@
 <!-- generated: kipory-skills references · source: the deployment's route manifest and OpenAPI document · regenerated on every publish, so an edit here is overwritten; the versions it was generated from are in kipory-connect/references/versions.md — the deployment you are building on may serve newer ones; compare and prefer the live one -->
 
-# What agents remember and are told
+# Agents: drafts, tries, tests, conversations and notes
 
-What a project's agents remember, and people's conversations with them, for the people who run the project. An agent itself is written in the project document. Only what its person was told is shared is read here: a note in a file with `team: true`, a conversation begun while `conversations.team` was on.
+Trying a project's agents, and reading their conversations, jobs and notes, for the people who run the project. An agent itself is written in the project document. Only what its person was told is shared is read here: a note in a file with `team: true`, a conversation begun while `conversations.team` was on.
 
 Fields are listed one level deep with the text the API itself carries; a response field that is a list of objects also lists the fields of each item. The full shape of every request and response is `GET /v1/openapi.json` on the deployment you are building on, and it wins if the two disagree.
 
@@ -166,6 +166,8 @@ Each item of `steps`:
 | `about` | `"limit-near" \| "answer-now" \| "flow"` | no | A limit is near, the turn has to end, or a flow of the project spoke. |
 | `untrue` | `string[]` | no | Sentences of its done list that were not true. |
 | `last` | `boolean` | no | No try was left to make them true. |
+| `backed` | `boolean \| null` | no | Whether its steps show all that it claims; null when no model could tell. |
+| `claims` | `string[]` | no | The sentences its steps don't show. Absent when you may not read the conversation's words. |
 | `status` | `"open" \| "approved" \| "refused"` | no | Their answer. |
 | `question` | `string` | no | In a job, answer it at `/v1/agent-chats/{id}/answer`. |
 
@@ -715,6 +717,8 @@ Each item of `steps`:
 | `about` | `"limit-near" \| "answer-now" \| "flow"` | no | A limit is near, the turn has to end, or a flow of the project spoke. |
 | `untrue` | `string[]` | no | Sentences of its done list that were not true. |
 | `last` | `boolean` | no | No try was left to make them true. |
+| `backed` | `boolean \| null` | no | Whether its steps show all that it claims; null when no model could tell. |
+| `claims` | `string[]` | no | The sentences its steps don't show. Absent when you may not read the conversation's words. |
 | `status` | `"open" \| "approved" \| "refused"` | no | Their answer. |
 | `question` | `string` | no | In a job, answer it at `/v1/agent-chats/{id}/answer`. |
 

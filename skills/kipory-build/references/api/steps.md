@@ -16,6 +16,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `POST` | [`/v1/flows/{id}/steps/{key}/interpolate`](#post-v1-flows-id-steps-key-interpolate) |  |
 | `POST` | [`/v1/flows/{id}/steps/{key}/preview`](#post-v1-flows-id-steps-key-preview) |  |
 | `POST` | [`/v1/flows/{id}/steps/edit`](#post-v1-flows-id-steps-edit) |  |
+| `POST` | [`/v1/flows/{id}/steps/propose`](#post-v1-flows-id-steps-propose) |  |
 | `GET` | [`/v1/flows/conditions`](#get-v1-flows-conditions) |  |
 
 ### `POST /v1/flows/{id}/decision-questions`
@@ -85,7 +86,7 @@ Shape 1, with `flowId`, `version`, `changes`, `touched`, `contractChanges`:
 | `changes` | `object[]` | yes | Each step the write added, removed, changed or moved, by key. Empty when the list saved as it stood. |
 | `touched` | `object[]` | yes | Rows of OTHER resources whose `version` this write moved, with the version each holds now. Empty when the write moved only the resource it addressed. Update the copies you hold before their next PATCH. |
 | `copies` | `object[]` | no | A batch of step edits with a `copy`: the keys each copy got, so a client can open it. Absent otherwise. |
-| `contractChanges` | `object[]` | yes | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`. |
+| `contractChanges` | `object[]` | yes | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`, or when it says `uncalled`: nobody but test users has called that endpoint. |
 | `acceptBreaksNotNeeded` | `object` | no | Names in `acceptBreaks` that were not needed: their contract does not break. They do not refuse the write; drop them next time. |
 | `brokenPages` | `string[]` | no | The written pages of the project's `ui` section that are broken in the state this write leaves: each still uses an endpoint, input or field the project no longer has, and visitors see it as unavailable until a later write makes it whole. A write that newly breaks one is refused until `acceptBreaks.pages` names it. Absent when the project has no written page. |
 
@@ -140,6 +141,7 @@ Each item of `contractChanges`:
 | `changes` | `object[]` | yes | Each change, ordered by side, then place, then rule, so the plan and the write list them alike. |
 | `mustAccept` | `boolean` | yes | `true` when the row breaks and the write's `acceptBreaks` does not name it: the write is refused until it does. |
 | `accepted` | `boolean` | yes | `true` when the row breaks and the write's `acceptBreaks` names it. |
+| `uncalled` | `true` | no | On an endpoint's breaking row: nobody but the project's test users has called it, so the break reaches no caller and is saved without `acceptBreaks`. Absent once a person, a visitor or an API key called it. |
 | `consequences` | `object[]` | no | On a table's row: what the change does to the table's stored records, each with a count. The write carries each one out. A count never refuses the write; one consequence can: a `stream-migration` on a table whose stream is already being migrated is refused with 409 `STREAM_MIGRATING`. Absent on an endpoint's row and when nothing stored is affected. |
 
 Shape 2, with `ok`, `complete`, `expressions`, `pathExpressions`, `fromTypeScript`, `fromPython`:
@@ -154,7 +156,7 @@ Shape 2, with `ok`, `complete`, `expressions`, `pathExpressions`, `fromTypeScrip
 | `fromTypeScript` | `object[]` | yes | One entry per `typescript` the request sent, in its order; empty when it sent none. |
 | `fromPython` | `object[]` | yes | One entry per `python` the request sent, in its order; empty when it sent none. |
 | `copies` | `object[]` | no | A batch of step edits with a `copy`: the keys each copy got, so a client can open it. Absent otherwise. |
-| `contractChanges` | `object[]` | no | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`. |
+| `contractChanges` | `object[]` | no | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`, or when it says `uncalled`: nobody but test users has called that endpoint. |
 | `acceptBreaksNotNeeded` | `object` | no | Names in `acceptBreaks` that were not needed: their contract does not break. They do not refuse the write; drop them next time. |
 | `brokenPages` | `string[]` | no | The written pages of the project's `ui` section that are broken in the state this write leaves: each still uses an endpoint, input or field the project no longer has, and visitors see it as unavailable until a later write makes it whole. A write that newly breaks one is refused until `acceptBreaks.pages` names it. Absent when the project has no written page. |
 | `permissions` | `object` | no | What the caller's role lets the write do. |
@@ -229,6 +231,7 @@ Each item of `contractChanges`:
 | `changes` | `object[]` | yes | Each change, ordered by side, then place, then rule, so the plan and the write list them alike. |
 | `mustAccept` | `boolean` | yes | `true` when the row breaks and the write's `acceptBreaks` does not name it: the write is refused until it does. |
 | `accepted` | `boolean` | yes | `true` when the row breaks and the write's `acceptBreaks` names it. |
+| `uncalled` | `true` | no | On an endpoint's breaking row: nobody but the project's test users has called it, so the break reaches no caller and is saved without `acceptBreaks`. Absent once a person, a visitor or an API key called it. |
 | `consequences` | `object[]` | no | On a table's row: what the change does to the table's stored records, each with a count. The write carries each one out. A count never refuses the write; one consequence can: a `stream-migration` on a table whose stream is already being migrated is refused with 409 `STREAM_MIGRATING`. Absent on an endpoint's row and when nothing stored is affected. |
 
 ### `POST /v1/flows/{id}/steps/{key}/evaluate`
@@ -372,7 +375,7 @@ Shape 1, with `flowId`, `version`, `changes`, `touched`, `contractChanges`:
 | `changes` | `object[]` | yes | Each step the write added, removed, changed or moved, by key. Empty when the list saved as it stood. |
 | `touched` | `object[]` | yes | Rows of OTHER resources whose `version` this write moved, with the version each holds now. Empty when the write moved only the resource it addressed. Update the copies you hold before their next PATCH. |
 | `copies` | `object[]` | no | A batch of step edits with a `copy`: the keys each copy got, so a client can open it. Absent otherwise. |
-| `contractChanges` | `object[]` | yes | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`. |
+| `contractChanges` | `object[]` | yes | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`, or when it says `uncalled`: nobody but test users has called that endpoint. |
 | `acceptBreaksNotNeeded` | `object` | no | Names in `acceptBreaks` that were not needed: their contract does not break. They do not refuse the write; drop them next time. |
 | `brokenPages` | `string[]` | no | The written pages of the project's `ui` section that are broken in the state this write leaves: each still uses an endpoint, input or field the project no longer has, and visitors see it as unavailable until a later write makes it whole. A write that newly breaks one is refused until `acceptBreaks.pages` names it. Absent when the project has no written page. |
 
@@ -427,6 +430,7 @@ Each item of `contractChanges`:
 | `changes` | `object[]` | yes | Each change, ordered by side, then place, then rule, so the plan and the write list them alike. |
 | `mustAccept` | `boolean` | yes | `true` when the row breaks and the write's `acceptBreaks` does not name it: the write is refused until it does. |
 | `accepted` | `boolean` | yes | `true` when the row breaks and the write's `acceptBreaks` names it. |
+| `uncalled` | `true` | no | On an endpoint's breaking row: nobody but the project's test users has called it, so the break reaches no caller and is saved without `acceptBreaks`. Absent once a person, a visitor or an API key called it. |
 | `consequences` | `object[]` | no | On a table's row: what the change does to the table's stored records, each with a count. The write carries each one out. A count never refuses the write; one consequence can: a `stream-migration` on a table whose stream is already being migrated is refused with 409 `STREAM_MIGRATING`. Absent on an endpoint's row and when nothing stored is affected. |
 
 Shape 2, with `ok`, `complete`, `expressions`, `pathExpressions`, `fromTypeScript`, `fromPython`:
@@ -441,7 +445,7 @@ Shape 2, with `ok`, `complete`, `expressions`, `pathExpressions`, `fromTypeScrip
 | `fromTypeScript` | `object[]` | yes | One entry per `typescript` the request sent, in its order; empty when it sent none. |
 | `fromPython` | `object[]` | yes | One entry per `python` the request sent, in its order; empty when it sent none. |
 | `copies` | `object[]` | no | A batch of step edits with a `copy`: the keys each copy got, so a client can open it. Absent otherwise. |
-| `contractChanges` | `object[]` | no | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`. |
+| `contractChanges` | `object[]` | no | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`, or when it says `uncalled`: nobody but test users has called that endpoint. |
 | `acceptBreaksNotNeeded` | `object` | no | Names in `acceptBreaks` that were not needed: their contract does not break. They do not refuse the write; drop them next time. |
 | `brokenPages` | `string[]` | no | The written pages of the project's `ui` section that are broken in the state this write leaves: each still uses an endpoint, input or field the project no longer has, and visitors see it as unavailable until a later write makes it whole. A write that newly breaks one is refused until `acceptBreaks.pages` names it. Absent when the project has no written page. |
 | `permissions` | `object` | no | What the caller's role lets the write do. |
@@ -516,7 +520,95 @@ Each item of `contractChanges`:
 | `changes` | `object[]` | yes | Each change, ordered by side, then place, then rule, so the plan and the write list them alike. |
 | `mustAccept` | `boolean` | yes | `true` when the row breaks and the write's `acceptBreaks` does not name it: the write is refused until it does. |
 | `accepted` | `boolean` | yes | `true` when the row breaks and the write's `acceptBreaks` names it. |
+| `uncalled` | `true` | no | On an endpoint's breaking row: nobody but the project's test users has called it, so the break reaches no caller and is saved without `acceptBreaks`. Absent once a person, a visitor or an API key called it. |
 | `consequences` | `object[]` | no | On a table's row: what the change does to the table's stored records, each with a count. The write carries each one out. A count never refuses the write; one consequence can: a `stream-migration` on a table whose stream is already being migrated is refused with 409 `STREAM_MIGRATING`. Absent on an endpoint's row and when nothing stored is affected. |
+
+### `POST /v1/flows/{id}/steps/propose`
+
+Ask AI, in plain words, for a change to this flow, and get it as edits you can read before saving: nothing is written. The answer is a change that passed the check guarding every save, a question, or a no with the nearest thing a flow can do. It usually takes 5 to 10 seconds, sometimes over 30, and closing the request ends the wait; the project is charged for the model's work either way, so it takes an ADMIN. `validateOnly: true` asks no model and answers what a request usually costs. Save a proposal with `POST /v1/flows/{id}/steps/edit`, with the same `version`. An agent that writes the edits itself needs only that route.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The flow's id, as returned when it was created or listed. |
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `version` | `integer` | yes | The flow's version as you read it. The proposed edits are for that version; a flow changed since answers 409. |
+| `words` | `string` | yes | What should change, in plain words, in any language: `Tell the buyer when the order ships.` |
+| `steps` | `object[]` | no | The flow's whole list of steps as an editor holds it, with changes nobody saved yet. The proposal then changes this list. Left out, it changes the saved steps. |
+| `earlier` | `object[]` | no | The turns before this one that nobody saved, oldest first: send them to answer a question or to change a proposal. The new answer proposes the whole change again, starting from `steps`, or from the saved steps. |
+| `validateOnly` | `boolean` | no | `true` asks no model and charges nothing: it answers whether a request can be asked now (`available`) and what one usually costs (`credits.expected`), with `kind` and `say` null. What a request is refused for, it is refused for too: a stale `version`, a project without credit. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `kind` | `"change" \| "question" \| "cannot" \| "failed" \| null` | yes | `change`: `edits` do what was asked and passed the check that guards a save. `question`: something must be known first, asked in `say`; answer with a new request that carries this turn in `earlier`. `cannot`: a flow can't do it, and `say` names the nearest thing it can. `failed`: no change that would save was found; ask in other words. Null on a dry run. |
+| `say` | `string \| null` | yes | The answer in plain words, for the person who asked. It describes what the change WILL do; nothing is saved yet. Null when `kind` is null or `failed`. |
+| `edits` | `object[]` | yes | The change, as `POST /v1/flows/{id}/steps/edit` takes it, against the `version` you sent (after a request with `steps`, save `steps` instead). Empty unless `kind` is `change`. The check proves that they save, not that they do what was meant: show them to a person first. |
+| `steps` | `object[]` | yes | The flow's whole list of steps with the change in it, for an editor to show and save with `PUT /v1/flows/{id}/steps`. Empty unless `kind` is `change`. |
+| `available` | `boolean` | yes | Whether a request can be asked now. False while Kipory's own AI account refuses calls; a project whose own AI key answers can still ask. |
+| `credits` | `object` | yes | What the request costs: the usual price on a dry run, the real charge after. |
+
+Each item of `edits`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `insert` | `object` | no | The new step, written in full. |
+| `after` | `string` | no | The step's key, unique in the flow, and the name its value is read by. camelCase, like `renewMembers`. |
+| `before` | `string` | no | The step's key, unique in the flow, and the name its value is read by. camelCase, like `renewMembers`. |
+| `into` | `object` | no | A block's list to put it in, and the position in that list. |
+| `move` | `string` | no | The step's key, unique in the flow, and the name its value is read by. camelCase, like `renewMembers`. |
+| `set` | `string` | no | The step's key, unique in the flow, and the name its value is read by. camelCase, like `renewMembers`. |
+| `field` | `string` | no | The field, as a dotted path (`with.to`, `if[0].test`). |
+| `value` | `unknown` | no | The new value; `null` removes an optional field, never a list element. |
+| `remove` | `string` | no | The step's key, unique in the flow, and the name its value is read by. camelCase, like `renewMembers`. |
+| `wrap` | `string[]` | no | Adjacent steps of one list. |
+| `in` | `object` | no | The block they go into: an `if` test, a `try`, a `parallel` or an `each`. |
+| `key` | `string` | no | The new block's key. |
+| `unwrap` | `string` | no | The block whose steps take its place. A `parallel`'s readers after it read each step it gave under its own name directly again (`<key>.hello` becomes `hello`). |
+| `copy` | `string` | no | The step to copy, a block with every step inside it. The copy's inner steps get fresh keys (`shorter` → `shorter2`), and its reads of its own steps read the copy's; the original and its readers are untouched. A `return` or a `fail` cannot be copied: insert a new one where it is needed. |
+| `enabled` | `boolean` | no | Switches the copy on or off; left out, it is as the original was. `false` keeps a copied step that writes, sends or calls out from running twice until it is edited. |
+
+Each item of `steps`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | `string` | yes | The step's key, unique in the flow, and the name its value is read by. camelCase, like `renewMembers`. |
+| `function` | `string` | no | The function the step runs. |
+| `with` | `object` | no | The function's settings; each one the function reads as a value takes an argument. |
+| `timeoutMs` | `integer` | no | The most time the step may take, in milliseconds; left out, the function's own limit applies. |
+| `tries` | `integer` | no | How many times the step is tried in all, the first included: 1 to 5. Left out, it is tried once. |
+| `tryDelayMs` | `integer` | no | How long to wait between tries, in milliseconds, at most a minute. |
+| `vendor` | `object` | no | Which vendor serves the step first, and when it may move to the next one. |
+| `onTransient` | `"fail" \| "retry-later"` | no | What a vendor's passing failure does to a run a schedule or trigger started: `fail` ends the run (the default), `retry-later` runs it again later. |
+| `reuseResultsForMinutes` | `integer` | no | How long, in minutes, a result for the same settings is reused instead of running the step again; at most sixty days. `0` always runs it fresh. |
+| `onOversize` | `"cut" \| "fail"` | no | What a result too big to keep does: `cut` keeps a text's start or a list's first items, `fail` fails the step. Left out, the platform's default applies. |
+| `modelId` | `string` | no | The AI model the step uses, for a function that calls one; left out, the default model for its task. |
+| `modelProviders` | `string[]` | no | The AI providers that may serve the step's model, in the order to ask them, such as `anthropic` then `openrouter`. When Kipory's accounts at one cannot pay for the call, the same model is asked at the next, at that provider's price; no other provider serves the step. Left out, the provider the model routes to serves it. Only for a function that writes text. |
+| `description` | `string` | no | A note on what the step is for, shown to people reading the flow. It changes nothing the step does. |
+| `accept` | `object[]` | no | Warnings this step accepts, each with why. A finding of that code at this step is answered as a note carrying `accepted`. Only a warning that may be wrong can be accepted: never an error, a note or a warning certain to fail (`STEP_ACCEPT_REFUSED`). An entry the step no longer raises is reported (`STEP_ACCEPT_UNUSED`). |
+| `enabled` | `boolean` | no | `false` switches the step off: it does not run. |
+| `if` | `object[]` | no | The branches in order; the first whose test holds runs. |
+| `else` | `object` | no | Runs when no branch's test held. |
+| `each` | `string \| number \| boolean \| object \| object` | no | The list; the steps run once per value in it. |
+| `as` | `string` | no | The name each value is read by inside the block. |
+| `maxItems` | `integer` | no | The most values the steps run for; values past it are left out, and the run says so. |
+| `maxParallel` | `integer` | no | The most values run at once. Left out, values run together when they cannot affect one another, and one after another otherwise. |
+| `maxFailedBranches` | `integer` | no | How many values may fail before the block fails. A failed value leaves nothing behind and the run ends `partial`. Left out, the first failure fails the block. Give this or `maxFailedShare`, not both. |
+| `maxFailedShare` | `number` | no | The share of the values, 0 to 1, that may fail before the block fails, like `maxFailedBranches` as a fraction. Give this or `maxFailedBranches`, not both. |
+| `steps` | `object[]` | no | The block's steps, in the order they run. |
+| `out` | `object` | no | What the block gives, read as `<key>.<name>`. |
+| `repeat` | `object` | no | The values carried from pass to pass, how each pass changes them, and when to stop. |
+| `parallel` | `object[]` | no | The steps run at once. None reads another; each starts from the values there before the block. |
+| `try` | `object` | no | The steps tried; a failure in them runs `catch`. |
+| `catch` | `object` | no | Runs when a step in `try` fails; `error` says why. |
+| `return` | `object` | no | The flow's outputs. |
+| `fail` | `object` | no | The error the flow ends with. |
 
 ### `GET /v1/flows/conditions`
 

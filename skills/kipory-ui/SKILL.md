@@ -23,7 +23,7 @@ A project can carry its own web UI in its document. The top-level `ui` section h
 
 A section is stated whole, like a flow's steps: what it leaves out is dropped. A new project starts with `ui: {}`. As soon as `pages` holds one page, visitors see only the written pages, and an endpoint no page uses is not shown.
 
-**Where it is served.** One host, the project's (`baseUrl` on `GET /v1/grant`). `/v1/…` stays the API, and `/health`, `/llms.txt`, the addresses AI apps use (`/mcp`, `/.well-known/…`, `/oauth/…`) the event ingress (`/hooks/…`) and Kipory's public service list (`/public/services`) answer as before. Every other path opened in a browser is the UI. A page's path never starts with `/v1`, `/health`, `/llms`, `/_next`, `/_ui`, `/mcp`, `/.well-known`, `/oauth`, `/hooks` or `/public/services`.
+**Where it is served.** One host, the project's (`baseUrl` on `GET /v1/grant`). `/v1/…` stays the API, and `/health`, `/llms.txt`, the addresses AI apps use (`/mcp`, `/.well-known/…`, `/oauth/…`) the event ingress (`/hooks/…`), Kipory's public service list (`/public/services`) and the logos (`/public/logos/…`) answer as before. Every other path opened in a browser is the UI. A page's path never starts with `/v1`, `/health`, `/llms`, `/_next`, `/_ui`, `/mcp`, `/.well-known`, `/oauth`, `/hooks`, `/public/services` or `/public/logos`.
 
 **`/admin` is the team's.** Beside the users' pages, the host serves a management UI under `/admin` to the members of the organization that owns the project and platform staff, and to no one else: one `records` page per table (every owner's records, changed by role) and pages for the `auth: team` endpoints, derived unless `ui.admin.pages` is written. A users' page never takes an `/admin` path or names a team endpoint. `ui.admin: off` turns it off; `ui.users: off` serves only `/admin`. A team member sees "Manage <project>" with their role at the foot of the users' menu, and "Back to <project>" under `/admin` (`references/management-ui.md`).
 
@@ -157,4 +157,4 @@ A person may paste a request copied from the operator app's Site section, which 
 
 ## Then
 
-`kipory-expose` for an endpoint a page needs and does not have, and for sign-in providers. `kipory-evolve` before changing an endpoint that written pages use. `kipory-prove` to keep the pages' endpoints working. `kipory-site` when the catalog cannot draw what the product needs and you build the frontend yourself.
+`kipory-expose` for an endpoint a page needs and does not have, and for sign-in providers. `kipory-evolve` before changing an endpoint that written pages use. `kipory-prove` to keep the pages' endpoints working. `kipory-agents` for an assistant beside the pages. `kipory-site` when the catalog cannot draw what the product needs and you build the frontend yourself.

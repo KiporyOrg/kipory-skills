@@ -302,8 +302,9 @@ occurrence old enough to have left the list reads `succeeded`.
 ⭐ **Count `status`, not the invocation.** Every run carries `status` — `succeeded`, `partial`,
 `failed`, `running`, `skipped` or `blocked` — from the same function the list's `lastRunStatus` uses, so a
 success rate or a day strip built from it agrees with the "Last run" column. ⚠️ A fired occurrence
-whose invocation is not linked (yet, or any more) reads `running`; classifying the raw invocation
-yourself tends to call that row a failure.
+whose invocation is not linked yet reads `running`; classifying the raw invocation yourself tends to
+call that row a failure. `status` is null, and `lastRunStatus` left out, when the run is older than the
+run history the project keeps: how it went is not known any more.
 
 ### The cursor says whether you hold the whole history
 

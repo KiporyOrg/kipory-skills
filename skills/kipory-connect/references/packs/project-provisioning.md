@@ -106,12 +106,12 @@ GET /v1/projects/address-availability?candidate=harvest
 project all come back unavailable, with `reason` in words you can show someone. When it is
 unavailable, `suggestion` carries a free alternative that has **already been checked**, so it is a
 real candidate rather than a guess at `<name>-2` — a reserved name included: `app` comes back with
-`app-2`.
+`app-2`, and `kipory-game`, which contains the platform's own brand name, with `game`.
 
 Two limits worth knowing. The suggestion is **advisory**: it was true when computed and someone
 else can claim it a moment later, so the create's own conflict response stays the authority. And it
-is `null` when no numbered alternative in range is free, when the name contains one of the platform's
-own brand names (no numbered form of it is allowed), or when the candidate is too malformed to
+is `null` when no numbered alternative in range is free, when the name is nothing but the
+platform's own brand name, or when the candidate is too malformed to
 derive one from.
 
 Omit `project` when you are creating. Pass it (the project's id) when you are renaming an existing

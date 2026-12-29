@@ -632,7 +632,8 @@ processed fields are its flow's outputs as they are now. The generated field is 
 saves for an EDITOR and the row is listed in `contractChanges`. A change that would break a caller is refused, writing
 nothing: 403 `CONTRACT_BREAK_FORBIDDEN` below ADMIN, and for an admin 409
 `CONTRACT_BREAK_NOT_ACCEPTED` until the body's `acceptBreaks: {endpoints, tables, tools}` names
-each breaking one by key (the 409's fix sets it). `POST /v1/relations` and `PATCH /v1/relations/{id}`
+each breaking one by key (the 409's fix sets it), except an endpoint only test users have called
+(`uncalled` on its row). `POST /v1/relations` and `PATCH /v1/relations/{id}`
 take `acceptBreaks`; their answers carry `contractChanges` (`[]` when no contract changed), and
 their `validateOnly` dry runs answer the same report plus `permissions.mayAcceptBreaks`. A name
 in `acceptBreaks` the project does not have is a 422 (a dry-run finding at

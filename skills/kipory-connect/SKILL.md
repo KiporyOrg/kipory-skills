@@ -1,6 +1,6 @@
 ---
 name: kipory-connect
-description: Start here for any work on a Kipory project — the primer that holds what a build needs before its first plan, in one read - the project document's format with a complete example, the rules that keep a plan from being refused, every function in one line, the most used with each setting's shape, and the `kipory` command that ships a document and checks it as test users in single calls. Load it and, in the same turn, run its first call from the folder holding `.env`, `node <skill folder>/scripts/kipory.mjs connect`. Use at the beginning of any work on a Kipory project, when the user hands over a base URL and an API key or a one-time code, when a call returns 401, 403 or 404 and the cause is unclear, or when you need to know which id, host or role a call wants. Every other kipory skill is a deeper reference this page points to.
+description: Start here for any work on a Kipory project — the primer that holds what a build needs before its first plan, in one read - the project document's format with a complete example, the rules that keep a plan from being refused, every function in one line, and the `kipory` command that ships a document and checks it as test users in single calls. Load it and, in the same turn, run its first call from the folder holding `.env`, `node <skill folder>/scripts/kipory.mjs connect`. Use when the user hands over a base URL and an API key or a one-time code, when a call returns 401, 403 or 404 and the cause is unclear, or when you need to know which id, host or role a call wants.
 license: MIT
 ---
 
@@ -13,45 +13,46 @@ license: MIT
 
 # Kipory: the primer
 
-A product on Kipory is a **project**, and a project is not code: its types, tables, flows, HTTP endpoints and schedules are configuration, written as one **project document** (YAML or JSON), planned, then applied. **Plan first.** This page holds what a first document needs; open a reference only for what a refusal or a failed check names. **A small product takes `kipory-plan`'s short plan; every build ends with its closing note.**
+A product on Kipory is a **project**: types, tables, flows, HTTP endpoints and schedules, not code, written as one **project document** (YAML or JSON), planned, then applied. **Plan first.** This page holds what a first document needs; read `kipory-build/references/learned.md` too, then a reference only for what a refusal or a failed check names. **A small product takes `kipory-plan`'s short plan; every build ends with its closing note.**
 
 **Two hosts.** The design API answers on the api host, with your API key; the product's endpoints on the project's host (`baseUrl` on `GET /v1/grant`) with a person's session. `.env` holds `KIPORY_BASE_URL`, `KIPORY_API_KEY` and `KIPORY_PROJECT_ID`; never print the key or write it anywhere but `.env`. **The key's role** (`connect` prints it; `GET /v1/grant` `role`): `editor` authors; removing (`delete: true`, a `DELETE`) and a preview need `admin` (`DOCUMENT_DELETE_FORBIDDEN`, `403 requiredRole`).
 
 ## The `kipory` command
 
-`scripts/kipory.mjs` does the plumbing: write no HTTP client of your own. From the folder holding `.env`, the first call is `node <skill folder>/scripts/kipory.mjs connect`; every later one is `./kipory <command>`, which it writes. Edit with your edit tool, not `sed -i`.
+Write no HTTP client. From the folder holding `.env`, the first call is `node <skill folder>/scripts/kipory.mjs connect`; every later one is `./kipory <command>`, which it writes. Edit with your edit tool, not `sed`.
 
 ```
-kipory connect                          first call: writes ./kipory, proves the key, names host, role, a line per element, flags stale skills
+kipory connect                          first call: writes ./kipory; host, role, a line per element, stale skills
 kipory connect --pair CODE --base URL   app code → .env; new-project --name N
-kipory summary                          what the project holds, again
-kipory picture [--kind flow]            a project you did not build: a line per element with its tags, by feature
+kipory summary                          what the project holds
+kipory picture [--kind flow]            a line per element, how each feature works
 kipory features [homes.json]            the features; --home flow:<key>=<feature> says where what you shipped lives
-kipory explained                        how each feature works, start to finish
-kipory pull                             the project now → project.kipory.yaml, with its read: edit, ship
-kipory ship app.mjs --check checks.json plan, apply when clean, then run every check: the whole loop
-kipory plan app.mjs                     plan only: "plan ok <planId>", or one line per error with its path and a fix
-kipory check checks.json                run the checks again, without a plan
-kipory call alice GET "/v1/app/notes"   one project-host request as test user alice (-: no one, key: the API key); -H 'name: value', --pages, --times 5, --out f, --body-file f --type t
+kipory pull                             the project now → project.kipory.yaml: edit, ship
+kipory ship app.mjs --check checks.json plan, apply when clean, then run every check
+kipory plan app.mjs                     plan only: "plan ok <planId>", or a line per error
+kipory check checks.json                checks alone
+kipory call alice GET "/v1/app/notes"   one request as test user alice (-: no one, key: the API key); -H 'name: value', --pages, --times 5, --get items[0].id, --out f, --body-file f --type t
+kipory runs [<flow>] [--wait 120]       the last runs, why each failed; --wait: until none is going
+kipory records import book books.json   fill a table (--user alice: hers); clear --test-users empties
 kipory preview <flow> --as alice        run one flow as alice, a line per write; --apply keeps them, not with --as
-kipory preview --schedule daily         run a schedule's flow the way it fires: as nobody, with its inputs
-kipory tools [-] [<tool> '{"a":1}']     the tools AI apps see, as the key (- none); a name calls one
-kipory find "sign a webhook"            can Kipory do it? the functions, ready or what's missing; or an honest cannot (--report files it)
-kipory services [<slug>]                each service's account and price; a slug: its functions
-kipory docs record query cursor         the best-matching section of the deeper skills
+kipory preview --schedule daily         run a schedule's flow as it fires: as nobody, with its inputs
+kipory tools [-] [<tool> '{"a":1}']     the tools AI apps see; a name calls one
+kipory find "sign a webhook"            can Kipory do it? the functions, what's missing, or an honest cannot (--report files it)
+kipory services [<slug> [<job>]]        each service's account, price; its functions; one job
+kipory docs record query cursor         the best section of the deeper skills
 ```
 
-**app.mjs** prints the document as JSON; a `.json` or `.yaml` file works too. Exit 1: refused or a check failed, 2: usage; `--json` prints the raw answer.
+**app.mjs** prints the document as JSON; a `.json` or `.yaml` file works (inside YAML's `{ }`, quote `"found[0]"` and `"string[]"`). Exit 1: refused or a check failed, 2: usage; `--json` prints the raw answer.
 
-**A plan never undoes someone else's edit unseen.** Each file is bound to its read (its `basedOn`, else its last apply's); an element changed since is `moved`, refusing the plan with each field's old and new value. Take those in (or keep yours), then run the `--seen <version>` line it prints. With no read, a file plans only on an empty project, else `422 VALIDATION_FAILED` on `basedOn`: `kipory pull` first, or the `--seen` line it prints. Limits: an element added under a taken name updates it.
+**A plan never undoes someone else's edit unseen.** Each file is bound to its read (its `basedOn`, else its last apply's); an element changed since is `moved`, refusing the plan with old and new values. Settle those, then run the `--seen` line it prints. With no read, a file plans only on an empty project: `kipory pull` first.
 
-**Name the feature of what you ship.** Features are the parts of the product ("Orders"): read `./kipory features` before you plan, and after a ship home each flow, table, vocabulary and project event type you added; endpoints, schedules and triggers follow their flow. One that fits none gets its own feature, in one file: `{"features": [{"key": "gift-wrap", "name": "Gift wrap", "line": "Orders wrapped as gifts", "icon": "gift"}], "homes": {"flow:wrap-order": "gift-wrap"}}`. Icons are a fixed list: `references/features.md`.
+**Name the feature of what you ship.** Features are the product's parts ("Orders"). When the build works, home each new flow, table, vocabulary and event type in one file: `{"features": [{"key": "gift-wrap", "name": "Gift wrap", "line": "Orders wrapped as gifts", "icon": "gift"}], "homes": {"flow:wrap-order": "gift-wrap"}}`. Icons: `references/features.md`.
 
-**Say what each part does.** Give each flow, step, `fail` and table you add or change a one-line `description` in plain words, with its condition ("When a note is given, shortens it"). A ship prints the `texts owed:`; `./kipory texts` shows each with its facts: `references/texts.md`.
+**Say what each part does.** Give the project and every flow and table you add or change a one-line `description`: what it does for people, with its condition ("When a note is given, shortens it"). People read these in Studio. A step or a refusal needs one only when you know more than its configuration shows: Kipory writes the rest (`references/texts.md`).
 
 ## Check: prove it as people, in one call
 
-A check file lists requests to the project's host as test users, in order, and what each should answer. Users live in `.kipory/` (20 a project).
+A check file lists requests to the project's host as test users, in order, and what each should answer. Users live in `.kipory/` (20 a project; `kipory user --limit 100`).
 
 <!-- prettier-ignore -->
 ```json
@@ -70,10 +71,10 @@ A check file lists requests to the project's host as test users, in order, and w
 ```
 
 - **A request**: `as` (`key` for a team endpoint), the method as a key with the path, then `headers`, `body` (JSON), `bodyText`, or `bodyFile` with `contentType`; `sign: {"header", "secret", "value": "sha256={{signature}}"}` adds an HMAC of the exact body sent. `{{name}}` reads a value an earlier request saved (`save` takes a dotted path into its answer, as `items[0].id`), `{{user.bob.id}}` a test user's id, `{{nonce}}` a value new to each run, `{{i}}` the index inside `times`.
-- **Running**: in order; `{"parallel": [...]}` runs its requests at once; `times: n` sends it n times at once; `{"wait": 2000}` pauses; `pages: true` follows `nextCursor` with `?after=` and joins the list as `items` (a named query's `items`, or the `records` of a flow returning a `record.query` page; `{"param": "cursor"}` for that flow's own cursor input), up to 20 pages; `eventually: ms` asks a GET again each second until it holds (a record that failed ends it). `{{timestamp}}` is in seconds; redirects are not followed.
-- **What it should answer**: `status` (a number, a list, or `"4xx"`; a 2xx when left out), `statuses` (counts across `times`), `body` (a subset: each key given must match, a list item by item), `has` and `absent` (paths), `count` (`{path: n}`), `includes` (`{path: {fields}}`: the list holds an item like it), `unique` and `sorted` (`{path: "field"}`, `"-field"` for descending), `contains` (text in the raw body), `headers` (each contains the text), `bytes`, `type`. With `times`, bodies are judged on the 2xx answers.
+- **Running**: in order; `{"parallel": [...]}` and `times: n` run at once; `{"wait": 2000}` pauses; `pages: true` follows `nextCursor` and joins the list as `items`, up to 20 pages; `eventually: ms` asks a GET again each second until it holds (a record that failed ends it). Times: `{{now+90s}}`, `{{now-2d}}`, `{{week+3}}` (a Thursday), `{{timestamp}}` (seconds). Redirects are not followed.
+- **What it should answer**: `status` (a number, a list, or `"4xx"`; a 2xx when left out), `statuses` (counts across `times`), `body` (a subset: each key given must match, a list item by item), `has` and `absent` (paths), `count` (`{path: n}`), `includes` (`{path: {fields}}`: the list holds an item like it), `unique` and `sorted` (`{path: "field"}`, `"-field"` for descending), `contains` (raw text), `headers` (contain the text), `bytes`, `type`. With `times`, 2xx bodies are judged.
 - **Repeatable**: users and writes persist, so assert a saved id (`has`, `body`), `includes`, values with `{{nonce}}`; never a `count` of a whole list.
-- Pass the file to every `ship`: it proves each change with all before. `never succeeded yet` lists endpoints with no 2xx: check them.
+- Pass the file to every `ship`. `never succeeded yet`: endpoints with no 2xx.
 
 ## The document
 
@@ -115,6 +116,7 @@ tables:
 flows:
   create-note:
     label: Create a note
+    description: Keeps a new note for its writer.
     caller: user
     inputs: { title: Title, dueOn: string? }
     outputs: { noteId: string }
@@ -250,8 +252,8 @@ schedules:
 ```
 
 - **A flow is its steps, in order.** A step is a function (`function` + `with`), `return`, `fail`, or a block: `if`/`else`, `each`, `repeat`, `try`/`catch` (all in `close-overdue`) and `parallel` (steps at once, none reading another). A step's key names its value (`save.recordId`); a value made inside a block is read outside only through the block's `out` (a `repeat`'s is its `vars`), and an `each` gives the list of its passes' `out`. A flow gives outputs only through `return`, never inside an `each`, `repeat` or `parallel`.
-- **What steps give.** A row (from `record.read`, `record.query`) is its fields at the top level plus `id`, `status`, `createdAt`, `updatedAt` (ISO times), `processing` (and `ownerId` on a per-user table), none of which makes a project row new (below); a field with no value is left out. `record.query` gives `{ records, nextCursor, bounded, explanation }` (`nextCursor` while more remain), `record.read` a list of rows, `record.create` `{ recordId, table }`, `keyTaken: true` only when held, `record.update` `true`, or `false` when nothing matched.
-- **A run is all or nothing**: its writes are saved together at its end, and a failed step or `fail` keeps none; mail and requests leave only after the save. A later `record.query` in the run misses rows it created; a `record.read` by id sees them. A failure inside `try`, a `fail` too, drops what `try` staged and runs `catch`; a failed `each` pass fails the block unless `maxFailedBranches` or `maxFailedShare` lets it go, and gives no `out`.
+- **What steps give.** A row (from `record.read`, `record.query`) is its fields at the top level plus `id`, `status`, `createdAt`, `updatedAt` (ISO times), `processing` (and `ownerId` on a per-user table), none of which makes a project row new (below); a field with no value is left out. `record.query` gives `{ records, nextCursor, bounded, explanation }` (`nextCursor` while more remain), `record.read` a list of rows, `record.aggregate` `{ groups, complete }` (no `rows`), `record.create` `{ recordId, table }`, `keyTaken: true` only when held, `record.update` `true`, or `false` when nothing matched.
+- **A run is all or nothing**: its writes are saved together at its end, and a failed step or `fail` keeps none; mail and requests leave only after the save. A later `record.query` in the run misses rows it created; a `record.read` by id sees them. A failure inside `try`, a `fail` too, drops what `try` staged and runs `catch`; a failed `each` pass fails the block unless `maxFailedBranches` or `maxFailedShare` allows it, and gives no `out`.
 - **Endpoint inputs.** Leave `inputs` out and each flow input binds by its name: a `{part}` of the path, else the query on GET and DELETE, the body on POST and PATCH (one added later too, unless `internal: true`); an object or list never comes from the query. State `inputs` for another name or source, each `{ from: … }`: `path.<p>`, `query.<p>` (declared in `params`), `header.<name>` (lower case, an optional text input), `rawBody` (the exact text, for `request.verify-signature`), `patch`, `body`. Stated, an unlisted input is not bound. An input's type is `string`, `number`, `boolean`, `object`, `file`, `probability`, a library type (`kipory.RecordRead`) or a type of yours: `title: Title`, `dueOn: string?` (optional), `tags: string[]` (a list); long form `{ type, list, optional, internal, title, description }`; there is no `integer`. A file sent as base64 becomes one through `file.from-base64`, input a plain path, never `{ expr }`.
 - **An input's limits go on its type.** `minLength`, `maxLength`, `minimum`, `maximum`, `pattern`, `enum` and `format: date-time` on the type an input names (`Title`; never beside it) are checked at the endpoint before any step runs: `422 VALIDATION_FAILED`, `details.reason` `FLOW_INPUT_INVALID`. Write no step that only checks an input. A start by another flow, a schedule or a trigger checks only a non-empty rule (`minLength: 1`).
 - **An argument** is exactly one of: a path (`title`, `rows.records`), `{ literal: … }`, `{ expr: "<JSONata>" }`, `{ path: x, optional: true }`, `{ path: x, default: { literal: … } }`. Never mix their keys: a default for an expression goes inside it, `{ expr: "$default(limit, 20)" }`. A setting that names a thing (`table`, `query`, `flow`) is a plain value. A test is one of `has`, `filled`, `eq`, `in`, `gt`, `gte`, `lt`, `lte`, `before`, `after`, `startsWith`, `contains`, `matches`, `expr`, combined with `and`, `or`, `not`. An expression reads `runInfo.now`, `runInfo.nonce`, and `userInfo.userId` (the caller); `$now()` and `$random()` are refused.
@@ -260,15 +262,26 @@ schedules:
 - **People's data** lives on `owner: user` tables, no owner field or check: a person's run sees their rows, a run for nobody (schedule, trigger, public endpoint) all. Sharing is `sharing: true` on the table plus `record.grant`. On `owner: project` equal rows are ONE record (two like transfers, uploads, posts): `onSameData: keep-every` on the table keeps each. A once-only row uses `key`, next.
 - **Once, by the platform**: a field with the `key` use, then `record.create` with `onKeyTaken: skip` answers `keyTaken: true`, not a second row. A counter is `record.update` with `add: { views: { literal: 1 } }`, no `ifChangedMeanwhile`. Calls at once apply in turn (a refused save, or a beaten create, runs again): add no retry; a busy check-then-write needs `serialize` on the endpoint's flow (`key: []`: all); a `record.count` quota holds; on `keyTaken`, answer that `recordId` (a replay succeeds, not a 409). Unique across people: `key: { field: handle, scope: project }`.
 - **`null` at an endpoint.** An answer carries every field its declared type marks optional, `null` when it has no value — type a record output with its table's type (`link: Link`), never `object`. An optional input sent as `null` means not sent. To clear vs keep on an update, bind one object input `{"from": "patch"}` (its type's fields all optional) and pass it to `record.update` as `data`: a field sent `null` is removed, one left out is kept; `$exists(changes.x)` is true when `x` was sent. In a flow, clear a field with `{literal: null}` in `record.update`'s `fields` (a merge removes it; under `mode: replace`, leave it out).
-- **CSV**: a `text.csv` step's text as a required output named in `responseBody`, `responseType: "text/csv"`; errors stay JSON.
-- **A daily job runs as nobody**: `expire-notices` sees every row, people's too (`clauses: []`: all). A start for everyone (`flow.start-per-person`, `people: { kind: project }`) starts real people only and answers `testUsersLeftOut` (`kipory docs testUsersInStarts` lets them in while you test).
-- **Mail sends from the project's own address** unless `email.send` names a `sender` bound in `project.mail.senders` (`kipory-channels`); a test user receives no mail. Model calls: `kipory-build`'s `references/models.md`.
+- **CSV**: a `text.csv` step's text, named in `responseBody`, with `responseType: "text/csv"`.
+- **Sizes**: one step's value 500,000 characters (a list past it fails), an `each` 1,000 items, an `in` 1,000 values: try the longest list.
+- **A daily job runs as nobody**: `expire-notices` sees every row, people's too (`clauses: []`: all). A start for everyone (`flow.start-per-person`, `people: { kind: project }`) starts real people only and answers `testUsersLeftOut` (`kipory docs testUsersInStarts`).
+- **Mail sends from the project's own address** unless `email.send` names a `sender` bound in `project.mail.senders` (`kipory-channels`); a test user receives no mail.
 - **`project`** holds settings (`builtInRoutes`, `identity`, `ai`, `credits`, `mail.senders`, `config`); `requires` what it needs from outside: planned, never applied.
+
+## Which part for which wish
+
+Each is a part of the document, though often built by hand:
+
+- Categories, tags or topics people edit or let grow: a **vocabulary**; a table's `from` files its records by itself (`kipory-model`).
+- A record that points at another: a **relation**, not a text field with an id (`kipory-model`).
+- Finding by words or meaning: a `search` use (`kipory-retrieve`).
+- A chat assistant, or work whose next step depends on the last: an **agent** (`kipory-agents`).
+- Pages Kipory draws: `ui` (`kipory-ui`); your own web app, hosted: `kipory-site`; AI apps: `tools` (`kipory-expose`).
 
 ## Rules that keep the first plan clean
 
 1. **`kipory: 14`** at the top; send the document alone, never an export's `{ version, document }` envelope. A document is partial: an element you leave out is untouched, but each element you state is whole, and a flow's `steps` are its whole list. Removal is `delete: true` on the element, by an ADMIN key. In `project.identity` and `project.credits` a setting you leave out is kept (the plan says `kept`); only an explicit `off` clears it. `off` means `false`, and `google:` means `google: {}`.
-2. **Guard a required read that may be nothing**: it only warns, and the run fails 502, not 4xx. A signed-in-only flow states `caller: user`: a run with no user is refused, so `userInfo.userId` is always there (a schedule on it is refused). An optional input, or `userInfo` in a flow without it: fail first with your own code (`if` on `{ not: { has: x } }`), run the step under `{ filled: x }`, or read it `{ path: x, optional: true }` (the setting is left out). An item of a list or query result (`rows.records[0]`) needs an `if` on `{ not: { filled: rows.records } }` that fails first (`STEP_INPUT_MAY_BE_ABSENT`); a `record.read` with `failIfEmpty: true` proves its first row (not under `onOversize: cut`), as `get-note` reads `found[0]`. A default only for a real fallback (`[]`, 0, a label), never an id, owner, amount or status; `x ?? …` and `$exists(x) ? x : …` keep a `null`.
+2. **Guard a required read that may be nothing**: it only warns, and the run fails 502, not 4xx. A signed-in-only flow states `caller: user`: a run with no user is refused, so `userInfo.userId` is always there (a schedule on it is refused). An optional input, or `userInfo` in a flow without it: fail first with your own code (`if` on `{ not: { has: x } }`), run the step under `{ filled: x }`, or read it `{ path: x, optional: true }` (the setting is left out). An item of a list or query result (`rows.records[0]`) needs an `if` on `{ not: { filled: rows.records } }` that fails first (`STEP_INPUT_MAY_BE_ABSENT`); a `record.read` with `failIfEmpty: true` proves its first row (not under `onOversize: cut`), as `get-note` reads `found[0]`. A default only for a real fallback (`[]`, 0), never an id, owner, amount or status; `x ?? …` and `$exists(x) ? x : …` keep a `null`.
 3. **A required output is guarded the same way** (`FLOW_OUTPUT_MAY_BE_NOTHING`). A create's `recordId` is always there: `return { noteId: save.recordId }` needs no guard.
 4. **`fail.status` is 400–499**, but not 405, 408 or 426 (left out, 422); there is no 5xx of your own (`FAIL_STATUS_INVALID`). `fail.code` is capitals, digits and underscores, starting with a capital (`BOX_PACKED`); the caller gets it as `details.reason`.
 5. **Text is `{ literal: … }`**: a bare string is always a path, and an unknown one is `STEP_READS_UNKNOWN`. A `text.interpolate` `template` fills `{{x}}`, `{{x.field}}` from an input or earlier step.
@@ -277,7 +290,7 @@ schedules:
 8. **Expressions**: wrap a list one builds in `$list(…)` (one comes back bare, none as nothing); in `x[…]` or after `x.` a bare name is the item's, the flow's is `$$.name`; `x != "v"` is false when `x` is missing, so write `$not(x = "v")`; a yes/no pattern test is `$contains(s, /re/)`, not `$match`; read a `cursor` from the previous page's `nextCursor` or an input, never a value step.
 9. **Keys**: step, table and input keys are camelCase (no dashes); no two steps share a key at any depth (`STEP_KEY_TAKEN`); flow and relation keys are kebab-case; type keys are PascalCase, no dot. Record fields never use `id`, `status`, `createdAt`, `updatedAt`, `processing` or `statusError`.
 10. **Blocks nest at most 4 deep** (move the inside to a called flow); `repeat.max` is at most 50; a schedule's `failurePolicy` is `pause` or `keep-running`. A credential goes in `url.send`'s or `url.fetch`'s `secret`, never in `headers`.
-11. **Endpoints**: GET, POST, PATCH or DELETE (no PUT); a path starts `/v1/<a word of yours>/` (`/v1/app/boxes`, not `/v1/boxes`); a parameter is `{ in: path }` or `{ in: query }`, and a stated `inputs` reads only declared ones (`ENDPOINT_INPUT_UNSATISFIED`); `status`: 200, 201, 202, 204 or 206. `auth: team`: its organization or a key; `none`: public: 60 calls/min in all, 60 an address; `publicRpm` (to 600) sets the total, an address up to 120; spend unlimited unless `project.credits.publicEndpointsLimit: { credits, per: day }` caps it (`1000000` = $1); if its flow calls a model or vendor, the plan warns its worst day.
+11. **Endpoints**: GET, POST, PATCH or DELETE (no PUT); a path starts `/v1/<a word of yours>/` (`/v1/app/boxes`, not `/v1/boxes`); a parameter is `{ in: path }` or `{ in: query }`, and a stated `inputs` reads only declared ones (`ENDPOINT_INPUT_UNSATISFIED`); `status`: 200, 201, 202, 204 or 206. `auth: team`: its organization or a key; `optional`: visitors, and signed-in people as themselves (`has: userInfo` tells); `none`: public. Both: 60 calls/min (`publicRpm`: to 600, an address 120); spend unlimited unless `project.credits.publicEndpointsLimit: { credits, per: day }` caps it (`1000000` = $1); if its flow calls a model or vendor, the plan warns its worst day.
 12. **Changing a flow or type an endpoint or tool serves**: a safe change applies unasked; a break needs an admin to name every breaking row (the 409's fix names them) in the top-level `acceptBreaks: { endpoints: [list-notes], tables: [note] }` (an editor key: `CONTRACT_BREAK_FORBIDDEN`).
 
 **A refused plan** prints each error, its path and mostly a `fix:`: apply all first fixes in one edit, ship again. Only `error` refuses, but read warnings; repair each `check`: no run reports it. `kipory docs <CODE>` explains.
@@ -509,7 +522,7 @@ schedules:
   - flow.continue — Continue with the next page · cursor* cursorInput* inputs → kipory.ContinueResult
   - flow.start-per-person — Start a flow for each person · flow* people* inputs → kipory.PeopleStartResult
 - agent.start — Give an agent a job · agent* task* inputs flow flowInputs answerInput problemInput → kipory.AgentJob
-- event.emit — Send an event · category* event* payload → nothing
+- event.emit — Send an event · category* event* payload record → nothing
 - request.verify-signature — Check a call's signature (one of secret|storedSecret) → boolean
   - `payload*: value` — The text that was signed, usually the call's raw body.
   - `signature*: value` — The signature the caller sent, usually from a header.
@@ -560,8 +573,8 @@ Every service with its account and price, shared-function vendors too: `kipory s
 
 <!-- end of the generated function catalog -->
 
-## When a refusal or a check names something this page does not settle
+## When this page does not settle it
 
-`kipory docs <words or CODE>` first, then the skill: `kipory-build`, `kipory-expose` (endpoints, tools, webhooks, sign-in), `kipory-ui` (web pages), `kipory-site` (web app), `kipory-model`, `kipory-evolve` (live records), `kipory-data`, `kipory-operate` (schedules, triggers, spend), `kipory-diagnose`, `kipory-gather`, `kipory-extract`, `kipory-retrieve`, `kipory-secrets`, `kipory-channels`, `kipory-prove`, `kipory-plan`. Here: `references/refusal-codes.md`, `references/packs/limits.md`.
+`kipory docs <words or CODE>` first, then the skill: those above, `kipory-build`, `kipory-expose` (endpoints, webhooks, sign-in), `kipory-evolve` (live records), `kipory-data`, `kipory-operate` (schedules, triggers, spend), `kipory-diagnose`, `kipory-gather`, `kipory-extract`, `kipory-secrets`, `kipory-channels`, `kipory-prove` (evals), `kipory-plan`. Here: `references/refusal-codes.md`, `references/packs/limits.md`.
 
 **401** is a missing or dead key (ask for another); **403** names `details.requiredRole`, `END_USER_REQUIRED` (`call <user>`) or `API_KEY_REQUIRED` (use a key); **404** is the path, host, then an id your key cannot see; **402** is out of credits or at a limit. If it is broken, file `kipory report '{"trying":"…","happened":"…","impact":"blocked"}'` (or `worked-around`, `annoyance`) and carry on.

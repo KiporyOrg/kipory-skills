@@ -1,10 +1,14 @@
 {
   "name": "kipory",
-  "description": "Agent skills for building a product on Kipory, the platform it runs on, over its HTTP API: the backend (database, search, sign-in, file storage, background jobs, model calls, endpoints) and web pages of a product as configuration, with no server to run. For an agent designing a product or picking its stack, and for building it.",
+  "displayName": "Kipory",
+  "description": "Agent skills for building a product on Kipory, the platform it runs on, over its HTTP API: its database and search, sign-in, files, background jobs, AI steps and AI agents, endpoints, web pages and web app hosting, as configuration, with no server to run. For an agent designing a product or picking its stack, and for building it.",
+  "icon": "./.claude-plugin/icon.png",
   "author": {
     "name": "Kipory",
     "url": "https://github.com/KiporyOrg"
   },
+  "homepage": "https://kipory.com",
+  "repository": "https://github.com/KiporyOrg/kipory-skills",
   "license": "MIT",
   "keywords": [
     "kipory",
@@ -14,8 +18,13 @@
     "auth",
     "file-storage",
     "vector-search",
+    "rag",
     "background-jobs",
     "llm",
+    "ai-agents",
+    "chatbot",
+    "web-hosting",
+    "mcp",
     "api",
     "flows",
     "tables"

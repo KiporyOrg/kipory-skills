@@ -66,7 +66,8 @@ places that name them.
 (
   $rows := sheet.rows;
   $cell := function($r, $column) {
-    $exists($lookup($r.values, $column)) ? $trim($string($lookup($r.values, $column))) : ""
+    $exists($lookup($r.values, $column))
+      ? $replace($string($lookup($r.values, $column)), /^\s+|\s+$/, "") : ""
   };
   $skus := [$map($rows, function($r) { $cell($r, "sku") })];
   $why := function($r, $i) {
@@ -97,6 +98,8 @@ Why it is written this way:
   row's `number`, empty rows counted, so a rejected row can be found and corrected.
 - **An empty cell is missing from `values`.** `$cell` answers `""` for it. It also turns a number
   into text and back, because one file holds a price as a number and the next as text.
+- **`$replace` cleans the ends of a cell, not `$trim`.** `$trim` also turns every line break inside
+  the text into a space, so an address or a note of several lines would arrive as one.
 - **Every row is reached through a variable** (`$r.values`, never a bare `values`). A bare name in the
   lambda body is read as a value of the flow named `values`, which does not exist.
 - **`valid`, `rejected` and `$skus` are wrapped in `[ … ]`.** JSONata returns a one-item sequence as

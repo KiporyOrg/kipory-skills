@@ -1,5 +1,10 @@
 {
   "name": "kipory",
-  "description": "Agent skills for building a product on Kipory, the platform it runs on, over its HTTP API: the backend (database, search, sign-in, file storage, background jobs, model calls, endpoints) and web pages of a product as configuration, with no server to run. For an agent designing a product or picking its stack, and for building it.",
-  "skills": "./skills"
+  "description": "Agent skills for building a product on Kipory, the platform it runs on, over its HTTP API: its database and search, sign-in, files, background jobs, AI steps and AI agents, endpoints, web pages and web app hosting, as configuration, with no server to run. For an agent designing a product or picking its stack, and for building it.",
+  "skills": "./skills",
+  "interface": {
+    "displayName": "Kipory",
+    "composerIcon": "./.claude-plugin/icon.png",
+    "logo": "./.claude-plugin/icon.png"
+  }
 }

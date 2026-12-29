@@ -27,9 +27,11 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `DELETE` | [`/v1/projects/{nodeId}/accounts/{service}`](#delete-v1-projects-nodeid-accounts-service) |  |
 | `POST` | [`/v1/projects/{nodeId}/accounts/{service}/authorizations`](#post-v1-projects-nodeid-accounts-service-authorizations) |  |
 | `DELETE` | [`/v1/projects/{nodeId}/accounts/{service}/people/{userId}`](#delete-v1-projects-nodeid-accounts-service-people-userid) |  |
+| `GET` | [`/v1/service-jobs`](#get-v1-service-jobs) |  |
 | `GET` | [`/v1/services`](#get-v1-services) |  |
 | `GET` | [`/v1/services/{slug}`](#get-v1-services-slug) |  |
 | `GET` | [`/v1/services/{slug}/icon`](#get-v1-services-slug-icon) |  |
+| `GET` | [`/v1/services/{slug}/jobs/{job}`](#get-v1-services-slug-jobs-job) |  |
 
 ### `GET /v1/nodes/{nodeId}/accounts`
 
@@ -153,7 +155,7 @@ Each item of `switches`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `service` | `string` | yes | The service's slug: one of Kipory's services, or a connection the project reaches. |
+| `service` | `string` | yes | The slug of one of Kipory's services. |
 | `function` | `string \| null` | yes | The one function switched off; null: the whole service. |
 | `reason` | `string \| null` | yes | Why it was switched off; null when nobody said. |
 | `nodeId` | `string` | yes | The project's node the switch is held at. |
@@ -164,7 +166,7 @@ Each item of `inherited`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `service` | `string` | yes | The service's slug: one of Kipory's services, or a connection the project reaches. |
+| `service` | `string` | yes | The slug of one of Kipory's services. |
 | `at` | `"kipory"` | yes | Who switched it off: `kipory` (staff). |
 
 ### `PUT /v1/nodes/{nodeId}/service-switches/{service}`
@@ -176,7 +178,7 @@ Switch a whole service off for this project: every one of its functions is left 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `nodeId` | `string` | yes | The project's node. ⚠️ A node id, not a project id. |
-| `service` | `string` | yes | The service's slug: one of Kipory's services, or a connection the project reaches. |
+| `service` | `string` | yes | The slug of one of Kipory's services. |
 
 **Request body**
 
@@ -201,7 +203,7 @@ Switch a whole service back on for this project (its functions switched off one 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `nodeId` | `string` | yes | The project's node. ⚠️ A node id, not a project id. |
-| `service` | `string` | yes | The service's slug: one of Kipory's services, or a connection the project reaches. |
+| `service` | `string` | yes | The slug of one of Kipory's services. |
 
 **Response `200`**
 
@@ -220,7 +222,7 @@ Switch one of a service's functions off for this project, as the whole-service `
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `nodeId` | `string` | yes | The project's node. ⚠️ A node id, not a project id. |
-| `service` | `string` | yes | The service's slug: one of Kipory's services, or a connection the project reaches. |
+| `service` | `string` | yes | The slug of one of Kipory's services. |
 | `function` | `string` | yes | One of the service's functions, `<service>.<verb>`. |
 
 **Request body**
@@ -246,7 +248,7 @@ Switch one function back on for this project, answering `{id: <function>, delete
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `nodeId` | `string` | yes | The project's node. ⚠️ A node id, not a project id. |
-| `service` | `string` | yes | The service's slug: one of Kipory's services, or a connection the project reaches. |
+| `service` | `string` | yes | The slug of one of Kipory's services. |
 | `function` | `string` | yes | One of the service's functions, `<service>.<verb>`. |
 
 **Response `200`**
@@ -291,6 +293,7 @@ Each item of `families`:
 | --- | --- | --- | --- |
 | `family` | `string` | yes | The sign-in family's slug, lower-kebab, at most 40: what a service names in `signIn.family`, and the last segment of its callback address `/v1/oauth/callback/<family>`. |
 | `name` | `string` | yes | The family's name as its sign-in page shows it (`Google`). |
+| `installs` | `boolean` | yes | Customers install the family's app: registering one needs `installed` and a client secret. |
 | `applies` | `object \| null` | yes | The nearest own app that applies here (this node's, then its organization's); null: Kipory's, where it offers one. |
 | `callbackUrl` | `string` | yes | The address to register as the app's redirect URI at the provider (`https://<api host>/v1/oauth/callback/<family>`). |
 
@@ -530,9 +533,44 @@ End one person's own account on a service in this project (FR-033): it stops bei
 | `deleted` | `true` | yes | Its sign-in is gone and is being revoked at the provider. |
 | `userId` | `string` | yes | The person whose own account ended. |
 
+### `GET /v1/service-jobs`
+
+What outside services do here, by job: each job with the services that have a function for it, the functions, their account and lowest price on Kipory's account, how many of the service's features for the job are not here, and, with `?project=` (VIEWER on it), whether the project can use them now. Start here to choose a service; one service's job whole is `GET /v1/services/{slug}/jobs/{job}`. A project's own connections are filed under no job.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | no | Read the directory for this project — its node id — so each line says whether the project can use the service now (`here`) and its connections are listed too. Requires VIEWER on the project. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `jobs` | `object[]` | yes | Every job a listed service has a function for, in the fields' own order. |
+| `vendors` | `object[]` | yes | The name and mark of every vendor this answer names by id, by id. A model provider is not listed. |
+
+Each item of `jobs`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | `string` | yes | The job's stable name: `read-pages`. |
+| `label` | `string` | yes | The job as a person reads it. |
+| `field` | `object` | yes | One field of work. |
+| `means` | `string` | yes | What belongs under the job. |
+| `services` | `object[]` | yes | The services with a function for it, by name. |
+
+Each item of `vendors`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `vendor` | `string` | yes | The vendor's id (its row's slug). |
+| `name` | `string` | yes | The vendor's name, as the vendor writes it. |
+| `iconSvg` | `string \| null` | yes | The vendor's mark as one standalone `<svg>` document — checked when written to hold no script, event handler or outside reference — or `null` when its row records none. |
+
 ### `GET /v1/services`
 
-Every service a builder can use, one line each, by name: Kipory's catalog services — what each does, the account its functions run on, its lowest price on Kipory's account, how many functions it has — and, with `?project=` (VIEWER on it), the connections that project reaches, each line saying whether the project can use it now (`here`). `q` narrows to names, slugs and summaries holding it. One service's functions are `GET /v1/services/{slug}`.
+Every service a builder can use, one line each, by name: Kipory's catalog services — what each does, the account its functions run on, its lowest price on Kipory's account, how many functions it has — and, with `?project=` (VIEWER on it), the connections that project reaches, each line saying whether the project can use it now (`here`). `q` narrows to names, slugs and summaries holding it, `job` to the services with a function for one job, `field` to a field of work. One service's functions are `GET /v1/services/{slug}`.
 
 **Query**
 
@@ -540,6 +578,8 @@ Every service a builder can use, one line each, by name: Kipory's catalog servic
 | --- | --- | --- | --- |
 | `project` | `string` | no | Read the directory for this project — its node id — so each line says whether the project can use the service now (`here`) and its connections are listed too. Requires VIEWER on the project. |
 | `q` | `string` | no | Only the services whose name, slug or one-line summary holds these words, case aside. |
+| `job` | `string` | no | Only the services with a function for this job, by key: `read-pages`. A search match and a service's `jobs` name the keys. A key no service has a function for answers none. |
+| `field` | `"models" \| "audio" \| "media" \| "web" \| "social" \| "places" \| "messages" \| "docs" \| "customers" \| "money" \| "code" \| "own"` | no | Only the services whose main or other field of work this is: `web`, `messages`. |
 | `after` | `string` | no | The page AFTER this row — pass back the `nextCursor` you were given. Refused together with `before`. |
 | `before` | `string` | no | The page BEFORE this row — pass back the `prevCursor` you were given. Refused together with `after`. |
 | `limit` | `integer` | no | Services per page; at most 500, 100 when left out. |
@@ -563,10 +603,11 @@ Each item of `services`:
 | `iconUrl` | `string \| null` | yes | Where its mark is served (`GET /v1/services/{slug}/icon`); null for none. |
 | `kind` | `"catalog" \| "connection"` | yes | `catalog` — one of Kipory's services; `connection` — a service this project, or its organization, connected itself. |
 | `summary` | `string` | yes | What the service does, in one line. |
+| `profile` | `object \| null` | yes | What it is for and what it gives. Null for a connection: Kipory files only its own services. |
 | `account` | `"none" \| "kipory" \| "own-key" \| "sign-in" \| "mixed"` | yes | The account its functions run on, when they all share one — `none`, `kipory` (Kipory's account), `own-key`, `sign-in` — else `mixed`. |
 | `from` | `object \| null` | yes | The lowest price among its functions on Kipory's account, per call or per 100 items; null when none has a Kipory price (its functions run on the customer's own account, which the vendor bills, or the price is not known). A charge per call on top of a price per item is not in it: the function's own card says it (`cost.onKipory.plusPerCall`). |
 | `functions` | `integer` | yes | How many shown functions it serves: its own, and the shared ones (`url.scrape`, `x.posts`) it can serve. |
-| `here` | `object` | no | With `project`: `ready` when every function is, `switched-off` when the project or Kipory switched it off, else `needs-setup` with its first missing need. `availability`: `unavailable` when none of its functions can be served now (as when the project's vendor choice leaves this service out), `limited` when some cannot, else `working`; absent when no vendor serves them. Absent without `project`. |
+| `here` | `object` | no | With `project`: `ready` when every function is, `switched-off` when the project or Kipory switched it off, else `needs-setup` with its first missing need (how to fix it: `here.missing` on its functions). `availability`: `unavailable` when none of its functions can be served now (as when the project's vendor choice leaves this service out), `limited` when some cannot, else `working`; absent when no vendor serves them. Absent without `project`. |
 
 Each item of `vendors`:
 
@@ -578,7 +619,7 @@ Each item of `vendors`:
 
 ### `GET /v1/services/{slug}`
 
-One service's line, then its functions by key, each with its needs card (its account, cost, effect and, with `?project=`, whether the project can run it now). A service switched off for the project still answers, each card saying so and where to switch it back on. 404 `SERVICE_NOT_FOUND` for a service not in the directory.
+One service's line, the jobs it does, then its functions by key, each with its needs card (its account, cost, effect and, with `?project=`, whether the project can run it now). A service switched off for the project still answers, each card saying so and where to switch it back on. 404 `SERVICE_NOT_FOUND` for a service not in the directory.
 
 **Path parameters**
 
@@ -604,13 +645,14 @@ One service's line, then its functions by key, each with its needs card (its acc
 | `iconUrl` | `string \| null` | yes | Where its mark is served (`GET /v1/services/{slug}/icon`); null for none. |
 | `kind` | `"catalog" \| "connection"` | yes | `catalog` — one of Kipory's services; `connection` — a service this project, or its organization, connected itself. |
 | `summary` | `string` | yes | What the service does, in one line. |
+| `profile` | `object \| null` | yes | What it is for and what it gives. Null for a connection: Kipory files only its own services. |
 | `account` | `"none" \| "kipory" \| "own-key" \| "sign-in" \| "mixed"` | yes | The account its functions run on, when they all share one — `none`, `kipory` (Kipory's account), `own-key`, `sign-in` — else `mixed`. |
 | `from` | `object \| null` | yes | The lowest price among its functions on Kipory's account, per call or per 100 items; null when none has a Kipory price (its functions run on the customer's own account, which the vendor bills, or the price is not known). A charge per call on top of a price per item is not in it: the function's own card says it (`cost.onKipory.plusPerCall`). |
-| `here` | `object` | no | With `project`: `ready` when every function is, `switched-off` when the project or Kipory switched it off, else `needs-setup` with its first missing need. `availability`: `unavailable` when none of its functions can be served now (as when the project's vendor choice leaves this service out), `limited` when some cannot, else `working`; absent when no vendor serves them. Absent without `project`. |
+| `here` | `object` | no | With `project`: `ready` when every function is, `switched-off` when the project or Kipory switched it off, else `needs-setup` with its first missing need (how to fix it: `here.missing` on its functions). `availability`: `unavailable` when none of its functions can be served now (as when the project's vendor choice leaves this service out), `limited` when some cannot, else `working`; absent when no vendor serves them. Absent without `project`. |
 | `events` | `object[]` | yes | The events it reports that a trigger can listen to; none when it reports none. |
 | `functions` | `object[]` | yes | This page of the functions it serves, by key — its own and the shared ones — each with its needs card as this service serves it; with `project`, each card says whether the project can run it now. `paging.total` counts them all. |
+| `jobs` | `object[]` | yes | The jobs it does: which functions here do each, which other services do it too, and how much of it is not here. Those with a function come first; the same on every page. Empty for a connection. |
 | `proofs` | `object[]` | yes | Each function on this page of a Kipory service, in the same order: how it is tested and how often, its last passing test, and how often its real calls succeeded over 30 days. Empty for a connection: its tests are its organization's. |
-| `alsoDoes` | `object[]` | yes | What else the service itself can do that none of its functions here does: read it before looking for a function that is not there. Empty when Kipory holds no list for it, and for a connection. |
 | `vendors` | `object[]` | yes | The name and mark of every vendor this answer names by id, by id. A model provider is not listed. |
 | `nextCursor` | `string \| null` | yes | Pass back as `after` for the NEXT page along the list's own ordering. NULL means there is nothing further — a short page on its own does not mean the end. |
 | `prevCursor` | `string \| null` | yes | Pass back as `before` for the page BEFORE this one. NULL means this is the first page. |
@@ -672,6 +714,21 @@ Each item of `functions`:
 | `service` | `object \| null` | yes | The service whose function this is (a service function, group `services`); null for a code or capability function. |
 | `needs` | `object` | yes | What the function needs before a run can succeed, built from its rows on every read. |
 | `shared` | `object \| null` | yes | Null for the service's own function. For a function several services can serve (`url.scrape`, `x.posts`): the others that serve it. Its needs card is this service's: its key, its price, whether it can serve now. |
+| `job` | `string \| null` | yes | The one job the function is filed under, by key. Null: nobody has filed it yet, or it is a connection's. |
+| `leavesOut` | `string[]` | yes | What the function leaves out of the features of this service it does. |
+
+Each item of `jobs`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | `string` | yes | The job's stable name: `read-pages`. |
+| `label` | `string` | yes | The job as a person reads it. |
+| `means` | `string` | yes | What belongs under the job. |
+| `field` | `object` | yes | One field of work. |
+| `functions` | `string[]` | yes | The functions here that do it with this service, by key; empty when the service can do it and Kipory has no function for it. |
+| `alsoDoneBy` | `string[]` | yes | The other services with a function for the same job, by slug. |
+| `notHere` | `integer` | yes | How many of the service's features for this job no function here does. Its card (`GET /v1/services/{slug}/jobs/{job}`) names them and what to do instead. |
+| `anotherWay` | `integer` | yes | How many of `notHere` can be done here in another way. |
 
 Each item of `proofs`:
 
@@ -683,14 +740,6 @@ Each item of `proofs`:
 | `successRate` | `number \| null` | yes | The share of judged calls answered over the window; null under 20 judged calls. |
 | `judgedCalls` | `integer` | yes | Real calls counted over the window: a refused key, an empty account, a rate limit or a pause counts neither way. |
 | `windowDays` | `30` | yes | The window, in days. |
-
-Each item of `alsoDoes`:
-
-| Field | Type | Required | Meaning |
-| --- | --- | --- | --- |
-| `says` | `string` | yes | What the service can do, in one line. |
-| `inKipory` | `string \| null` | yes | How the same job is done in Kipory, without this service's function. Null: not in Kipory yet. |
-| `cannotWhy` | `string \| null` | yes | Why Kipory cannot integrate it, so waiting for it is no use. Null: it could be integrated. |
 
 Each item of `vendors`:
 
@@ -713,3 +762,80 @@ A catalog service's mark, one standalone SVG (`image/svg+xml`), held to the icon
 **Response `200`**
 
 _No fields._
+
+### `GET /v1/services/{slug}/jobs/{job}`
+
+One job of one service, whole: the functions that do it here, each with when to use it and what it needs, what they leave out, and the service's features for the job that no function here does, each with another way to do it where one is known. The jobs a service does are `jobs` on `GET /v1/services/{slug}`. 404 `SERVICE_NOT_FOUND` for a service not in the directory, or a job it does not do.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `slug` | `string` | yes | The service's slug, as its line names it. |
+| `job` | `string` | yes | The job's key, as the service's `jobs` name it. |
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | no | Read the directory for this project — its node id — so each line says whether the project can use the service now (`here`) and its connections are listed too. Requires VIEWER on the project. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `service` | `object` | yes | The service. |
+| `job` | `object` | yes | One job the service does. |
+| `uses` | `object[]` | yes | The functions that do the job with this service, each with its account, cost and, with `project`, whether the project can run it now. |
+| `limits` | `object[]` | yes | What those functions leave out of the features they do. |
+| `notHere` | `object[]` | yes | The service's features for this job that no function here does: those with another way to do them here first, then those that could be integrated, then those that cannot. |
+| `proofs` | `object[]` | yes | How each function of `uses` is tested and how often its real calls succeeded over 30 days, in the same order. |
+| `vendors` | `object[]` | yes | The name and mark of every vendor this answer names by id, by id. A model provider is not listed. |
+
+Each item of `uses`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | `string` | yes | The function, as a step names it. |
+| `title` | `string` | yes | Its name. |
+| `description` | `string` | yes | What it does. |
+| `when` | `string \| null` | yes | When it is the one to use; null when not written. |
+| `whenNot` | `string \| null` | yes | When it is not; null when not written. |
+| `alsoServedBy` | `string[]` | yes | The other services that serve this same function, by slug. |
+| `needs` | `object` | yes | What the function needs before a run can succeed, built from its rows on every read. |
+
+Each item of `limits`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `function` | `string` | yes | The function, by key. |
+| `says` | `string` | yes | The service's feature, in one line. |
+| `lacks` | `string` | yes | What of it the function does not do. |
+
+Each item of `notHere`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `says` | `string` | yes | What the service can do, in one line. |
+| `partOf` | `string \| null` | yes | The feature it is an option of, by name; null for a feature of its own. |
+| `instead` | `string \| null` | yes | How to do the same in Kipory today. Null: no way is written down. |
+| `cannotWhy` | `string \| null` | yes | Why Kipory cannot integrate it, so waiting for it is no use. Null: it could be integrated. |
+
+Each item of `proofs`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `action` | `string` | yes | The function, by key. |
+| `tested` | `object` | yes | How it is tested. |
+| `lastPassedAt` | `string \| null` | yes | When a test of it last passed; null before any. |
+| `successRate` | `number \| null` | yes | The share of judged calls answered over the window; null under 20 judged calls. |
+| `judgedCalls` | `integer` | yes | Real calls counted over the window: a refused key, an empty account, a rate limit or a pause counts neither way. |
+| `windowDays` | `30` | yes | The window, in days. |
+
+Each item of `vendors`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `vendor` | `string` | yes | The vendor's id (its row's slug). |
+| `name` | `string` | yes | The vendor's name, as the vendor writes it. |
+| `iconSvg` | `string \| null` | yes | The vendor's mark as one standalone `<svg>` document — checked when written to hold no script, event handler or outside reference — or `null` when its row records none. |

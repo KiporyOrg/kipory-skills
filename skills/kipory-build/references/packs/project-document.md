@@ -204,8 +204,8 @@ service whose account is left out takes its default, and the export writes every
 is `REQUIRES_SERVICE_UNKNOWN`; a stated function no step calls is `REQUIRES_UNUSED`.
 
 `personKeys` declares a key that each person stores for themselves, by the name a step writes in
-`secret`: `title`, `host`, `header`, and optionally `scheme` and `help` (Secrets (capability pack `secrets` — `GET /v1/capability-packs/secrets`)). It
-is configuration, not only a need: an apply stores it, and leaving `requires` out leaves it as it
+`secret`: `title`, `host` (or `personHost`, where each person has an address of their own),
+`header`, and optionally `scheme` and `help` (Secrets (capability pack `secrets` — `GET /v1/capability-packs/secrets`)). It is configuration, not only a need: an apply stores it, and leaving `requires` out leaves it as it
 is.
 
 A plan reads each function's needs on the project as it stands: what the project still lacks is one
@@ -425,7 +425,8 @@ runs no flow and takes no `inputs`: write none, and the export states none.
 
 An endpoint states who may call it beside its method and path. `auth: none` makes the endpoint
 public — callable with no key and no session — and `publicRpm` sets its requests per minute; see
-api-endpoints-anatomy (capability pack `api-endpoints-anatomy` — `GET /v1/capability-packs/api-endpoints-anatomy`). `auth: key` takes an API key only and refuses
+api-endpoints-anatomy (capability pack `api-endpoints-anatomy` — `GET /v1/capability-packs/api-endpoints-anatomy`). `auth: optional` serves a visitor's call and a signed-in person's, each as
+who they are. `auth: key` takes an API key only and refuses
 every signed-in person. A public endpoint is unlimited by default: the
 project's cap on what its public endpoints may spend is `project.credits.publicEndpointsLimit`
 (`{ credits, per: day }`, or `off` for none), and like every `credits` setting it is kept when the
@@ -651,6 +652,8 @@ tool or table, because accepting re-publishes its request and response contract 
 it. Only an admin of the project may accept: the plan answers `permissions.mayAcceptBreaks`, and a
 breaking document planned below admin carries `CONTRACT_BREAK_FORBIDDEN` (an admin may still apply
 that plan). An admin's plan that does not name a breaking row carries `CONTRACT_BREAK_NOT_ACCEPTED`;
+a break of an endpoint nobody but test users has called needs neither (its row says `uncalled`:
+Anatomy of a dynamic endpoint (capability pack `api-endpoints-anatomy` — `GET /v1/capability-packs/api-endpoints-anatomy`));
 a name that is no row is `VALIDATION_FAILED` on its path; a name the document does not break is
 listed in `acceptBreaksNotNeeded`. Like `delete`, it is a statement about this apply — never
 stored, never exported.
@@ -700,13 +703,14 @@ covers or a reading list), `workspace` (things to act on; menu at the side, a st
 endpoints call for, and a plan that would switch it carries the note `PAGES_TEMPLATE_SWITCHES`; written
 pages have none. `ui.theme` also takes `density` (`normal`, `compact`) and `logo`, an `https` address or a
 small PNG, JPEG or WebP picture as a `data:` address of at most 20,000 characters.
+Without `logo` the pages show the project's own, set with `PUT /v1/nodes/{nodeId}/logo`, or else its initials.
 
 `ui.assistant` puts one of the project's `agents` beside its pages, in a panel a signed-in person opens
 with a button in the top bar: `{ agent, label, pages }`. `label` (at most 24 characters, "Help" when
 absent) names the button; `pages` lists the page keys that have it, every page when absent. An agent the
 document does not hold is `UI_AGENT_UNKNOWN`. The agent is told the open page's address and title, never
-its text, and a tool that changes something asks the person first unless the agent's harness lets it run. Agents are off until Kipory
-raises the project's limit, so state it only where `agents` applies.
+its text, and a tool that changes something asks the person first unless the agent's harness lets it run. A project whose
+`agents.per-project` limit is 0 holds no agent, and so has nothing to name here.
 
 **A hosted app is not in the document.** A static web app the builder publishes
 (`/v1/projects/{nodeId}/site`) is a folder of files with versions of its own, served at another address

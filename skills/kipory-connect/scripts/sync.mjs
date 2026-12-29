@@ -20,9 +20,9 @@
 // a live read — the rest of the layer is what the deployment serves.
 //
 // Hashes cover the generated pages only. The hand-written SKILL.md text is
-// published when a change to these skills merges on the platform's main
-// branch, and a deployment rolls later, so these skills can describe behaviour
-// the deployment does not run yet. SOURCE.json, beside VERSION, records the
+// published from the release that api.kipory.com runs, shortly after it
+// starts, so another deployment can run older code than these skills describe,
+// and for some minutes api.kipory.com runs newer. SOURCE.json, beside VERSION, records the
 // commit the bundle was published from and the merges before it; the script
 // finds the deployment's build (`sha` on GET /health) among them and names each
 // skill change merged after it. A build it does not find is newer than the

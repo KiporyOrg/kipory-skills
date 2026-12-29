@@ -93,6 +93,7 @@ triggers:
   on-post:
     event: post/created
     flow: notify-followers
+    inputs: {} # the flow's inputs besides `event` and `trigger`
 ```
 
 ## A trigger on a source
@@ -460,6 +461,7 @@ leave it out, since one stated is refused.
   `code`, by whose failure it was (`owner`), by `verdict`, and by when the run closed (`from` up to `to`, which is
   exclusive). Cursor-paged on `after`. Each row names its `flowId` and `filed` class and code, and its `closing`
   carries the `failure` of a failed run and, for a `partial` one, `absorbed` — how many failures it carried on past.
+  `message` is what the failed step said, in one line; null when the failure is not the flow's own.
   An endpoint call whose caller waited for the answer is listed when it failed, but raises no event and moves no
   health: its caller was told.
 - `GET /v1/failed-runs/summary?project=<nodeId>&from=<instant>` — the same runs grouped by flow, class and code,
@@ -481,7 +483,7 @@ and nothing is recorded for those events; they are not replayed when it resumes.
 
 With `expand=lastRun` a trigger also carries `lastRunStatus`: `running`, `succeeded`, `partial`,
 `failed`, `skipped`, `blocked` or `filtered` for the newest event that reached it, `null` when
-none has. `partial` is a run that finished having carried on past a failure it was set to
+none has. It is left out when that run is older than the run history the project keeps. `partial` is a run that finished having carried on past a failure it was set to
 tolerate; like a schedule's, it reads `succeeded` once the run has left the project's list of
 failed and partial runs.
 

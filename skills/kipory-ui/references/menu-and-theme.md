@@ -17,7 +17,7 @@ Every page is drawn inside one shell: the project's name, the menu, and an accou
 | `login`     | the face of the sign-in page: `card`, one card in the middle, or `split`, the form beside a panel in the accent with the project's name and description; default: `split` for a library, or for written pages, when anyone may sign up and the project's description has 1 to 160 characters, else `card` |
 | `data`      | endpoint reads made once per visit, by key; only a menu item's `show` reads them                                                                                                                                                                                                                          |
 | `menu`      | the menu; default: every page whose path needs no id, in the order they are written                                                                                                                                                                                                                       |
-| `assistant` | the project's agent beside its pages: `{ agent, label, pages }`; default: none. Agents are off until Kipory switches them on for the project                                                                                                                                                              |
+| `assistant` | the project's agent beside its pages: `{ agent, label, pages }`; default: none (below)                                                                                                                                                                                                                    |
 | `theme`     | the look, below                                                                                                                                                                                                                                                                                           |
 | `pages`     | the pages by key; absent or empty, the platform derives them (`default-ui.md`)                                                                                                                                                                                                                            |
 
@@ -35,7 +35,7 @@ While the pages are derived and no `template` is written, the platform picks one
 
 ## The assistant
 
-`assistant: { agent: helper }` puts a button in the top bar of every page. It opens a panel beside the page where a signed-in person talks to that agent. `label` (at most 24 characters, default "Help") names the button and the panel; `pages` lists the page keys that have it. The agent is told the open page's address and title, never its text. A tool that changes something always asks the person first.
+`assistant: { agent: helper }` puts a button in the top bar of every page. It opens a panel beside the page where a signed-in person talks to that agent. `label` (at most 24 characters, default "Help") names the button and the panel; `pages` lists the page keys that have it. The agent is told the open page's address and title, never its text. A tool that changes something asks the person first, unless the agent's harness lets it run. The agent itself, its instructions and its tools, is `kipory-agents`'s job. Nobody signed out sees the button.
 
 ## The menu
 
@@ -132,7 +132,7 @@ Six settings, and nothing else:
 | `radius`     | `none`, `small`, `medium`, `large`            | `medium`                                                                               |
 | `font`       | `sans`, `serif`, `rounded`, `mono`            | `sans`                                                                                 |
 | `density`    | `normal`, `compact`                           | `normal`                                                                               |
-| `logo`       | an `https` address or a small `data:` picture | the project's initials                                                                 |
+| `logo`       | an `https` address or a small `data:` picture | the project's own logo, else its initials                                              |
 
 ```yaml
 ui:
@@ -153,6 +153,6 @@ The page itself is the platform's: warm paper, dark ink and hairline rules, in a
 
 `font` picks the reading face: `sans` Instrument Sans, `serif` Source Serif 4, `rounded` Nunito, `mono` IBM Plex Mono. Figures, amounts, dates and ids are always IBM Plex Mono, and column heads, card titles and fact labels are its capitals. The fonts are served by the platform. The one thing a page shows from another site is an `https` picture a record names, shown from its own site (sign-in-and-sharing.md). There is no custom CSS and no other colour to set.
 
-`logo` is an `https` address, or a small PNG, JPEG or WebP picture written into the setting as a `data:` address of at most 20,000 characters (128 pixels wide is plenty). It stands in the menu, on the sign-in page and in the browser tab, where the project's initials stand without one. The Look page in the Kipory app takes a file, makes it small enough and offers the logo's own colour as `accent`. `density: compact` draws rows and cards closer together. The sign-in page follows the theme too.
+`logo` is an `https` address, or a small PNG, JPEG or WebP picture written into the setting as a `data:` address of at most 20,000 characters (128 pixels wide is plenty). It stands in the menu, on the sign-in page and in the browser tab, where the project's own logo or its initials stand without one. Prefer the project's own: `PUT /v1/nodes/{nodeId}/logo` takes a `data:` picture of at most 100 KB and 512 pixels a side, shows it beside the project's name in the Kipory app too, and `DELETE /v1/nodes/{nodeId}/logo` takes it away. The Look page in the Kipory app takes a file, makes it small enough and offers the logo's own colour as `accent`. `density: compact` draws rows and cards closer together. The sign-in page follows the theme too.
 
 A colour written as `#fff` or `orange` is refused naming the setting (`UI_VALUE_INVALID`); write all six digits, in quotes, since `#` starts a YAML comment.

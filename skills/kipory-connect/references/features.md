@@ -2,7 +2,7 @@
 
 A **feature** is a part of the product a user would name: "Orders", "Billing", "Newsletter". It has a `key` (a lowercase letter, then lowercase letters, digits or `-`, 40 characters at most; `none` and `shared` are taken), a `name`, one `line` saying what belongs in it, and an `icon`. Features are not configuration: no flow reads them, no version moves, and a document never holds them. They are how a person, and the next agent, find their way around the project.
 
-**You make them.** Kipory never makes a feature. On a project with features, you keep them true: after each ship, every flow, table, vocabulary and project event type you added has a home.
+**You make them.** Kipory never makes a feature; it may suggest a first set, which a person confirms (below). On a project with features, you keep them true: after each ship, every flow, table, vocabulary and project event type you added has a home.
 
 ## What takes a home
 
@@ -18,6 +18,8 @@ A **feature** is a part of the product a user would name: "Orders", "Billing", "
 1. Read what it holds: `./kipory picture --kind flow`, then `--kind table`, `--kind vocabulary`, `--kind event-type`. One kind at a time keeps a big project's answer small.
 2. Group by what a user would name, never by kind of element: a few features, each holding several flows and the tables they write. Not one feature per flow, not "Tables" and "Flows".
 3. Write one file that makes the features and gives every flow, table, vocabulary and project event type its home, then run `./kipory features first-map.json`. Check it first with `--dry-run`.
+
+**A set Kipory suggested may wait there already.** `GET /v1/features/suggestion?project=<nodeId>` with an EDITOR key answers `state`. On `ready`, a person paid for it and has not confirmed it: tell them it waits on Studio's first page, and ask before you make a set of your own, because the first feature anyone makes discards it. Asked to finish it for them, send its `features` and `homes`, corrected, as your file. `DELETE /v1/features/suggestion?project=<nodeId>` discards it. Only a signed-in person asks for one (`POST /v1/features/suggestion`, an ADMIN, for credits); you do the same for free.
 
 ## One file: make, set, clear
 

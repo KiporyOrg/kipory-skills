@@ -17,7 +17,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 
 ### `POST /v1/agent-pairings/redeem`
 
-Trade the one-time code a person gave you for an API key — for a coding agent connecting on their behalf. Needs no credential. The code is made in the Kipory app (`POST /v1/agent-pairings`), works once and for 15 minutes; an unknown, used or expired code is the same 404 `ONE_TIME_CODE_INVALID`, so ask the person for a new one rather than retrying. Too many tries from one address answer 429. With the key, create a project with `POST /v1/projects` and `parentNodeId` set to the `nodeId` answered here.
+Trade the one-time code a person gave you for an API key — for a coding agent connecting on their behalf. Needs no credential. The code is made in the Kipory app (`POST /v1/agent-pairings`), works once and for 15 minutes; an unknown, used or expired code is the same 404 `ONE_TIME_CODE_INVALID`, so ask the person for a new one rather than retrying. Too many tries from one address answer 429. With the key, create a project with `POST /v1/projects` and `parentNodeId` set to the `id` of one of the `organizations` answered here; when there are several, ask the person which.
 
 **Request body**
 
@@ -30,10 +30,20 @@ Trade the one-time code a person gave you for an API key — for a coding agent 
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `apiKey` | `string` | yes | Your API key, an **owner** key on the organization that never expires. Returned exactly once: store it where your project's code reads it (`.env`), never print or commit it, and send it as `Authorization: Bearer <key>`. |
+| `apiKey` | `string` | yes | Your API key, an **owner** key that never expires, on what the fields below name. Returned exactly once: store it where your project's code reads it (`.env`), never print or commit it, and send it as `Authorization: Bearer <key>`. |
 | `baseUrl` | `string` | yes | The account API to call with the key, e.g. to create a project with `POST /v1/projects`. |
-| `nodeId` | `string` | yes | The organization the key acts for. Pass it as `parentNodeId` to `POST /v1/projects` to create a project there. |
-| `organizationName` | `string` | yes | That organization's name. |
+| `nodeId` | `string` | yes | The organization or project the agent's key is granted at. With `everyOrganization`, only where the key is kept: one of `organizations`. |
+| `organizationName` | `string` | yes | The name of that organization, or of the one the project is in. With `everyOrganization`, read `organizations` instead. |
+| `projectName` | `string \| null` | yes | The project's name when the key acts on one project only; otherwise null. |
+| `everyOrganization` | `boolean` | yes | True when the key acts on every organization the person owns, new ones included, and stops acting on one they no longer own. |
+| `organizations` | `object[]` | yes | The organizations the key acts on, oldest first. Each `id` is a `parentNodeId` for `POST /v1/projects`. Empty for a key on one project. |
+
+Each item of `organizations`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The organization's node id. |
+| `name` | `string` | yes | The organization's name. |
 
 ### `GET /v1/grant`
 
@@ -45,9 +55,18 @@ It answers an API key only; a session gets 403 (`details.reason: "not_an_api_key
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `key` | `object` | yes | The key making this call. |
-| `node` | `object` | yes | Where the key acts: this node and everything beneath it. |
+| `node` | `object` | yes | Where the key acts: this node and everything beneath it. With `everyOrganization`, only where the key is kept. |
+| `everyOrganization` | `boolean` | yes | True when the key acts on every organization the person who connected you owns, now and later: `organizations` lists them. |
 | `role` | `"viewer" \| "editor" \| "admin" \| "owner"` | yes | What the key may do over its whole reach. Reading needs `viewer`, a design change `editor`, anything destructive, structural or spending — including running a flow — `admin`, creating a project `owner`. |
+| `organizations` | `object[]` | yes | Every organization the key acts on, oldest first. Empty for a key granted on a project. |
 | `projects` | `object[]` | yes | Every live project the key reaches, by slug. One entry for a key granted on a project; empty for a key granted on an organization that has no project yet. |
+
+Each item of `organizations`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The organization's id: the `parentNodeId` to create a project in it. |
+| `name` | `string` | yes | The organization's name. |
 
 Each item of `projects`:
 
@@ -56,6 +75,7 @@ Each item of `projects`:
 | `id` | `string` | yes | The project's id. |
 | `slug` | `string` | yes | The project's slug. |
 | `name` | `string` | yes | The project's display name. |
+| `organization` | `string \| null` | yes | The id of the organization the project is in, one of `organizations`; null for a key granted on the project. |
 | `baseUrl` | `string \| null` | yes | The base URL the project's own API is served at — where its endpoints, end-user session routes and credit balance answer, NOT this host. Read it; do not build it. Null when this installation publishes no public host (a local API on `localhost`). |
 
 ### `GET /v1/nodes/{nodeId}/effective-role`
@@ -84,7 +104,7 @@ What another person (`?userId=`) may do at this node, inherited from anywhere ab
 
 ### `POST /v1/organizations`
 
-Create an organization under `parent` (the platform root when omitted). Requires **OWNER** at the parent. Rename it with `PATCH /v1/nodes/{nodeId}`; destroy it with `DELETE /v1/nodes/{nodeId}`. A first project with its own organization is `POST /v1/me/projects`.
+Create an organization under `parent` (the platform root when omitted). Requires **OWNER** at the parent. A top-level one made by a signed-in person is owned by them; one made with the internal token has no people until you invite somebody. Rename it with `PATCH /v1/nodes/{nodeId}`; destroy it with `DELETE /v1/nodes/{nodeId}`. A first project with its own organization is `POST /v1/me/projects`.
 
 **Request body**
 

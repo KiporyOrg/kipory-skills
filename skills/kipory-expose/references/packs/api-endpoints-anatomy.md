@@ -54,7 +54,7 @@ stack only — a production deployment never reads it.
 Every read also carries a computed, read-only `access`: whether a VIEWER-level caller may make the
 call, whether the method or the bound flow decided that, and which functions in the flow write. It
 is derived on each read from the same rule the write gate applies — never stored, never writable.
-It also says which credential the endpoint takes. `public` is `auth: "none"`. `keyOnly` is
+It also says which credential the endpoint takes. `public` is `auth: "none"` or `"optional"`, and `signInOptional` the second. `keyOnly` is
 `auth: "key"`: no person may call it, so `viewers` is about a key's role alone. `requiresUser` is true when the bound flow —
 sub-flows included — needs a person (it states `caller: user`, or has a step that creates a record
 they own, sends them a push, names them with `userInfo` in a read, or reads a `scope: caller` query
@@ -210,14 +210,14 @@ sent back with its `paramsAsWritten`.
 
 **Where each input comes from** is its binding's `from`:
 
-| `from`                     | Gives the input                                                                                     |
-| -------------------------- | --------------------------------------------------------------------------------------------------- |
-| `body`                     | the body's field named like the input: a JSON body's, or a form-encoded body's as text              |
-| `path.<name>`              | a declared path parameter                                                                           |
-| `query.<name>`, or `query` | a declared query parameter; bare `query` means the one named like the input                         |
-| `header.<name>`            | a request header, its name in lower case; absent when not sent                                      |
-| `rawBody`                  | the body's exact text as sent — what a webhook signs; the body may then carry fields no input binds |
-| `patch`                    | one object input: the body fields its type lists that the caller sent, `null` kept as `null`        |
+| `from`                     | Gives the input                                                                                           |
+| -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `body`                     | the body's field named like the input: a JSON body's, or a form-encoded body's as text                    |
+| `path.<name>`              | a declared path parameter                                                                                 |
+| `query.<name>`, or `query` | a declared query parameter, `added_since` and `page-size` too; bare `query`: the one named like the input |
+| `header.<name>`            | a request header, its name in lower case; absent when not sent                                            |
+| `rawBody`                  | the body's exact text as sent — what a webhook signs; the body may then carry fields no input binds       |
+| `patch`                    | one object input: the body fields its type lists that the caller sent, `null` kept as `null`              |
 
 **`null` in a body.** An optional input sent as `null` is taken as not sent; a required one sent as
 `null` answers 422. A `patch` input (one per endpoint, POST or PATCH, its type listing its fields,
@@ -320,7 +320,7 @@ What that changes:
   key and a stranger's cookie change nothing. The run has **no user**, whoever called: a step that
   reads the calling user (`userInfo`) finds none, as on a key's run, and a read of a person-owned
   table answers every person's records. To answer a signed-in caller differently,
-  save a second endpoint that requires a credential.
+  use `auth: "optional"` (below).
 - **The `Idempotency-Key` header is ignored.** Every public run belongs to the project, so two
   strangers sending the same key would otherwise share one write.
 - **The project pays.** Each call is charged to the project's wallet, GETs included. Public
@@ -358,6 +358,34 @@ such an endpoint behind a credential.
 
 Going back to `auth: required`, or to `key`, takes effect on the next request. Going public can take up to 30
 seconds to be served.
+
+**One address for visitors and signed-in people: `auth: "optional"`.** A call with no credential is
+a visitor's: everything above holds for it. A call with a session runs for that person, with
+`userInfo`, and is refused `401` when the session has ended, so the client signs in again or calls
+without it. An API key is refused `403 END_USER_REQUIRED`. The flow asks who is there:
+
+```yaml
+steps:
+  - { key: page, function: record.query, with: { query: item.list } }
+  - key: person
+    if:
+      - test: { has: userInfo }
+        steps:
+          - {
+              key: mine,
+              function: record.count,
+              with: { table: favorite, userId: userInfo.userId },
+            }
+          - { key: known, return: { page: page, mine: mine } }
+  - { key: visitor, return: { page: page } }
+```
+
+A step that needs the person — a create in a table of their own records, a read naming `userInfo` —
+goes inside that test, or after an `if` that returns for nobody; outside it the save is refused
+`PUBLIC_ENDPOINT_NEEDS_USER`. An `{expr}` test proves nothing. A read of people's own records that
+names no person is refused outside the test too, `OPTIONAL_ENDPOINT_READS_PEOPLE`: it would answer a
+person their own and a visitor everybody's. For shared figures such as a count of everybody's likes,
+read a `scope: project` query. The pages Kipory draws call such an endpoint for signed-in people only.
 
 **A public endpoint can be a webhook receiver or a link someone clicks.** Bind the signature header
 and `rawBody`, and check them with `request.verify-signature` (below); answer a click with a
@@ -557,6 +585,12 @@ reaches, before and after the whole write, and each one whose contract differs g
   list the pages still broken in `brokenPages`, and an endpoint PATCH's `validateOnly` rehearses
   the save and rolls it back when a written page could break, so the dry run reports the same
   `page` rows the save would.
+- **Breaking, and nobody feels it** — the endpoint has been called by the project's test users
+  alone, or never. Its row says `verdict: breaking` and `uncalled: true`, `mustAccept` is `false`,
+  and the write saves for anyone who may make the edit, unnamed. The first call by a person, a
+  visitor or an API key ends that, and it stays ended: from then on a break asks as above. A
+  person who was told the address and has not called yet is not seen, so read the row. An endpoint
+  made before 28 December 2026 counts as called. Tables, tools and written pages always ask.
 
 A label edit (a title, a description, examples, field order, `x-record-ref`) is no change and
 gets no verdict. Every dry run (`validateOnly`, a document plan), every successful write and both
@@ -888,6 +922,10 @@ a note, not an error, so `ok` stays true.
 `subscribe.categoryKey`, `subscribe.eventKeys[0]`, `events.0` — the path in your request body; an
 unknown event is `SUBSCRIBE_EVENT_UNKNOWN`. The same is true of a refused SAVE: a real POST that fails
 carries the same findings on `details.issues`, so a form does not need two readers.
+
+**A call whose body does not fit answers 422 with what to change** in `details.issues[].message`:
+"`message` is missing. It takes text." An undeclared field is not repeated, because it is the caller's
+data; the issue lists the names the body does take instead.
 
 ⭐ **A synchronous endpoint that waits less than a step of its flow may take is warned**
 `ENDPOINT_WAIT_SHORTER_THAN_STEP` at `timeoutMs`, here and in a document plan: a vendor read

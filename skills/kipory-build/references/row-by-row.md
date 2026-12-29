@@ -103,6 +103,8 @@ Read it top down: `due` lists the members renewing on the input `day`; `perMembe
 
 ## Edits by key
 
+You write the edits yourself. `POST /v1/flows/{id}/steps/propose` turns a person's own words into such edits with a paid AI step and saves nothing: it is for a product where a person asks and then reads the change.
+
 `POST /v1/flows/{id}/steps/edit` changes some steps and leaves the rest:
 
 ```json

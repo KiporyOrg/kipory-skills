@@ -20,8 +20,27 @@ Its payload comes from the run or is fixed. Inside an `each`, elements then run 
 | `category` | string | yes | — | The category of the event to send. |
 | `event` | string | yes | — | Which of your project's events to send. |
 | `payload` | union | no | — | The event's payload; empty for none. |
+| `record` | union | no | — | The record it is about, by id; empty uses the run's own. |
 
 ### `payload` — one of
+
+- `string`
+- `number`
+- `boolean`
+
+**An object with `literal`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `literal` | any | yes | — |  |
+
+**An object with `expr`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `expr` | string | yes | — |  |
+
+### `record` — one of
 
 - `string`
 - `number`

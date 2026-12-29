@@ -385,6 +385,7 @@ Each ask counts against your own request limit.
 | `verdict` | `"found" \| "cannot"` | yes | `found` — a lane lists functions that do it; `cannot` — Kipory cannot do this yet: no lane found one, and each lane's `nearest` lists the closest functions in case one is enough; or the ask names a service that is not in Kipory's catalog or is switched off for the project (`unavailable`), and no lane is offered in its place. |
 | `lanes` | `object[]` | yes | With `project`: `ready`, then `setup`; a lane with no match and no nearest is left out. Without `project`: `all`. |
 | `unavailable` | `object[]` | yes | The services your ask names that were not searched, by name. A `not-in-catalog` one makes the verdict `cannot`. |
+| `notHere` | `object[]` | yes | Up to three features of Kipory's services whose words are close to your ask and that no function here does, each with another way to do it here (`instead`) where one is known. It never changes the verdict. Empty when none is close. |
 | `report` | `object \| null` | yes | On `cannot`: a report to file, so Kipory hears it is missing (a service not in the catalog included); null when the verdict is `found`, and when the only services named are switched off — that is the project's to switch back on. |
 | `text` | `string` | yes | The whole answer as plain text, to read as it is. |
 | `version` | `string` | yes | The function catalog's version the answer was made from, as `GET /v1/functions` reports it. |
@@ -407,6 +408,16 @@ Each item of `unavailable`:
 | `why` | `"not-in-catalog" \| "switched-off"` | yes | `not-in-catalog` — Kipory has no such service yet: connect it yourself (an OpenAPI or MCP link, `POST /v1/projects/{nodeId}/connections`); `switched-off` — it is switched off for this project. |
 | `by` | `"kipory" \| "project" \| null` | yes | For `switched-off`: who switched it off (`kipory`, the `project`); null for `not-in-catalog`. |
 | `whoCanSwitchOn` | `"project-admin" \| "kipory" \| null` | yes | For `switched-off`: who can switch it back on — a project admin, or only Kipory; null for `not-in-catalog`. |
+
+Each item of `notHere`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `says` | `string` | yes | What the service can do, in one line. |
+| `instead` | `string \| null` | yes | How to do the same in Kipory today. Null: no way is written down. |
+| `cannotWhy` | `string \| null` | yes | Why Kipory cannot integrate it, so waiting for it is no use. Null: it could be integrated. |
+| `service` | `string` | yes | The service that has it, by slug. |
+| `job` | `object` | yes | A job: one thing a customer would ask a service to do. |
 
 ### `GET /v1/nodes/{nodeId}/model-prices`
 

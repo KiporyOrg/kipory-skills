@@ -110,6 +110,13 @@ fires as the project with nobody behind it, so a `user`-scoped emit inside a sch
 every time, with only a log line. Emit at `project` or `run` scope from a scheduled flow, or carry
 the user you mean as data.
 
+⛔ **With the scope `record`, say which record.** A record's own processing run needs nothing: its
+record is the one. A flow that an endpoint, a trigger or a schedule runs has none, whatever id its
+payload carries, so name it on the step: `with: { category, event, payload, record: orderId }`. The
+run must be able to read that record (a missing one, or another person's, fails the step). Without
+it the event is dropped, a `subscribe` with `scope: record` stays silent, and the save warns
+`EVENT_EMIT_REACHES_NOBODY`.
+
 ## What the platform refuses
 
 - **Deleting an event type that a flow still surely uses is refused** with 422 `VALIDATION_FAILED`; each

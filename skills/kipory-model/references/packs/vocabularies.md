@@ -341,7 +341,8 @@ every record.
 - **Who:** ADMIN. New runs wait up to about five seconds while it applies (`renames[].pauseMs`).
 - **Refused, and nothing moves:** `RENAME_NAME_TAKEN` when another vocabulary, or a field of a table
   that lists it, has the new key. A change that breaks a caller's contract is refused with 409
-  `CONTRACT_BREAK_NOT_ACCEPTED` until `acceptBreaks` names each endpoint or table.
+  `CONTRACT_BREAK_NOT_ACCEPTED` until `acceptBreaks` names each endpoint or table; an
+  endpoint only test users have called (`uncalled` on its row) needs no name.
 
 The inverse rename is the undo.
 

@@ -21,6 +21,25 @@ A project whose `project.vendors` leaves a service out still sees its line, with
 answers in two parts: **Ready now** (the project can run these) and **Needs setup** (each with its
 first missing need and where to fix it).
 
+## Choose by job
+
+Every service is described by the **jobs** it does ("Read web pages", "Send messages"), and each
+function has one job. When several services could do the work, compare them by job, not by name:
+
+1. `kipory find "<what>"` — each match names its `job`. When a service has a feature close to the
+   ask that no function here does, the answer says so under **Not here** (`notHere`), with how to
+   do it in Kipory instead. That is no change of verdict: use the functions it found, or the
+   other way it names.
+2. `kipory services --job <job>` — the services with a function for that job.
+3. `kipory services <slug> <job>` — the job's card: when to use which function and when not, what
+   each leaves out, which other services do the same job, and the service's features that are not
+   here, each with `instead`, or `cannotWhy` when it cannot be integrated.
+
+Read the card before you build on a service from its own documentation: what its documentation
+promises may be a feature no function here does. An `instead` of null with no `cannotWhy` means
+no function yet: file it with `kipory find "<what>" --report`, or call the service yourself over
+a connection.
+
 The routes behind them, all read with `project` (the project's node id) to say what the project
 can do now:
 
@@ -28,7 +47,12 @@ can do now:
   the words; `nextCursor` goes in `after` for the next page. With `project`, the project's own
   connections are lines too (`kind: connection`).
 - `GET /v1/services/{slug}` — one service's line, then the functions it serves by key, each with
-  `needs` and `shared` (null for the service's own).
+  `needs` and `shared` (null for the service's own), and its `jobs`.
+- `GET /v1/service-jobs` — every job with the services that do it here, side by side: read it when you
+  don't know a job's key.
+- `GET /v1/services/{slug}/jobs/{job}` — one job's card. `job` and `field` on `GET /v1/services`
+  keep the services that do a job, or work in a field such as `web` or `messages`; a line's
+  `profile` says what the service is for and what it gives.
 - `GET /v1/services/{slug}/icon` — the service's mark, an SVG.
 
 ## Read a needs card

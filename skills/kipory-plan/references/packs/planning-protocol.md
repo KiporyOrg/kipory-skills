@@ -16,8 +16,9 @@ Every other pack is indexed by capability, which assumes you already know which 
 want. This one runs the other direction — from an idea to the primitives it decomposes into.
 
 What a build sheet states is what Kipory runs for the idea: the processes it runs (flows), the data it
-keeps (tables), and the entry points the outside uses (endpoints, triggers, schedules). The
-frontends people use are clients of what the project exposes and are not on the build sheet. The
+keeps (tables), and the entry points the outside uses (endpoints, tools, triggers, schedules). A
+frontend that runs elsewhere, such as a mobile app, is a client of what the project exposes and is not
+on the build sheet. The
 walk below is in dependency order — records before processing, because a flow reads and writes
 typed records — not in order of importance; the processes are the idea.
 
@@ -150,16 +151,26 @@ the key is a **secret** row of type `http_credential` that the step names. A req
 with a private key or needing a token exchanged first, or a write whose answer the flow needs, is
 a `code` row; a body signed with a shared secret is `url.send`'s `sign` setting.
 
-→ Flows & steps (capability pack `flows-and-actions` — `GET /v1/capability-packs/flows-and-actions`) · Limits (capability pack `limits` — `GET /v1/capability-packs/limits`)
+**Can the steps be written down?** A flow's steps are fixed when you write them. Where the next step
+depends on what the last one found, or a person asks for things in their own words, the row is an
+**agent**: a model that works in turns with flows of the project as its tools. It stands beside the
+project's pages for the people signed in there (`ui.assistant`), or works on a job that a flow gives it
+(`agent.start`) and hands its result to another flow. Its tools are flow rows of this step. State on the
+sheet what it may do by itself, what it asks first, and what it must never do. An agent costs more than
+a flow that does the same work, so do not choose one for steps you can name.
+
+→ Flows & steps (capability pack `flows-and-actions` — `GET /v1/capability-packs/flows-and-actions`) · Project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`) · Limits (capability pack `limits` — `GET /v1/capability-packs/limits`)
 
 ### 4 — Exposure
 
 What can the outside world call? Each answer becomes a **dynamic endpoint** over a flow — sync,
-async or streaming — plus the auth that reaches it.
+async or streaming — plus the auth that reaches it. Should Claude, ChatGPT or another AI app use the
+product too? The same flow is then also a **tool**: a name and a description, no route.
 
 Will people open it in a browser? Then the project carries its own **pages**: the document's `ui`
 section, drawn by the platform on the project's host. `ui: {}` derives them from the endpoints;
-written pages replace the derived ones. Say whether sign-up is open or by invitation only.
+written pages replace the derived ones. Where the frontend has code of its own, a **hosted app** serves
+its files beside the API and sign-in. Say whether sign-up is open or by invitation only.
 
 → Anatomy of a dynamic endpoint (capability pack `api-endpoints-anatomy` — `GET /v1/capability-packs/api-endpoints-anatomy`)
 
@@ -167,7 +178,10 @@ written pages replace the derived ones. Say whether sign-up is open or by invita
 
 Do records need filing under a list of terms (**vocabularies**: the table says from which fields), or linking
 to each other with typed links (**relations**, each stated from a table's field to a table)? Both are frequently "none" —
-say so explicitly.
+say so explicitly. Look first for the ones in disguise: a table of tags, categories or topics, with
+merging, nesting or renaming of its own, is a vocabulary; a field that holds another record's id is a
+relation. For each vocabulary, state its first terms with what each `means`, whether it may `grow`, its
+`size`, and who answers the names that wait.
 
 → Vocabularies (capability pack `vocabularies` — `GET /v1/capability-packs/vocabularies`) · Relations & links (capability pack `relations-and-links` — `GET /v1/capability-packs/relations-and-links`)
 
@@ -216,8 +230,8 @@ One row per object to be built:
 | ---- | --------- | ---- | ----------- | ----- |
 
 - **Step** — which of the eight produced it.
-- **Primitive** — table, type, query, selection, search profile, flow, step, endpoint, page, schedule,
-  trigger (and what it watches), vocabulary, relation, event, project-config namespace, secret,
+- **Primitive** — table, type, query, selection, search profile, flow, step, agent, skill, harness,
+  endpoint, tool, page, hosted app, schedule, trigger (and what it watches), vocabulary, relation, event, project-config namespace, secret,
   task-model binding, eval suite, eval case.
   ⚠️ Four of those are easy to leave out of a sheet and expensive to discover later: a
   table that must be searched another way than the default (another model or split, or keywords only)

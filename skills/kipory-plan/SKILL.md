@@ -1,6 +1,6 @@
 ---
 name: kipory-plan
-description: Turn a product idea into a Kipory build sheet before anything is authored — every table, type, flow, step, endpoint, vocabulary, relation, schedule, trigger, source, event, secret and eval that will exist, each marked buildable-as-configuration or needs-software-written — and stop for the human to reject it cheaply. Use when the user describes what they want to build rather than which call to make, asks whether Kipory can do something, or wants an existing project to grow a new capability (plan it here, then read kipory-evolve before changing what is live). Then kipory-build writes the accepted sheet as one project document and plans it. Not for a single endpoint or flow the user has already specified (kipory-build, kipory-expose).
+description: Turn a product idea into a Kipory build sheet before anything is authored — every table, type, flow, step, endpoint, page, agent, vocabulary, relation, schedule, trigger, source, event, secret and eval that will exist, each marked buildable-as-configuration or needs-software-written — and stop for the human to reject it cheaply. Use when the user describes what they want to build rather than which call to make, asks whether Kipory can do something, or wants an existing project to grow a new capability (plan it here, then read kipory-evolve before changing what is live). Then kipory-build writes the accepted sheet as one project document and plans it. Not for a single endpoint or flow the user has already specified (kipory-build, kipory-expose).
 license: MIT
 ---
 
@@ -16,7 +16,7 @@ license: MIT
 
 ## A small product: the short plan
 
-Take this path when the idea needs **at most two tables on a new project** and nothing on this list: search, a vocabulary, links between records, a schedule or trigger, files, payments, an outside service. A form whose answers a team reads, with a model step that labels them, is one. Skip the sequence below, the eight-step protocol, the limits page and the example sheet.
+Take this path when the idea needs **at most two tables on a new project** and nothing on this list: an agent, search, a vocabulary, links between records, a schedule or trigger, files, payments, an outside service. A form whose answers a team reads, with a model step that labels them, is one. Skip the sequence below, the eight-step protocol, the limits page and the example sheet.
 
 1. **Read little.** `kipory-connect` holds the document format and every function. Add only the page a part needs: `kipory-ui`'s `references/management-ui.md` for pages the team opens, `references/forms-and-actions.md` there for a form, `kipory docs text.decide` for a pick from a list.
 2. **Write the plan in the chat**, in the user's words, about fifteen lines: what is stored (each field, each list's values), what each person can do and where, what runs in between, and what it will not do.
@@ -93,15 +93,15 @@ A feature is a part of the product a user would name ("Orders", "Billing"); Kipo
 `kipory-build` for the document itself — export, plan, apply — and for step 3 when a flow needs
 hand-wiring after the apply. By step of the walk:
 
-| Step                                    | Skill                                                                                                                                                                      |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2 records, 5 classification and linking | `kipory-model`                                                                                                                                                             |
-| 3 processing — what a step can do       | `kipory-gather` (reading from and sending to outside services), `kipory-extract` (files), `kipory-retrieve` (search and answer over the project's records)                 |
-| 4 exposure                              | `kipory-expose`; `kipory-ui` for the pages people open in a browser, written or derived from the endpoints; `kipory-site` when their frontend is a web app of its own code |
-| 6 time and reaction, 7 signals          | `kipory-operate`; `kipory-channels` for a Telegram or webhook source and for mail                                                                                          |
-| 8 correctness                           | `kipory-prove`                                                                                                                                                             |
-| a row that needs a stored credential    | `kipory-secrets`                                                                                                                                                           |
-| seeding or importing the first records  | `kipory-data`                                                                                                                                                              |
+| Step                                    | Skill                                                                                                                                                                                           |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2 records, 5 classification and linking | `kipory-model`                                                                                                                                                                                  |
+| 3 processing — what a step can do       | `kipory-gather` (outside services), `kipory-extract` (files), `kipory-retrieve` (search and answer over the records), `kipory-agents` (an assistant, or work whose steps nobody can write down) |
+| 4 exposure                              | `kipory-expose`, for AI apps too; `kipory-ui` for pages Kipory draws; `kipory-site` when the frontend is a web app of its own code                                                              |
+| 6 time and reaction, 7 signals          | `kipory-operate`; `kipory-channels` for a Telegram or webhook source and for mail                                                                                                               |
+| 8 correctness                           | `kipory-prove`                                                                                                                                                                                  |
+| a row that needs a stored credential    | `kipory-secrets`                                                                                                                                                                                |
+| seeding or importing the first records  | `kipory-data`                                                                                                                                                                                   |
 
 When the project already holds records or serves callers, read `kipory-evolve` before applying
 anything that changes an existing row.

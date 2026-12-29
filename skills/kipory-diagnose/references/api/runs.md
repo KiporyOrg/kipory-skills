@@ -144,6 +144,7 @@ Each item of `causes`:
 | `owner` | `string \| null` | yes | Whose failure it was: `customer` (the flow's own, to fix in the flow), `vendor`, `platform` or `caller`. |
 | `failureClass` | `string \| null` | yes | The failure's class, as a run's closing says it. |
 | `code` | `string \| null` | yes | Its code, or why the run's changes were refused. |
+| `message` | `string \| null` | yes | What the latest run's failed step said, first line, at most 200 characters; null for a failure that is not the flow's own, or where no step failed. |
 | `runs` | `integer` | yes | Failed runs in the range with this cause. |
 | `testRuns` | `integer` | yes | Of them, the runs that tried the flow out: previews and eval cases. |
 | `lastAt` | `string` | yes | When the latest of them started. |

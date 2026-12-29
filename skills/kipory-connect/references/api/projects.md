@@ -18,14 +18,21 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `POST` | [`/v1/descriptions/describe`](#post-v1-descriptions-describe) |  |
 | `GET` | [`/v1/descriptions/history`](#get-v1-descriptions-history) |  |
 | `GET` | [`/v1/descriptions/owed`](#get-v1-descriptions-owed) |  |
+| `GET` | [`/v1/descriptions/story`](#get-v1-descriptions-story) |  |
+| `GET` | [`/v1/descriptions/story/contents`](#get-v1-descriptions-story-contents) |  |
 | `GET` | [`/v1/descriptions/texts`](#get-v1-descriptions-texts) |  |
 | `GET` | [`/v1/features`](#get-v1-features) |  |
 | `POST` | [`/v1/features`](#post-v1-features) |  |
 | `DELETE` | [`/v1/features/{id}`](#delete-v1-features-id) |  |
 | `POST` | [`/v1/features/homes`](#post-v1-features-homes) |  |
+| `GET` | [`/v1/features/suggestion`](#get-v1-features-suggestion) |  |
+| `POST` | [`/v1/features/suggestion`](#post-v1-features-suggestion) |  |
+| `DELETE` | [`/v1/features/suggestion`](#delete-v1-features-suggestion) |  |
 | `GET` | [`/v1/metadata`](#get-v1-metadata) |  |
 | `POST` | [`/v1/metadata`](#post-v1-metadata) |  |
 | `DELETE` | [`/v1/metadata/{id}`](#delete-v1-metadata-id) |  |
+| `PUT` | [`/v1/nodes/{nodeId}/logo`](#put-v1-nodes-nodeid-logo) |  |
+| `DELETE` | [`/v1/nodes/{nodeId}/logo`](#delete-v1-nodes-nodeid-logo) |  |
 | `POST` | [`/v1/projects`](#post-v1-projects) |  |
 | `GET` | [`/v1/projects/{nodeId}`](#get-v1-projects-nodeid) |  |
 | `PATCH` | [`/v1/projects/{nodeId}`](#patch-v1-projects-nodeid) |  |
@@ -226,7 +233,7 @@ Each item of `versions`:
 
 ### `GET /v1/descriptions/owed`
 
-The texts a project owes: each part nobody described, or that changed after its text, with its facts and where the text goes in the project document. Costs nothing. Write them with your next `POST /v1/projects/{nodeId}/document`; a text that is still true is confirmed with `POST /v1/descriptions/confirm`. A plan and an apply list the ones of the parts they change under `texts`. Walk the pages with `after` = `nextCursor`.
+The texts a project owes: each part nobody described, or that changed after its text, with its facts and where the text goes in the project document. A step or a refusal is listed only when it carries a text of its author's and changed since: Kipory writes the others. Costs nothing. Write them with your next `POST /v1/projects/{nodeId}/document`; a text that is still true is confirmed with `POST /v1/descriptions/confirm`. A plan and an apply list the ones of the parts they change under `texts`. Walk the pages with `after` = `nextCursor`.
 
 **Query**
 
@@ -260,9 +267,86 @@ Each item of `owed`:
 | `facts` | `string` | yes | What the configuration says of the part, with the conditions it runs under: what a true text is written from. Long ones are cut. |
 | `asOf` | `string` | yes | A mark of these facts, to confirm the text against. |
 
+### `GET /v1/descriptions/story`
+
+What the whole project does, told as one text in chapters: each sentence with the parts of the project it rests on, and whether one of them changed since. Kipory writes it from the parts' own texts (`GET /v1/descriptions/texts`) and afterwards writes again only the sentences a change made untrue, where somebody agreed to the price (`GET /v1/descriptions/agreement`). Empty for a project without features.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The project's node id. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `possible` | `boolean` | yes | Whether the project has features: a story is told feature by feature, so without one Kipory writes none. |
+| `writtenAt` | `string \| null` | yes | When anything of it was last written; null while there is none. |
+| `waiting` | `boolean` | yes | Whether something of it is to be written or checked again. Kipory does it by itself where somebody agreed to the price (`GET /v1/descriptions/agreement`). |
+| `opening` | `object[]` | yes | The whole story in about three sentences; empty until written. |
+| `chapters` | `object[]` | yes | The chapters that are written, in reading order. |
+| `parts` | `object[]` | yes | Every part some sentence rests on. |
+
+Each item of `opening`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The sentence's id; it keeps it when it is reworded. |
+| `text` | `string` | yes | The sentence, in English. |
+| `outdated` | `boolean` | yes | Something it rests on changed after it was written, so it may no longer be true. It is checked, and put right if need be, on Kipory's next run. |
+| `restsOn` | `string[]` | yes | The ids of the chapters' sentences it sums up. |
+
+Each item of `chapters`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | Kept while the chapter is. |
+| `title` | `string` | yes | What happens in it, in a few words. |
+| `featureIds` | `string[]` | yes | The features it tells. |
+| `sentences` | `object[]` | yes | In reading order, paragraph by paragraph. |
+
+Each item of `parts`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `ref` | `string` | yes | `<kind>:<id>`, as in `GET /v1/descriptions`. A refusal is its step, `step:<flow id>:<step key>`. |
+| `kind` | `"flow" \| "refusal" \| "job" \| "data"` | yes | `job`: a schedule or a trigger, which starts a flow by itself. `data`: a table or a vocabulary. |
+| `name` | `string` | yes | What it is called; a refusal and a job by their flow. |
+| `featureId` | `string` | yes | The feature it lives in. |
+| `flowId` | `string \| null` | yes | The flow it is or belongs to; null for data. |
+| `text` | `string \| null` | yes | Its own text, as it is now. |
+| `message` | `string \| null` | yes | A refusal's own words, as its caller gets them; null when they are made as the flow runs. |
+| `paused` | `boolean` | yes | It does not run now: switched off or paused. |
+
+### `GET /v1/descriptions/story/contents`
+
+The story's opening, its chapter titles and its length, without the parts it rests on: what a menu or a first page shows. For the sentences use `GET /v1/descriptions/story`.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The project's node id. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `opening` | `string[]` | yes | The whole story in about three sentences; empty until written. |
+| `chapters` | `object[]` | yes | The chapters that are written, in order. |
+| `words` | `integer` | yes | How many words the whole story has. |
+
+Each item of `chapters`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | The chapter's id in `GET /v1/descriptions/story`. |
+| `title` | `string` | yes | What happens in it, in a few words. |
+
 ### `GET /v1/descriptions/texts`
 
-What every part of a project does, in plain words: one text for each, whoever wrote it, saying whose it is and whether the part changed since. A part's own `description` in the project document comes before the one Kipory writes. For the texts that are missing or outdated, with what to write them from, read `GET /v1/descriptions/owed`; for Kipory's own texts alone and the describer's state, `GET /v1/descriptions`.
+What every part of a project does, in plain words: one text for each, whoever wrote it, saying whose it is and whether the part changed since. Answers 304 to a matching `If-None-Match`. A part's own `description` in the project document comes before the one Kipory writes. For the texts that are missing or outdated, with what to write them from, read `GET /v1/descriptions/owed`; for Kipory's own texts alone and the describer's state, `GET /v1/descriptions`.
 
 **Query**
 
@@ -434,6 +518,7 @@ State where elements live, many in one call, all or nothing. `set` gives an elem
 | --- | --- | --- | --- |
 | `project` | `string` | yes | Node id of the owning project. |
 | `features` | `object[]` | no | Features to make in this call, so that `set` can place elements in them at once. One whose key the project already has, with the same name, line and icon, is left as it is; with another it is refused: change a feature with `POST /v1/features`. |
+| `firstSet` | `true` | no | Send `true` when these are the project's first features, such as a suggestion being confirmed: a project that has a feature by now refuses the whole call with 409 `CONFLICT`. |
 | `set` | `object[]` | no | The homes and related features to state. |
 | `clear` | `object[]` | no | The homes and related features to remove. |
 | `import` | `boolean` | no | True when this write copies a map made elsewhere: what it makes and sets is recorded as an import, not as the caller's own judgment. |
@@ -518,6 +603,76 @@ Each item of `kept`:
 | `role` | `"home" \| "also"` | yes | `home`: the one feature the element is there for. `also`: a feature it also serves, added by hand. |
 | `setBy` | `"agent" \| "ai" \| "person" \| "import"` | yes | Who set it: a signed-in person, an API key (an agent), an import, or `ai` when Kipory placed it. |
 | `lookedAt` | `string \| null` | yes | When a person last set or kept it; null when no person has looked since. |
+
+### `GET /v1/features/suggestion`
+
+Read the first set of features Kipory suggests for a project that has none, or what asking for one would sort and cost. A suggestion is no feature: no other read shows it, and nothing is saved until someone confirms it with `POST /v1/features/homes` and `firstSet: true`. Ask for one with `POST` on this path, discard it with `DELETE`. An agent that can name the features itself needs none of this and pays nothing.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `state` | `"none" \| "working" \| "ready" \| "failed"` | yes | `none`: nobody asked, or it was discarded or confirmed. `working`: Kipory is sorting the parts, about a minute. `ready`: `features` and `homes` wait to be confirmed. `failed`: the last ask came to nothing; `failure` says why. |
+| `askedAt` | `string \| null` | yes | When a person asked; null in `none`. |
+| `failure` | `string \| null` | yes | Why the last ask came to nothing; null otherwise. |
+| `offer` | `object \| null` | yes | What asking would sort and cost, or why nobody can ask; null while one is `working` or `ready`. |
+| `features` | `object[]` | yes | The suggested features, in order; empty unless `ready`. |
+| `limits` | `object` | yes | What a name or a line changed before confirming is held to. |
+| `homes` | `object[]` | yes | The suggested home of each part the project still has; one that is not listed is in no feature. |
+
+Each item of `features`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | `string` | yes | The key the feature takes when it is confirmed. |
+| `name` | `string` | yes | Its suggested name. |
+| `line` | `string` | yes | One line about what belongs in it. |
+
+Each item of `homes`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `element` | `string` | yes | The part, as `<kind>:<id>`: the reference `GET /v1/projects/{nodeId}/picture` answers as `ref`. |
+| `feature` | `string` | yes | The key of its suggested feature. |
+
+### `POST /v1/features/suggestion`
+
+Have Kipory suggest a first set of features for a project that has none; the project's payer is charged for the one or two model calls it takes. Read the price first with `GET` on this path, and read the result there, about a minute later. Asking again while one is in the making, or waits to be confirmed, starts nothing and charges nothing. Needs ADMIN and a signed-in person: an API key can't spend here. 409 `CONFLICT` says why none can be asked for.
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `enqueued` | `boolean` | yes | True when this call started one; false when one was already in the making or waits to be confirmed, and nothing more is charged. |
+
+### `DELETE /v1/features/suggestion`
+
+Discard the suggested features, or give up the suggestion in the making. No feature is touched, and what the suggestion cost is not given back. Discarding when there is none is no error.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `deleted` | `true` | yes | Always `true` — the route answers 200 only on success. |
+| `id` | `string` | yes | Id of the row that was removed. |
 
 ### `GET /v1/metadata`
 
@@ -643,6 +798,46 @@ Each item of `diagnostics`:
 | `message` | `string` | yes | What is wrong, in one line, safe to show a person. Wording may change — do not parse it. |
 | `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
 | `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
+
+### `PUT /v1/nodes/{nodeId}/logo`
+
+Set the logo of an organization or a project, in place of the one it has. It stands beside the name in Kipory's app, and on the pages Kipory draws for a project unless its `ui.theme.logo` names another. Requires **EDITOR** on a project; **ADMIN** on an organization, and a signed-in person. Take it away with `DELETE /v1/nodes/{nodeId}/logo`; `GET /v1/me/projects` answers each node's `logoUrl`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `nodeId` | `string` | yes | The organization or project: its node id. |
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `picture` | `string` | yes | The picture as a `data:` address (`data:image/png;base64,…`): PNG, JPEG or WebP, at most 100 KB and 512 pixels on each side. The type is read from the picture itself. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `nodeId` | `string` | yes | The organization or project it belongs to. |
+| `logoUrl` | `string` | yes | Where anyone reads the picture, with no credential. A new picture has a new address, so this one may be kept for good. |
+
+### `DELETE /v1/nodes/{nodeId}/logo`
+
+Take the logo of an organization or a project away; its initials stand there again. Requires **EDITOR** on a project; **ADMIN** on an organization, and a signed-in person. A logo named by a project's `ui.theme.logo` is changed in its document. Set one with `PUT /v1/nodes/{nodeId}/logo`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `nodeId` | `string` | yes | The organization or project: its node id. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `deleted` | `true` | yes | Always `true` — the route answers 200 only on success. |
+| `id` | `string` | yes | Id of the row that was removed. |
 
 ### `POST /v1/projects`
 
@@ -1158,7 +1353,7 @@ Every element of the project — flows, steps, tables, endpoints, schedules, tri
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `features` | `object[]` | yes | The project's features, in order, each with how many elements live in it. Not narrowed by a filter. Empty until a person or an agent makes one: Kipory makes none. |
+| `features` | `object[]` | yes | The project's features, in order, each with how many elements live in it. Not narrowed by a filter. Empty until a person or an agent makes one: Kipory makes none, and one it suggests is not here. |
 | `elements` | `object[]` | yes | Every flow, step, table, endpoint, schedule, trigger, vocabulary and event type of the project, then each evaluation suite and relation by its key, where the flow or table it belongs to lives. Answered whole: the list is bounded by the project's own size. |
 | `makers` | `object` | yes | The state of what keeps the picture current. |
 | `signs` | `object` | yes | Counts worth a look, made by code: nothing here is a judgment and nothing changes because of it. Not narrowed by a filter. |
@@ -1434,4 +1629,4 @@ Whether a project address (the subdomain label) is free, and a checked alternati
 | `candidate` | `string` | yes | The normalized label this answer is about — trimmed and lower-cased, so it may differ from what was sent. Key any client-side cache on this, not on the raw input. |
 | `available` | `boolean` | yes | True when a project may claim this address. False covers every reason at once — already taken, reserved, or released so recently that routing caches may still point elsewhere. |
 | `reason` | `string \| null` | yes | Why it is unavailable, in words safe to show a person. Non-null exactly when `available` is false. It never names another project. |
-| `suggestion` | `string \| null` | yes | A free alternative the server actually checked, not a guess — offered for a taken, recently released, reserved or malformed name alike (a reserved `app` gets `app-2`). ADVISORY: true when computed and claimable by someone else a moment later — the create's own conflict response stays the authority. Null when the candidate is available, when no alternative in range is free, when the name contains one of the platform's own brand names (no numbered form of it is allowed), or when the candidate is too malformed to derive an alternative from. |
+| `suggestion` | `string \| null` | yes | A free alternative the server actually checked, not a guess — offered for a taken, recently released, reserved or malformed name alike (a reserved `app` gets `app-2`; a name containing the platform's own brand name gets what is left without it, so `kipory-game` gets `game`). ADVISORY: true when computed and claimable by someone else a moment later — the create's own conflict response stays the authority. Null when the candidate is available, when no alternative in range is free, when the name is nothing but the platform's own brand name, or when the candidate is too malformed to derive an alternative from. |

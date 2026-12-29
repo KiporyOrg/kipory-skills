@@ -152,7 +152,7 @@ Apply a kept plan: `{planId, note}`, the plan from `POST …/document/plan` with
 | `ignoredIds` | `object[]` | yes | Ids the document carried that belong to no row of this project. Each row was matched by its key instead; none is a refusal. |
 | `counts` | `object` | yes | `changes` counted by kind. |
 | `renames` | `object[]` | no | Every rename the document states — a table, relation or vocabulary under a new key, a type's `renameFields`, or a flow's `renameInputs` / `renameOutputs` — with what it rewrites and what callers see move. On a plan and on an apply answer. Absent when the document renames nothing. |
-| `contractChanges` | `object[]` | yes | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`. |
+| `contractChanges` | `object[]` | yes | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`, or when it says `uncalled`: nobody but test users has called that endpoint. |
 | `acceptBreaksNotNeeded` | `object` | no | Names in `acceptBreaks` that were not needed: their contract does not break. They do not refuse the write; drop them next time. |
 | `brokenPages` | `string[]` | no | The written pages of the `ui` section that are broken in the state this plan leaves: each still uses an endpoint, input or field the project no longer has, and visitors see it as unavailable until a plan makes it whole. A plan that breaks one is refused until `acceptBreaks.pages` names it. Absent when the project has no written page. |
 | `costs` | `object[]` | no | On a plan: each function the document's steps call that runs on Kipory's account at a price, once, with the steps that call it. Absent when none does. |
@@ -256,6 +256,7 @@ Each item of `contractChanges`:
 | `changes` | `object[]` | yes | Each change, ordered by side, then place, then rule, so the plan and the write list them alike. |
 | `mustAccept` | `boolean` | yes | `true` when the row breaks and the write's `acceptBreaks` does not name it: the write is refused until it does. |
 | `accepted` | `boolean` | yes | `true` when the row breaks and the write's `acceptBreaks` names it. |
+| `uncalled` | `true` | no | On an endpoint's breaking row: nobody but the project's test users has called it, so the break reaches no caller and is saved without `acceptBreaks`. Absent once a person, a visitor or an API key called it. |
 | `consequences` | `object[]` | no | On a table's row: what the change does to the table's stored records, each with a count. The write carries each one out. A count never refuses the write; one consequence can: a `stream-migration` on a table whose stream is already being migrated is refused with 409 `STREAM_MIGRATING`. Absent on an endpoint's row and when nothing stored is affected. |
 
 Each item of `costs`:
@@ -321,7 +322,7 @@ _No fields._
 | `ignoredIds` | `object[]` | yes | Ids the document carried that belong to no row of this project. Each row was matched by its key instead; none is a refusal. |
 | `counts` | `object` | yes | `changes` counted by kind. |
 | `renames` | `object[]` | no | Every rename the document states — a table, relation or vocabulary under a new key, a type's `renameFields`, or a flow's `renameInputs` / `renameOutputs` — with what it rewrites and what callers see move. On a plan and on an apply answer. Absent when the document renames nothing. |
-| `contractChanges` | `object[]` | yes | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`. |
+| `contractChanges` | `object[]` | yes | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`, or when it says `uncalled`: nobody but test users has called that endpoint. |
 | `acceptBreaksNotNeeded` | `object` | no | Names in `acceptBreaks` that were not needed: their contract does not break. They do not refuse the write; drop them next time. |
 | `brokenPages` | `string[]` | no | The written pages of the `ui` section that are broken in the state this plan leaves: each still uses an endpoint, input or field the project no longer has, and visitors see it as unavailable until a plan makes it whole. A plan that breaks one is refused until `acceptBreaks.pages` names it. Absent when the project has no written page. |
 | `costs` | `object[]` | no | On a plan: each function the document's steps call that runs on Kipory's account at a price, once, with the steps that call it. Absent when none does. |
@@ -423,6 +424,7 @@ Each item of `contractChanges`:
 | `changes` | `object[]` | yes | Each change, ordered by side, then place, then rule, so the plan and the write list them alike. |
 | `mustAccept` | `boolean` | yes | `true` when the row breaks and the write's `acceptBreaks` does not name it: the write is refused until it does. |
 | `accepted` | `boolean` | yes | `true` when the row breaks and the write's `acceptBreaks` names it. |
+| `uncalled` | `true` | no | On an endpoint's breaking row: nobody but the project's test users has called it, so the break reaches no caller and is saved without `acceptBreaks`. Absent once a person, a visitor or an API key called it. |
 | `consequences` | `object[]` | no | On a table's row: what the change does to the table's stored records, each with a count. The write carries each one out. A count never refuses the write; one consequence can: a `stream-migration` on a table whose stream is already being migrated is refused with 409 `STREAM_MIGRATING`. Absent on an endpoint's row and when nothing stored is affected. |
 
 Each item of `costs`:
@@ -476,7 +478,7 @@ A plan kept by `POST …/document/plan`, as it answered, with whether it was app
 | `ignoredIds` | `object[]` | yes | Ids the document carried that belong to no row of this project. Each row was matched by its key instead; none is a refusal. |
 | `counts` | `object` | yes | `changes` counted by kind. |
 | `renames` | `object[]` | no | Every rename the document states — a table, relation or vocabulary under a new key, a type's `renameFields`, or a flow's `renameInputs` / `renameOutputs` — with what it rewrites and what callers see move. On a plan and on an apply answer. Absent when the document renames nothing. |
-| `contractChanges` | `object[]` | yes | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`. |
+| `contractChanges` | `object[]` | yes | Every endpoint and table whose contract this write changes, with each change and its verdict. Empty when the write changes no caller's contract. A breaking row is saved only when an admin of the project names it in `acceptBreaks`, or when it says `uncalled`: nobody but test users has called that endpoint. |
 | `acceptBreaksNotNeeded` | `object` | no | Names in `acceptBreaks` that were not needed: their contract does not break. They do not refuse the write; drop them next time. |
 | `brokenPages` | `string[]` | no | The written pages of the `ui` section that are broken in the state this plan leaves: each still uses an endpoint, input or field the project no longer has, and visitors see it as unavailable until a plan makes it whole. A plan that breaks one is refused until `acceptBreaks.pages` names it. Absent when the project has no written page. |
 | `costs` | `object[]` | no | On a plan: each function the document's steps call that runs on Kipory's account at a price, once, with the steps that call it. Absent when none does. |
@@ -582,6 +584,7 @@ Each item of `contractChanges`:
 | `changes` | `object[]` | yes | Each change, ordered by side, then place, then rule, so the plan and the write list them alike. |
 | `mustAccept` | `boolean` | yes | `true` when the row breaks and the write's `acceptBreaks` does not name it: the write is refused until it does. |
 | `accepted` | `boolean` | yes | `true` when the row breaks and the write's `acceptBreaks` names it. |
+| `uncalled` | `true` | no | On an endpoint's breaking row: nobody but the project's test users has called it, so the break reaches no caller and is saved without `acceptBreaks`. Absent once a person, a visitor or an API key called it. |
 | `consequences` | `object[]` | no | On a table's row: what the change does to the table's stored records, each with a count. The write carries each one out. A count never refuses the write; one consequence can: a `stream-migration` on a table whose stream is already being migrated is refused with 409 `STREAM_MIGRATING`. Absent on an endpoint's row and when nothing stored is affected. |
 
 Each item of `costs`:
@@ -667,13 +670,14 @@ Each item of `personKeys`:
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `title` | `string` | yes | What people call the service: `Parcel Express`. Shown where a person stores their key. |
-| `host` | `string` | yes | The one host the key may be sent to: `api.example.com`. A request to any other host with it is refused. |
+| `host` | `string` | no | The one host the key may be sent to: `api.example.com`. A request to any other host with it is refused. For a service with one address for everybody; otherwise state `personHost`. |
+| `personHost` | `object` | no | Instead of `host`, for a service where each person has an address of their own: the person types theirs before the key, and the key goes to that host only. A step gives the path alone (`/api/parcels`), and the person's address is put before it. `{}` takes any public https address. |
 | `header` | `string` | yes | The header the key goes in: `Authorization` or `X-Api-Key`. |
 | `scheme` | `string` | no | A word written before the key, one space between: `Bearer`. Absent: the key alone. |
 | `help` | `string` | no | An https page that says where a person finds their key. Shown beside the field. |
 | `name` | `string` | yes | The name the steps use. |
 | `connected` | `integer` | yes | How many people have stored a key that works. |
-| `needsReconnect` | `integer` | yes | How many people's keys can't be used: the service refused it, or the host changed since they stored it. |
+| `needsReconnect` | `integer` | yes | How many people's keys can't be used: the service refused it, or it was stored for an address the project no longer sends it to. |
 | `usedBy` | `object[]` | yes | The steps that use it. |
 
 Each item of `services`:

@@ -698,6 +698,7 @@ function runs (nothing is charged for it). Apply the fix unless that failure is 
 | `CONDITION_EQUALS_NULL`          | error    | a test compares with `{literal: null}`                                                                                                                                                                           |
 | `RECEIPT_FLAG_NEVER_FALSE`       | error    | a test asks whether `keyTaken` or `personGone` of a `record.create` is false; it is `true` or left out                                                                                                           |
 | `PROMPT_IS_A_PATH`               | warning  | a whole prompt is only the name of a step or an input, so the model is asked that word; write `{{<name>}}`                                                                                                       |
+| `MODEL_READS_FILE_OF_ANY_SIZE`   | warning  | an AI step gets an outside file whose size nothing looks at; resize pictures (`image.resize`), or test `file.stats`' `byteSize` first                                                                            |
 
 The three codes for a name out of sight (and `PARALLEL_READS_SIBLING`, a `parallel` child reading a
 sibling) are raised in a `repeat`'s `next` and in a `default` too, whether or not the `default` is
@@ -844,6 +845,14 @@ no step, steps to wrap that are not adjacent) refuses the batch with `STEP_EDIT_
 edit by its index. **Rename a step with `{set: oldKey, field: "key", value: newKey}`**: every read of
 it in the flow moves to the new key in the same write.
 
+### In words — `POST /v1/flows/{id}/steps/propose`
+
+For a person who can say what should change and not write it: `{version, words}` answers a change
+(`edits`, and the whole list in `steps`), a question, or a no with the nearest thing a flow can do.
+It writes nothing. The change passed the check every save runs, which does not prove that it does
+what was meant, so a person reads it before saving. It spends the project's credits and takes an
+ADMIN; `validateOnly: true` answers the usual price. You write edits yourself: use `steps/edit`.
+
 ### The whole list — `PUT /v1/flows/{id}/steps`
 
 `{version, steps}` replaces the stored list whole. Use it to author a flow first, or for a change
@@ -875,7 +884,7 @@ table's row says in `consequences` what the change does to its stored records (`
 change (an optional input, a new output, a label) saves; a breaking one (a required input added, an
 output removed, a type changed) is refused `409 CONTRACT_BREAK_NOT_ACCEPTED` until an admin of the
 project names each broken endpoint or table in `acceptBreaks: {endpoints, tables}`, and
-`403 CONTRACT_BREAK_FORBIDDEN` for anyone below admin. A written page of the project's `ui` section the write leaves broken is a row of kind `page`, accepted by `acceptBreaks.pages` (Project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`)); a name there that is no written page is a 422. Rehearse it with `validateOnly: true` and read
+`403 CONTRACT_BREAK_FORBIDDEN` for anyone below admin; an endpoint only test users have called (`uncalled` on its row) needs neither. A written page of the project's `ui` section the write leaves broken is a row of kind `page`, accepted by `acceptBreaks.pages` (Project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`)); a name there that is no written page is a 422. Rehearse it with `validateOnly: true` and read
 `contractChanges` first (Anatomy of a dynamic endpoint (capability pack `api-endpoints-anatomy` — `GET /v1/capability-packs/api-endpoints-anatomy`)).
 
 To give an input or an output a NEW NAME, do not restate the map under the new name (that is a
@@ -1053,6 +1062,9 @@ The body:
 - **`input`** — `kind` is required. `slots` gives `inputs` by the flow's input names (unknown and
   missing required ones are refused before the run). `record` seeds the inputs from a `recordId` of
   a table this flow processes: each input reads the same-named field of the record.
+- **`now`** — the time the run believes it is, so what should happen in eight days is tried today:
+  `runInfo.now` answers it everywhere the flow reads it. A project with real people refuses it
+  (`422`, `details.field` `now`) unless `apply` is `false`: such a run could change what is theirs.
 - **`apply`** — ⚠️ defaults to `true`. `false` runs the flow in full and throws its writes away;
   read what it would have written at `GET /v1/runs/{runId}/change-set`. A dry run costs exactly what
   an applying one does: it does the same work.

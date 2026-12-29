@@ -85,6 +85,7 @@ A project's teammates are people, which is a signed-in person's surface.
 
 A one-time code for a coding agent is made by a signed-in person in the Kipory app; the agent trades it at `POST /v1/agent-pairings/redeem`, which needs no credential.
 
+- `GET /v1/agent-pairings/places`
 - `GET /v1/agent-pairings/{…}`
 - `POST /v1/agent-pairings`
 

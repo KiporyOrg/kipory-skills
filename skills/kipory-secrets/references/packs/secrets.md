@@ -217,6 +217,12 @@ requires:
       help: https://parcel-express.example/account/keys
 ```
 
+When each person's service runs at an address of their own (their shop, their own server), state
+`personHost` in place of `host`: `personHost: {}` for any public https address, or
+`personHost: { endsWith: .shops.example }` for one service's own. The person types their address on
+Kipory's page before the key, and the key goes to that host only. The step then gives the path alone,
+`with: { url: /api/parcels, secret: parcel-express }`, and Kipory puts the person's address before it.
+
 `title` is what a person reads. `host` is the one exact host the key may be sent to, `header` the
 request header it goes in, `scheme` (optional) one word before it, and `help` (optional) an https
 page that says where to find the key. A step names it like any stored credential:
@@ -245,6 +251,9 @@ How it behaves:
 - A saved answer (`cache`) read with the key is reused for the same person and key only.
 - Change `host` and every stored key stops, `needs-reconnect`, until its person agrees to the new
   address on the same page.
+- With `personHost`, a person who types another address types the key again too. A changed `endsWith`
+  stops the keys kept for an address without that ending. A path works only with such a key: without
+  one the step fails and says so.
 - `PERSON_KEY_NAME_TAKEN`: the name is a service people sign in to, or one the document already
   states an account for. Choose another.
 - `GET /v1/secrets` never lists a person's key, and nobody but its person can replace it.

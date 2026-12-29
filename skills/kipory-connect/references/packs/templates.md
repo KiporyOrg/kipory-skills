@@ -82,7 +82,7 @@ each `evals` suite's `applyWrites` before you run it: `true` means a run saves t
 flow writes into your new project. Check each endpoint's `auth` too: `none` would
 make it public, callable with no credential, and a public endpoint is unlimited until
 `project.credits.publicEndpointsLimit` sets a cap. No shipped template declares one, so every
-endpoint a template gives you needs a key or a session until you decide otherwise; `key` would take an API key only, refusing every signed-in person, and `team` the project's team (its organization's members, or platform staff) or a key, acting for the project. A template
+endpoint a template gives you needs a key or a session until you decide otherwise; `key` would take an API key only, refusing every signed-in person, and `team` the project's team (its organization's members, or platform staff) or a key, acting for the project; `optional` serves visitors and signed-in people alike. A template
 with schedules or triggers may declare `project.credits.automaticRunsLimit`, the most they spend in a
 day; without it they are unlimited until you set one. An endpoint there is written as on
 `POST /v1/api-endpoints`, `responseType`, `answer` and a `from: "patch"` input included: read `responseType`
@@ -137,8 +137,9 @@ Four things to know about the result:
 - The answer carries `requires` — the secrets the project will not work without, and the catalog
   services its steps call with whose account each is used on (`requires.services`, as
   the project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`) states them). A template's document may also declare
-  keys each person stores for themselves (`requires.personKeys`): the declaration comes with the
-  project, the keys never do. A template never holds a secret
+  keys each person stores for themselves (`requires.personKeys`), for one host or for an address of
+  each person's own (`personHost`): the declaration comes with the project, the keys and the
+  addresses never do. A template never holds a secret
   value, so storing those is your next call.
 - In the project's history the whole template is ONE entry, a document apply, at the project's
   first version. Nothing records which template it came from: the project is yours from the first
