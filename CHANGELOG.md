@@ -2,6 +2,15 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261229.231905 — 2026-12-29
+
+`kipory records clear` now takes out only the records its own folder's calls, imports and test users made. Before, it could clear a shared table whole, records of real people included. Update now if you installed version 1.20261229.130003.
+
+- changed: `skills/kipory-build/references/learned.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+- changed: `skills/kipory-connect/scripts/records.mjs`
+
 ## 1.20261229.130003 — 2026-12-29
 
 Synced from the Kipory monorepo at `ba26d7a7b`.

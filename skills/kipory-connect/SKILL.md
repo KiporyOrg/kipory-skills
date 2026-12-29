@@ -33,7 +33,7 @@ kipory plan app.mjs                     plan only: "plan ok <planId>", or a line
 kipory check checks.json                checks alone
 kipory call alice GET "/v1/app/notes"   one request as test user alice (-: no one, key: the API key); -H 'name: value', --pages, --times 5, --get items[0].id, --out f, --body-file f --type t
 kipory runs [<flow>] [--wait 120]       the last runs, why each failed; --wait: until none is going
-kipory records import book books.json   fill a table (--user alice: hers); clear --test-users empties
+kipory records import book books.json   fill a table (--user alice: hers); clear book: your tests out
 kipory preview <flow> --as alice        run one flow as alice, a line per write; --apply keeps them, not with --as
 kipory preview --schedule daily         run a schedule's flow as it fires: as nobody, with its inputs
 kipory tools [-] [<tool> '{"a":1}']     the tools AI apps see; a name calls one

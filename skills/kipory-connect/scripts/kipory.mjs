@@ -123,10 +123,13 @@
 //                              table with an owner. --hold: do not run the table's flow
 //   records list <table> [--user <name>]
 //                              the newest records, a line each: id, status, name, whose
-//   records clear <table> (--test-users | --user <name> | --confirm <table>) [--dry-run]
-//                              delete records, for good. Of a table with an owner only what
-//                              test users own; of a shared table all of them, once --confirm
-//                              names it again. It needs an admin key
+//   records clear <table> [<id> … | --user <name> | --confirm <count>] [--dry-run]
+//                              delete your tests' records, for good: those this folder's
+//                              calls and imports made, and all that its test users own
+//                              (--user: that one's), or those whose ids you give. The
+//                              others stay and are counted. --confirm: every record of a
+//                              shared table, people's too, given how many there are. It
+//                              needs an admin key
 //   find <words…> [--report]   can Kipory do this? the functions that do it, under "Ready
 //                              now" and "Needs setup" (each with what it lacks and where to
 //                              fix it), or an honest "cannot" with the nearest, naming a
@@ -271,7 +274,6 @@ const SWITCHES = new Set([
   "no-note",
   "live",
   "hold",
-  "test-users",
 ]);
 const VALUED = new Set([
   "note",
@@ -433,6 +435,46 @@ const textOf = (bytes, type) => {
   }
 };
 
+// ── which records this folder made ──────────────────────────────────────────
+
+const MADE_FILE = "made.json";
+/** Ids kept; the oldest go first, and a record whose id went stays when a table is cleared. */
+const MADE_KEPT = 50_000;
+/** The `Date` header has whole seconds. */
+const DATE_SLACK_MS = 1000;
+const madeNow = new Map();
+
+/**
+ * Remember each id a write's answer names, with the server's time at the start
+ * of that write. An answer names records that were there before too, so an id
+ * alone proves nothing: `records clear` takes one only if it was created after
+ * that time. On 2026-12-29 agents tidying up after a change deleted thousands
+ * of records people had made.
+ */
+const noteMade = (text, since) => {
+  if (Number.isNaN(since)) return;
+  for (const [id] of text.matchAll(/\bc[a-z0-9]{24}\b/g))
+    if (!madeNow.has(id)) madeNow.set(id, since - DATE_SLACK_MS);
+};
+const keepMade = () => {
+  if (madeNow.size === 0) return;
+  // The first time an id was seen stands: later answers name it again.
+  const all = { ...Object.fromEntries(madeNow), ...state.read(MADE_FILE) };
+  state.write(
+    MADE_FILE,
+    Object.fromEntries(
+      Object.entries(all)
+        .sort(([, a], [, b]) => a - b)
+        .slice(-MADE_KEPT),
+    ),
+  );
+};
+/** Whether this folder's own write made the record. */
+const madeHere = () => {
+  const made = state.read(MADE_FILE) ?? {};
+  return (r) => Date.parse(r.createdAt) >= (made[r.id] ?? Infinity);
+};
+
 /**
  * One HTTP exchange. `body` is JSON unless it is a string (sent as it is) or a
  * Buffer (bytes); `headers` given by the caller win over the defaults. A call
@@ -456,6 +498,7 @@ const request = async (
     headers["content-type"] = contentType ?? "application/json";
   for (const [k, v] of Object.entries(extra)) headers[k.toLowerCase()] = v;
   let res;
+  const started = Date.now();
   try {
     res = await fetch(url, {
       method,
@@ -478,6 +521,7 @@ const request = async (
     );
   }
   const bytes = Buffer.from(await res.arrayBuffer());
+  const took = Date.now() - started;
   const type = res.headers.get("content-type") ?? "";
   const decoded = textOf(bytes, type);
   const binary = decoded === undefined;
@@ -488,6 +532,8 @@ const request = async (
   } catch {
     json = undefined;
   }
+  if (method !== "GET" && res.ok)
+    noteMade(text, Date.parse(res.headers.get("date") ?? "") - took);
   return {
     status: res.status,
     text,
@@ -3345,7 +3391,7 @@ const LONG_WAIT = 100_000;
 
 const BEFORE_DONE_FILE = "before-done.json";
 const TIDY_BY_ID =
-  "put back what your tests changed on records you did not create, and delete test records by the ids you made, never by what is left over";
+  "put back what your tests changed on records you did not create, and delete test records by the ids you made (kipory records clear <table> knows them), never by what is left over";
 
 /**
  * What a finished product still lacked on 2026-12-27, said when every check
@@ -6118,7 +6164,7 @@ const COMMAND_FLAGS = {
   find: ["report"],
   services: ["job"],
   site: ["live", "note"],
-  records: ["user", "hold", "test-users", "confirm", "dry-run"],
+  records: ["user", "hold", "confirm", "dry-run"],
   tools: [],
 };
 /** Flags no command reads together: one of each pair is ignored otherwise. */
@@ -6217,10 +6263,11 @@ const main = async () => {
             usersProject = await projectId();
             return (users()[name] ?? (await makeUser(name))).id;
           },
-          knownUser: (project, name) => {
+          knownUsers: (project) => {
             usersProject = project;
-            return users()[name]?.id;
+            return users();
           },
+          madeHere,
         },
         rest,
       );
@@ -6259,7 +6306,15 @@ const leave = (code) => {
   process.stdout.write("", () => process.exit(code));
 };
 
-main().catch((err) => {
+const finish = async () => {
+  try {
+    await main();
+  } finally {
+    keepMade();
+  }
+};
+
+finish().catch((err) => {
   if (err instanceof Exit) {
     if (err.message) process.stderr.write(`${err.message}\n`);
     return leave(err.code);

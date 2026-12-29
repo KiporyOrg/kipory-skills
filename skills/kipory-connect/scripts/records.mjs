@@ -67,7 +67,7 @@ const rowsOf = (file, { usage, isGenerator, runGenerator }) => {
   return rows;
 };
 
-export const records = async (tools, [verb, table, file]) => {
+export const records = async (tools, [verb, table, file, ...more]) => {
   const { ok, out, usage, refused, projectId, asJson, flags } = tools;
   const pause = (ms) => new Promise((go) => setTimeout(go, ms));
   /** One design-API request, sent again when the API asks for a pause. */
@@ -83,14 +83,14 @@ export const records = async (tools, [verb, table, file]) => {
   const TAKES = {
     list: ["user"],
     import: ["user", "hold"],
-    clear: ["user", "test-users", "confirm", "dry-run"],
+    clear: ["user", "confirm", "dry-run"],
   };
   if (!Object.hasOwn(TAKES, verb ?? ""))
     throw usage(
       `unknown command records ${verb ?? ""}; it is records list <table>, records import <table> <file> or records clear <table>`,
     );
   if (!table) throw usage(`records ${verb} takes the table's key`);
-  for (const flag of ["user", "hold", "test-users", "confirm", "dry-run"])
+  for (const flag of ["user", "hold", "confirm", "dry-run"])
     if (flags.has(flag) && !TAKES[verb].includes(flag))
       throw usage(`--${flag} does not go with records ${verb}`);
 
@@ -113,7 +113,7 @@ export const records = async (tools, [verb, table, file]) => {
   const owner = async () => {
     if (named === undefined) return undefined;
     if (verb === "import") return tools.testUser(named);
-    const known = tools.knownUser(project, named);
+    const known = tools.knownUsers(project)[named]?.id;
     const found = (await testUsers()).find((u) =>
       known === undefined ? u.name === named : u.id === known,
     );
@@ -232,40 +232,60 @@ export const records = async (tools, [verb, table, file]) => {
     ].join("\n");
   };
 
-  /** The records a clear takes out, or a refusal when it would reach a real person's. */
+  /**
+   * The records a clear takes out, and how many of the table stay. Unless
+   * told otherwise only what this folder made: a table that looks like test
+   * data to the one who tidies up may hold what people wrote.
+   */
   const toClear = async () => {
-    const { contract } = await page({ limit: "1" });
-    if (perPerson(contract)) {
-      if (flags.has("confirm"))
+    const { contract, paging } = await page({ limit: "1" });
+    const all = flags.get("confirm");
+    if (file !== undefined) {
+      if (all !== undefined || named !== undefined)
         throw usage(
-          `each record of ${table} belongs to a person, and this command takes out test users' records only: --test-users, or --user alice`,
+          "records clear takes ids, --user or --confirm: one of the three",
         );
-      if (named !== undefined) return everyRecord(await owner());
-      if (flags.get("test-users") !== true)
-        throw usage(
-          `say whose records: --test-users for every test user's, --user alice for one's`,
-        );
-      const found = [];
-      for (const u of await testUsers())
-        found.push(...(await everyRecord(u.id)));
-      return found;
+      return { found: [file, ...more].map((id) => ({ id })), stay: 0 };
     }
-    if (named !== undefined || flags.get("test-users") === true)
+    if (perPerson(contract)) {
+      if (all !== undefined)
+        throw usage(
+          `each record of ${table} belongs to a person: records clear ${table} takes out those of this folder's test users, --user alice one's`,
+        );
+      const owners =
+        named === undefined
+          ? Object.values(tools.knownUsers(project)).map((u) => u.id)
+          : [await owner()];
+      const found = [];
+      for (const id of owners) found.push(...(await everyRecord(id)));
+      return { found, stay: Math.max(0, (paging?.total ?? 0) - found.length) };
+    }
+    if (named !== undefined)
       throw usage(
-        `the records of ${table} belong to the project, not to test users. To take out all of them: records clear ${table} --confirm ${table}`,
+        `the records of ${table} belong to the project, not to a person: leave --user out`,
       );
-    const found = await everyRecord();
-    if (flags.get("dry-run") === true || flags.get("confirm") === table)
-      return found;
-    throw usage(
-      `this would delete ${plural(found.length, "record")} the whole project shares, for good. If that is what you want, name the table again: records clear ${table} --confirm ${table}`,
-    );
+    const every = await everyRecord();
+    const found = every.filter(tools.madeHere());
+    const stay = every.length - found.length;
+    if (all === undefined) return { found, stay };
+    if (all !== String(every.length))
+      throw usage(
+        `${table} holds ${plural(every.length, "record")}, and ${stay} of them this folder did not make: people may have written them, and they cannot be brought back. Only if nobody uses this project yet: records clear ${table} --confirm ${every.length}`,
+      );
+    return { found: every, stay: 0 };
   };
   const clear = async () => {
-    const found = await toClear();
+    const { found, stay } = await toClear();
+    const staying =
+      stay === 0
+        ? undefined
+        : `  ${plural(stay, "other")} stay${stay === 1 ? "s" : ""}: not made by this folder's calls, so people may have written them. One you know you made: records clear ${table} <id>`;
     if (flags.get("dry-run") === true) {
-      if (asJson) return out(JSON.stringify({ wouldDelete: found.length }));
-      return out(`would delete ${plural(found.length, "record")} of ${table}`);
+      if (asJson)
+        return out(JSON.stringify({ wouldDelete: found.length, stay }));
+      out(`would delete ${plural(found.length, "record")} of ${table}`);
+      if (staying) out(staying);
+      return;
     }
     const others = new Map();
     let deleted = 0;
@@ -280,8 +300,9 @@ export const records = async (tools, [verb, table, file]) => {
             `/v1/records/${encodeURIComponent(r.id)}`,
           );
           // Gone with another record that was deleted before it.
-          if (res.status === 404) deleted++;
-          else if (res.status === 409) left.push({ ...r, why: res });
+          if (res.status === 404 && r.createdAt) deleted++;
+          else if (res.status === 409 || res.status === 404)
+            left.push({ ...r, why: res });
           else {
             const answer = ok(res, `deleting ${r.id} of ${table}`);
             deleted++;
@@ -303,10 +324,11 @@ export const records = async (tools, [verb, table, file]) => {
       left = await round(left);
       if (left.length === before) break;
     }
-    if (asJson) out(JSON.stringify({ deleted, refused: left.length }));
+    if (asJson) out(JSON.stringify({ deleted, refused: left.length, stay }));
     else {
       out(`deleted ${plural(deleted, "record")} of ${table}`);
       for (const [what, count] of others) out(`  and ${count} ${what}`);
+      if (staying) out(staying);
     }
     if (left.length > 0)
       throw refused(
