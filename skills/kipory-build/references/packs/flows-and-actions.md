@@ -587,6 +587,60 @@ while the table is empty: filter in `clauses`, or answer one page and its `nextC
 There are no fan-out, merge, loop or dispatch functions: `each`, `repeat` and `if` are how a flow
 repeats and branches, and a merge is an `out`.
 
+## Waiting, and asking a person
+
+```yaml
+- key: asked
+  function: person.ask
+  with:
+    question: { expr: "'Refund ' & order.total & ' to ' & order.name & '?'" }
+    email: order.managerEmail
+    facts: { Order: order.number, Total: order.total }
+    waitFor: 3
+    unit: days
+- key: refund
+  if:
+    - test: { eq: [asked.choice, { literal: approve }] }
+      steps: [...]
+```
+
+`person.ask` asks one question. The person gets an email from the project's own address (one
+reminder halfway), opens the page behind its link and presses a button; opening the link answers
+nothing. `email` asks an address, and whoever holds the link may answer; `userId` asks one of the
+project's people, who signs in. The value is a `kipory.PersonAnswer`: `answered`, `choice` (the
+pressed button's key), `note`, and `values`, the ones in `correct` as the person left them. When the
+time is over with no answer, `choice` is `no-answer`: decide what that means in the flow, never read
+it as a yes. Buttons are `approve` and `decline` unless `buttons` names others.
+A mail program may sort a question about a payment, with a link in it, into spam. For one that must not
+be missed, ask one of the project's people by `userId` and show the open ones from `GET /v1/run-waits`.
+
+`flow.wait` waits for a time (`for` and `unit`), a moment (`until`), or another flow's call: give it a
+`wakeName`, and `flow.wake` with that `name` ends the wait and passes `data`. Its value is a
+`kipory.WaitResult` (`endedBy: time | woken`, `data`). `flow.wake` reaches only runs already waiting
+once its own run saves, so also save what happened as a record if the other flow may not wait yet.
+
+What waiting does to a run:
+
+- Everything before the wait is saved, and nothing runs or costs while it waits, up to 30 days. The
+  steps before it don't run again: after the wait they keep the values they had. A record may have
+  changed meanwhile, so read it again when that matters.
+- What follows is a run of its own in the runs list (`rest.nextRunId` on the first,
+  `source.kind: wait` on the next). The flow goes on in the version it started with.
+- A wait stands in the flow's own list or in an `if` there. Inside an `each`, a `repeat`, a `parallel`
+  or a `try` it is refused (`FLOW_RESTS_IN_BLOCK`), and so is a `flow.invoke` of a flow that waits
+  (`FLOW_CALLED_RESTS`). A `flow.wait` of up to 30 seconds may stand anywhere.
+- Nobody may be waiting for the flow's answer: start it from an endpoint with `async: true`, a
+  schedule or a trigger. An endpoint without `async`, a tool, a table's processing or a vocabulary's
+  flow is refused (`FLOW_RESTS_WHERE_ANSWER_IS_DUE`).
+- A preview waits for nothing and asks nobody: it goes on as if the first button was pressed, and says
+  `preview: true`.
+- `GET /v1/run-waits` lists what each run waits for and why an email could not go (`mailProblem`);
+  `run=<id>` takes any part of a run, and `canAnswer` says whether the caller may answer.
+  `POST /v1/run-waits/{id}/answer` answers, `POST /v1/run-waits/stop` stops. A project has a limit of
+  runs waiting at once (`runs.resting`).
+- `DELETE /v1/flows/{id}` counts the flow's waiting runs in `dependents` (`resting-runs`); deleting the
+  flow ends them.
+
 ## Conditions
 
 An `if` test and a `repeat`'s `until` are conditions. Each is an object with one key:

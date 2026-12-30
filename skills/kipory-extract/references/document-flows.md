@@ -160,6 +160,40 @@ model call — the step still adds its compute time — and a changed language h
 - **A PDF fetches nothing from the web.** Give its pictures as files in `pictures`; the text places one
   by its name, as a Markdown picture, and the rows with `[[table]]`.
 
+## A template or a form is filled
+
+```yaml
+- key: contract
+  function: document.fill-template
+  with: { template: settings.contractTemplate, values: order }
+- key: fields
+  function: pdf.read-form
+  with: { form: settings.taxForm }
+- key: tax
+  function: pdf.fill-form
+  with: { form: settings.taxForm, values: answers, lock: true }
+```
+
+- **The template of `document.fill-template` is a normal .docx.** `{{customer.name}}` takes a value, with the look the place has
+  in the file. `{{#lines}}` to `{{/lines}}` repeats what stands between for each item of a list (a whole
+  table row too), or keeps it only when the value is true. A picture file among the values is put in as
+  a picture.
+- **The fields `pdf.fill-form` fills have names only the file knows.** Run `pdf.read-form` once and read
+  `fields[].name`, `kind` and `options` before you build `values`; an object inside `values` names the
+  fields below it: `address: { town }` is the field `address.town`.
+- **Look for the warning `FILL_INCOMPLETE`.** The file is made, but a place had no value, the form had no
+  such field, or an answer is longer than its field shows. What a field can't take at all fails the
+  step (`FORM_ANSWER_REFUSED`), and so does a PDF with no fields (`FORM_HAS_NO_FIELDS`).
+
+## Files are joined, split, packed or sent as text
+
+- **`pdf.merge` and `file.pack` take `files`**, a list of paths; each is one file or a list of files.
+- **`pdf.split` makes a file of every page**, or cuts by `pagesPerFile` or `ranges` (`["1-3", "5", "8-"]`).
+  Each new file holds only its own pages, so a payslip can go to its own person.
+- **`file.to-base64` is for a service that takes a file inside JSON**, up to 10 MB; where it takes a link,
+  `file.download-url` is lighter.
+- **`image.encode-qr` turns a link or text into a picture**: PNG for screens, SVG for print.
+
 ## A stored file is copied
 
 **Copy a stored file with `file.copy`, never by downloading its link.** `url.fetch-as-file` refuses

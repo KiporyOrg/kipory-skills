@@ -5520,6 +5520,8 @@ const features = async (file) => {
   );
   // A key's or an import's write leaves a home a person set or looked at.
   await sayKept(answer.kept ?? [], project, "");
+  // The project's text says what its features do, so their first set outdates it.
+  await sayOwedInAll(project);
 };
 
 // ── explained ───────────────────────────────────────────────────────────────
@@ -5704,7 +5706,7 @@ const sayOwedInAll = async (id) => {
     const total = answer.json?.paging?.total ?? 0;
     if (answer.status !== 200 || total === 0) return;
     out(
-      `${total} text${total === 1 ? "" : "s"} owed in the whole project: people read the product by them in Studio; what you leave out Kipory writes, once an admin agreed to its price`,
+      `${total} text${total === 1 ? "" : "s"} owed in the whole project: people read the product by them in Studio; what you leave out Kipory writes, once an admin agreed to its price. kipory texts lists them`,
     );
   } catch {
     // A hint only.
@@ -5787,7 +5789,10 @@ const texts = async () => {
         owed,
       }),
     );
-  if (owed.length === 0) return out("no text is owed");
+  if (owed.length === 0)
+    return out(
+      "no text is owed for what the project holds now; look again after the next ship and after a change of its features",
+    );
   for (const t of owed) {
     out(`${placeOfText(t)}  (${t.reason}${t.refusal ? ", a refusal" : ""})`);
     if (t.current)

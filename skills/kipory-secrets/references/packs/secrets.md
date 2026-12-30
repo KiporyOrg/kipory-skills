@@ -144,7 +144,8 @@ secret as a `signing_secret`, and a rented proxy's login as a `proxy`.
 A function whose catalog entry carries `stepCredentials` lets a **step** name secrets of its own,
 one entry per setting. Today that is `url.fetch`, `url.fetch-as-file` and `url.send` (a request
 credential in `secret`), `url.fetch` again (a stored proxy in `proxy`), `url.send` again (a signing secret in `sign.storedSecret`, which signs
-the body it sends) and `request.verify-signature` (a signing secret in `storedSecret`). The
+the body it sends) `request.verify-signature`, `text.hash` and
+`value.sign-token` (a signing secret in `storedSecret`). The
 purpose is yours to choose; the step writes it in the setting the entry's `configPath` names.
 
 The stored value says where it goes in a request, so the step never does:
@@ -318,6 +319,9 @@ storedSecret: "payments-webhook" }` puts the HMAC of the exact body it sends in 
   the step's own `secret` inside `sign` for a value the run reads, such as a record's field; a secret
   written into the step is refused, `ARGUMENT_SECRET_FIXED`). It is read when the step runs and leaves only as the
   signature.
+- `text.hash` with `storedSecret` gives the HMAC of any text, for a service that wants a signature in
+  its own place. `value.sign-token` makes a JSON Web Token: `HS256` and `HS512` take a shared secret,
+  `RS256` and `ES256` a private key. Store the key in one line, each line break written as `\n`.
 
 The push keys are named the same way: an `apns_key` or `fcm_service_account` is stored under the
 app's bundle id or package name (an `apns_key` may add `:sandbox` or `:production`), read when a push

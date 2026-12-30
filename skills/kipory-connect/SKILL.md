@@ -7,9 +7,10 @@ license: MIT
 <!-- field-ok: noteId — the example's own field -->
 <!-- field-ok: list-notes — the example's flow key -->
 <!-- field-ok: bodyText — a check-file key -->
+<!-- field-ok: rawBody — a `from` value -->
 <!-- field-ok: bodyFile — a check-file key -->
-<!-- field-ok: userInfo — a run value an expression reads -->
-<!-- field-ok: ownerId — a row's owner, not a request field -->
+<!-- field-ok: userInfo — a run value -->
+<!-- field-ok: ownerId — a row's owner -->
 
 # Kipory: the primer
 
@@ -320,19 +321,22 @@ Each is a part of the document, though often built by hand:
 
 **Shape values and text** (`values`) — Most value logic is an expression in any setting.
 
-- **Reshape a value** — One expression (transform), one per field (build), or join lists
+- **Reshape a value** — One expression (transform), one per field (build), or join lists; a signed token
   - list.concat — Join into one list · inputs* strategy → a list of the first input's element type
   - value.build — Build a value field by field · fields* examples → object
+  - value.sign-token — Sign a token · storedSecret* claims algorithm expiresInSeconds keyId secretEncoding → string
   - value.transform — Reshape values → object
     - `expression*: string` — The expression to run; a name at its top is a slot.
     - `examples: [{input*: object, output*: any, note: string} or {input*: object, absent*: boolean, note: string}]` — Made-up inputs and the outputs each save must still give.
     - gives: An object, a list or text; a flow output carrying a list is `list: true`. When it gives nothing, nothing is stored and later steps see it missing.
     - e.g. `with: {"expression":"$zip(ytHashtags, ytUrls).{\"tag\": $[0], \"url\": $[1]}","examples":[{"input":{"ytHashtags":["#a","#b"],"ytUrls":["u1","u2"]},"output":[{"tag":"#a","url":"u1"},{"tag":"#b","url":"u2"}]}]}`
 - text.interpolate — Fill a template · template* → string
-- **Work on text** — Split, match, detect language, sanitize, CSV
+- **Work on text** — Split, match, compare two versions, detect language, sanitize, CSV; hash or sign a text
   - text.chunk — Split text into chunks · text* by encoding chunkTokens overlapTokens maxChunks splitAtHeadings headingsInText details model fitModel → string[]
+  - text.compare — Compare two texts · before* after* by → kipory.TextComparison
   - text.csv — Make CSV text · rows* columns* defuseFormulas bom → CSV text
   - text.detect-language — Detect language · text* minAccuracy minLetters minScriptShare minMinorityScriptShare minScriptMargin → string
+  - text.hash — Hash a text · text* algorithm encoding storedSecret → string
   - text.match — Pull out matching text · text* pattern flags dedupe group → string[]
   - text.sanitize — Make text safe for a prompt · items* idField textField nonce maxCharsPerItem truncationMarker outputShape → object
 
@@ -389,29 +393,39 @@ Each is a part of the document, though often built by hand:
 
 **Files** (`files`) — What a file holds, a new file from it, or a link to it.
 
-- **Read a file** — The words or rows of a document, scan, spreadsheet or email; QR codes in an image
+- **Read a file** — Words or rows of a document, scan, sheet or email; a PDF form; QR codes; any file as base64
   - document.read-page — Read a document page · file* format cursor maxEntries maxCharacters → kipory.DocumentPage
   - document.read-scan — Read text from a scan · file* languages cursor maxPages fields → kipory.ScannedText
   - email.read-file — Read a saved email · file* includeHtml → kipory.EmailFile
   - file.read-rows — Read rows from a spreadsheet · file* sheet headerRow cursor maxRows encoding → kipory.TableRows
   - file.read-text — Read a text file · file* maxBytes → string
+  - file.to-base64 — Write a file as text · file* dataUrl → string
   - image.decode-qr — Scan QR codes · image* requireUrl → string[]
   - pdf.parse — Extract text from a PDF · file* maxPages → kipory.PdfDocument
+  - pdf.read-form — Read a PDF form · form* → kipory.PdfForm
 - **File details** — Size, hash, dates; image size and EXIF; audio length and tags
   - audio.metadata — Extract audio details · audio* duration → kipory.AudioMetadata
   - file.stats — Extract file details · file* → kipory.FileStats
   - image.metadata — Extract image details · image* segments includeRawDebug → kipory.FileMetadata
-- **Make a file** — Excel, CSV or PDF; the files inside a zip or email, a smaller image, a copy
+- **Make a file** — Excel, CSV or PDF; a QR code, the files inside a zip or email, a smaller image, a copy
   - audio.write-subtitles — Make a subtitle file · transcript* format name lineLength showSpeakers → file
   - file.copy — Copy a file · file* maxBytes → file
   - file.from-base64 — Save base64 content as a file · content* name contentType maxBytes allowedMimePatterns → file
   - file.unpack — Unpack a zip or an email · file* maxFiles inlinePictures → file[]
   - file.write-rows — Make an Excel file · rows* columns sheetName name moreSheets rightToLeft → file
   - file.write-text — Save text as a file · text* type name → file
+  - image.encode-qr — Make a QR code · text* format size correction name → file
   - image.resize — Resize an image · image* maxWidth maxHeight fit format quality autoOrient maxInputBytes maxInputPixels → file
   - pdf.from-markdown — Make a PDF · text* title logo pictures rows columns footer pageNumbers paper landscape color name → file
   - pdf.screenshot — Save a PDF page as an image · file* page format jpegQuality viewportScale maxInputBytes maxOutputBytes → file
   - video.render — Make a video · design* values → file
+- **Fill in a file** — A Word template with {{places}}, or a PDF form with fields
+  - document.fill-template — Fill a Word template · template* values* name → file
+  - pdf.fill-form — Fill a PDF form · form* values* lock name → file
+- **Join and split files** — Several PDFs into one, one PDF into several, or files into a zip
+  - file.pack — Make a zip · files* name → file
+  - pdf.merge — Join PDFs into one · files* name → file
+  - pdf.split — Split a PDF · pdf* ranges pagesPerFile (at most one of pagesPerFile|ranges) → file[]
 - file.download-url — Create a download link · file* neverExpires ttlSeconds keep → string
 
 **Records** (`records`) — Read and change the project's records: their fields, links and shares. Tagging is in Vocabularies.
@@ -521,6 +535,10 @@ Each is a part of the document, though often built by hand:
 - **Start more runs** — The next page in a new run; one run per person
   - flow.continue — Continue with the next page · cursor* cursorInput* inputs → kipory.ContinueResult
   - flow.start-per-person — Start a flow for each person · flow* people* inputs → kipory.PeopleStartResult
+- **Wait, then go on** — Until a time, a person's answer or another flow's call
+  - flow.wait — Wait, then go on · for unit until wakeName (at most one of for|until; at least one of for|until|wakeName) → kipory.WaitResult
+  - flow.wake — Wake waiting flows · name* data → kipory.WakeSent
+  - person.ask — Ask a person · question* details email userId buttons facts correct note waitFor unit → kipory.PersonAnswer
 - agent.start — Give an agent a job · agent* task* inputs flow flowInputs answerInput problemInput → kipory.AgentJob
 - event.emit — Send an event · category* event* payload record → nothing
 - request.verify-signature — Check a call's signature (one of secret|storedSecret) → boolean
@@ -549,6 +567,7 @@ Each is a part of the document, though often built by hand:
     - `sender: string` — One of the project's senders; left out, its default address.
     - `html: value` — Optional HTML version of the message.
     - `replyTo: string` — Optional address replies go to, instead of the sending address.
+    - `inReplyTo: value` — The `messageId` of a received email, to answer in its conversation.
     - `attachments: value` — Files to attach: each value one file, or a list of files.
     - gives: The message's id — not a receipt: it leaves only if the run finishes and saves. Past the project's daily mail cap the step fails (`project-mail-cap-reached`).
     - e.g. `with: {"sender":"digest","to":"draft.to","subject":"draft.subject","text":"draft.body"}`

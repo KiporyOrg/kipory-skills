@@ -42,7 +42,7 @@ reports/2026-q1.pdf (application/pdf)
 Output:
 
 ```
-https://kipory-prod.s3.us-east-1.amazonaws.com/uploads/abc123/reports/2026-q1.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=300&X-Amz-Signature=…
+https://api.example.com/v1/files/raw/eyJrIjoidXBsb2Fkcy9hYmMxMjMvcmVwb3J0.q3Zk…
 ```
 
 #### An image
@@ -60,5 +60,5 @@ photos/IMG_4821.heic (image/heic)
 Output:
 
 ```
-https://kipory-prod.s3.us-east-1.amazonaws.com/uploads/abc123/photos/IMG_4821.heic?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=300&X-Amz-Signature=…
+https://api.example.com/v1/files/raw/eyJrIjoidXBsb2Fkcy9hYmMxMjMvcmVwb3J0.q3Zk…
 ```

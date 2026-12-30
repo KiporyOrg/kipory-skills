@@ -28,7 +28,7 @@ Leaving the model empty uses the project's transcription setting. The same file,
 
 ## Worked example
 
-Audio in, text out. Video has to be converted first. A missing file or a non-audio one gives an empty result.
+Audio in, text out. Video has to be converted first. No file gives an empty text; a file that is no audio fails the step.
 
 #### A voice memo
 

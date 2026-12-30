@@ -2,6 +2,67 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20261230.112620 — 2026-12-30
+
+Synced from the Kipory monorepo at `c4ceaf66d`.
+
+Functions added: `document.fill-template`, `file.pack`, `file.to-base64`, `flow.wait`, `flow.wake`, `image.encode-qr`, `pdf.fill-form`, `pdf.merge`, `pdf.read-form`, `pdf.split`, `person.ask`, `text.compare`, `text.hash`, `value.sign-token`.
+
+Routes added: `GET /v1/asked-questions/{token}`, `GET /v1/emails/`, `GET /v1/emails/{id}`, `GET /v1/run-waits/`, `POST /v1/asked-questions/{token}/answer`, `POST /v1/run-waits/stop`, `POST /v1/run-waits/{id}/answer`.
+
+- changed: `skills/kipory-build/references/api/flows.md`
+- changed: `skills/kipory-build/references/functions/README.md`
+- changed: `skills/kipory-build/references/functions/audio.transcribe.md`
+- added: `skills/kipory-build/references/functions/document.fill-template.md`
+- changed: `skills/kipory-build/references/functions/email.send.md`
+- changed: `skills/kipory-build/references/functions/file.download-url.md`
+- added: `skills/kipory-build/references/functions/file.pack.md`
+- added: `skills/kipory-build/references/functions/file.to-base64.md`
+- added: `skills/kipory-build/references/functions/flow.wait.md`
+- added: `skills/kipory-build/references/functions/flow.wake.md`
+- added: `skills/kipory-build/references/functions/image.encode-qr.md`
+- changed: `skills/kipory-build/references/functions/image.metadata.md`
+- added: `skills/kipory-build/references/functions/pdf.fill-form.md`
+- added: `skills/kipory-build/references/functions/pdf.merge.md`
+- added: `skills/kipory-build/references/functions/pdf.read-form.md`
+- added: `skills/kipory-build/references/functions/pdf.split.md`
+- added: `skills/kipory-build/references/functions/person.ask.md`
+- added: `skills/kipory-build/references/functions/text.compare.md`
+- added: `skills/kipory-build/references/functions/text.hash.md`
+- added: `skills/kipory-build/references/functions/value.sign-token.md`
+- changed: `skills/kipory-build/references/packs/flows-and-actions.md`
+- changed: `skills/kipory-build/references/patterns.md`
+- changed: `skills/kipory-build/references/which-function.md`
+- changed: `skills/kipory-channels/SKILL.md`
+- changed: `skills/kipory-channels/references/api/sources.md`
+- changed: `skills/kipory-channels/references/packs/sources.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/api/projects.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/limits.md`
+- changed: `skills/kipory-connect/references/packs/readme.md`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/texts.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+- changed: `skills/kipory-data/references/api/records.md`
+- changed: `skills/kipory-diagnose/SKILL.md`
+- added: `skills/kipory-diagnose/references/api/emails.md`
+- added: `skills/kipory-diagnose/references/api/run-waits.md`
+- changed: `skills/kipory-diagnose/references/api/runs.md`
+- changed: `skills/kipory-diagnose/references/how-a-run-closed.md`
+- changed: `skills/kipory-expose/references/api/api-endpoints.md`
+- changed: `skills/kipory-expose/references/packs/api-endpoints-anatomy.md`
+- changed: `skills/kipory-expose/references/pitfalls.md`
+- changed: `skills/kipory-extract/SKILL.md`
+- changed: `skills/kipory-extract/references/document-flows.md`
+- changed: `skills/kipory-model/references/api/vocabularies-and-terms.md`
+- changed: `skills/kipory-model/references/packs/vocabularies.md`
+- changed: `skills/kipory-operate/references/api/triggers.md`
+- changed: `skills/kipory-operate/references/packs/triggers.md`
+- changed: `skills/kipory-secrets/references/packs/secrets.md`
+- changed: `skills/kipory-secrets/references/pitfalls.md`
+
 ## 1.20261229.231905 — 2026-12-29
 
 `kipory records clear` now takes out only the records its own folder's calls, imports and test users made. Before, it could clear a shared table whole, records of real people included. Update now if you installed version 1.20261229.130003.

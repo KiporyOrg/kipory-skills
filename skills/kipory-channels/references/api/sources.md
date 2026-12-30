@@ -24,7 +24,7 @@ List one project's sources (`?project=<nodeId>`, optionally one `provider`): wha
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
 | `project` | `string` | yes | Node id of the project to list sources for. |
-| `provider` | `"telegram" \| "webhook" \| "postgres" \| "service"` | no | Only sources of this provider. |
+| `provider` | `"telegram" \| "webhook" \| "postgres" \| "service" \| "email"` | no | Only sources of this provider. |
 | `limit` | `integer` | no | How many sources to return, newest first. Defaults to 100, capped at 200. |
 
 **Response `200`**
@@ -39,7 +39,7 @@ Each item of `sources`:
 | --- | --- | --- | --- |
 | `id` | `string` | yes | Unique id of the source — what `{id}` routes address. |
 | `project` | `string` | yes | Node id of the owning project. |
-| `provider` | `"telegram" \| "webhook" \| "postgres" \| "service"` | yes | Which kind of source this is. Permanent — a patch cannot change it. |
+| `provider` | `"telegram" \| "webhook" \| "postgres" \| "service" \| "email"` | yes | Which kind of source this is. Permanent — a patch cannot change it. |
 | `key` | `string` | yes | Your identifier for this source within the project and provider, slugified from what it watches when you do not supply one. Permanent. |
 | `label` | `string \| null` | yes | Display text, editable at any time — or null when nobody has labelled this source. |
 | `config` | `object` | yes | The provider's own configuration. Which shape applies is decided by the source's `provider`. |
@@ -70,7 +70,7 @@ Read one source, with its health, who holds it (`holders`) and the triggers that
 | --- | --- | --- | --- |
 | `id` | `string` | yes | Unique id of the source — what `{id}` routes address. |
 | `project` | `string` | yes | Node id of the owning project. |
-| `provider` | `"telegram" \| "webhook" \| "postgres" \| "service"` | yes | Which kind of source this is. Permanent — a patch cannot change it. |
+| `provider` | `"telegram" \| "webhook" \| "postgres" \| "service" \| "email"` | yes | Which kind of source this is. Permanent — a patch cannot change it. |
 | `key` | `string` | yes | Your identifier for this source within the project and provider, slugified from what it watches when you do not supply one. Permanent. |
 | `label` | `string \| null` | yes | Display text, editable at any time — or null when nobody has labelled this source. |
 | `config` | `object` | yes | The provider's own configuration. Which shape applies is decided by the source's `provider`. |
@@ -132,11 +132,11 @@ Each item of `providers`:
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `id` | `"telegram" \| "webhook" \| "postgres" \| "service"` | yes | The provider — what a source's `provider` is. |
+| `id` | `"telegram" \| "webhook" \| "postgres" \| "service" \| "email"` | yes | The provider — what a source's `provider` is. |
 | `concern` | `"platform" \| "messaging" \| "data" \| "web" \| "scraping" \| "files"` | yes | The concern the catalogue groups this provider under. |
 | `label` | `string` | yes | The provider's display name. |
 | `whatFires` | `string` | yes | One lower-case line completing “listens to …”: what makes this provider write an event. |
-| `availability` | `"available" \| "soon"` | yes | Whether a source of this provider can be created today. `soon` is refused at create with 422 — the platform has no writer for it yet. |
+| `availability` | `"available" \| "soon"` | yes | Whether a source of this provider can be created today. `soon` is refused with 422: the platform has no writer for it yet, or, for `email`, receiving is not set up on this deployment. |
 | `categoryKey` | `string` | yes | Key of the event category a source of this provider seeds into the project's registry. |
 | `categoryLabel` | `string` | yes | That category's display name. |
 | `events` | `object[]` | yes | The event types this provider seeds, in declared order. |

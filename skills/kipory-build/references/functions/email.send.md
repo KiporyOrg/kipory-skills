@@ -23,7 +23,8 @@ Send one email to one person.
 | `subject` | union | yes | — | The subject line. |
 | `text` | union | yes | — | The plain-text body, required even with HTML. ⚠️ On a schedule that re-runs every step, this sends again every tick. |
 | `html` | union | no | — | Optional HTML version of the message. ⚠️ The plain-text body is still required; an HTML-only message reads blank in text clients. |
-| `replyTo` | string | no | — | Optional address replies go to, instead of the sending address. ⚠️ Left empty, replies go to the catch-all mailbox, which a person must sort by hand. |
+| `replyTo` | string | no | — | Optional address replies go to, instead of the sending address. ⚠️ Left empty, replies go to the sending address; only a trigger on emails to the project hears them. |
+| `inReplyTo` | union | no | — | The `messageId` of a received email, to answer in its conversation. ⚠️ Mail programs also compare the subject: answer `Lunch` with `Re: Lunch`. |
 | `attachments` | union[] | no | — | Files to attach: each value one file, or a list of files. ⚠️ At most 10 files and 10 MB together; programs, scripts and web pages are refused. |
 
 ### `to` — one of
@@ -81,6 +82,24 @@ Send one email to one person.
 | `expr` | string | yes | — |  |
 
 ### `html` — one of
+
+- `string`
+- `number`
+- `boolean`
+
+**An object with `literal`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `literal` | any | yes | — |  |
+
+**An object with `expr`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `expr` | string | yes | — |  |
+
+### `inReplyTo` — one of
 
 - `string`
 - `number`

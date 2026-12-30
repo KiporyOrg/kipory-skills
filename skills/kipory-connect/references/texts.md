@@ -27,6 +27,8 @@ It is not decoration: the product's people read it in Studio instead of the conf
 - Say only what the configuration does. A plan, a hope or a reason belongs in the ship's `--note`, which Kipory's writer is shown when it writes about that change.
 - Leave out whether a schedule or trigger is switched on: that changes without the part changing.
 
+**The project's own text tells what its features do.** Making the first set of features, or changing them, makes it `outdated`, so run `kipory texts` after that too, and confirm it or write it again.
+
 An endpoint, schedule or trigger needs none: Kipory's code says what it runs, from the flow's own text. One to three sentences. Block steps (`if`, `each`, `parallel`, `try`) and `return` need none.
 
 ## After each ship
@@ -55,4 +57,4 @@ Once a person agreed to Kipory's writing, Kipory also tells the whole project as
 
 ## When Kipory writes, and who pays
 
-Kipory writes a text only after a person agreed to pay for it, up to a limit a month; what you ship costs no credits. `GET /v1/descriptions/agreement?project={nodeId}` says who pays (`paidBy`), what writing everything that is owed is expected to cost, and what this month has cost. Agreeing (`PUT /v1/descriptions/agreement`) and withdrawing (`DELETE /v1/descriptions/agreement`) are for a signed-in admin: a key gets `403 SESSION_REQUIRED`. Tell the person the expected cost and leave the choice to them.
+Kipory writes a text only after a person agreed to pay for it, up to a limit a month; what you ship costs no credits. `GET /v1/descriptions/agreement?project={nodeId}` says who pays (`paidBy`), what writing everything that is owed is expected to cost, and what this month has cost. `secondLook` says whether another AI call checks each text about a flow, and what it adds. Agreeing (`PUT /v1/descriptions/agreement`) and withdrawing (`DELETE /v1/descriptions/agreement`) are for a signed-in admin: a key gets `403 SESSION_REQUIRED`. Tell the person the expected cost and leave the choice to them.

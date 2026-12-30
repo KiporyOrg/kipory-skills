@@ -68,7 +68,7 @@ Output:
 
 #### A screenshot
 
-PNG screenshot — no GPS, no device, no IPTC. Only `dimensions` and `capturedAt` survive.
+PNG screenshot — no GPS, no device, no IPTC. Only `dimensions` is left.
 
 Reads `file` → emits `kipory.FileMetadata` · 1 in → 1 out
 
@@ -82,7 +82,6 @@ Output:
 
 ```
 {
-  "capturedAt": "2026-04-12T14:23:01.000Z",
   "dimensions": {
     "width": 2880,
     "height": 1800

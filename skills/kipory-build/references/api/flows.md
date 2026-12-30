@@ -745,7 +745,7 @@ Each item of `transcript`:
 | `stepKey` | `string` | yes | Key of the step this entry reports. |
 | `flowId` | `string` | no | The flow that holds the step, when it is a called flow's. |
 | `outcome` | `"applied" \| "failed" \| "not-run"` | yes | `applied` — it ran (see `answeredNothing`). `failed` — it ran and errored; see `error`. `not-run` — it was reached and did not run; see `notRun`. |
-| `notRun` | `"branch-not-taken" \| "disabled" \| "flow-returned" \| "block-failed" \| "caught" \| "applied-earlier" \| "run-cancelled"` | no | Why the step did not run. Present when `outcome` is `not-run`: `branch-not-taken`, `disabled`, `flow-returned`, `block-failed`, `caught`, `applied-earlier` or `run-cancelled`. |
+| `notRun` | `"branch-not-taken" \| "disabled" \| "flow-returned" \| "block-failed" \| "caught" \| "applied-earlier" \| "run-cancelled" \| "run-rests" \| "before-wait"` | no | Why the step did not run. Present when `outcome` is `not-run`: `branch-not-taken`, `disabled`, `flow-returned`, `block-failed`, `caught`, `applied-earlier`, `run-cancelled`, `run-rests` or `before-wait`. |
 | `answeredNothing` | `true` | no | The step ran and gave nothing; its readers see nothing. Present only when true. |
 | `durationMs` | `number` | yes | Wall-clock time this step took. |
 | `error` | `string` | no | Failure message. Present when `outcome` is `failed`. |
@@ -861,7 +861,7 @@ Shape 3, with `stepKey`, `branchId`, `outcome`, `durationMs`:
 | `outcome` | `"applied" \| "failed" \| "not-run"` | yes | `applied` — it ran (see `answeredNothing`). `failed` — it ran and errored. `not-run` — it was reached and did not run; see `notRun`. |
 | `durationMs` | `number` | yes | Wall-clock time this step took. |
 | `slotBag` | `object` | no | The step's value, under its key, when it gave one. |
-| `notRun` | `"branch-not-taken" \| "disabled" \| "flow-returned" \| "block-failed" \| "caught" \| "applied-earlier" \| "run-cancelled"` | no | Why the step did not run, when `outcome` is `not-run`. |
+| `notRun` | `"branch-not-taken" \| "disabled" \| "flow-returned" \| "block-failed" \| "caught" \| "applied-earlier" \| "run-cancelled" \| "run-rests" \| "before-wait"` | no | Why the step did not run, when `outcome` is `not-run`. |
 | `answeredNothing` | `true` | no | The step ran and gave nothing. Present only when true. |
 | `error` | `string` | no | Failure message, when `outcome` is `failed`. |
 | `cacheHit` | `true` | no | A cache answered this step and its function never ran. Present only when true. |

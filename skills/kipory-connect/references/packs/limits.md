@@ -103,7 +103,7 @@ from the project's default address (`<project>@<its domain>`) unless the step na
 bound in the document's `project.mail.senders`, and `push.send` a notification to the devices their app registered, with the project's own Apple
 and Google keys. There is no SMS or chat function; a service that sends those through an HTTP API
 is reached with `url.send` and a stored key. A client that must be told something subscribes to the
-project's events through an endpoint, or polls one.
+project's events through an endpoint, or polls one. Where receiving is set up, a project also receives email at its own address: a trigger on `email/received` starts a flow (sources (capability pack `sources` — `GET /v1/capability-packs/sources`)).
 
 **An endpoint answers JSON, text of one declared type (CSV, TSV, plain, Markdown) or server-sent
 events — never a page.** A flow cannot serve HTML, an image or a binary file at a URL of the project. A file a flow produced is handed out as a signed

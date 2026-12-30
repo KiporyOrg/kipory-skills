@@ -104,12 +104,13 @@ Who pays for the texts Kipory writes about a project, what they cost this month,
 | `open` | `boolean` | yes | Whether Kipory can write texts here now. False on an installation that switched them off, and, before anyone agreed, while Kipory's own AI account refuses calls: agreeing is refused then. |
 | `paidBy` | `"project" \| "nobody"` | yes | Who pays for the texts Kipory writes now. `nobody`: Kipory writes none until someone agrees. |
 | `agreement` | `object \| null` | yes | The agreement in force; null when there is none. |
+| `secondLook` | `object` | yes | A second model call that looks over every text of a flow Kipory writes and has the ones with a mistake written again. |
 | `spentThisMonth` | `integer \| null` | yes | What the writing charged the project since the month began (UTC); null when it could not be measured. |
 | `owed` | `object` | yes | What waits to be written. |
 
 ### `PUT /v1/descriptions/agreement`
 
-Agree that the project's payer pays for the texts Kipory writes, up to `monthlyLimit` credits a UTC month, or change that limit. After it, a changed part whose text is missing or outdated is written by itself. Needs ADMIN and a signed-in person: an API key can't agree to a price. Read the expected cost first with `GET` on this path.
+Agree that the project's payer pays for the texts Kipory writes, up to `monthlyLimit` credits a UTC month, or change that limit, or whether each text gets a second look (`secondLook`). After it, a changed part whose text is missing or outdated is written by itself. Needs ADMIN and a signed-in person: an API key can't agree to a price. Read the expected cost first with `GET` on this path.
 
 **Request body**
 
@@ -117,6 +118,7 @@ Agree that the project's payer pays for the texts Kipory writes, up to `monthlyL
 | --- | --- | --- | --- |
 | `project` | `string` | yes | The project's node id. |
 | `monthlyLimit` | `integer` | yes | The most the writing may take in a UTC month, in credits. A call that started before the limit was reached still charges. |
+| `secondLook` | `boolean` | no | Whether a second model call looks over every text of a flow Kipory writes, at the project's cost. Left out, it stays as it is; it starts on. |
 
 **Response `200`**
 
@@ -125,6 +127,7 @@ Agree that the project's payer pays for the texts Kipory writes, up to `monthlyL
 | `open` | `boolean` | yes | Whether Kipory can write texts here now. False on an installation that switched them off, and, before anyone agreed, while Kipory's own AI account refuses calls: agreeing is refused then. |
 | `paidBy` | `"project" \| "nobody"` | yes | Who pays for the texts Kipory writes now. `nobody`: Kipory writes none until someone agrees. |
 | `agreement` | `object \| null` | yes | The agreement in force; null when there is none. |
+| `secondLook` | `object` | yes | A second model call that looks over every text of a flow Kipory writes and has the ones with a mistake written again. |
 | `spentThisMonth` | `integer \| null` | yes | What the writing charged the project since the month began (UTC); null when it could not be measured. |
 | `owed` | `object` | yes | What waits to be written. |
 
@@ -145,6 +148,7 @@ Withdraw the agreement to pay for the texts Kipory writes. It writes nothing mor
 | `open` | `boolean` | yes | Whether Kipory can write texts here now. False on an installation that switched them off, and, before anyone agreed, while Kipory's own AI account refuses calls: agreeing is refused then. |
 | `paidBy` | `"project" \| "nobody"` | yes | Who pays for the texts Kipory writes now. `nobody`: Kipory writes none until someone agrees. |
 | `agreement` | `object \| null` | yes | The agreement in force; null when there is none. |
+| `secondLook` | `object` | yes | A second model call that looks over every text of a flow Kipory writes and has the ones with a mistake written again. |
 | `spentThisMonth` | `integer \| null` | yes | What the writing charged the project since the month began (UTC); null when it could not be measured. |
 | `owed` | `object` | yes | What waits to be written. |
 | `id` | `string` | yes | The project's node id. |

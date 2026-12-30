@@ -12,21 +12,21 @@ Every execution is a **run** with one id, whatever started it — an endpoint ca
 
 - Get the run id. Where it is depends on what started the run:
 
-  | Started by                    | The run id is                                                                                                |
-  | ----------------------------- | ------------------------------------------------------------------------------------------------------------ |
-  | a synchronous endpoint call   | the `x-request-id` response header                                                                           |
-  | an asynchronous endpoint call | the 202 ack's `id`                                                                                           |
-  | a schedule                    | the occurrence's `invocation.id` on `GET /v1/schedules/{id}/runs`                                            |
-  | a trigger                     | the decision's `invocation.id` on `GET /v1/triggers/{id}/runs`                                               |
-  | a queued preview              | the `runId` that `POST /v1/flows/{id}/preview-runs` answers — a run like any other once the worker starts it |
-  | an inline preview             | `previewSessionId`, which reads only the change set                                                          |
-  | a record being processed      | the `runId` of an event it emitted; otherwise start from the record, below                                   |
+  | Started by                    | The run id is                                                                                           |
+  | ----------------------------- | ------------------------------------------------------------------------------------------------------- |
+  | a synchronous endpoint call   | the `x-request-id` response header                                                                      |
+  | an asynchronous endpoint call | the 202 ack's `id`                                                                                      |
+  | a schedule                    | the occurrence's `invocation.id` on `GET /v1/schedules/{id}/runs`                                       |
+  | a trigger                     | the decision's `invocation.id` on `GET /v1/triggers/{id}/runs`                                          |
+  | a queued preview              | the `runId` that `POST /v1/flows/{id}/preview-runs` answers — a run like any other once a worker starts |
+  | an inline preview             | `previewSessionId`, which reads only the change set                                                     |
+  | a record being processed      | the `runId` of an event it emitted; otherwise start from the record, below                              |
 
 - **Looking for what failed, not for one run: ask the list.** `GET /v1/failed-runs?project={nodeId}` is every unattended run — a schedule's, a trigger's, an asynchronous endpoint call, a record's processing — whose latest close is `failed` or `partial`, newest first, each with its `runId`, its `subject` and its `closing`. Narrow with `subjectKind` and `subjectKey` (`table` with the table's key finds failed processing runs), `flowId`, `class` and `code`, `owner` or `verdict` (`kipory-operate`'s `references/api/failures.md`). Which flow fails most, and why: `GET /v1/failed-runs/summary?project={nodeId}&from={instant}` groups the same runs by flow, class and code, the commonest first.
 - **A record that failed or is stuck: read the record first.** `GET /v1/records/{id}` carries `status`, `statusError` (what went wrong, on a failed record; `PROCESSED_VALUE_MISMATCH` names a processed field whose value did not fit its type, `references/pitfalls.md`), `failure` (on a failed record: how its latest processing run failed — `class`, `owner`, `retryable`, `attempt`, `stepKey` — the shape a run read serves as `closing.failure`), `processing { attempts, lastFailureClass }` (how many times it was sent to processing, and the class of its last failure — kept after a later success) and, on a `pending` record, `pendingRun`: `queued`: a processing job is waiting or running; `held`: created with `process: "later"`, it waits to be queued; `unqueued`: nothing will process it until `POST /v1/records/{id}/reprocess` (`kipory-data`); `unreadable`: the queue could not be read. Then find the run: `GET /v1/runs?project={nodeId}&flowKey=<the type's processing flow>` and take the row whose `source.kind` is `record` and `source.targetId` is the record's id. The list filters by flow and time, not by record.
 - **An inline preview leaves no run.** `POST /v1/flows/{id}/preview` writes no timeline and no trace, so `…/timeline`, `…/trace` and `…/spend` answer 404 for its `previewSessionId` as for a run that does not exist, and it is not in `GET /v1/runs`. Its step detail is the preview response itself — `transcript`, `errors` and `branches`. When you want a previewed run you can read afterwards, queue it instead.
 - **A logged event's `runId` is the run id.** An event in `GET /v1/project-events` carries the id of the run that emitted it — the one `GET /v1/runs/{runId}` reads and a run's `startedRuns` lists. Its `correlationId` is not: that is the run's idempotency key, the caller's `Idempotency-Key` header when one was sent. A `run`-scoped event on a live stream carries the idempotency key as its `runId` too; find that run in `GET /v1/runs?project=` by flow and time. For a trigger's fire, the run id is the `invocation.id` on `GET /v1/triggers/{id}/runs`.
-- **A 404 `NOT_FOUND` on a run read means "no run you can see".** Every run read except the change set finds its project through the run's own timeline, and an id with none — a wrong id, an inline preview, a reaped run, an async invocation that failed before its run started (the ack's `statusPath` says why, e.g. `INVOKE_INPUTS_UNCOVERED`) — collapses to that one answer, and so does a run in a project your key does not reach. A 403 is a real role problem: your key reaches no project at all, or it can see the run and its role is too low (`details.requiredRole` names the floor).
+- **A 404 `NOT_FOUND` on a run read means "no run you can see".** Every run read except the change set finds its project through the run's own timeline, and an id with none — a wrong id, an inline preview, a reaped run, an async invocation that failed before its run started (the ack's `statusPath` says why) — gives that one answer, and so does a run in a project your key does not reach. A 403 is a real role problem: your key reaches no project at all, or it can see the run and its role is too low (`details.requiredRole` names the floor).
 - Every read here is VIEWER and answers on the api host.
 
 ## The sequence
@@ -69,7 +69,7 @@ Then the timeline — it is complete, and it names the failing **step** by its k
 - Longer error text.
 - A failed run with no failed step failed at apply.
 
-Reach for the trace when you need the **values** a step gave, which is the one thing only a trace carries.
+Only a trace carries the **values** a step gave.
 
 **Reading a trace** — `output`, then `stepOutputs.writes`, then compare a good run with a bad one: `references/trace-values.md`.
 
@@ -77,7 +77,7 @@ Reach for the trace when you need the **values** a step gave, which is the one t
 
 ## What will bite you
 
-Each of these is a trap with its explanation and remedy in [references/pitfalls.md](references/pitfalls.md). Read the entry before you build on the thing it names:
+Each of these is a trap, explained with its remedy in [references/pitfalls.md](references/pitfalls.md). Read the entry first:
 
 - Working around a problem in silence.
 - Three silent things stand between a run and a trace.
@@ -108,6 +108,7 @@ Each of these is a trap with its explanation and remedy in [references/pitfalls.
 | `references/api/mail-messages.md`     | what happened to each message a run sent — by run, by status, one by id                            |
 | `references/api/outbound-requests.md` | what each request a run sent with `url.send` did — tries, what left, what came back                |
 | `references/api/later-questions.md`   | where each question a run left with `text.generate-later` stands, and how to stop one              |
+| `references/api/run-waits.md`         | what a resting run waits for: answer its question, or stop it                                      |
 | `references/reading-the-timeline.md`  | what each part of a run's timeline tells you, and what to do about it                              |
 | `references/pitfalls.md`              | each trap of diagnosing a run, with what happens and what to do                                    |
 | `references/how-a-run-closed.md`      | `closing`: the verdict, whose failure it was, `waiting`, and the flow versions a run keeps         |

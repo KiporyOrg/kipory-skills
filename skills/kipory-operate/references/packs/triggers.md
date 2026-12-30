@@ -80,7 +80,7 @@ an endpoint's — see schedules (capability pack `schedules` — `GET /v1/capabi
 of the event type it listens to, an optional `filter`, the flow (`flowId`), and the inputs keyed by
 the flow's input names; optionally a display `label`, a `watch` and an
 `overlapPolicy` of `skip` or `allow` — ⚠️ omitting the policy means the provider's
-`overlapDefault` for a trigger on a source (capability pack `sources` — `GET /v1/capability-packs/sources`)'s event (`allow` for Telegram, `skip`
+`overlapDefault` for a trigger on a source (capability pack `sources` — `GET /v1/capability-packs/sources`)'s event (`allow` for Telegram and email, `skip`
 for a webhook), and `allow` for a trigger on your own events: twenty events at once are twenty runs,
 side by side. State `skip` for a flow that reads the whole state again, where one run covers them
 all; an event that arrives meanwhile is recorded as `skipped` and never run.
@@ -99,7 +99,8 @@ triggers:
 ## A trigger on a source
 
 A trigger on a provider's event — `telegram/message` for a Telegram channel the platform watches,
-`webhook/received` for a signed webhook address, and later a Postgres table — states what it
+`webhook/received` for a signed webhook address, `email/received` for the project's own email
+address, and later a Postgres table — states what it
 watches under `watch`, one entry per thing watched, in the provider's own settings:
 `watch: [{ channel: "@harbourdaily" }]`.
 The trigger HOLDS each one: the platform makes the project's source (capability pack `sources` — `GET /v1/capability-packs/sources`) for a channel the
@@ -114,7 +115,7 @@ project watches — whoever holds it, a trigger or a record a flow's `source.wat
 trigger on your own flows' events watches nothing and listens to every event of its type.
 
 Every recorded event says who wrote it: `source` on the log is `run` for a flow's own emission,
-or the provider (`telegram`, `webhook`, `postgres`, `service`) for a source's — `service`
+or the provider (`telegram`, `webhook`, `email`, `postgres`, `service`) for a source's — `service`
 for any connected service's event, whichever service it is; the trigger's category names the service.
 
 ## The two reserved inputs
@@ -274,7 +275,7 @@ each vendor and why; nothing was charged.
 
 The log itself, `GET /v1/project-events`, is where you find an `eventId` to replay. Its `source`
 column says who wrote the row: `run` for a flow's own emission, or the provider for a source's —
-`telegram` or `webhook` today; `sourceId=` narrows it to one source. Both tables are
+`telegram`, `webhook` or `email` today; `sourceId=` narrows it to one source. Both tables are
 kept for **30 days**, and both are cursor-paged: walk `after=<nextCursor>` until it is `null`.
 Each logged `event` names its project `project`, the node id every `?project=` takes; the flow's
 `event` input carries the same envelope with the same node id under the name `projectId`.

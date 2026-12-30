@@ -15,9 +15,9 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
   - Transcribe audio: `audio.transcribe`
   - Generate an image: `image.generate`
 - **Shape values and text** (`values`) — judgment: `references/utilities.md` (`text.interpolate`), `kipory-extract`, `kipory-retrieve`
-  - Reshape a value: `list.concat`, `value.build`, `value.transform`
+  - Reshape a value: `list.concat`, `value.build`, `value.sign-token`, `value.transform`
   - Fill a template: `text.interpolate`
-  - Work on text: `text.chunk`, `text.csv`, `text.detect-language`, `text.match`, `text.sanitize`
+  - Work on text: `text.chunk`, `text.compare`, `text.csv`, `text.detect-language`, `text.hash`, `text.match`, `text.sanitize`
 - **Web and maps** (`web`) — judgment: `kipory-gather`
   - Read a web page: `url.fetch`, `url.fetch-as-file`, `url.metadata`, `url.scrape`, `url.screenshot`
   - Search the web: `web.search`
@@ -35,9 +35,11 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
   - Trending: `youtube.trending`
   - Telegram channels: `source.unwatch`, `source.watch`, `telegram.resolve-channel`, `telegram.search-channels`
 - **Files** (`files`) — judgment: `kipory-extract`
-  - Read a file: `document.read-page`, `document.read-scan`, `email.read-file`, `file.read-rows`, `file.read-text`, `image.decode-qr`, `pdf.parse`
+  - Read a file: `document.read-page`, `document.read-scan`, `email.read-file`, `file.read-rows`, `file.read-text`, `file.to-base64`, `image.decode-qr`, `pdf.parse`, `pdf.read-form`
   - File details: `audio.metadata`, `file.stats`, `image.metadata`
-  - Make a file: `audio.write-subtitles`, `file.copy`, `file.from-base64`, `file.unpack`, `file.write-rows`, `file.write-text`, `image.resize`, `pdf.from-markdown`, `pdf.screenshot`, `video.render`
+  - Make a file: `audio.write-subtitles`, `file.copy`, `file.from-base64`, `file.unpack`, `file.write-rows`, `file.write-text`, `image.encode-qr`, `image.resize`, `pdf.from-markdown`, `pdf.screenshot`, `video.render`
+  - Fill in a file: `document.fill-template`, `pdf.fill-form`
+  - Join and split files: `file.pack`, `pdf.merge`, `pdf.split`
   - Create a download link: `file.download-url`
 - **Records** (`records`) — judgment: `references/records-and-endpoints.md`, `record-query.md`, `queries.md`; links and history: `kipory-data`'s `references/in-flow-record-functions.md`
   - Read records: `record.query`, `record.read`
@@ -52,6 +54,7 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
 - **Run** (`run`) — judgment: `references/patterns.md`, `fan-out.md`; `event.emit` is `kipory-operate`
   - Run another flow: `flow.invoke`
   - Start more runs: `flow.continue`, `flow.start-per-person`
+  - Wait, then go on: `flow.wait`, `flow.wake`, `person.ask`
   - Give an agent a job: `agent.start`
   - Send an event: `event.emit`
   - Check a call's signature: `request.verify-signature`

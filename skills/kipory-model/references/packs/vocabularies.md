@@ -96,7 +96,8 @@ do not send it to the neighbour when it is about both: say in the table's `guida
   say.
 
 A term's `key` is optional on `POST /v1/vocabularies/{id}/terms`; the platform makes it from the label.
-Keys are unique in the vocabulary. A sent key that the list already holds is answered `existed` with
+One you send may use the letters of any script, in words joined by single dashes (`rock-pool`), up to 128
+characters. Keys are unique in the vocabulary. A sent key that the list already holds is answered `existed` with
 the term as it is: a seed never relabels and never brings back an archived term, so sending a longer
 list again is safe.
 

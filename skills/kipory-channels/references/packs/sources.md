@@ -8,7 +8,8 @@
 ## What it is
 
 A source is a thing that writes events into your project's event log from outside your own
-flows: a Telegram channel the platform watches, a signed webhook address; next, an event a
+flows: a Telegram channel the platform watches, a signed webhook address, an email sent to the
+project's own address; next, an event a
 connected service reports and a Postgres table. It is the other half of a trigger (capability pack `triggers` — `GET /v1/capability-packs/triggers`). The source writes `telegram/message`
 rows as they happen; a trigger runs a flow for each one, with the same decision log, the same
 overlap policy and the same replay every trigger has. **Nobody writes a source.** A trigger states
@@ -16,7 +17,7 @@ what it watches, and the platform keeps one source row for as long as a trigger 
 it. "One message, three flows" is one source, one event and three triggers — which is what it
 always was underneath.
 
-Every source has a **provider** (`telegram`, `webhook`, `postgres`, `service`) and the settings a
+Every source has a **provider** (`telegram`, `webhook`, `email`, `postgres`, `service`) and the settings a
 watch states in that provider's own shape, validated by that provider's schema at every write. The
 first watch of a provider in a project seeds the provider's event vocabulary into the project's
 registry (capability pack `events` — `GET /v1/capability-packs/events`): its `message` type in the `telegram` namespace, durable and
@@ -75,7 +76,7 @@ a source watches (`naturalKeyField` — `channel` for Telegram), and every sourc
 that value already read out as `naturalKey`, so a client never needs to know which field it was.
 Each also declares `overlapDefault` — what a new trigger on it does when an event arrives while the
 previous run is still going. A trigger that omits `overlapPolicy` takes it: `allow` for
-Telegram, where skipping would drop that message for good, and `skip` for the rest. Start a form
+Telegram and email, where skipping would drop that message for good, and `skip` for the rest. Start a form
 from it rather than from a rule of your own.
 
 One channel is one source per project, whoever holds it: two triggers and a record watching
@@ -134,6 +135,71 @@ What holds:
   step would have done — the same fields, `enabled` among them — plus `preview: true`. To make a watch for an existing record, run the flow
   for real as the record's owner.
 - `GET /v1/sources` says who holds each source (`holders`: the triggers by key, the records as a count per table) and which triggers hear it (`heardBy`).
+
+## An email watch
+
+A project receives email at the address it sends from, and a trigger on `email/received` runs a
+flow for each one. ⚠️ Receiving has to be set up on the Kipory you use first: while
+`GET /v1/sources/providers` answers `soon` for `email`, a trigger on it is refused with 422.
+
+```yaml
+triggers:
+  invoices-by-email:
+    event: email/received
+    watch: [{ name: invoices }]
+    flow: file-invoice
+```
+
+`name` is the word after a plus sign in the address: `invoices` is
+`studio+invoices@…` for a project whose address is `studio@…`. `main` is the plain address, and
+every word no other watch names. A trigger with **no** `watch` hears every email the project's other
+triggers watch for, so give the one that should hear them all `watch: [{ name: main }]`.
+`GET /v1/projects/{nodeId}/mail` states the project's address; it moves when the project is renamed, and the old
+one stops receiving.
+
+An email no trigger watches for is dropped and leaves nothing. Of the rest, one that may not start a
+flow is listed on `GET /v1/emails` with the reason:
+
+- **Nothing proves its sender.** The mail server that took it in must have found that the sender's
+  domain sent it. A forged one starts nothing, whatever the trigger says.
+- **It is an automatic reply**, such as a notice that somebody is away, or an answer of another program.
+- **One sender sent too many** within an hour, or the project received too many in a day
+  (limits (capability pack `limits` — `GET /v1/capability-packs/limits`)).
+- **It is larger than 25 MB.**
+
+⛔ **A proved sender is not a known sender.** Anyone may write to the address, so name who may start
+the flow in the trigger's filter:
+
+```json
+{
+  "op": "slotEquals",
+  "slot": "data",
+  "path": "from.address",
+  "value": "dana@example.com"
+}
+```
+
+A whole company is `slotMatches` on the same path, with the pattern `^[^@]+@example\\.com$`. And the
+words of an email are a stranger's: a step that hands them to a model takes them as data, and what
+the flow may do must not rest on what they ask for.
+
+The payload, in the event's `data` field, carries:
+
+- `from`: `{ name, address }`. The address is lower-case and proved; the name is whatever the sender wrote.
+- `to`, the address it came to, and `name`, its word.
+- `date`, when it was sent, and `subject`.
+- `text`, the words of the email. `textStatus` is `complete`, `cut` for one past
+  60,000 characters, `none` when it has no words, or `unread` when they could not be read.
+- `files`: each attached file as a file value, with its `fileId` and `bytes`, so a step that takes a file takes
+  `event.data.files[0]` as it is; and `fileIds`, for `record.create`. Pictures inside the text are
+  left out. A copy nothing claims is deleted after at least 7 days.
+  <!-- field-ok: filesSkipped — a key the platform writes INTO the event payload, not a field on any request or response body -->
+  `filesSkipped` says why there are none, when the project's credits could not take them.
+- `messageId`: give it to `email.send` as `inReplyTo`, with `Re: ` and the subject, and the
+  answer stands in the same conversation in the person's mail program.
+
+Receiving costs nothing; the run a trigger starts costs what a run costs. An answer `email.send`
+sends is marked as written by a program, so two projects that answer each other stop.
 
 ## What the flow receives
 

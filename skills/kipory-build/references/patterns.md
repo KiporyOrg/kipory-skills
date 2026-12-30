@@ -126,6 +126,8 @@ Each run acts for its person, so the called flow writes that person's records, a
 
 **A morning digest** is two flows: a schedule runs `morning`, which starts `digest` once per follower with `flow.start-per-person` and `people: {kind: linked, …}`; `digest` runs as that person, reads what is new for them, writes their `alert` records, and ends with `push.send`.
 
+**A flow that waits for a person or an event** asks with `person.ask` and goes on with the answer, or stops at `flow.wait` with a `wakeName` until another flow (the payment's trigger, say) runs `flow.wake` with the same `name`. Start it from an asynchronous endpoint, a schedule or a trigger, and say what happens when nobody answers: the flows pack, "Waiting, and asking a person".
+
 ## 4. Repeat until done
 
 **Shape:** a `repeat` carries `vars` from pass to pass: `vars` are the first pass's values, `next` the values the next pass starts with, `until` is checked after each pass, `max` is the most passes. After it, its vars are its value, `<key>.<var>`.

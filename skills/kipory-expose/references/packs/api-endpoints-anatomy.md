@@ -493,6 +493,9 @@ Three kinds, exactly one per endpoint:
   cannot differ; a throttled account is run again and waits with `reason: "platform-account"`. The
   same holds for a save that ran past its time budget (cause `timed-out`, with `budgetMs`): the
   same changes would take as long, so the run fails once and is not started again.
+  A run that waits at a step (`flow.wait`, `person.ask`) answers `PENDING` with `resting` — `for` (`time`,
+  `wake` or `person`) and `until`, up to 30 days off — so ask again less often; the same id answers `READY`
+  once the whole run is done.
   A step whose function no vendor was tried for fails the run with reason
   `FUNCTION_UNAVAILABLE`, naming each vendor and why; nothing was charged.
 - **`stream: <key>`** — server-sent events, naming in `delta` which output streams as deltas (left
@@ -528,6 +531,8 @@ comparison — there is no operator to choose, and a `retryWhen` carrying an `op
 so make the retry-worthy case an output your flow's `return` sets to a known value. `feedback` wires the last
 attempt's output into the next attempt's inputs; `onExhausted` names the error a caller gets when
 the last attempt still asks for a retry. Every output it names must be an output of the flow.
+An attempt's `delta` text is held until its output was checked, so a stream with a `retry` shows no
+text while it is written (`STREAM_RETRY_HOLDS_TEXT`, a warning when both are named).
 
 **Calls that must not overlap take turns on the flow's key.** The one-at-a-time rule is the
 flow's, not the endpoint's (`flows.<flow>.serialize`, format 13): `"serialize": { "key": ["slotId"] }`
@@ -751,7 +756,7 @@ API_KEY_REQUIRED`, whatever their role. One saved `auth: "team"` refuses a signe
 | **403** | `TEAM_ONLY`: the endpoint is for the project's team only (`auth: "team"`), and a signed-in person who is neither a member of the organization that owns the project nor platform staff called it. Call it as a member, or with a key                                                                                                                                                            |
 | **403** | `END_USER_REQUIRED`: the flow needs the signed-in user (`access.requiresUser`), and the call was made with a key: a key acts as the project and has no user. The flow is not at fault and no retry with the key succeeds                                                                                                                                                                        |
 | **404** | Unknown host; no match; **wrong method on a matched path**; over-long path                                                                                                                                                                                                                                                                                                                      |
-| **422** | Bad, undeclared or wrong-typed body or query field — including an **undeclared query key**; or a `fail` step that names no other `status` (with your code and message), or a step refusing what the caller sent — a `value.transform` `$assert` (with your message), a `cursor` no previous page answered                                                                                       |
+| **422** | Bad, undeclared or wrong-typed body or query field — including an **undeclared query key**; or a `fail` step that names no other `status` (with your code and message), or a step refusing what the caller sent — a `value.transform` `$assert` (with your message), a `cursor` no previous page answered, a link its function cannot read (`details.reason` `STEP_INPUT_REFUSED`)              |
 | **429** | `RATE_LIMITED` with `details.scope: "project"`: a step is over the project's own rate limit for its function (`details.limitKey` `functions.<bucket>.calls-per-window`, such as 300 meaning searches a minute). The step waited its turn first; nothing the run staged was written, and `Retry-After` says when the limit frees                                                                 |
 | **502** | A step failed; response fails validation. A `return` that gives nothing for a required output fails `OUTPUT_TYPE_MISMATCH`: 502 `FLOW_FAILED`, whose `details` carry that code as its reason and the output as its path. A field read off a record is left out when it has no value, so a response type that requires it fails: mark it optional, or give it a value of its type (`x ?? ""`)    |
 | **503** | `PLATFORM_DEPENDENCY_UNAVAILABLE`: the platform's own failure — one of its vendor or model-provider accounts refused a step's call, the engine itself failed, or the database refused the run's changes. The request and the flow are not at fault, nothing the run staged was written, a failed step is not charged, and `Retry-After` says when to try again                                  |

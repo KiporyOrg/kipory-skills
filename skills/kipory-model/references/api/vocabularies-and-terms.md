@@ -188,7 +188,7 @@ Shape 1, with `deleted`, `id`, `qdrantWarning`:
 | --- | --- | --- | --- |
 | `deleted` | `true` | yes | Always `true` — the route answers 200 only on success. |
 | `id` | `string` | yes | Id of the row that was removed. |
-| `qdrantWarning` | `string \| null` | yes | Non-null when the term was DELETED but its search vector was left behind. The deletion stands and the leftover is harmless — nothing assigns it — but nothing collects it either. |
+| `qdrantWarning` | `string \| null` | yes | Non-null when the term was DELETED but its search vector was left behind. The deletion stands and the leftover is harmless: nothing assigns it. |
 
 Shape 2, with `ok`, `diagnostics`, `complete`:
 

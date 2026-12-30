@@ -57,6 +57,8 @@ content" throws away every scanned page it will ever be given. `document.read-sc
 | `file.download-url`     | any file                               | a signed link                           | a client has to fetch the bytes itself     |
 | `file.copy`             | any file                               | a new file holding the same bytes       | a record needs its own copy of a file      |
 
+To fill or join files: `references/document-flows.md`.
+
 ## Reading a document
 
 For a long file, start `document.read-page` with just `file`. Save the entries and `nextCursor`
@@ -92,6 +94,8 @@ model call with its own bill (`references/document-flows.md`).
 
 These functions make a single attempt and wait up to three minutes. They do not retry, because a
 file that failed to parse will fail again identically.
+
+`text.compare` finds what changed between two texts, no model.
 
 ## Shaping what comes out
 
