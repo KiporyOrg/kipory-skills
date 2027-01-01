@@ -10,20 +10,20 @@ An agent is a model that works in turns: it reads its instructions, calls flows 
 
 ## Is it an agent at all?
 
-| The product needs                                                            | Use                                                              |
-| ---------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| One answer from a model: a summary, a draft, a pick, a score                 | a flow with `text.generate` or `text.decide` (`kipory-build`)    |
-| Always the same steps, with a model in some of them                          | a flow                                                           |
-| Records filed under a list of terms                                          | a vocabulary on the table, no flow and no agent (`kipory-model`) |
-| A person who asks things in their own words, and wants it looked up or done  | an agent on `assistant@1`, beside the pages                      |
-| Work whose next step depends on what the last one found, with nobody waiting | an agent on `background@1`, started by `agent.start`             |
-| Claude, ChatGPT or another AI app that should use the product                | no agent of yours: offer flows as `tools` (`kipory-expose`)      |
+| The product needs                                                            | Use                                                                 |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| One answer from a model: a summary, a draft, a pick, a score                 | a flow with `text.generate` or `text.decide` (`kipory-build`)       |
+| Always the same steps, with a model in some of them                          | a flow                                                              |
+| Records filed under a list of terms                                          | a vocabulary on the table, no flow and no agent (`kipory-model`)    |
+| A person who asks things in their own words, and wants it looked up or done  | an agent on `assistant@1`, beside the pages                         |
+| Work whose next step depends on what the last one found, with nobody waiting | an agent on `background@1`, started by `agent.start` or `agent.ask` |
+| Claude, ChatGPT or another AI app that should use the product                | no agent of yours: offer flows as `tools` (`kipory-expose`)         |
 
 An agent costs more than a flow for the same work, because each turn sends the conversation again. It has no price of its own: its model calls and the flows it runs cost credits as they do anywhere.
 
 ## Before the first call
 
-- `kipory-connect` has run. `GET /v1/bootstrap?project={nodeId}&sections=agents,tenancy` answers the agents the project has and `agentsAllowed`, how many it may hold. At 0 agents are not switched on there, and a plan past the number is refused `AGENT_LIMIT_REACHED`.
+- `kipory-connect` has run. `GET /v1/bootstrap?project={nodeId}&sections=agents,tenancy` answers the agents the project has and `agentsAllowed`, how many it may hold (the plan sets it). At 0 agents are not switched on there, and a plan past the number is refused `AGENT_LIMIT_REACHED`.
 - Pick the model: `GET /v1/ai-models?type=chat`, one with `supportsFunctionCalling`, named by its `modelId`. Name a `backup` of another creator, for when the first can't be reached.
 - `GET /v1/ready-agents` answers agents Kipory wrote (customer help, page watcher, record sorter, report writer): instructions, files, skills, a done list, tests, and what each tool must do. Starting from one is faster than from nothing.
 
@@ -74,9 +74,9 @@ A background agent is given its work by a step, and a second flow takes the resu
 
 - **The model sees a tool's name, its description and its inputs' descriptions, nothing else.** Say what the flow answers, when to use it and what an empty answer means. A flow without a description plans with the warning `AGENT_TOOL_NOT_DESCRIBED`.
 - **A tool runs with the rights of whoever the agent works for**: in a chat the signed-in person, so an `owner: user` table shows only their records; in a job the person of the run that gave it, or nobody, and then every person's records.
-- **A tool that writes does not just run.** On `assistant@1` the person in the chat is asked first and sees exactly what will be sent. On `background@1` it waits for your team. To let one run by itself, state a harness of your own with `toolRules: { writes: run }`: an agent may only tighten its harness (`AGENT_LOOSENS_HARNESS`), and can then put single tools back with `writes: ask`.
+- **A tool that writes does not just run.** On `assistant@1` the person in the chat is asked first and sees exactly what will be sent. On `background@1` it waits for your team. To let one run by itself, state a harness of your own with `toolRules: { writes: run }`: an agent may only tighten its harness (`AGENT_LOOSENS_HARNESS`), and can then put single tools back with `writes: ask`, or hold one to `rules`: a biggest value, another tool first, how often in a conversation (`references/settings.md`).
 - **Answer little.** Return the few fields the agent needs, and a page rather than a table. A result over about 8,000 tokens becomes a file the model opens in parts.
-- An input marked `internal` can't be given by a model, so a flow that requires one is refused as a tool (`AGENT_FLOW_UNFIT`).
+- An input marked `internal` can't be given by a model, so a flow that requires one is refused as a tool (`AGENT_FLOW_UNFIT`). So is a flow that waits (`flow.wait`, `person.ask`, `agent.ask`): the agent needs the answer at once. Let the tool's flow emit an event, and a trigger start the one that waits.
 
 ## An assistant beside the pages
 
@@ -86,7 +86,7 @@ There is no chat yet for visitors who are not signed in, and none on a web app y
 
 ## A job in the background
 
-A step `agent.start` gives the work; put its flow on a schedule, a trigger or an endpoint. The job starts after that run saves, and its end starts the flow you name. No flow can wait for the answer inside its own run.
+A step `agent.start` gives the work; put its flow on a schedule, a trigger or an endpoint. The job starts after that run saves, and its end starts the flow you name. To go on with the answer in the same flow, use `agent.ask` instead: the run rests until the agent is done, and the step's `status` says whether it was. It waits for one agent at a time, on the flow's own list or in an `if` there, and not where a caller waits for the flow.
 
 - **The step.** `agent`, `task` and `inputs` say who works on what. `flow` names the flow the job's end starts, `answerInput` its input for the answer, and `problemInput` its input for the reason there is none; both are optional inputs. Work that is not done fills `problemInput`, and `answerInput` too when the agent wrote a draft. The problem is a word: `stopped` (a person stopped it), `not-started` (its agent is gone or off), or why it ended, like `not-done`, `model-unavailable`, `credits`, `time`, `no-reply`. The step gives a job's id, never the answer: the job starts after the run saves.
 - **The task says everything.** Nobody is there to answer a question, and the agent is told so: it ends with a result, what it assumed, or why it can't be done. It is told the day and time in UTC; write dates and a time zone into the task when they matter.

@@ -59,6 +59,28 @@ agents:
 | `context`       | when a long conversation is made shorter (`compactAt`), what stays word for word (`keep`), and when a tool's result becomes a file (`largeResult`, in tokens)                                                                                                     |
 | `texts`         | your words in place of Kipory's sentences to the model, such as `sentAt` or `nobodyThere`                                                                                                                                                                         |
 
+## Rules on one tool
+
+`rules` on a tool of the agent hold every call of it before it runs, whatever the model decided. The model reads them beside what the tool does, and a refused call tells it which rule stopped it. Up to ten on one tool:
+
+```yaml
+tools:
+  find-order:
+  refund-order:
+    rules:
+      - { rule: at-most, input: amount, value: 50, above: ask }
+      - { rule: after, tool: find-order, same: orderNumber }
+      - { rule: times, most: 1 }
+```
+
+| Rule      | Holds                                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `at-most` | the number in `input` to `value`. Above it the call is refused, or with `above: ask` a person is asked, also where the tool runs by itself |
+| `after`   | the tool until another one worked in the same conversation. `same` names an input both tools have, and its value must be the same          |
+| `times`   | how often it runs in one conversation, however long. One that failed counts, because it may have done part of its work                     |
+
+A tool that writes still asks as `toolRules.writes` says: to let it run by itself up to 50, build the agent on a harness with `writes: run`. A rule that names an input or a tool that is not there is refused at save (`AGENT_SETTING_UNFIT`). A helper never gets a tool with `after` or `times`: it has a conversation of its own.
+
 ## Instructions, files, skills
 
 - **`instructions`** are read at the start of every turn: who the agent is, how it works, what it never does.
@@ -81,4 +103,4 @@ A harness (never an agent) may name flows under `moments`. Each takes only the i
 | `atEnd`          | `answer`, `status`        | nothing                                         | the turn stays as it ended |
 | `passOn`         | `conversation`, `reason`  | nothing                                         |                            |
 
-Use `beforeTool` for a rule that must hold, such as "no refund over 100 euros": a sentence in the instructions is advice to a model, a flow is not. `afterTool` can take personal data out of a result before the model reads it.
+Use `beforeTool` for what must hold and a tool's `rules` can't say, such as "no refund on a Sunday": a sentence in the instructions is advice to a model, a flow is not. `afterTool` can take personal data out of a result before the model reads it.

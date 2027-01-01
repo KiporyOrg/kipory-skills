@@ -118,7 +118,7 @@ Agree that the project's payer pays for the texts Kipory writes, up to `monthlyL
 | --- | --- | --- | --- |
 | `project` | `string` | yes | The project's node id. |
 | `monthlyLimit` | `integer` | yes | The most the writing may take in a UTC month, in credits. A call that started before the limit was reached still charges. |
-| `secondLook` | `boolean` | no | Whether a second model call looks over every text of a flow Kipory writes, at the project's cost. Left out, it stays as it is; it starts on. |
+| `secondLook` | `boolean` | no | Whether a second model call looks over every text of a flow Kipory writes, at the project's cost. Left out, it stays as it is; it starts off. |
 
 **Response `200`**
 

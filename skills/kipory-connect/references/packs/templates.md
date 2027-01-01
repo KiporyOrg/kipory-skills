@@ -57,7 +57,8 @@ template changes: a table's `uses.search.title` and `onSameData`, a profile's `s
 (`flows.<flow>.serialize`, its key in the flow's input names), and an endpoint no longer does. A
 template may also offer flows as tools to AI apps in a `tools` section; the new project then
 serves them at its own `/mcp` address from its first moment
-(project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`)). A template states no `harnesses`, no `skills`, no `agents`
+(project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`)). Its `project.identity.providers`
+may turn on any way to sign in (project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`)). A template states no `harnesses`, no `skills`, no `agents`
 and no flow with the step `agent.start`: where Kipory offers no agents, the limit `agents.per-project` is 0 and
 its document would be refused. Kipory's ready agents are no project templates: one is copied into
 a draft of an existing project, and its owner publishes it. An agent's `from`, such as `assistant@1`, names a set of
@@ -133,7 +134,8 @@ Four things to know about the result:
   project's own description and sign-up setting decide. `ui.template` likewise: leave it out and the
   project's content picks library, workspace or website.
 - `ui.assistant` in a template names one of the template's own `agents`. Where the new project's limit
-  `agents.per-project` is 0, a template that states `agents` is refused, as a document is.
+  `agents.per-project` is 0, a template that states `agents` is refused, as a document is. An agent's tools
+  may hold `rules` there, as in a document.
 - The answer carries `requires` — the secrets the project will not work without, and the catalog
   services its steps call with whose account each is used on (`requires.services`, as
   the project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`) states them). A template's document may also declare

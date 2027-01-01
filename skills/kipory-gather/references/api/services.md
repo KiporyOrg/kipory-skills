@@ -547,7 +547,7 @@ What outside services do here, by job: each job with the services that have a fu
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `jobs` | `object[]` | yes | Every job a listed service has a function for, in the fields' own order. |
+| `jobs` | `object[]` | yes | Every job a listed service, or a function of Kipory's that runs an AI model, does here, in the fields' own order. |
 | `vendors` | `object[]` | yes | The name and mark of every vendor this answer names by id, by id. A model provider is not listed. |
 
 Each item of `jobs`:
@@ -559,6 +559,7 @@ Each item of `jobs`:
 | `field` | `object` | yes | One field of work. |
 | `means` | `string` | yes | What belongs under the job. |
 | `services` | `object[]` | yes | The services with a function for it, by name. |
+| `models` | `object \| null` | yes | Kipory's own functions for it that run the AI model a step names; no service's, so no service's page lists them. Null when there is none. |
 
 Each item of `vendors`:
 

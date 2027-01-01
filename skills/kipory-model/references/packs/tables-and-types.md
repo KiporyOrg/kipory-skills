@@ -231,10 +231,12 @@ A run's writes to records are saved as one change set too. A save that runs past
 the same changes would take as long, so a flow that stages thousands of changes per run should
 stage fewer.
 
-⭐ **Adding a required field to a table that already holds records is four calls**, not two per
-record: widen the type (the field optional), read the ids and versions (`GET /v1/records`, one
-page of up to 100), set the field on all of them (`POST /v1/records/bulk`, one `merge` item per
-record), then make it required. An import is one bulk of creates with `onKeyTaken: "update"`.
+⭐ **Adding a required field to a table that already holds records is three calls**: widen the type
+(the field optional), give the records that hold none a value (`POST /v1/records/fill`), then make
+the field required. The same route clears a field before it is removed (`value: null`) and moves the
+records off a choice before it is dropped (`replaces`). It reaches up to 500 records a call: send it
+again until `more` is `false`; `validateOnly: true` counts them. When each record takes its own
+value, set them with `POST /v1/records/bulk`, one `merge` item per record. An import is one bulk of creates with `onKeyTaken: "update"`.
 
 ## Owner scope — whose records are these?
 
@@ -1379,6 +1381,9 @@ vocabulary's (which also carries `assignedTerms`); anything else in the query is
   A reprocess is charged like a first processing and answers no step from a cached result. A
   `record.enqueue-process` step right after a plain create is not needed; it is harmless (the
   second handoff finds the record already claimed).
+- **How many records hold each field.** `GET /v1/tables/{id}?expand=filled` answers
+  `{ records, fields }`: how many records the table has, and for each field how many hold a value.
+  Read it before requiring or removing a field. `null` when the table is too large to count in time.
 - **When the newest record was created.** `expand=newestRecord`, on the list and on one table, answers
   `newestRecordAt`: an instant, or `null` while the table holds no record. It is about the
   records the table still holds, and says when one was added, not when one last changed.

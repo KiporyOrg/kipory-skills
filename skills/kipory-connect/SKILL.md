@@ -39,7 +39,7 @@ kipory preview <flow> --as alice        run one flow as alice, a line per write;
 kipory preview --schedule daily         run a schedule's flow as it fires: as nobody, with its inputs
 kipory tools [-] [<tool> '{"a":1}']     the tools AI apps see; a name calls one
 kipory find "sign a webhook"            can Kipory do it? the functions, what's missing, or an honest cannot (--report files it)
-kipory services [<slug> [<job>]]        each service's account, price; its functions; one job
+kipory services [<slug> [<need>]]       each service's account, price; its functions; one need
 kipory docs record query cursor         the best section of the deeper skills
 ```
 
@@ -71,9 +71,9 @@ A check file lists requests to the project's host as test users, in order, and w
 ] }
 ```
 
-- **A request**: `as` (`key` for a team endpoint), the method as a key with the path, then `headers`, `body` (JSON), `bodyText`, or `bodyFile` with `contentType`; `sign: {"header", "secret", "value": "sha256={{signature}}"}` adds an HMAC of the exact body sent. `{{name}}` reads a value an earlier request saved (`save` takes a dotted path into its answer, as `items[0].id`), `{{user.bob.id}}` a test user's id, `{{nonce}}` a value new to each run, `{{i}}` the index inside `times`.
+- **A request**: `as` (`key` for a team endpoint), the method as a key with the path, then `headers`, `body` (JSON), `bodyText`, or `bodyFile` with `contentType`; `sign: {"header", "secret", "value": "sha256={{signature}}"}` signs the body sent. With `as: "-"` the path may be a whole address, as `"{{uploadUrl}}"`. `{{name}}` reads a value saved earlier (`save` takes a path, as `items[0].id`), `{{user.bob.id}}` a test user's id, `{{nonce}}` one new to each run, `{{i}}` the index inside `times`.
 - **Running**: in order; `{"parallel": [...]}` and `times: n` run at once; `{"wait": 2000}` pauses; `pages: true` follows `nextCursor` and joins the list as `items`, up to 20 pages; `eventually: ms` asks a GET again each second until it holds (a record that failed ends it). Times: `{{now+90s}}`, `{{now-2d}}`, `{{week+3}}` (a Thursday), `{{timestamp}}` (seconds). Redirects are not followed.
-- **What it should answer**: `status` (a number, a list, or `"4xx"`; a 2xx when left out), `statuses` (counts across `times`), `body` (a subset: each key given must match, a list item by item), `has` and `absent` (paths), `count` (`{path: n}`), `includes` (`{path: {fields}}`: the list holds an item like it), `unique` and `sorted` (`{path: "field"}`, `"-field"` for descending), `contains` (raw text), `headers` (contain the text), `bytes`, `type`. With `times`, 2xx bodies are judged.
+- **What it should answer**: `status` (a number, a list, `"4xx"`; else any 2xx), `statuses` (counts across `times`), `body` (a subset: the keys given, a list item by item), `has` and `absent` (paths), `count` (`{path: n}`), `includes` (`{path: {fields}}`: one item is like it; `excludes`: none is), `unique` and `sorted` (`{path: "field"}`, `"-field"` for descending), `contains` (raw text), `headers` (contain it), `bytes`, `type`. With `times`, 2xx bodies are judged.
 - **Repeatable**: users and writes persist, so assert a saved id (`has`, `body`), `includes`, values with `{{nonce}}`; never a `count` of a whole list.
 - Pass the file to every `ship`. `never succeeded yet`: endpoints with no 2xx.
 
@@ -539,7 +539,9 @@ Each is a part of the document, though often built by hand:
   - flow.wait — Wait, then go on · for unit until wakeName (at most one of for|until; at least one of for|until|wakeName) → kipory.WaitResult
   - flow.wake — Wake waiting flows · name* data → kipory.WakeSent
   - person.ask — Ask a person · question* details email userId buttons facts correct note waitFor unit → kipory.PersonAnswer
-- agent.start — Give an agent a job · agent* task* inputs flow flowInputs answerInput problemInput → kipory.AgentJob
+- **Give an agent a job** — One of the project's agents works on it, after the run or while it waits
+  - agent.ask — Ask an agent, and wait · agent* task* inputs waitFor unit → kipory.AgentAnswer
+  - agent.start — Give an agent a job · agent* task* inputs flow flowInputs answerInput problemInput → kipory.AgentJob
 - event.emit — Send an event · category* event* payload record → nothing
 - request.verify-signature — Check a call's signature (one of secret|storedSecret) → boolean
   - `payload*: value` — The text that was signed, usually the call's raw body.

@@ -14,20 +14,22 @@
 
 How the people who use your product get a session, what the session is afterwards, and how they end it. Every sign-in route is served on the **project's host** — `baseUrl`, read from `GET /v1/projects/{nodeId}` or from the project's entry in `GET /v1/grant` (`kipory-connect`'s `references/conventions.md` has the two-hosts rule). The routes that configure sign-in are design routes: the api host, with your key.
 
-Two providers exist, Google and Apple, and no others. There is no password, magic-link or anonymous sign-in.
+Five ways exist: `google`, `apple`, `microsoft`, `github` and `email`, a six-digit code sent to the person's address. Google is on until you change it, the others are off until you turn them on. There is no password, magic-link or anonymous sign-in. **One person is one account per email address**, whichever way they come in.
 
 ## Pick the row for your client
 
-| Client                                 | How it signs a user in                                                                                                                                                                                               | What it holds afterwards    |
-| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| Web app Kipory hosts (`kipory-site`)   | a link to `/v1/auth/signin/google?callbackUrl=/<path>` at its own address — "A hosted app" below                                                                                                                     | a cookie of that address    |
-| Web app on the project's platform host | browser to `GET /v1/auth/signin/google` on the project host                                                                                                                                                          | the session cookie          |
-| Web app on your own proven domain      | the same, with `callbackUrl` and `state`, then `POST /v1/auth/handoff/exchange` — "Your own domain" below                                                                                                            | `session`, sent as a Bearer |
-| Native app, Apple                      | the system sheet, then `POST /v1/auth/native/apple { identityToken, authorizationCode, rawNonce, fullName? }` on the project host → `{ session, user }`                                                              | `session`, sent as a Bearer |
-| Native app, Google                     | a browser at `GET /v1/auth/signin/google?callbackUrl=kipory://auth/callback&codeChallenge=<challenge>`, then `POST /v1/auth/mobile/exchange { code, codeVerifier }` on the project host — "Native app, Google" below | `session`, sent as a Bearer |
-| A builder holding only an API key      | makes a test user and gets its session in the same answer — "Test users" below                                                                                                                                       | `session`, sent as a Bearer |
+Where a path below says `google`, the id of any other way may stand.
 
-Apple has no web flow: its one route is the native POST, so a web app signs people in with Google only.
+| Client                                 | How it signs a user in                                                                                                                                                                                                      | What it holds afterwards    |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| Web app Kipory hosts (`kipory-site`)   | a link to `/v1/auth/signin/google?callbackUrl=/<path>` at its own address — "A hosted app" below                                                                                                                            | a cookie of that address    |
+| Web app on the project's platform host | browser to `GET /v1/auth/signin/google` on the project host                                                                                                                                                                 | the session cookie          |
+| Web app on your own proven domain      | the same, with `callbackUrl` and `state`, then `POST /v1/auth/handoff/exchange` — "Your own domain" below                                                                                                                   | `session`, sent as a Bearer |
+| Native app, Apple                      | the system sheet, then `POST /v1/auth/native/apple { identityToken, authorizationCode, rawNonce, fullName? }` on the project host → `{ session, user }`                                                                     | `session`, sent as a Bearer |
+| Native app, any other way              | a browser at `GET /v1/auth/signin/google?callbackUrl=kipory://auth/callback&codeChallenge=<challenge>`, then `POST /v1/auth/mobile/exchange { code, codeVerifier }` on the project host — "Native app, any other way" below | `session`, sent as a Bearer |
+| A builder holding only an API key      | makes a test user and gets its session in the same answer — "Test users" below                                                                                                                                              | `session`, sent as a Bearer |
+
+**Ask which ways to draw**: `GET /v1/auth/ways` on the project host answers `{ ways: [{ id, label, path }] }`, the ones that work in a browser there. Draw a link to each `path` with your `callbackUrl`, named "Continue with" and its `label`. `email` opens Kipory's own page for the address and the code; to ask in yours, [ways.md](ways.md).
 
 A session, however it arrived, is one credential: the cookie in a browser, or the opaque `session` string sent as `Authorization: Bearer <session>`. A signed-in user reaches a flow as the ambient value `userInfo`; a run with no user (a key, a schedule) has none, so a flow reads it inside an `if` that tests `{has: userInfo}`, or reads it `optional`.
 
@@ -45,6 +47,7 @@ The document goes inside `authConfig`:
   "authConfig": {
     "providers": {
       "google": { "enabled": true },
+      "email": { "enabled": true },
       "apple": { "enabled": true, "bundleId": "com.acme.app" }
     },
     "redirect": {
@@ -55,13 +58,14 @@ The document goes inside `authConfig`:
 }
 ```
 
-| Field                          | Meaning                                                                                                                                                                                             |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `providers.<name>.enabled`     | whether the project offers that provider. `<name>` is `google` or `apple`                                                                                                                           |
-| `providers.<name>.credentials` | `shared` (the platform's application — the default when absent) or `byo` (your own, stored in your vault). Both providers take `byo` — "Your own Google OAuth client" and "Native app, Apple" below |
-| `providers.apple.bundleId`     | the app's bundle id. Required whenever Apple is enabled: the save is refused with a 422 on `authConfig.providers.apple.bundleId`                                                                    |
-| `redirect.appDomain`           | the origin your app is served from. Its origin is one sign-in may return to and one that may call the project host from a browser                                                                   |
-| `redirect.callbackUrl`         | where a sign-in lands when the request names no `callbackUrl` of its own — a full URL with its path. Null lands on the app domain's root, and without one on the platform's own landing             |
+| Field                          | Meaning                                                                                                                                                                                                                         |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `providers.<name>.enabled`     | whether the project offers that provider. `<name>` is `google`, `apple`, `microsoft`, `github` or `email`                                                                                                                       |
+| `providers.<name>.credentials` | `shared` (the platform's application — the default when absent) or `byo` (your own, stored in your vault). Google, GitHub and Apple take `byo` — [ways.md](ways.md) and "Native app, Apple" below; Microsoft and `email` do not |
+| `providers.apple.bundleId`     | your iOS app's bundle id, for sign-in inside it. Apple enabled needs this or a browser sign-in that works; with neither the save is refused with a 422 on `authConfig.providers.apple.bundleId`                                 |
+| `providers.apple.servicesId`   | with `byo` only: your Services ID, for Apple in a browser                                                                                                                                                                       |
+| `redirect.appDomain`           | the origin your app is served from. Its origin is one sign-in may return to and one that may call the project host from a browser                                                                                               |
+| `redirect.callbackUrl`         | where a sign-in lands when the request names no `callbackUrl` of its own — a full URL with its path. Null lands on the app domain's root, and without one on the platform's own landing                                         |
 
 What to know before the write:
 
@@ -69,10 +73,10 @@ What to know before the write:
 - **It replaces, never merges.** A provider you omit is disabled. `"authConfig": null` clears the document and goes back to the platform default: Google on, through the platform's application, no origin of yours.
 - **Both `redirect` URLs must be deliverable.** On a deployed platform that means `https` and a host that is the platform's base domain or under it — the session cookie reaches nothing else — or the one host the project has claimed as its own domain (below). Anything else is refused at the save, naming the field.
 - **Ask first with `validateOnly: true`.** The PUT then answers a verdict at 200 and stores nothing; its `derived.delivery` says, per origin the document names, how a session would reach it — `cookie`, `code` (the one-time handoff, to a proven domain only) or `null`, which means a person signing in would be returned there signed out.
-- **Read what is in force, not what you sent.** The GET returns `stored` (your document, or null), `effective` (what sign-in uses) and `providerStatus` — one entry per provider with `signIn`: `shared-app`, `own-app` or `refused`, and for a refusal the `refusal` reason: `provider-off`, `no-bundle-id` or `no-credential`.
-- **The project document says the same in `project.identity`** — `providers.google:` (the bare key turns it on; `oauthApp: own` is `byo`), `providers.apple: { bundleId }`, `appDomain`, `profile: <type key>` — and it merges where the PUT replaces: a setting the document leaves out is kept, the plan lists it as `kept`, and only `off` (`apple: off`, `appDomain: off`) clears one.
+- **Read what is in force, not what you sent.** The GET returns `stored` (your document, or null), `effective` (what sign-in uses) and `providerStatus` — one entry per provider with `signIn`: `shared-app`, `own-app` or `refused`, and for a refusal the `refusal` reason: `provider-off`, `no-bundle-id`, `no-credential` or `no-shared-app` (the platform's own application for it is not set up there). `web` says whether it works in a browser.
+- **The project document says the same in `project.identity`** — `providers.google:` (the bare key turns it on; `oauthApp: own` is `byo`), `providers.apple: { bundleId }`, `providers.email:`, `appDomain`, `profile: <type key>` — and it merges where the PUT replaces: a setting the document leaves out is kept, the plan lists it as `kept`, and only `off` (`apple: off`, `appDomain: off`) clears one.
 - **`malformed: true` is urgent.** A stored document the platform can no longer read falls back to the default, which switches Google sign-in on. Nothing else reports it.
-- **A provider that is off has no routes.** Its paths answer 404 and are left out of that project's `GET /v1/openapi.json`, which is why Apple's route is missing there until the document enables it. `GET /v1/coded-routes` lists the path either way.
+- **A provider that is off has no routes.** Its paths answer 404 and are left out of that project's `GET /v1/openapi.json`, which is why the other ways' routes are missing there until the document enables them. `GET /v1/coded-routes` lists the path either way.
 
 ## A hosted app
 
@@ -105,32 +109,22 @@ Run the system Sign in with Apple sheet, then post what it returned: `POST /v1/a
 
 - Give Apple the SHA-256 of your nonce and send the **raw** nonce here; hashing this one breaks sign-in.
 - Apple supplies the name only on the first authorization ever. Forward `fullName` then, or it is not recoverable.
-- The project's `authConfig` must enable `apple` with the app's `bundleId`.
-- **Your own Apple signing key** is `"credentials": "byo"` on `apple`, with a secret of type `apple_signin`, purpose `apple`, on the project's node or an ancestor (`kipory-secrets`; `GET /v1/secrets/catalog` gives the value's fields). Unlike Google, Apple `byo` with no usable secret still signs people in — the identity token is checked against `bundleId` alone — but the platform then cannot capture the Apple grant, so it cannot revoke it later.
+- The project's `authConfig` must enable `apple` with the app's `bundleId`. It is not needed for Apple in a browser.
+- Your own Apple signing key: [ways.md](ways.md).
 - Sent with a session Bearer already present, the call links Apple to that account instead of signing in.
 
-## Native app, Google
+## Native app, any other way
 
-A native app uses the web flow with a deep link. <!-- absent: POST /v1/auth/native/google -->
+For Google, Microsoft, GitHub and `email` a native app uses the web flow with a deep link. <!-- absent: POST /v1/auth/native/google -->
 
 1. Register the `kipory` URL scheme in the app.
 2. For each sign-in, generate a random `codeVerifier` (43–128 characters of `A–Z a–z 0–9 - . _ ~`) and keep it in the app. Its `codeChallenge` is the base64url SHA-256 of it, without padding.
-3. Open a browser at `GET /v1/auth/signin/google?callbackUrl=kipory://auth/callback&codeChallenge=<challenge>` on the project host. That literal is the only non-http callback accepted, and a sign-in to it without `codeChallenge` ends at once with `error=code_challenge_required`. Google shows its account chooser every time.
+3. Open a browser at `GET /v1/auth/signin/google?callbackUrl=kipory://auth/callback&codeChallenge=<challenge>` on the project host. That literal is the only non-http callback accepted, and a sign-in to it without `codeChallenge` ends at once with `error=code_challenge_required`. The provider asks which account to use, where it can.
 4. The sign-in ends by opening the app at `kipory://auth/callback?code=<one-time code>`, or `kipory://auth/callback?error=<code>` when it failed.
 5. Post `{ "code": "<code>", "codeVerifier": "<verifier>" }` to `POST /v1/auth/mobile/exchange` on the same project host, within about a minute. It answers `{ "session", "expiresAt" }`. Every bad code — unknown, expired, used, another project's, the wrong verifier — is the same 401 `HANDOFF_CODE_INVALID`: send the person through sign-in again. A body that is not `code` and a well-formed `codeVerifier` alone is a 422, and too many sign-in calls from one address answer 429.
 6. Send the `session` as a Bearer to that project's host. It works there and nowhere else.
 
 The code is useless without the verifier, so an app that intercepts the deep link gets nothing.
-
-## Your own Google OAuth client
-
-By default people sign in through the platform's Google application. To use your own:
-
-1. Create an OAuth client in Google's console and add `<api base URL>/v1/auth/callback/google` as an authorised redirect URI — the callback is served on the api host, not the project's.
-2. Store the client with `POST /v1/secrets`: type `oauth_client`, purpose `google`, on the project's node or an ancestor (`kipory-secrets`; `GET /v1/secrets/catalog` gives the value's fields).
-3. Set `"credentials": "byo"` on `google` in `authConfig`.
-
-With `byo` and no usable secret, Google sign-in is refused — `providerStatus` reads `refused` with `no-credential` — and is never served by the platform's application instead. Read `providerStatus` before saving: its `credential.state` says whether a client already resolves for the project, on its own node or above it.
 
 ## Signing out, and the account routes
 
@@ -171,13 +165,13 @@ What sets a test user apart:
 - **It is not one of your people.** `GET /v1/projects/{nodeId}/members`, `GET /v1/users?project={nodeId}` and their counts leave it out. A `flow.start-per-person` over the whole project starts no run for it, and says how many test users it left out (`testUsersLeftOut`), until you turn on `testUsersInStarts` in the project's settings (`PATCH /v1/projects/{nodeId}/settings`): then every test user gets a run as everyone else does, paid by the project. Turn it off, or delete the test users, before real people use the project. A start or a push that names a test user always reaches it.
 - **It costs your project, not a wallet.** It gets no member wallet and no grant; the project pays its runs, and the spend is still attributed to it.
 - **It receives no mail.** Its `email` is one the platform made, on a domain that takes none; a mail step sent to it fails with `recipient-is-a-test-user` before anything is queued.
-- **It belongs to this project only**, and cannot sign in through Google or Apple. A project holds at most `limit` of them: 20, or the project's `testUserLimit` setting, up to 100 (`PATCH /v1/projects/{nodeId}/settings { "testUserLimit": 50 }`). Past it the create answers 422 `TEST_USER_LIMIT`, whose `details.setting` names that setting.
+- **It belongs to this project only**, and cannot sign in any of these ways. A project holds at most `limit` of them: 20, or the project's `testUserLimit` setting, up to 100 (`PATCH /v1/projects/{nodeId}/settings { "testUserLimit": 50 }`). Past it the create answers 422 `TEST_USER_LIMIT`, whose `details.setting` names that setting.
 - **Deleting one** ends its sessions at once and erases what it owned. The project is told, as for a person who deleted their account: `member.left` with `account-deleted` — so it is how you test a cleanup flow.
 
 `runAsUserId` on an eval suite and on a flow preview takes a test user even before it owns a record (`kipory-prove`).
 
 ## What a key cannot do
 
-A key cannot sign a real person in or call any `/v1/me` route. Every person other than a test user is a real Google or Apple account that signed in to the project once; a human who signs in can also hand you their `session`, sent as a Bearer to the project host.
+A key cannot sign a real person in or call any `/v1/me` route. Every person other than a test user is a real one who signed in to the project once; a human who signs in can also hand you their `session`, sent as a Bearer to the project host.
 
 A key calling a product endpoint has no `userInfo` at all, and what that does depends on the flow. One that needs the signed-in user is refused 403 before it runs (`access.requiresUser` says so beforehand): it, or a flow it calls, states `caller: user` or has a step that creates a record for that user, sends them a push, names them with `userInfo` in a read, or reads a `scope: caller` query of people's records. ⚠️ Everything else runs for nobody: a read of a per-user table that names no one answers the key everyone's records, and a change or a delete reaches everyone's.

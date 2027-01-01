@@ -34,7 +34,7 @@ One exact answer over every matching record, grouped by a field, a date, a term 
 | --- | --- | --- | --- | --- |
 | `kind` | `field` | yes | — | A condition on a field the type routes with `filter`. |
 | `field` | string | yes | — | A field of the table with a `filter` use. |
-| `op` | `eq` \| `lt` \| `lte` \| `gt` \| `gte` \| `in` \| `not-in` \| `contains` | yes | — | Each operator takes one value; `in` takes a list. |
+| `op` | `eq` \| `lt` \| `lte` \| `gt` \| `gte` \| `in` \| `not-in` \| `contains` | yes | — | One value; `in`, `not-in` take a list; `not-in` keeps empty fields. |
 | `value` | union | yes | — | The value to compare (a list for `in`; dates in ISO 8601). |
 
 `value` — one of:
@@ -104,7 +104,7 @@ One exact answer over every matching record, grouped by a field, a date, a term 
 | --- | --- | --- | --- | --- |
 | `property` | string | yes | — | A declared link filter, or stream filter of the field. |
 | `op` | `eq` \| `ne` \| `in` \| `lt` \| `lte` \| `gt` \| `gte` | yes | — | How the stamped value compares. |
-| `value` | union | yes | — | The text value to compare; for `in`, up to 1000 values. |
+| `value` | union | yes | — | The text to compare; for `in` and `not-in`, up to 1000 values. |
 
 `where` › `value` — one of:
 
@@ -256,7 +256,7 @@ One exact answer over every matching record, grouped by a field, a date, a term 
 | --- | --- | --- | --- | --- |
 | `property` | string | yes | — | A declared link filter, or stream filter of the field. |
 | `op` | `eq` \| `ne` \| `in` \| `lt` \| `lte` \| `gt` \| `gte` | yes | — | How the stamped value compares. |
-| `value` | union | yes | — | The text value to compare; for `in`, up to 1000 values. |
+| `value` | union | yes | — | The text to compare; for `in` and `not-in`, up to 1000 values. |
 
 `where` › `value` — one of:
 

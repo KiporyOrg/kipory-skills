@@ -2,13 +2,13 @@
 
 # Function catalog
 
-141 customer functions, one page each, listed under the group the catalog files them in. An action in a flow is one of these plus its config. `GET /v1/functions` lists 20 more, marked `run.platformOnly: true`: `changing.brief`, `changing.check`, `description.brief`, `description.brief-flow`, `description.check-flow`, `description.plan`, `description.repair-flow`, `description.write`, `description.write-flow`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`, `story.ask`, `story.plan`, `story.write`, `suggesting.brief`, `suggesting.write`. They run only inside the platform's own flows; a project flow naming one is refused at save, so they have no page here. Confirm the key against `GET /v1/functions` on your deployment before you author an action — the catalog's `version` this was generated from is in kipory-connect/references/versions.md; if the live one differs, the live one wins.
+142 customer functions, one page each, listed under the group the catalog files them in. An action in a flow is one of these plus its config. `GET /v1/functions` lists 20 more, marked `run.platformOnly: true`: `changing.brief`, `changing.check`, `description.brief`, `description.brief-flow`, `description.check-flow`, `description.plan`, `description.repair-flow`, `description.write`, `description.write-flow`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`, `story.ask`, `story.plan`, `story.write`, `suggesting.brief`, `suggesting.write`. They run only inside the platform's own flows; a project flow naming one is refused at save, so they have no page here. Confirm the key against `GET /v1/functions` on your deployment before you author an action — the catalog's `version` this was generated from is in kipory-connect/references/versions.md; if the live one differs, the live one wins.
 
 Each line carries the function's phase, then what an action on it spends:
 
 - `ingest` (94) — the heavy, paid, IO-bound actions: cached, retried, and run inside the run that waits on them.
 - `inline` (44) — runs synchronously inside the flow engine, in order.
-- `control` (3) — steers the run rather than carrying data: branch, fan out, merge, call a sub-flow.
+- `control` (4) — steers the run rather than carrying data: branch, fan out, merge, call a sub-flow.
 - vendor key — spends a vendor credential: the project's own from its secrets, or the platform's.
 - model — calls an AI model.
 - model (when it embeds) — calls an embedding model only on a run that has text to embed; the function's page says when.
@@ -202,7 +202,7 @@ _Tag records with terms and read by them._
 - [`record.tag`](record.tag.md) — Tag a record · `inline` · `record id + terms` → `boolean`
 - [`term.search`](term.search.md) — Search terms by meaning · `inline` · model (when it embeds) · `phrase + vocabulary` → `kipory.TermHit[]`
 
-## Run (`run`, 9)
+## Run (`run`, 10)
 
 _Call another flow, start more runs, tell the client, check the caller. Branching and loops are steps._
 
@@ -214,7 +214,9 @@ _Call another flow, start more runs, tell the client, check the caller. Branchin
   - [`flow.wait`](flow.wait.md) — Wait, then go on · `control` · `until and wakeName` → `kipory.WaitResult`
   - [`flow.wake`](flow.wake.md) — Wake waiting flows · `inline` · `the name and data` → `kipory.WakeSent`
   - [`person.ask`](person.ask.md) — Ask a person · `control` · `the question and its values` → `kipory.PersonAnswer`
-- [`agent.start`](agent.start.md) — Give an agent a job · `inline` · `a task and values` → `kipory.AgentJob`
+- **Give an agent a job** — One of the project's agents works on it, after the run or while it waits
+  - [`agent.ask`](agent.ask.md) — Ask an agent, and wait · `control` · `a task and values` → `kipory.AgentAnswer`
+  - [`agent.start`](agent.start.md) — Give an agent a job · `inline` · `a task and values` → `kipory.AgentJob`
 - [`event.emit`](event.emit.md) — Send an event · `inline` · `event payload` → `nothing`
 - [`request.verify-signature`](request.verify-signature.md) — Check a call's signature · `inline` · `signed text` → `boolean`
 

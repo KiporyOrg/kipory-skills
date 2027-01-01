@@ -14,7 +14,6 @@ Anything that is not text fails rather than being mangled; PDFs have their own s
 - **Emits:** The file's contents as text. A file over `maxBytes` fails. Text longer than a step may hold is cut, ends in `[TRUNCATED]` and warns. Empty when there is no file.
 - **Inputs (`with`):** `file`
 - **External dependency:** S3 / MinIO — Downloads the object's bytes from the store. S3-compatible rather than S3: the deployment runs MinIO on its own box.
-- **Rate limit:** 240 per min in bucket `file.read-text`, counted per project
 - **Queue:** 3 attempts, exponential from 500 ms; waits up to 1 min; cache no expiry — the function's default; a step replaces it with `reuseResultsForMinutes` (`0` always fetches fresh)
 
 ## Config

@@ -68,7 +68,7 @@ if (res.status === 401) showSignIn();
 
 These are links the browser follows, never a `fetch`. `callbackUrl` is a path of the app; nothing has to be registered, and `appDomain` stays unset. The person comes back with a cookie that scripts cannot read and that works for this project only. `GET /v1/me` answers who is signed in, or 401. A sign-in that fails comes back to `/?error=<code>`: show a sentence and the link again.
 
-Who may sign up, which providers are on, and a suspended member are the project's settings, and hold here unchanged (`kipory-expose`, `references/sign-in.md`). In a browser that is Google. Build no password form: Kipory has no passwords, and Kipory's staff look at an app that shows one.
+Who may sign up, which providers are on, and a suspended member are the project's settings, and hold here unchanged (`kipory-expose`, `references/sign-in.md`). `GET /v1/auth/ways` answers the ones that work here, each with its `label` and `path`: draw a link for each rather than Google alone. A code by email is one of them, on a page of Kipory's. Build no password form: Kipory has no passwords, and Kipory's staff look at an app that shows one.
 
 A preview has a sign-in of its own: being signed in on the live address does not carry over.
 

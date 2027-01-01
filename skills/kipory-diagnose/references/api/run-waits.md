@@ -2,7 +2,7 @@
 
 # Runs that wait
 
-What each run that stopped at a `flow.wait` or `person.ask` step waits for, from the instant its part of the run commits: a time, another flow's `flow.wake`, or a person's answer, with the question, whom it went to and why its email could not go. Everything before the wait is saved, and what follows it is a run of its own (`nextRunId`). An open question can be answered here, except one asked of a named person; a waiting run can be stopped. Editors only.
+What each run that stopped at a `flow.wait`, `person.ask` or `agent.ask` step waits for, from the instant its part of the run commits: a time, another flow's `flow.wake`, an agent's answer, with the agent and its job, or a person's, with the question, whom it went to and why its email could not go. Everything before the wait is saved, and what follows it is a run of its own (`nextRunId`). An open question can be answered here, except one asked of a named person; a waiting run can be stopped. Editors only.
 
 Fields are listed one level deep with the text the API itself carries; a response field that is a list of objects also lists the fields of each item. The full shape of every request and response is `GET /v1/openapi.json` on the deployment you are building on, and it wins if the two disagree.
 
@@ -16,7 +16,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 
 ### `GET /v1/run-waits`
 
-List what one project's runs wait for (`?project=<nodeId>`), newest first by when each wait began: a time or another flow's call (`flow.wait`), or a person's answer (`person.ask`) with the question, whom it went to and the answer. A run that waited is several runs in the runs list, one for each part; `rootRunId` is the first, the id its caller has. Filter by `run`, `kind`, `status`, `ending` and `mine` (questions for you); `openQuestions` counts those that wait for an answer. Walk with `after`. Answer one at `POST /v1/run-waits/{id}/answer`, stop one at `POST /v1/run-waits/stop`. Needs an editor of the project.
+List what one project's runs wait for (`?project=<nodeId>`), newest first by when each wait began: a time or another flow's call (`flow.wait`), an agent's answer (`agent.ask`) with the agent and its job, or a person's (`person.ask`) with the question, whom it went to and the answer. A run that waited is several runs in the runs list, one for each part; `rootRunId` is the first, the id its caller has. Filter by `run`, `kind`, `status`, `ending` and `mine` (questions for you); `openQuestions` counts those that wait for an answer. Walk with `after`. Answer one at `POST /v1/run-waits/{id}/answer`, stop one at `POST /v1/run-waits/stop`. Needs an editor of the project.
 
 **Query**
 
@@ -24,7 +24,7 @@ List what one project's runs wait for (`?project=<nodeId>`), newest first by whe
 | --- | --- | --- | --- |
 | `project` | `string` | yes | Node id of the project whose waits to list. Required. |
 | `run` | `string` | no | Only the waits of this run: the id of any of its parts. |
-| `kind` | `"time" \| "wake" \| "person"` | no | Only waits of this kind. |
+| `kind` | `"time" \| "wake" \| "person" \| "agent"` | no | Only waits of this kind. |
 | `status` | `"waiting" \| "ready" \| "passed" \| "failed" \| "stopped"` | no | Only waits in this status. |
 | `mine` | `"true" \| "false"` | no | `true`: only questions asked of the person who calls, by name or at their address. |
 | `ending` | `"time" \| "woken" \| "answered"` | no | Only waits that ended this way. |
@@ -53,10 +53,11 @@ Each item of `waits`:
 | `nextRunId` | `string \| null` | yes | The part that went on after the wait. Null until `passed`. |
 | `flowId` | `string` | yes | The run's flow, by its id. |
 | `stepKey` | `string` | yes | The key of the step it waits at. |
-| `kind` | `"time" \| "wake" \| "person"` | yes | What the run waits for. `time`: a moment (`flow.wait`). `wake`: another flow to call its `name` (`flow.wait` with a name, `flow.wake`). `person`: a person's answer (`person.ask`). |
-| `name` | `string \| null` | yes | The name `flow.wake` calls. Null unless `kind` is `wake`. |
+| `kind` | `"time" \| "wake" \| "person" \| "agent"` | yes | What the run waits for. `time`: a moment (`flow.wait`). `wake`: another flow to call its `name` (`flow.wait` with a name, `flow.wake`). `person`: a person's answer (`person.ask`). `agent`: the answer of one of the project's agents (`agent.ask`). |
+| `name` | `string \| null` | yes | The name `flow.wake` calls when `kind` is `wake`, the agent's key when it is `agent`. Null otherwise. |
+| `jobId` | `string \| null` | yes | The agent's job, which is its conversation on the agent's page too. Null unless `kind` is `agent`. |
 | `status` | `"waiting" \| "ready" \| "passed" \| "failed" \| "stopped"` | yes | Where it stands. `waiting`: nothing has happened yet. `ready`: the wait is over and the run is about to go on. `passed`: the run went on (`nextRunId`). `failed`: it could not go on (`problem`). `stopped`: someone stopped it. The last three are final. |
-| `ending` | `"time" \| "woken" \| "answered" \| null` | yes | How the wait ended: `time` (its time was over; for a question, nobody answered), `woken` or `answered`. Null while it waits, and when it was stopped. |
+| `ending` | `"time" \| "woken" \| "answered" \| null` | yes | How the wait ended: `time` (its time was over; nobody answered, or the agent was not done), `woken` or `answered`. Null while it waits, and when it was stopped. |
 | `problem` | `"flow-gone" \| "person-gone" \| "flow-refused" \| "no-credit" \| null` | yes | Why the run could not go on: `flow-gone` (its flow was deleted), `person-gone` (the person asked has no account any more), `no-credit` (no credits for two days) or `flow-refused` (it kept failing to start). Null otherwise. |
 | `question` | `object \| null` | yes | The question. Null unless `kind` is `person`. |
 | `toUserId` | `string \| null` | yes | The person asked, when it is one of the project's people. |
@@ -101,10 +102,11 @@ Answer a question a run asks a person (`person.ask`). The first answer counts an
 | `nextRunId` | `string \| null` | yes | The part that went on after the wait. Null until `passed`. |
 | `flowId` | `string` | yes | The run's flow, by its id. |
 | `stepKey` | `string` | yes | The key of the step it waits at. |
-| `kind` | `"time" \| "wake" \| "person"` | yes | What the run waits for. `time`: a moment (`flow.wait`). `wake`: another flow to call its `name` (`flow.wait` with a name, `flow.wake`). `person`: a person's answer (`person.ask`). |
-| `name` | `string \| null` | yes | The name `flow.wake` calls. Null unless `kind` is `wake`. |
+| `kind` | `"time" \| "wake" \| "person" \| "agent"` | yes | What the run waits for. `time`: a moment (`flow.wait`). `wake`: another flow to call its `name` (`flow.wait` with a name, `flow.wake`). `person`: a person's answer (`person.ask`). `agent`: the answer of one of the project's agents (`agent.ask`). |
+| `name` | `string \| null` | yes | The name `flow.wake` calls when `kind` is `wake`, the agent's key when it is `agent`. Null otherwise. |
+| `jobId` | `string \| null` | yes | The agent's job, which is its conversation on the agent's page too. Null unless `kind` is `agent`. |
 | `status` | `"waiting" \| "ready" \| "passed" \| "failed" \| "stopped"` | yes | Where it stands. `waiting`: nothing has happened yet. `ready`: the wait is over and the run is about to go on. `passed`: the run went on (`nextRunId`). `failed`: it could not go on (`problem`). `stopped`: someone stopped it. The last three are final. |
-| `ending` | `"time" \| "woken" \| "answered" \| null` | yes | How the wait ended: `time` (its time was over; for a question, nobody answered), `woken` or `answered`. Null while it waits, and when it was stopped. |
+| `ending` | `"time" \| "woken" \| "answered" \| null` | yes | How the wait ended: `time` (its time was over; nobody answered, or the agent was not done), `woken` or `answered`. Null while it waits, and when it was stopped. |
 | `problem` | `"flow-gone" \| "person-gone" \| "flow-refused" \| "no-credit" \| null` | yes | Why the run could not go on: `flow-gone` (its flow was deleted), `person-gone` (the person asked has no account any more), `no-credit` (no credits for two days) or `flow-refused` (it kept failing to start). Null otherwise. |
 | `question` | `object \| null` | yes | The question. Null unless `kind` is `person`. |
 | `toUserId` | `string \| null` | yes | The person asked, when it is one of the project's people. |
@@ -121,7 +123,7 @@ Answer a question a run asks a person (`person.ask`). The first answer counts an
 
 ### `POST /v1/run-waits/stop`
 
-Stop runs that wait: one wait (`wait`), or a run by its first part's id (`run`). The run goes no further and keeps what it already did; the page of a stopped question says that it is no longer asked. A wait that is over, or that the project does not have, is not counted. Needs an editor of the project.
+Stop runs that wait: one wait (`wait`), or a run by its first part's id (`run`). The run goes no further and keeps what it already did; the page of a stopped question says that it is no longer asked, and an agent the run waited for is stopped. A wait that is over, or that the project does not have, is not counted. Needs an editor of the project.
 
 **Request body**
 

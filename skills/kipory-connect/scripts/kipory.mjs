@@ -134,12 +134,12 @@
 //                              now" and "Needs setup" (each with what it lacks and where to
 //                              fix it), or an honest "cannot" with the nearest, naming a
 //                              service Kipory does not have (--report files the miss)
-//   services [<slug> [<job>]] [--job <job>]
+//   services [<slug> [<need>]] [--for <need>]
 //                              every service: what it does, the account it runs on, its
 //                              lowest price, its functions and whether this project can use
-//                              it now (--job: those that do one job); with a slug, its
-//                              functions, each with what it needs, and its jobs; with a job,
-//                              that job's card: when to use which, and what is not here
+//                              it now (--for: those that meet one need); with a slug, its
+//                              functions, each with what it lacks, and the needs it meets; with
+//                              a need, its card: when to use which, and what is not here
 //   site                       your own frontend, as Kipory serves it: its address, the live
 //                              version, those kept to go back to, what the plan has left
 //   site publish <folder> [--live] [--note <text>]
@@ -311,7 +311,7 @@ const VALUED = new Set([
   "user",
   "confirm",
   "at",
-  "job",
+  "for",
 ]);
 /** Flags that may be given more than once; each value is kept, in order. */
 const REPEATED = new Set(["header", "home", "also"]);
@@ -1949,6 +1949,15 @@ const neverSucceeded = async () => {
  * once. A request that sets its own `authorization` goes out as it is.
  */
 const sendAs = async (base, who, req) => {
+  // Another host's address: nothing of the project's goes with it.
+  if (isAddress(req.path))
+    return request(req.path, {
+      method: req.method,
+      body: req.body,
+      contentType: req.contentType,
+      headers: req.headers,
+      redirect: "manual",
+    });
   const go = async (token) => {
     const res = await request(`${base}${req.path}`, {
       method: req.method,
@@ -2414,6 +2423,7 @@ const EXPECT_KEYS = new Set([
   "unique",
   "sorted",
   "includes",
+  "excludes",
 ]);
 const SIGN_KEYS = new Set([
   "header",
@@ -2477,6 +2487,7 @@ const isPaths = (v) =>
 const isTemplate = (v) =>
   typeof v === "string" && /^\{\{\s*[\w.+-]+\s*\}\}$/.test(v);
 const isCount = (n) => (Number.isInteger(n) && n >= 0) || isTemplate(n);
+const isItem = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 /** What each `expect` key holds; anything else is refused before a request is sent. */
 const EXPECT_SHAPES = [
   [
@@ -2508,12 +2519,13 @@ const EXPECT_SHAPES = [
   ["type", (v) => typeof v === "string", "a content-type prefix"],
   [
     "includes",
-    (v) =>
-      isMap(
-        v,
-        (it) => it !== null && typeof it === "object" && !Array.isArray(it),
-      ),
+    (v) => isMap(v, isItem),
     '{"<list path>": {<fields one item has>}}',
+  ],
+  [
+    "excludes",
+    (v) => isMap(v, (it) => isItem(it) && Object.keys(it).length > 0),
+    '{"<list path>": {<fields no item has>}}',
   ],
   [
     "unique",
@@ -2742,6 +2754,7 @@ const validateSaveAndExpect = (item, where) => {
   }
 };
 
+const isAddress = (path) => /^https?:\/\//i.test(path);
 const requestOf = (item, where) => {
   const named = METHODS.filter((m) => m in item);
   if (named.length > 1)
@@ -2756,8 +2769,16 @@ const requestOf = (item, where) => {
     throw usage(
       `${where}: a request names its method and path: "GET": "/v1/…"`,
     );
-  if (!path.startsWith("/"))
-    throw usage(`${where}: the path starts with /, as /v1/notes`);
+  // Another host (a presigned upload address) is asked with no credentials.
+  const elsewhere = isAddress(path) || isTemplate(path);
+  if (elsewhere && item.as !== "-")
+    throw usage(
+      `${where}: a whole address is another host's: send it "as": "-", with no credentials`,
+    );
+  if (!elsewhere && !path.startsWith("/"))
+    throw usage(
+      `${where}: the path starts with /, as /v1/notes, or is a whole address with "as": "-"`,
+    );
   return { method, path };
 };
 
@@ -2878,7 +2899,10 @@ const buildRequest = (item, given) => {
       fill(s.value ?? "{{signature}}", { ...vars, signature }),
     );
   }
-  return { method, path: fill(path, vars, true), headers, body, contentType };
+  const to = String(fill(path, vars, true));
+  if (!to.startsWith("/") && !isAddress(to))
+    throw new Miss(`${path} holds ${show(to)}, not a path or an address`);
+  return { method, path: to, headers, body, contentType };
 };
 
 const statusMatches = (rule, status) => {
@@ -2961,6 +2985,13 @@ const missesOf = (e, a) => {
   for (const [p, like] of Object.entries(e.includes ?? {}))
     if (!listAt(json, p).some((item) => differs(like, item, "") === undefined))
       m.push(`${p} holds no item like ${show(like)}`);
+  for (const [p, like] of Object.entries(e.excludes ?? {})) {
+    const at = listAt(json, p).findIndex(
+      (item) => differs(like, item, "") === undefined,
+    );
+    if (at >= 0)
+      m.push(`${p}[${at}] is like ${show(like)}, expected no such item`);
+  }
   for (const [p, field] of Object.entries(e.unique ?? {})) {
     const seen = new Set();
     for (const item of listAt(json, p)) {
@@ -3249,7 +3280,9 @@ const labelOf = (item, vars) => {
   const { method, path } = requestOf(item, "");
   let shown = path;
   try {
-    shown = fill(path, vars, true);
+    // An upload address's query is its signature: never printed.
+    shown = String(fill(path, vars, true));
+    if (isAddress(shown)) shown = shown.split("?")[0];
   } catch {
     // A path naming a value nothing saved is shown as written; the miss says why.
   }
@@ -4145,7 +4178,7 @@ const serviceJob = async (slug, job) => {
   );
   if (res.status === 404)
     throw refused(
-      `no job ${job} of a service ${slug} here: kipory services ${slug} lists its jobs`,
+      `nothing filed under ${job} for a service ${slug} here: kipory services ${slug} lists the needs it meets`,
     );
   const { vendors: _marks, ...card } = ok(res, `reading ${slug}'s ${job}`);
   if (asJson) return out(JSON.stringify(card, null, 2));
@@ -4168,9 +4201,9 @@ const serviceJob = async (slug, job) => {
  * and jobs (`GET /v1/services/{slug}`), every page, or one job's card.
  */
 const services = async (slug, job) => {
-  if (slug !== undefined && flags.has("job"))
+  if (slug !== undefined && flags.has("for"))
     throw usage(
-      "--job lists the services that do a job; for one service's job: kipory services <slug> <job>",
+      "--for lists the services that meet a need; for one service's card: kipory services <slug> <need>",
     );
   if (job !== undefined) return serviceJob(slug, job);
   if (slug === undefined) {
@@ -4179,13 +4212,13 @@ const services = async (slug, job) => {
       "reading the services",
       "services",
       undefined,
-      flags.has("job") ? { job: flags.get("job") } : {},
+      flags.has("for") ? { job: flags.get("for") } : {},
     );
     if (asJson) return out(JSON.stringify({ services: items }, null, 2));
     if (items.length === 0)
       return out(
-        flags.has("job")
-          ? `no service with a function for the job ${flags.get("job")}: kipory find "<what>" names each match's job`
+        flags.has("for")
+          ? `no service with a function for ${flags.get("for")}: kipory find "<what>" names the need each match meets (job)`
           : "no services yet",
       );
     for (const s of items) out(serviceLineOf(s));
@@ -4212,7 +4245,7 @@ const services = async (slug, job) => {
   const jobs = service.jobs ?? [];
   if (jobs.length === 0) return;
   out("");
-  out(`its jobs, each with a card: kipory services ${slug} <job>`);
+  out(`what it is for, each with a card: kipory services ${slug} <need>`);
   for (const j of jobs)
     out(
       `  ${j.key} — ${j.label} · ${j.functions.length > 0 ? j.functions.join(", ") : "no function here"}${j.notHere > 0 ? ` · ${j.notHere} not here` : ""}`,
@@ -6167,7 +6200,7 @@ const COMMAND_FLAGS = {
   docs: ["more", "full"],
   runs: ["wait"],
   find: ["report"],
-  services: ["job"],
+  services: ["for"],
   site: ["live", "note"],
   records: ["user", "hold", "confirm", "dry-run"],
   tools: [],

@@ -55,7 +55,7 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
   - Run another flow: `flow.invoke`
   - Start more runs: `flow.continue`, `flow.start-per-person`
   - Wait, then go on: `flow.wait`, `flow.wake`, `person.ask`
-  - Give an agent a job: `agent.start`
+  - Give an agent a job: `agent.ask`, `agent.start`
   - Send an event: `event.emit`
   - Check a call's signature: `request.verify-signature`
 - **Send** (`send`) — judgment: `kipory-channels`; `url.send` is `kipory-gather`

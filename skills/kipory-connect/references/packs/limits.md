@@ -331,18 +331,23 @@ time. So the same step costs more when its work takes longer:
   of compute: `compute.credits ÷ compute.ms × 1000` is credits per second. `kipory-operate`'s `references/spend.md` is the
   whole statement.
 
-### How many organizations and projects a plan allows
+### How many organizations, projects, people and agents a plan allows
 
-Two limits count over your whole customer — the top-level organization and everything nested in
+These limits count over your whole customer — the top-level organization and everything nested in
 it — and your plan sets them (`settable: "plan"`), unless Kipory set another for you:
 
-| Limit                          | Key                     |
-| ------------------------------ | ----------------------- |
-| Organizations a customer holds | `account.organizations` |
-| Projects a customer holds      | `account.projects`      |
+| Limit                                   | Key                          |
+| --------------------------------------- | ---------------------------- |
+| Organizations a customer holds          | `account.organizations`      |
+| Projects a customer holds               | `account.projects`           |
+| People a customer invites               | `account.invited-people`     |
+| Agents in each of a customer's projects | `account.agents-per-project` |
 
-Creating one more past either is refused 402 `PLAN_LIMIT_REACHED`; nothing already made is paused
-or deleted. A bigger plan raises them. A person's first organization starts on the Free plan;
+Creating or inviting one more past the first three is refused 402 `PLAN_LIMIT_REACHED`, and one more agent
+409 `AGENT_LIMIT_REACHED`; nothing already made is paused or deleted, and nobody loses their place.
+Invited people are everybody with a place in the organizations or on a project's team and every open
+invitation, each person once; whoever started the organization and the users of its apps are not counted.
+A bigger plan raises them. A person's first organization starts on the Free plan;
 another they start begins on no plan (`needs-plan`) until a plan is bought for it.
 
 ### What a hosted app may hold and send

@@ -2,6 +2,54 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20270101.105914 — 2027-01-01
+
+Synced from the Kipory monorepo at `90d29a8b6`.
+
+Functions added: `agent.ask`.
+
+Routes added: `GET /v1/auth/callback/apple`, `GET /v1/auth/callback/github`, `GET /v1/auth/callback/microsoft`, `GET /v1/auth/signin/apple`, `GET /v1/auth/signin/email`, `GET /v1/auth/signin/github`, `GET /v1/auth/signin/microsoft`, `GET /v1/auth/ways`, `POST /v1/auth/callback/apple`, `POST /v1/auth/email/start`, `POST /v1/auth/email/verify`, `POST /v1/records/fill`.
+
+- changed: `skills/kipory-agents/SKILL.md`
+- changed: `skills/kipory-agents/references/settings.md`
+- changed: `skills/kipory-build/references/functions/README.md`
+- added: `skills/kipory-build/references/functions/agent.ask.md`
+- changed: `skills/kipory-build/references/functions/file.read-text.md`
+- changed: `skills/kipory-build/references/functions/record.aggregate.md`
+- changed: `skills/kipory-build/references/functions/record.query.md`
+- changed: `skills/kipory-build/references/packs/flows-and-actions.md`
+- changed: `skills/kipory-build/references/packs/project-document.md`
+- changed: `skills/kipory-build/references/utilities.md`
+- changed: `skills/kipory-build/references/which-function.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/api/projects.md`
+- changed: `skills/kipory-connect/references/expand.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/limits.md`
+- changed: `skills/kipory-connect/references/packs/templates.md`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+- changed: `skills/kipory-data/SKILL.md`
+- changed: `skills/kipory-data/references/api/records.md`
+- changed: `skills/kipory-diagnose/references/api/run-waits.md`
+- changed: `skills/kipory-diagnose/references/api/runs.md`
+- changed: `skills/kipory-evolve/references/change-order.md`
+- changed: `skills/kipory-expose/SKILL.md`
+- changed: `skills/kipory-expose/references/api/end-users.md`
+- changed: `skills/kipory-expose/references/packs/api-endpoints-anatomy.md`
+- changed: `skills/kipory-expose/references/sign-in.md`
+- added: `skills/kipory-expose/references/ways.md`
+- changed: `skills/kipory-gather/references/api/services.md`
+- changed: `skills/kipory-gather/references/services.md`
+- changed: `skills/kipory-model/references/api/tables.md`
+- changed: `skills/kipory-model/references/packs/tables-and-types.md`
+- changed: `skills/kipory-secrets/SKILL.md`
+- changed: `skills/kipory-secrets/references/packs/secrets.md`
+- changed: `skills/kipory-secrets/references/pitfalls.md`
+- changed: `skills/kipory-site/SKILL.md`
+- changed: `skills/kipory-ui/references/sign-in-and-sharing.md`
+
 ## 1.20261230.112620 — 2026-12-30
 
 Synced from the Kipory monorepo at `c4ceaf66d`.

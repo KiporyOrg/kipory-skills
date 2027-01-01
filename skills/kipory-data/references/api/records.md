@@ -36,6 +36,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `POST` | [`/v1/records/aggregate`](#post-v1-records-aggregate) |  |
 | `POST` | [`/v1/records/bulk`](#post-v1-records-bulk) |  |
 | `POST` | [`/v1/records/compare-search`](#post-v1-records-compare-search) |  |
+| `POST` | [`/v1/records/fill`](#post-v1-records-fill) |  |
 | `POST` | [`/v1/records/query`](#post-v1-records-query) |  |
 | `POST` | [`/v1/records/try-search`](#post-v1-records-try-search) |  |
 
@@ -953,7 +954,7 @@ Total a project's records: the records one question selects — `POST /v1/record
 
 ### `POST /v1/records/bulk`
 
-Write up to 500 records of one project in one change set: updates by id (`{id, version, data | merge}` — a backfill is one `merge` per record) and creates (`{tableKey, data}`, with `onKeyTaken: "update"` to upsert by natural key — an import is one item per row). Every item is judged by the rules of `PATCH /v1/records/{id}` or `POST /v1/records` first; if any is refused, nothing is written and the 422 names each refused item (`details.issues[].path` = `items.<n>`). A record that moves between that judgement and the write answers 409 `RECORD_VERSION_STALE` with the same `details.issues`, nothing written: re-read those items and resend. `validateOnly: true` answers that verdict and what each item would do, writing nothing. Updates re-index and never re-run a flow; creates enqueue their table's flow. For one record, use the single routes.
+Write up to 500 records of one project in one change set: updates by id (`{id, version, data | merge}` — a backfill is one `merge` per record) and creates (`{table, data}`, with `onKeyTaken: "update"` to upsert by natural key — an import is one item per row). Every item is judged by the rules of `PATCH /v1/records/{id}` or `POST /v1/records` first; if any is refused, nothing is written and the 422 names each refused item (`details.issues[].path` = `items.<n>`). A record that moves between that judgement and the write answers 409 `RECORD_VERSION_STALE` with the same `details.issues`, nothing written: re-read those items and resend. `validateOnly: true` answers that verdict and what each item would do, writing nothing. Updates re-index and never re-run a flow; creates enqueue their table's flow. For one record, use the single routes.
 
 **Request body**
 
@@ -1054,6 +1055,54 @@ Each item of `minimumScoreEffect`:
 | `minScore` | `number` | yes | A minimum score a stored search on this table uses. |
 | `oldCount` | `integer` | yes | Records of the old list at or above it. |
 | `newCount` | `integer` | yes | Records of the new list at or above it. |
+
+### `POST /v1/records/fill`
+
+Set, replace or clear one field on every record of a table that still needs it, up to 500 a call: `value` goes to the records that hold none, `value: null` clears the field where it is held, and `replaces` changes only the records holding that value. Send the same call until `more` is `false`; a record already done is not reached again. Each call is one change set, judged as `POST /v1/records/bulk` judges its items: one refused record refuses the call. `validateOnly: true` counts the records it would reach and writes nothing. Records re-index; no flow runs. Use it before a type change its records would refuse: fill a field, then require it; clear one, then remove it. When each record takes its own value, use `POST /v1/records/bulk`.
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | The project's node id — the id `POST /v1/projects` answers and every `/v1/projects/{nodeId}` path takes. |
+| `table` | `string` | yes | The table, as the project declares it. |
+| `field` | `string` | yes | A field at the top of the record's `data`. |
+| `value` | `unknown` | yes | What the records should hold. Without `replaces`, a value goes only to records that hold none, and `null` clears the field on records that hold one. |
+| `replaces` | `string \| number \| boolean` | no | Change only the records holding exactly this value, as when a choice is dropped. |
+| `validateOnly` | `boolean` | no | Write nothing: count the records it would reach and judge the first 500 of them. |
+
+**Response `200`**
+
+One of 2 shapes:
+
+Shape 1, with `written`, `more`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `written` | `integer` | yes | How many records this call changed. |
+| `more` | `boolean` | yes | Records are left that need it: send the same call again until `false`. |
+
+Shape 2, with `ok`, `diagnostics`, `complete`, `derived`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `ok` | `boolean` | yes | Whether this body would be accepted. False exactly when some finding below has `severity: "error"`. ⚠️ TRUE IS NOT A GUARANTEE OF A SUCCESSFUL WRITE: a uniqueness rule can still refuse it when another write lands first. Read it as a snapshot, and read `complete` beside it. |
+| `diagnostics` | `object[]` | yes | Every finding, errors and warnings together, worst first. An empty list with `ok: true` means every rule that could be evaluated passed. |
+| `complete` | `boolean` | yes | Whether every rule ran. False means checking stopped early because an earlier finding made the later rules unanswerable — fix what is listed and validate again, because more may appear. ⚠️ A SHORTER LIST IS NOT A HEALTHIER DRAFT. |
+| `derived` | `object` | yes | What the fill would reach. |
+
+Each item of `diagnostics`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `code` | `string` | yes | Stable identifier for the rule that produced this finding. Branch on it rather than on the message. Treat an unrecognised code as a generic finding of its stated severity, not as an error. |
+| `severity` | `"error" \| "warning" \| "info"` | yes | `error` means this body will not save as it stands; `warning` is advisory and blocks nothing (`fails` says when it is certain to fail at run); `info` is a note that blocks nothing and says nothing is wrong: how the platform will run what was written, something it left alone or could not check, or a shorter way to write it. GATE ON THIS, never on `code`. |
+| `fails` | `"stated" \| "state" \| "held"` | no | Present only on a `warning` that is certain: what it reports fails, is refused or does nothing when it runs. It still blocks nothing here. Its value says where the cause lives: `stated` — in the document or the step itself, so a project-document plan that introduces it is refused; `state` — in the project's setup outside the document (a secret, a sender address, a sign-in app), which never refuses a plan; `held` — a value saved before the check existed. |
+| `stored` | `true` | no | Present when the finding is on a step saved before and left unchanged by this write. A rule that would refuse a new or edited step reports it on such a step as a `warning`, under the same `code`, so an old step keeps saving; edit the step and the rule applies in full. |
+| `accepted` | `object` | no | Present when the step's `accept` names this finding's code: a warning the author looked at and accepted, answered as a note (`severity: info`). Remove the entry from the step's `accept` to see it as a warning again. |
+| `message` | `string` | yes | What is wrong, in one line, safe to show a person. Wording may change — do not parse it. |
+| `field` | `string` | no | Dot path to the offending field of the body that was validated, e.g. `producer` or `declaration.produces[2].source`. Absent when the finding is about the body as a whole rather than one field. ⚠️ ABSENT MEANS NOT ADDRESSABLE, never `the first field`. |
+| `details` | `object` | no | The facts this finding's message states, as fields, for a client that says them in its own words: the members depend on `code`, and each code that carries them lists them. Read it only after matching the code. Absent when the code carries none. |
 
 ### `POST /v1/records/query`
 

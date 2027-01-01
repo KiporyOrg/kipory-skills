@@ -84,6 +84,7 @@ Each item of `tables`:
 | `references` | `object` | no | Present when `expand=references` was requested: what the daily reference sweep found in this table's reference fields. |
 | `referencedBy` | `object[]` | no | Present when `expand=references` was requested: every reference in the project that can name this table's records, and what deleting one does to the records holding it. Empty when nothing can name them. |
 | `newestRecordAt` | `string \| null` | no | When the table's newest record was created. Present when `expand=newestRecord` was requested; null when the table holds no records. |
+| `filled` | `object \| null` | no | Present when `expand=filled` was requested: how many records hold each field, which says what requiring or removing one would meet. Null when the table is too large to count in time. |
 | `usesRouting` | `object` | no | Present when `expand=uses` was requested: per field, where each declared use was routed — the store, and the column, slot, payload key, relation or vocabulary position it resolved to — plus which use kinds this deployment can read at all. |
 | `restamp` | `object` | no | Present when `expand=restamp` was requested. |
 | `searchProfile` | `object` | no | Present when `expand=searchProfile` was requested. |
@@ -236,6 +237,7 @@ Each item of `renames`:
 | `references` | `object` | no | Present when `expand=references` was requested: what the daily reference sweep found in this table's reference fields. |
 | `referencedBy` | `object[]` | no | Present when `expand=references` was requested: every reference in the project that can name this table's records, and what deleting one does to the records holding it. Empty when nothing can name them. |
 | `newestRecordAt` | `string \| null` | no | When the table's newest record was created. Present when `expand=newestRecord` was requested; null when the table holds no records. |
+| `filled` | `object \| null` | no | Present when `expand=filled` was requested: how many records hold each field, which says what requiring or removing one would meet. Null when the table is too large to count in time. |
 | `usesRouting` | `object` | no | Present when `expand=uses` was requested: per field, where each declared use was routed — the store, and the column, slot, payload key, relation or vocabulary position it resolved to — plus which use kinds this deployment can read at all. |
 | `restamp` | `object` | no | Present when `expand=restamp` was requested. |
 | `searchProfile` | `object` | no | Present when `expand=searchProfile` was requested. |
@@ -382,7 +384,7 @@ Read one table by id, with any `expand` sections — the derived contract, the p
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `expand` | `string` | no | Optional expansions, comma-separated. One or more of: flowLabels, outputDefinition, contract, shape, vocabularies, uses, restamp, migration, searchProfile, searchIndex, vectorProgress, diagnostics, processing, computedState, references, newestRecord. Each adds a computed field to the response and may cost extra queries, so ask only for what you will read. |
+| `expand` | `string` | no | Optional expansions, comma-separated. One or more of: flowLabels, outputDefinition, contract, shape, vocabularies, uses, restamp, migration, searchProfile, searchIndex, vectorProgress, diagnostics, processing, computedState, references, newestRecord, filled. Each adds a computed field to the response and may cost extra queries, so ask only for what you will read. |
 
 **Response `200`**
 
@@ -423,6 +425,7 @@ Read one table by id, with any `expand` sections — the derived contract, the p
 | `references` | `object` | no | Present when `expand=references` was requested: what the daily reference sweep found in this table's reference fields. |
 | `referencedBy` | `object[]` | no | Present when `expand=references` was requested: every reference in the project that can name this table's records, and what deleting one does to the records holding it. Empty when nothing can name them. |
 | `newestRecordAt` | `string \| null` | no | When the table's newest record was created. Present when `expand=newestRecord` was requested; null when the table holds no records. |
+| `filled` | `object \| null` | no | Present when `expand=filled` was requested: how many records hold each field, which says what requiring or removing one would meet. Null when the table is too large to count in time. |
 | `usesRouting` | `object` | no | Present when `expand=uses` was requested: per field, where each declared use was routed — the store, and the column, slot, payload key, relation or vocabulary position it resolved to — plus which use kinds this deployment can read at all. |
 | `restamp` | `object` | no | Present when `expand=restamp` was requested. |
 | `searchProfile` | `object` | no | Present when `expand=searchProfile` was requested. |
@@ -573,6 +576,7 @@ Shape 1, with `id`, `dataTypeId`, `dataTypeKey`, `project`, `key`, `description`
 | `references` | `object` | no | Present when `expand=references` was requested: what the daily reference sweep found in this table's reference fields. |
 | `referencedBy` | `object[]` | no | Present when `expand=references` was requested: every reference in the project that can name this table's records, and what deleting one does to the records holding it. Empty when nothing can name them. |
 | `newestRecordAt` | `string \| null` | no | When the table's newest record was created. Present when `expand=newestRecord` was requested; null when the table holds no records. |
+| `filled` | `object \| null` | no | Present when `expand=filled` was requested: how many records hold each field, which says what requiring or removing one would meet. Null when the table is too large to count in time. |
 | `usesRouting` | `object` | no | Present when `expand=uses` was requested: per field, where each declared use was routed — the store, and the column, slot, payload key, relation or vocabulary position it resolved to — plus which use kinds this deployment can read at all. |
 | `restamp` | `object` | no | Present when `expand=restamp` was requested. |
 | `searchProfile` | `object` | no | Present when `expand=searchProfile` was requested. |

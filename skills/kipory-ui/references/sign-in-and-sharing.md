@@ -15,7 +15,7 @@ The UI calls the endpoints from the visitor's browser with the visitor's own ses
 
 ## Sign-in
 
-A signed-out visitor who opens a `signed-in` page gets a sign-in page with the project's name (the section's `name`), its description (`project.description`) and one button per provider the project has on (`project.identity.providers`; `kipory-expose`). After signing in they return to the address they asked for. Sign-in started on the project's host returns to that host with no setting of yours: no `appDomain` is needed for the UI. A page fetched signed out carries no data from any endpoint.
+A signed-out visitor who opens a `signed-in` page gets a sign-in page with the project's name (the section's `name`), its description (`project.description`) and one button per way the project has on (`project.identity.providers`; `kipory-expose`); with `email` on, an email box stands under them and asks for the code next. After signing in they return to the address they asked for. Sign-in started on the project's host returns to that host with no setting of yours: no `appDomain` is needed for the UI. A page fetched signed out carries no data from any endpoint.
 
 If the platform answers 401 `UNAUTHORIZED` during a visit, the visitor is sent to sign in and brought back to the same address; asked from a public page, the sign-in view has a link back to it. A flow's own refusal shows its own message, and a 403 is shown as the refusal.
 

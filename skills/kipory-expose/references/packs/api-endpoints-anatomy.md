@@ -493,8 +493,8 @@ Three kinds, exactly one per endpoint:
   cannot differ; a throttled account is run again and waits with `reason: "platform-account"`. The
   same holds for a save that ran past its time budget (cause `timed-out`, with `budgetMs`): the
   same changes would take as long, so the run fails once and is not started again.
-  A run that waits at a step (`flow.wait`, `person.ask`) answers `PENDING` with `resting` — `for` (`time`,
-  `wake` or `person`) and `until`, up to 30 days off — so ask again less often; the same id answers `READY`
+  A run that waits at a step (`flow.wait`, `person.ask`, `agent.ask`) answers `PENDING` with `resting` — `for`
+  (`time`, `wake`, `person` or `agent`) and `until`, up to 30 days off — so ask again less often; the same id answers `READY`
   once the whole run is done.
   A step whose function no vendor was tried for fails the run with reason
   `FUNCTION_UNAVAILABLE`, naming each vendor and why; nothing was charged.

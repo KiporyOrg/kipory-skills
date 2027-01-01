@@ -126,7 +126,7 @@ Each item of `runs`:
 | `closing` | `object \| null` | yes | How a run ended, where that has been observed. |
 | `queued` | `object \| null` | yes | How long the latest attempt waited in the queue before it started, and why. Null on a run that records none (a synchronous call, a stream, a flow preview, a run started before this was recorded) and on one not yet started. |
 | `waiting` | `object \| null` | yes | Set while the platform waits to start the run again after one of its own failures. Such a run is `in-flight` and has no `closing`: the attempt that failed was not the run's end. Null otherwise. |
-| `rest` | `object \| null` | yes | Set on a run that stopped at a step that waits (`flow.wait`, `person.ask`). It is `settled` and its changes are saved; what follows the wait is a run of its own. Null otherwise. |
+| `rest` | `object \| null` | yes | Set on a run that stopped at a step that waits (`flow.wait`, `person.ask`, `agent.ask`). It is `settled` and its changes are saved; what follows the wait is a run of its own. Null otherwise. |
 
 Each item of `started`:
 

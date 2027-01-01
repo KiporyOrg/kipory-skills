@@ -587,7 +587,7 @@ while the table is empty: filter in `clauses`, or answer one page and its `nextC
 There are no fan-out, merge, loop or dispatch functions: `each`, `repeat` and `if` are how a flow
 repeats and branches, and a merge is an `out`.
 
-## Waiting, and asking a person
+## Waiting, and asking a person or an agent
 
 ```yaml
 - key: asked
@@ -618,6 +618,29 @@ be missed, ask one of the project's people by `userId` and show the open ones fr
 `wakeName`, and `flow.wake` with that `name` ends the wait and passes `data`. Its value is a
 `kipory.WaitResult` (`endedBy: time | woken`, `data`). `flow.wake` reaches only runs already waiting
 once its own run saves, so also save what happened as a record if the other flow may not wait yet.
+
+`agent.ask` gives one of the project's agents a job and waits for its answer:
+
+```yaml
+- key: read
+  function: agent.ask
+  with:
+    agent: contract-reader
+    task: { literal: Which terms of this contract are unusual? }
+    inputs: { contract: contract.text }
+    waitFor: 2
+    unit: hours
+- key: told
+  if:
+    - test: { eq: [read.status, { literal: done }] }
+      steps: [...]
+```
+
+The value is a `kipory.AgentAnswer`: `status` (`done`, `not-done`, `stopped`, `failed` or `no-answer`),
+`answer` (a draft unless `status` is `done`), `problem` and `jobId`. The flow goes on whichever it is, so
+test `status` before you use `answer`. When the time is over, or the run is stopped, the agent is stopped
+too. A run asks one agent at a time; for several at once, or work the flow need not wait for, give jobs
+with `agent.start`, whose end starts another flow.
 
 What waiting does to a run:
 

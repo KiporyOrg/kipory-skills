@@ -72,9 +72,8 @@ triggers are not in that check; step 3 covers them.
   table. Behind a published contract, the document plan is the rehearsal.
 - Through the type: the type PATCH with `validateOnly: true` answers whether the edit is
   allowed, what it does to stored data, and `contractChanges` for the endpoints and tables it
-  reaches. It is the same type
-  either way, and an edit reaches every table, event and relation that uses it.
-- Either way a tightening stored records would break is refused `TYPE_UNSAFE_FOR_TABLE`, and the
+  reaches. Either way an edit reaches every table, event and relation that uses it.
+- A tightening stored records would break is refused `TYPE_UNSAFE_FOR_TABLE`, and the
   answer names the flows, schedules and triggers the edit would break — the PATCH lists them under
   `leavesBehind`, the plan among its findings, each with `introduced`.
 
@@ -86,23 +85,28 @@ refused with the same code.
 
 ### The backfill
 
-One change set of up to 500 records a call:
+One value for every record that holds none, again until `more` is `false`:
+
+```
+POST /v1/records/fill   { project, table, field: <the new field>, value: … }
+```
+
+`value: null` clears a field before its removal, `replaces: <a choice>` moves records off a choice.
+A value of its own for each, up to 500 a call:
 
 ```
 GET  /v1/records?project=<node>&table=<type>&limit=100   ids and versions — every row carries `version`
 POST /v1/records/bulk   { project, items: [ { id, version, merge: { <the new field>: … } }, … ] }
 ```
 
-- `merge` sets only the keys it names (`null` removes one), so no record has to be read whole first.
-- Every item is judged before anything is written; one refused item refuses the bulk, and
-  `details.issues[].path` names it (`items.<n>`, with the item's own code — a stale `version` is
-  `RECORD_VERSION_STALE`: re-read that row and resend).
-- `validateOnly: true` rehearses it.
+- `merge` sets only the keys it names (`null` removes one).
+- One refused item refuses the bulk, and `details.issues[].path` names it (`items.<n>`, with the
+  item's own code — a stale `version` is `RECORD_VERSION_STALE`: re-read that row and resend).
+- `validateOnly` rehearses it.
 - A bulk re-indexes but never re-runs the processing flow.
 
-A flow can do the same write for up to 100 records a run: `record.query` over the table (`limit` up
-to 100, filtered to the rows still to change) → an `each`
-over its `records` whose steps hold the `record.update` (`maxItems` caps the elements). Past 100, run it again and the filter picks up the rest (`kipory-data`).
+A flow can write a computed value for up to 100 records a run: `record.query` (filtered to the rows
+still to change) → an `each` over its `records` holding the `record.update` (`kipory-data`).
 
 ### A change callers meet
 

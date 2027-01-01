@@ -389,8 +389,9 @@ A project's id is its node id — the `id` its create answered — so for a proj
   a different node's credential and never returns a value that is merely plausible. A vendor call
   then runs on the platform's key at its price, while the resolution read still says `present`; an
   AI call fails instead. A
-  Google sign-in client in that state refuses the sign-in; an Apple sign-in key in that state
-  still signs people in, and only the later revocation of the Apple grant is lost.
+  Google or GitHub sign-in client in that state refuses the sign-in, and so does an Apple sign-in key
+  in a browser; inside an iOS app it still signs people in, and only the later revocation of the Apple
+  grant is lost.
 
 ## Ask what resolves — do not reconstruct it
 
@@ -409,8 +410,9 @@ Each key also says what happens when nothing of yours resolves, as `fallback`: `
 call runs on the platform's key and the platform bills it (most vendor keys); `fails-closed` —
 nothing takes over: the platform's own credential is never substituted (a service that takes only
 your own key, whose step fails; or a sign-in credential: one
-project's users are never signed in through another's client). Google sign-in is then refused;
-Apple still signs people in and loses only the later revocation of the grant.
+project's users are never signed in through another's client). Google and GitHub sign-in is then refused,
+and Apple's in a browser; inside an iOS app Apple still signs people in and loses only the later
+revocation of the grant.
 
 The list of keys here is the list of vendor and sign-in purposes actually read: one of those
 stored under a purpose that appears nowhere in it is never used. A request credential

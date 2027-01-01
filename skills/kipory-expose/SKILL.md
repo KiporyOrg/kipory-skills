@@ -66,9 +66,9 @@ The endpoint read returns `invokeUrl`, the project-host URL with its `{param}` p
 
 Minting a key is a signed-in person's act on the api host, and a key is VIEWER unless a role was asked for (`kipory-connect`). `references/consumer.md`: the order credentials resolve in, and what a VIEWER may call.
 
-**Signing users in.** Google and Apple are the only providers; which a project offers is `project.identity.providers` (ADMIN), or `PUT /v1/projects/{nodeId}/auth-config { authConfig, version }` (`GET` reads it). A web app Kipory hosts links to `/v1/auth/signin/google` at its own address (`kipory-site`); one on your own domain exchanges a one-time code at `POST /v1/auth/handoff/exchange` for a `session`; a native app posts Apple's result to `POST /v1/auth/native/apple`, or runs the Google web flow with PKCE and exchanges at `POST /v1/auth/mobile/exchange`. Signing out is `GET /v1/auth/signout`; a person's own routes are `/v1/me`. **A builder holding only an API key makes test users instead**: `POST /v1/test-users` answers one and its `session` (`references/sign-in.md` owns all of this).
+**Signing users in.** Google, Apple, Microsoft, GitHub, or a code by email, which is free; `project.identity.providers` (ADMIN) or `PUT /v1/projects/{nodeId}/auth-config` says which. `GET /v1/auth/ways` on the project's host lists the links to draw, such as `/v1/auth/signin/google`; an app on your own domain then exchanges a one-time code for a `session`, and so does a native app. Signing out is `GET /v1/auth/signout`; a person's own routes are `/v1/me`. **A builder holding only an API key makes test users instead**: `POST /v1/test-users` answers one and its `session` (`references/sign-in.md` owns all of this).
 
-A provider that is off has no routes: its paths answer 404 and are **left out of that project's `GET /v1/openapi.json`** (Apple's, until turned on). `GET /v1/coded-routes` lists them either way.
+A provider that is off has no routes: its paths answer 404 and are **left out of that project's `GET /v1/openapi.json`** (all but Google's, until turned on). `GET /v1/coded-routes` lists them either way.
 
 ## Offer it to AI apps as a tool
 
@@ -99,6 +99,7 @@ A tool is its own row beside the endpoints (`GET`/`POST /v1/mcp-tools`, `GET`/`P
 | `references/errors.md`                      | the error envelope and the error table a caller meets                                                                |
 | `references/pitfalls.md`                    | what will bite you when exposing a flow, each trap with its remedy                                                   |
 | `references/sign-in.md`                     | end-user sign-in per kind of client, the `authConfig` document, own-domain handoff, the end-user profile, test users |
+| `references/ways.md`                        | a code by email in your own page, your own Google, GitHub or Apple application                                       |
 | `references/account.md`                     | signing out, the `/v1/me` account routes, account deletion, push devices                                             |
 | `references/packs/api-endpoints-anatomy.md` | the judgment: lifecycle, contract and target, the live contract, its history, refusals                               |
 | `references/api/api-endpoints.md`           | every field of the create, patch and read                                                                            |
