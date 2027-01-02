@@ -1,5 +1,6 @@
-// kipory site — publish a static frontend that Kipory serves (`kipory.mjs`
-// runs it; its help says the commands). Node 18+, no deps.
+// kipory site — publish static files that Kipory serves as the project's web
+// app, or with --landing as its landing page (`kipory.mjs` runs it; its help
+// says the commands). Node 18+, no deps.
 
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
@@ -103,6 +104,7 @@ const STATES = {
   empty: "nothing published yet",
   offline: "offline",
   live: "live",
+  off: "switched off; the versions are kept",
   blocked: "blocked by Kipory's staff",
   disabled: "turned off for this project by Kipory's staff",
 };
@@ -115,6 +117,9 @@ export const site = async (
   [verb, argument],
 ) => {
   const base = `/v1/projects/${encodeURIComponent(await projectId())}/site`;
+  const landing = flags.get("landing") === true;
+  const part = landing ? { part: "landing" } : {};
+  const address = landing ? `${base}?part=landing` : base;
   /** The reply, or a refusal with every problem of the folder on its own line. */
   const taken = (res, what) => {
     const problems = res.json?.details?.problems;
@@ -126,7 +131,7 @@ export const site = async (
       ].join("\n"),
     );
   };
-  const read = async () => ok(await api("GET", base), `GET ${base}`);
+  const read = async () => ok(await api("GET", address), `GET ${address}`);
 
   const say = (app) => {
     if (asJson) return out(JSON.stringify(app, null, 2));
@@ -142,11 +147,12 @@ export const site = async (
     if (app.notice) out(`! ${NOTICES[app.notice] ?? app.notice}`);
   };
 
-  const setLive = async (app, live) =>
+  const change = async (app, said) =>
     ok(
-      await api("PATCH", base, { version: app.version, live }),
+      await api("PATCH", base, { version: app.version, ...part, ...said }),
       `PATCH ${base}`,
     );
+  const setLive = (app, live) => change(app, { live });
 
   if (verb !== "publish")
     for (const flag of ["live", "note"])
@@ -160,6 +166,7 @@ export const site = async (
       const note = flags.get("note");
       const started = taken(
         await api("POST", `${base}/versions`, {
+          ...part,
           files: files.map(({ path, size, sha256 }) => ({
             path,
             size,
@@ -188,7 +195,7 @@ export const site = async (
       out(
         version.live
           ? `live    ${app.url}`
-          : `visitors see no change until: site live ${number}`,
+          : `visitors see no change until: site live ${number}${landing ? " --landing" : ""}`,
       );
       if (app.notice) out(`! ${NOTICES[app.notice] ?? app.notice}`);
       return;
@@ -216,9 +223,12 @@ export const site = async (
     }
     case "offline":
       return say(await setLive(await read(), null));
+    case "off":
+    case "on":
+      return say(await change(await read(), { on: verb === "on" }));
     default:
       throw usage(
-        `unknown command site ${verb}; it is site, site publish <folder>, site live <number>, site back or site offline`,
+        `unknown command site ${verb}; it is site, site publish <folder>, site live <number>, site back, site offline, site off or site on, each with --landing for the landing page`,
       );
   }
 };

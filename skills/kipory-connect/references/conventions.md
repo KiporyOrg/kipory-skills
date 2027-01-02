@@ -102,7 +102,7 @@ Vocabularies and relations report readiness under `expand=readiness`, from a fou
 - Every stream's last frame is `done` (`data: {}`) — after a `stream` endpoint's `result`, and after `error` or `close` on any stream. `error` is the **transport** failing; `close` is the source finishing for a reason it knows. The close vocabulary is `lifetime`, `transport-unavailable`, `revoked`, `terminal`, `too-slow`; treat an unrecognised reason as `lifetime` and reconnect with jitter.
 - Every stream ends on its own after ten to twelve minutes with `close { lifetime }`, whatever the activity. A long-lived subscriber reconnects.
 - Once hijacked, the HTTP status is fixed at 200; a failure arrives as an `error` frame with a `code`. A client treating 200 as success misses every stream failure.
-- A stream refuses **before** hijacking — an ownership 404, a capacity 503 with `Retry-After`, a bus outage 503 — as an ordinary JSON envelope.
+- A stream refuses **before** it opens — a flow's own check that ends the run before its answer is under way, an ownership 404, a capacity 503 with `Retry-After`, a bus outage 503 — as an ordinary JSON envelope.
 
 ## Seeded rows
 

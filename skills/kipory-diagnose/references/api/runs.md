@@ -14,6 +14,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `GET` | [`/v1/runs`](#get-v1-runs) |  |
 | `GET` | [`/v1/runs/{runId}`](#get-v1-runs-runid) |  |
 | `GET` | [`/v1/runs/{runId}/change-set`](#get-v1-runs-runid-change-set) |  |
+| `POST` | [`/v1/runs/{runId}/explain`](#post-v1-runs-runid-explain) |  |
 | `GET` | [`/v1/runs/{runId}/flow-snapshots`](#get-v1-runs-runid-flow-snapshots) |  |
 | `POST` | [`/v1/runs/{runId}/retries`](#post-v1-runs-runid-retries) |  |
 | `GET` | [`/v1/runs/{runId}/timeline`](#get-v1-runs-runid-timeline) |  |
@@ -63,7 +64,7 @@ Shape 3, with `reason`:
 
 ### `GET /v1/runs`
 
-One project's runs, in the order they started, walked on `after`/`before`; filter by `flowKey` (a sub-flow's runs included), `record` and a `window` or `since`/`until`. Every run, with no values: what started it, how it closed, its verdict. Narrow by how runs ended (`outcome`) or what started them (`source`), and ask the runs per outcome (`outcomes=1`), per slice (`tally`) or per starter (`starters=1`): each needs a lower bound (`window` or `since`) and is refused 422 without one. A list narrowed by `outcome` or `source` reads any range, refused 400 only when it is too slow to read or holds over 5,000 runs still going, never closed or started again — narrow it. Asked only for `outcomes`, a range that could not be counted answers `outcomes: null` and still lists. One run is `GET /v1/runs/{runId}`; its timeline `…/timeline`; the values that flowed (sampled, 7 days) `…/trace`; what it wrote `…/change-set`; what it cost `…/spend`. A flow's sampled traces are `GET /v1/flows/{id}/traces`.
+One project's runs, in the order they started, walked on `after`/`before`; filter by `flowKey` (a sub-flow's runs included), `record` and a `window` or `since`/`until`. Every run, with no values: what started it, how it closed, its verdict. Narrow by how runs ended (`outcome`) or what started them (`source`), and ask the runs per outcome (`outcomes=1`), per slice (`tally`), per flow (`flows=1`) or per starter (`starters=1`): each needs a lower bound (`window` or `since`) and is refused 422 without one. A list narrowed by `outcome` or `source` reads any range, refused 400 only when it is too slow to read or holds over 5,000 runs still going, never closed or started again — narrow it. Asked only for `outcomes`, a range that could not be counted answers `outcomes: null` and still lists. One run is `GET /v1/runs/{runId}`; its timeline `…/timeline`; the values that flowed (sampled, 7 days) `…/trace`; what it wrote `…/change-set`; what it cost `…/spend`. A flow's sampled traces are `GET /v1/flows/{id}/traces`.
 
 **Query**
 
@@ -74,7 +75,7 @@ One project's runs, in the order they started, walked on `after`/`before`; filte
 | `before` | `string` | no | Read the previous page along `order` — pass the `prevCursor` you were given. ⛔ NOT VALID WITH `after`: a request carrying both is answered 422 `VALIDATION_FAILED` naming both. |
 | `limit` | `integer` | no | Rows per page. Defaults to 50, capped at 100. |
 | `flowKey` | `string` | no | Only runs that ran the flow with this key — the flow's address, the same one `/{project}/flows/{key}` takes: runs whose own flow it is and runs that called it as a sub-flow, at any depth and on any attempt, and started at least one of its steps. A run is listed once, ranged by when it started; one that only called this flow is placed where it first called it. A key the project does not have is a 404, never an empty page. ⚠️ A run whose flow was since deleted matches nothing here. Filters inside the same ordered walk the page uses; it does not change the cursor. |
-| `record` | `string` | no | Only the runs that processed this record (`source.kind: record`), its latest 500. A record this project does not hold, or one since deleted, lists nothing. Not valid with `tally`, `starters` or `causes` (422). |
+| `record` | `string` | no | Only the runs that processed this record (`source.kind: record`), its latest 500. A record this project does not hold, or one since deleted, lists nothing. Not valid with `tally`, `starters`, `causes` or `flows` (422). |
 | `window` | `"24h" \| "7d" \| "30d"` | no | Narrow to runs STARTED in this window — the same values the calls, ingestion and usage surfaces take. ⚠️ IT FILTERS, IT DOES NOT ORDER: the page is still walked by `seq`. Counted in whole slices, as usage counts it: `24h` from the top of the hour 23 hours before the current one, `7d` and `30d` from 00:00 UTC that many days back counting today. ⛔ NOT VALID WITH `since` or `until` (422). |
 | `since` | `string` | no | Only runs STARTED at or after this instant — the explicit form of `window`, for a range no preset names. Filters without changing the cursor. |
 | `until` | `string` | no | Only runs started STRICTLY BEFORE this instant. Omit it for up to now. Refused (422) at or before `since`: that range is empty by construction. |
@@ -84,6 +85,7 @@ One project's runs, in the order they started, walked on `after`/`before`; filte
 | `source` | `"schedule" \| "trigger" \| "endpoint" \| "record" \| "request" \| "public" \| "tool" \| "agent" \| "answer" \| "wait" \| "job" \| "preview" \| "eval" \| "vocabulary" \| "unknown"` | no | Only runs this kind of starter began, as each row's `source.kind` says, with one difference: `endpoint` also keeps a `request` run an endpoint answered (one whose `source.targetId` names the endpoint), and `request` keeps only the `request` runs no endpoint answered — so each matches what a reader calls an endpoint's runs. ⛔ NEEDS A LOWER BOUND, and is refused (400) only when `outcome` would be. |
 | `lost` | `"1"` | no | Also answer the project's lost runs, as `lost`: record runs whose `lifecycle` is `lost` (no close for their latest start, not waiting to start again, no start opened and no heartbeat for two hours) — whatever the range, since a run lost before it is the one a reader most needs to see. |
 | `causes` | `"1"` | no | Also answer why the range's runs failed, as `causes`, and the failed runs per slice in `started` when `tally` is sent. ⛔ NEEDS A LOWER BOUND. |
+| `flows` | `"1"` | no | Also answer how many runs each flow had in the range and how many failed, as `flows`: every flow in one read. ⛔ NEEDS A LOWER BOUND (`window` or `since`), as `tally` does. Counted before `outcome` and `source`; under `flowKey`, that flow's row alone. Not moved by the cursor. |
 | `outcomes` | `"1"` | no | Also answer how many runs in the range ended each way, as `outcomes`. ⛔ NEEDS A LOWER BOUND. Counted under `flowKey` and `source` but not `outcome`, so each count says what picking that outcome would list. Not moved by the cursor. |
 | `order` | `"desc" \| "asc"` | no | Which way the list runs by start (insertion `seq`): `desc` (the default) is newest first, `asc` oldest first. |
 
@@ -102,6 +104,7 @@ One project's runs, in the order they started, walked on `after`/`before`; filte
 | `started` | `object[] \| null` | yes | Runs started per slice of the range, oldest first, when `tally` was sent, counting every run in the range before `outcome` and `source`. Every slice is PRESENT, a quiet one with zero. `null` when `tally` was not sent — never an empty list for a range that was not counted. |
 | `causes` | `object[] \| null` | yes | Why the range's runs failed, when `causes=1` was sent: the failed runs grouped by the step that failed and whose failure it was, the flow's own failures first, then by runs. A run counts when its latest attempt failed, as `outcomes` counts `failed`; one waiting to be started again does not. Counted under `flowKey` as the list is (the runs that flow started and those that called it; each cause names the flow that started its runs), but not `outcome` or `source`. `null` when not asked, or when the range could not be read in time — it never fails the page. |
 | `starters` | `object[] \| null` | yes | Runs by what started them over the range, most runs first, when `starters` was sent, before `outcome` and `source`. A call to an endpoint is `request` (it answered in the same request), `endpoint` (it answers later) or `public` (no credential), each with the endpoint's key as `targetId`: sum the three for one endpoint's calls. Runs that processed a record are ONE row, `record` with `targetId: null`: which record is on the list's own rows; eval cases likewise, `eval` with `targetId: null`. Under `flowKey`, a failed run that only called the flow counts as failed when one of the flow's own steps failed in it. A starter that began no run in the range has NO row. `null` when `starters` was not sent, or when the count did not finish within its time budget — never an empty list for a range not counted. |
+| `flows` | `object[] \| null` | yes | The range's runs per flow, most runs first, when `flows=1` was sent. A run that called another flow is in both flows' rows: leave out `calledRuns`, `calledTestRuns` and `failedCalledRuns` to sum over flows. Why they failed is `causes`. A flow with no run in the range has NO row, nor has one since deleted. `null` when not asked, or when the count did not finish in time — never an empty list for a range not counted. |
 | `lost` | `object \| null` | yes | The project's lost runs, whatever the range — see the query's `lost`. `null` when it was not asked, or could not be counted. |
 | `outcomes` | `object \| null` | yes | Runs in the range by how they ended (see `outcome`), when `outcomes=1` was sent. `null` when it was not sent, or when the range could not be counted — the cases `outcome` is refused in — never zeroes for a range not counted. |
 
@@ -148,8 +151,8 @@ Each item of `causes`:
 | `message` | `string \| null` | yes | What the latest run's failed step said, first line, at most 200 characters; null for a failure that is not the flow's own, or where no step failed. |
 | `runs` | `integer` | yes | Failed runs in the range with this cause. |
 | `testRuns` | `integer` | yes | Of them, the runs that tried the flow out: previews and eval cases. |
-| `lastAt` | `string` | yes | When the latest of them started. |
-| `lastRunId` | `string` | yes | The latest of them: `GET /v1/runs/{runId}`. |
+| `lastAt` | `string` | yes | When `lastRunId` started. |
+| `lastRunId` | `string` | yes | The latest of them in real use, or the latest test when all were tests: `GET /v1/runs/{runId}`. |
 
 Each item of `starters`:
 
@@ -160,6 +163,20 @@ Each item of `starters`:
 | `calledRuns` | `integer` | yes | Of those, under `flowKey`, the runs of other flows that only called this one. 0 without `flowKey`. |
 | `failedRuns` | `integer` | yes | Of those, the runs that finished and failed. A run still going or aborted is in `runs` and not here. |
 | `lastStartedAt` | `string` | yes | When its newest run in the range began. |
+
+Each item of `flows`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `flowId` | `string` | yes | The flow, by its id. |
+| `flowKey` | `string` | yes | The flow, by its key. |
+| `runs` | `integer` | yes | Runs of this flow started in the range: what the list filtered by its `flowKey` totals. |
+| `calledRuns` | `integer` | yes | Of `runs`, those of other flows that only called this one. |
+| `testRuns` | `integer` | yes | Of `runs`, the previews and eval cases. |
+| `calledTestRuns` | `integer` | yes | Of `testRuns`, those of `calledRuns`: the flow that started the run counts them too. |
+| `failedRuns` | `integer` | yes | Of `runs`, those that failed, as `outcomes` counts. |
+| `failedTestRuns` | `integer` | yes | Of `failedRuns`, the previews and eval cases. |
+| `failedCalledRuns` | `integer` | yes | Of `failedRuns`, those of `calledRuns`: the flow that started the run counts them too. |
 
 ### `GET /v1/runs/{runId}`
 
@@ -223,6 +240,30 @@ Each item of `effects`:
 | `stepKey` | `string` | yes | The key of the step that produced the effect. |
 | `flowId` | `string \| null` | yes | The flow that owns that step: a called flow's step and the root's step of the same key are told apart. Null when the effect named no flow. |
 | `branchId` | `string \| null` | yes | The fan-out branch, or null at the trunk. |
+
+### `POST /v1/runs/{runId}/explain`
+
+Ask AI why a run failed, or ended with a warning, and what repairs it, in plain words: nothing is changed and the answer is not kept. The model reads only what Kipory recorded about the run, and each answer quotes the facts it rests on (`proof`); one the record rules out is not given. It usually takes 5 to 15 seconds, and closing the request ends the wait; the project is charged for the model's work either way, so it takes an ADMIN. `validateOnly: true` asks no model and answers what a request usually costs. A run still going, or one that ended well, is refused with 409. The recorded failure itself, free: `closing` on `GET /v1/runs/{runId}`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `runId` | `string` | yes | The run to explain. |
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `validateOnly` | `boolean` | no | `true` asks no model and charges nothing: it answers whether a run can be explained now (`available`) and what that usually costs (`credits.expected`), with `answer` null. What a request is refused for, it is refused for too. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `answer` | `object \| null` | yes | The explanation. A model wrote it from the run's record: read `proof` before acting on it. Null on a dry run, and when no answer the record supports was found. |
+| `available` | `boolean` | yes | Whether a run can be explained now. False while Kipory's own AI account refuses calls; a project whose own AI key answers can still ask. |
+| `credits` | `object` | yes | What the request costs: the usual price on a dry run, the real charge after. |
 
 ### `GET /v1/runs/{runId}/flow-snapshots`
 
@@ -323,7 +364,7 @@ Each item of `timeline`:
 | --- | --- | --- | --- |
 | `id` | `string` | yes | The entry's own id. A step seen `running` comes again under the same id when it ends: replace the entry you hold. |
 | `seq` | `string` | yes | The entry's place in the run's order, as a STRING: the column is a 64-bit sequence and JSON numbers lose precision above 2^53. Sort on it; do not do arithmetic with it. An entry written again takes a new, higher one. |
-| `state` | `"running" \| "applied" \| "failed" \| "not-run" \| "warned"` | yes | Where this step stands. `running`: it started and has not ended. While its attempt is open it is still going; once the attempt has closed, the stop cut it short. `applied`: it ran (`detail.answeredNothing` when it gave nothing). `failed`: it ran and failed, or could not run. `not-run`: it was reached and did not run; `detail.notRun` says why. `warned` is not a step's end but an entry of its own beside it, carrying a non-fatal warning: a step whose function was refused by its vendor still ends `applied`, and this entry is what says so. |
+| `state` | `"running" \| "applied" \| "failed" \| "not-run" \| "warned"` | yes | Where this step stands. `running`: it started and has not ended. While its attempt is open it is still going; once the attempt has closed, the stop cut it short. `applied`: it ran (`detail.answeredNothing` when it gave nothing), which doesn't say that what it wrote was kept: a run that fails saves none of it (`GET /v1/runs/{runId}/change-set`). `failed`: it ran and failed, or could not run. `not-run`: it was reached and did not run; `detail.notRun` says why. `warned` is not a step's end but an entry of its own beside it, carrying a non-fatal warning: a step whose function was refused by its vendor still ends `applied`, and this entry is what says so. |
 | `startedAt` | `string` | yes | When the step started; for a `not-run` or `warned` entry, when that was noted. NOT the order key: two steps can share a millisecond. |
 | `durationMs` | `integer \| null` | yes | Engine-measured wall clock for the step. ⚠️ INCLUDES any time spent queuing for a rate-limit token: see `rateLimitWaitMs` in `detail`, which is a COMPONENT of this number and not a sibling of it. Always 0 on a `flow.invoke` step, whose entry is noted when the call ends: the called flow's steps have entries of their own. Null on a step that is running or did not run, and on a warning. |
 | `attempt` | `integer` | yes | The attempt this happened in: one of `attempts`. |
@@ -386,7 +427,7 @@ Each item of `timeline`:
 | --- | --- | --- | --- |
 | `id` | `string` | yes | The entry's own id. A step seen `running` comes again under the same id when it ends: replace the entry you hold. |
 | `seq` | `string` | yes | The entry's place in the run's order, as a STRING: the column is a 64-bit sequence and JSON numbers lose precision above 2^53. Sort on it; do not do arithmetic with it. An entry written again takes a new, higher one. |
-| `state` | `"running" \| "applied" \| "failed" \| "not-run" \| "warned"` | yes | Where this step stands. `running`: it started and has not ended. While its attempt is open it is still going; once the attempt has closed, the stop cut it short. `applied`: it ran (`detail.answeredNothing` when it gave nothing). `failed`: it ran and failed, or could not run. `not-run`: it was reached and did not run; `detail.notRun` says why. `warned` is not a step's end but an entry of its own beside it, carrying a non-fatal warning: a step whose function was refused by its vendor still ends `applied`, and this entry is what says so. |
+| `state` | `"running" \| "applied" \| "failed" \| "not-run" \| "warned"` | yes | Where this step stands. `running`: it started and has not ended. While its attempt is open it is still going; once the attempt has closed, the stop cut it short. `applied`: it ran (`detail.answeredNothing` when it gave nothing), which doesn't say that what it wrote was kept: a run that fails saves none of it (`GET /v1/runs/{runId}/change-set`). `failed`: it ran and failed, or could not run. `not-run`: it was reached and did not run; `detail.notRun` says why. `warned` is not a step's end but an entry of its own beside it, carrying a non-fatal warning: a step whose function was refused by its vendor still ends `applied`, and this entry is what says so. |
 | `startedAt` | `string` | yes | When the step started; for a `not-run` or `warned` entry, when that was noted. NOT the order key: two steps can share a millisecond. |
 | `durationMs` | `integer \| null` | yes | Engine-measured wall clock for the step. ⚠️ INCLUDES any time spent queuing for a rate-limit token: see `rateLimitWaitMs` in `detail`, which is a COMPONENT of this number and not a sibling of it. Always 0 on a `flow.invoke` step, whose entry is noted when the call ends: the called flow's steps have entries of their own. Null on a step that is running or did not run, and on a warning. |
 | `attempt` | `integer` | yes | The attempt this happened in: one of `attempts`. |

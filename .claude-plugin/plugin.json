@@ -29,5 +29,12 @@
     "flows",
     "tables"
   ],
-  "skills": "./skills"
+  "skills": "./skills",
+  "hooks": "./claude-code/hooks.json",
+  "mcpServers": {
+    "kipory": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/app/server.mjs"]
+    }
+  }
 }

@@ -19,7 +19,7 @@ A project can serve a static web app: the folder of files a build writes. Kipory
 | Its own design, its own interactions, a landing page, a component library              | a hosted app, this skill                                                                         |
 | Server rendering, a Node server, or a build that must run for each request             | a host that runs servers; it calls the endpoints from your own domain (`kipory-expose`, sign-in) |
 
-They live side by side. The hosted app has an address of its own; the configured pages and `/admin` stay on the project's API host. A common pair is a hosted app for customers and `/admin` for the team.
+They live side by side. Hosted files have addresses of their own; the configured pages and `/admin` stay on the project's API host. Common sets are a hosted app for customers and `/admin` for the team, or a hosted landing page in front of configured pages. The builder chooses each part in the Console under App; going live switches that part to your own files.
 
 **Kipory never runs your code**: no build and no server rendering. You build, on your machine or in CI, and publish the result. A framework with a static export works in that mode (Next.js with `output: "export"`, SvelteKit with its static adapter, Astro, Vite).
 
@@ -39,13 +39,17 @@ npm run build
 ./kipory site live 7                             # visitors get version 7
 ./kipory site back                               # the version that was live before
 ./kipory site offline                            # stop serving; the versions stay
+./kipory site publish landing/dist --landing     # the same commands for the landing page
+./kipory site off                                # not your own files any more; everything is kept, `site on` brings it back
 ```
+
+**Two sets of files.** The web app is what people use; the landing page (`--landing` on any command) is what anyone sees first. Each has its own versions and its own live one. With a landing page live, it has the project's main address and the web app is at `app--<project>.…`; without one, the main address is the web app. So link from the landing page to the app with the address `./kipory site` prints, and never write the main address into the app as its own. A project with no landing page and pages by Kipory sends the main address straight to those pages.
 
 Name the folder the build writes (`dist`, `build`, `out`), never the source folder. Only files Kipory does not hold yet are sent. A published version never changes; going live and going back move one pointer and take effect on the next page load.
 
 ⚠️ **A preview runs against the project's live API and data.** It is unlisted, not protected: anybody with the link opens it. An app whose tests write or delete is better tried on a second project.
 
-The commands are these routes, for a pipeline without the command: `GET /v1/projects/{nodeId}/site`, `POST /v1/projects/{nodeId}/site/versions`, a `PUT` of each file to the link it answers, `POST /v1/projects/{nodeId}/site/versions/{number}/finish`, then `PATCH /v1/projects/{nodeId}/site`. `GET /v1/projects/{nodeId}/site/events` says who did what. Every field: `references/api/hosted-app.md`.
+The commands are these routes, for a pipeline without the command: `GET /v1/projects/{nodeId}/site`, `POST /v1/projects/{nodeId}/site/versions`, a `PUT` of each file to the link it answers, `POST /v1/projects/{nodeId}/site/versions/{number}/finish`, then `PATCH /v1/projects/{nodeId}/site`. `GET /v1/projects/{nodeId}/site/events` says who did what, and `GET /v1/projects/{nodeId}/app` which parts the project has and where each opens. Every field: `references/api/hosted-app.md`.
 
 ## Call the API
 
@@ -96,7 +100,7 @@ Have the development server pass `/v1` on to the project and sign it in as a tes
 - **`SITE_VERSION_REFUSED`** lists every problem at once, each with its file: no `index.html`, too large, too many files, a name starting `.env`, a Kipory key inside, or a path under `/v1` or `/oauth/accounts`, which stay Kipory's. The command prints them all; nothing was published.
 - **Nothing checks the app against the endpoints.** Renaming an endpoint's field breaks the app without a warning at the plan. Add the new field, publish the app, then remove the old one, and remember the visitors who still have yesterday's page open (`kipory-evolve`).
 - **The project document does not hold the app.** A plan, an apply, an export and a rollback of the document never touch it, and going back to an earlier version of the app does not take a changed endpoint back.
-- **The last 10 versions are kept**, and the live one. `site live` cannot reach an older one: keep the source in git.
+- **The last 10 versions of each part are kept**, and the live one. `site live` cannot reach an older one: keep the source in git.
 - **Storage and monthly traffic come from the plan**, for all the customer's projects together. From 80% `./kipory site` says so. A publish that does not fit removes this project's oldest versions first; past the traffic, pages show a notice until the month ends or the plan grows, and `/v1` goes on. Keep video and downloads in the project's files (`kipory-data`), not in the folder.
 - **Kipory's staff can block an app** that harms visitors. `./kipory site` then prints the reason; answer with `./kipory report`. The first version that goes live is looked at, and nothing waits for it.
 - **A service worker keeps serving old pages** by its own rules. Leave it out unless the app must work offline.

@@ -348,7 +348,8 @@ event started records no event when it fails — read that one from its record.
 **What `price.changed` carries.** One event per change that reaches the project's bill: a task
 binding above the project moved to another model (`cause: "model-moved"`, with `tasks`,
 `modelBefore`, `modelAfter`), a price of work the project paid for in the seven days before the
-change changed (`cause: "price-changed"`), or a price change it was told of was withdrawn before it
+change changed (`cause: "price-changed"`; with `providerBefore`, `providerAfter` and the model as
+`modelAfter` when Kipory now gets that model from another provider), or a price change it was told of was withdrawn before it
 started (`cause: "price-change-withdrawn"`, the figures it was given turned round — so a
 "before" can be `null` there, where the change it undoes left work with no price). `lines` lists
 each kind of work — `provider`, `operation`, `modelId` on a model's line, the `unit` (`token`,

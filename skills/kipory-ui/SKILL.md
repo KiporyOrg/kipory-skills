@@ -14,18 +14,20 @@ A project can carry its own web UI in its document. The top-level `ui` section h
 
 ## On, off, and the default pages
 
-| The document says | What happens                                                                                                                                                |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| no `ui` key       | nothing changes: a project that has a UI keeps it, one that has none keeps answering as before                                                              |
-| `ui: {}`          | the UI is on, with pages the platform derives from the endpoints                                                                                            |
-| `ui:` with pages  | the UI is on, with exactly the written pages; nothing is derived                                                                                            |
-| `ui: off`         | the UI is off, and its written pages, menu and theme are deleted: export first to keep them. Paths outside `/v1` answer as for a project that never had one |
+| The document says | What happens                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------- |
+| no `ui` key       | nothing changes: a project that has a UI keeps it, one that has none keeps answering as before    |
+| `ui: {}`          | the UI is on, with pages the platform derives from the endpoints                                  |
+| `ui:` with pages  | the UI is on, with exactly the written pages; nothing is derived unless `automatic` is stated too |
+|                   | `ui: off`                                                                                         | the UI is off, and what the section holds is deleted: export first to keep it |
 
-A section is stated whole, like a flow's steps: what it leaves out is dropped. A new project starts with `ui: {}`. As soon as `pages` holds one page, visitors see only the written pages, and an endpoint no page uses is not shown.
+A section is stated whole, like a flow's steps: what it leaves out is dropped. A new project has no `ui`, so nothing opens in a browser until you state one.
 
-**Where it is served.** One host, the project's (`baseUrl` on `GET /v1/grant`). `/v1/…` stays the API, and `/health`, `/llms.txt`, the addresses AI apps use (`/mcp`, `/.well-known/…`, `/oauth/…`) the event ingress (`/hooks/…`), Kipory's public service list (`/public/services`) and the logos (`/public/logos/…`) answer as before. Every other path opened in a browser is the UI. A page's path never starts with `/v1`, `/health`, `/llms`, `/_next`, `/_ui`, `/mcp`, `/.well-known`, `/oauth`, `/hooks`, `/public/services` or `/public/logos`.
+**To change one thing, set it; write a page only when a setting is not enough.** `ui.automatic` holds a title, fields, the layout, buttons and more for each derived page, and the rest goes on following the endpoints: `references/automatic-pages.md`. The builder sets the same in the Console: read the section before you state it.
 
-**`/admin` is the team's.** Beside the users' pages, the host serves a management UI under `/admin` to the members of the organization that owns the project and platform staff, and to no one else: one `records` page per table (every owner's records, changed by role) and pages for the `auth: team` endpoints, derived unless `ui.admin.pages` is written. A users' page never takes an `/admin` path or names a team endpoint. `ui.admin: off` turns it off; `ui.users: off` serves only `/admin`. A team member sees "Manage <project>" with their role at the foot of the users' menu, and "Back to <project>" under `/admin` (`references/management-ui.md`).
+**Where it is served.** One host, the project's (`baseUrl` on `GET /v1/grant`). `/v1/…` stays the API, and every other path opened in a browser is the UI, except a few that answer as before. So a page's path never starts with `/v1`, `/health`, `/llms`, `/_next`, `/_ui`, `/mcp`, `/.well-known`, `/oauth`, `/hooks`, `/public/services` or `/public/logos`.
+
+**`/admin` is the team's.** Beside the users' pages, the host serves a management UI under `/admin` to the members of the organization that owns the project and platform staff, and to no one else: one `records` page per table (every owner's records, changed by role) and pages for the `auth: team` endpoints, derived unless `ui.admin.pages` is written without `ui.admin.automatic`. A users' page never takes an `/admin` path or names a team endpoint. `ui.admin: off` turns it off, and `off: true` inside a written `admin` turns it off and keeps it; `ui.users: off` serves only `/admin`. A team member sees "Manage <project>" with their role at the foot of the users' menu, and "Back to <project>" under `/admin` (`references/management-ui.md`).
 
 ## The worked model
 
@@ -91,7 +93,7 @@ The search box writes into the page state `q`; the `books` read passes it to `li
 
 ## How to work
 
-1. **Start from the derived pages.** Ship `ui: {}`, then read what the platform derives: `kipory call - GET /v1/_ui --out ui.json` (the project host, no sign-in). Its `ui` holds `derived: true`, `menu` and `pages`, already in the form the section takes. Copy `pages` and `menu` into the document, leave `derived` out, and edit. `references/default-ui.md` says how the platform groups endpoints and how to name them so it groups well. `GET /v1/projects/{nodeId}/ui`, with your key, answers both halves as served (the users' pages and the team's at `/admin`, broken ones marked) and the endpoints they name.
+1. **Start from the derived pages.** Ship `ui: {}` and set what you can with `ui.automatic`. For a page that needs more, read what the platform derives: `kipory call - GET /v1/_ui --out ui.json` (the project host, no sign-in). Its `ui.pages` is already in the form the section takes. Copy the page into `pages` under the same key, keep `automatic` stated so that the others stay, and edit. `references/default-ui.md` says how the platform groups endpoints and how to name them. `GET /v1/projects/{nodeId}/ui`, with your key, answers both halves as served.
 2. **Plan.** The plan checks every page against the endpoints as that plan would leave them: each endpoint, input, answer field, page, dialog, state key, component and setting must exist. A refusal names the page, the place inside it, and often the near name you meant (`references/checks.md`).
 3. **Prove it.** Add a check that the page is drawn: `{ "as": "-", "GET": "/v1/_ui", "expect": { "has": ["ui.pages.book.body"] } }`. A page the platform cannot draw is served as `{ path, broken: true }` and has no `body`. Then open the host in a browser and use the forms as a person would.
 
@@ -122,7 +124,7 @@ A form field's `label` and `help` are plain text, with no fill-ins. A data key, 
 
 There are **no expressions and no `matches`** in pages: paths, templates with filters, conditions and formats are the whole language. `references/pages-and-values.md` has templates, filters, conditions and formats in full.
 
-A person may paste a request copied from the operator app's Site section, which shows every page and its parts read-only. It names the page by title and address, and the part by its kind, its words and its place ("the list “Covered by” (part 8 of 13)"); find that part in the page's `body`, top to bottom, nested parts counted where they sit.
+A person may paste a request copied from the App section of the Console. It may ask for a whole page in place of an automatic one (write it under the key it names, with `automatic` stated), or name a part of a page. It names the page by title and address, and the part by its kind, its words and its place ("the list “Covered by” (part 8 of 13)"); find that part in the page's `body`, top to bottom, nested parts counted where they sit.
 
 ## Rules that keep the plan clean
 
@@ -137,7 +139,7 @@ A person may paste a request copied from the operator app's Site section, which 
 
 ## What will bite you
 
-- **Writing one page turns the rest off.** The derived pages stop the moment `pages` holds a page. Start from the whole derived set, not from an empty section.
+- **Writing a page without `automatic` turns the rest off.** The derived pages stop the moment `pages` holds a page and `automatic` is not stated. State `automatic: {}` beside it unless the written pages are meant to be all of them.
 - **Changing an endpoint a page uses.** A plan that renames or removes an input, a field or an endpoint a written page uses is refused naming the page. Fix the page in the same document; or an admin names it in `acceptBreaks.pages` and visitors see "this page is unavailable" until a later plan fixes it. An endpoint, flow or type saved on its own route, and an endpoint's `DELETE`, are judged the same way (`references/checks.md`).
 - **Sign-up is open unless you close it.** Anyone who signs in on the host becomes a user of the project. A tool meant for known people sets `project.identity.signUp: invite-only` (`references/sign-in-and-sharing.md`).
 - **Hiding is not refusing.** A role check belongs in the flow; a button behind `show:` still leaves the endpoint callable.
@@ -151,6 +153,7 @@ A person may paste a request copied from the operator app's Site section, which 
 | `references/forms-and-actions.md`   | `form` and its 12 controls, `pick`, `search`, `filter`, `button`, `link`, `menu`, the actions            |
 | `references/menu-and-theme.md`      | the menu (items, groups, links, `show`), `home`, `layout`, `ui.data`, the template, the icons, the theme |
 | `references/checks.md`              | every `UI_*` code with its fix; breaking a page; `acceptBreaks.pages`; broken pages                      |
+| `references/automatic-pages.md`     | settings on derived pages; written ones beside them                                                      |
 | `references/default-ui.md`          | how pages are derived from the endpoints, how to name endpoints for it, `GET /v1/_ui`                    |
 | `references/sign-in-and-sharing.md` | serving and sign-in, public pages and link previews, `signUp`, `findPeople`, `pick: people`              |
 | `references/management-ui.md`       | `/admin`: `ui.admin`, `ui.users`, `records`, team endpoints in pages, the team row, reading it           |

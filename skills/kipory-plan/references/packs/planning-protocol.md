@@ -169,8 +169,9 @@ product too? The same flow is then also a **tool**: a name and a description, no
 
 Will people open it in a browser? Then the project carries its own **pages**: the document's `ui`
 section, drawn by the platform on the project's host. `ui: {}` derives them from the endpoints;
-written pages replace the derived ones. Where the frontend has code of its own, a **hosted app** serves
-its files beside the API and sign-in. Say whether sign-up is open or by invitation only.
+`ui.automatic` changes a setting on one of them, and a written page can stand beside the rest. Where
+the frontend has code of its own, a **hosted app** serves its files beside the API and sign-in, and a
+**landing page** of the project's own files can stand in front of either. Say whether sign-up is open or by invitation only.
 
 → Anatomy of a dynamic endpoint (capability pack `api-endpoints-anatomy` — `GET /v1/capability-packs/api-endpoints-anatomy`)
 

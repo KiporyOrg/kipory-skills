@@ -25,39 +25,54 @@ agents:
 
 ## What the two templates set
 
-| Setting                                       | `assistant@1`                                | `background@1`          |
-| --------------------------------------------- | -------------------------------------------- | ----------------------- |
-| `limits.modelCalls`, `toolCalls`, in one turn | 20, 40                                       | 200, 500                |
-| `limits.seconds`, one turn                    | 300                                          | 7,200                   |
-| `limits.callSeconds`, one model call          | 120                                          | 600                     |
-| `limits.atLimit`                              | `answer` with what there is                  | the same                |
-| `toolRules.writes`, a tool that writes        | `ask` the person                             | `propose` to the team   |
-| `thinking.main`                               | `low`                                        | `auto`, the model's own |
-| `memory.files`                                | `about-you`, one a person                    | none                    |
-| `conversations`                               | kept 90 days, team can't read                | the same                |
-| `questions`                                   | lapse after 7 days, one mail after 2 minutes | the same                |
-| `done.tries`                                  | 3                                            | 3                       |
-| `helpers.most`                                | 0                                            | 0                       |
-| `tell.when`                                   | `problems`                                   | `problems`              |
+| Setting                                       | `assistant@1`                                             | `background@1`          |
+| --------------------------------------------- | --------------------------------------------------------- | ----------------------- |
+| `limits.modelCalls`, `toolCalls`, in one turn | 20, 40                                                    | 200, 500                |
+| `limits.seconds`, one turn                    | 300                                                       | 7,200                   |
+| `limits.callSeconds`, one model call          | 120                                                       | 600                     |
+| `limits.atLimit`                              | `answer` with what there is                               | the same                |
+| `toolRules.writes`, a tool that writes        | `ask` the person                                          | `propose` to the team   |
+| `thinking.main`                               | `low`                                                     | `auto`, the model's own |
+| `memory.files`                                | `about-you`, one a person                                 | none                    |
+| `conversations`                               | kept 90 days, team can't read                             | the same                |
+| `questions`                                   | lapse after 7 days, one mail after 2 minutes              | the same                |
+| `visitors`                                    | off; 20 messages an hour, 50 a conversation, kept 30 days | the same                |
+| `done.tries`                                  | 3                                                         | 3                       |
+| `helpers.most`                                | 0                                                         | 0                       |
+| `tell.when`                                   | `problems`                                                | `problems`              |
 
 ## The groups
 
-| Group           | Sets                                                                                                                                                                                                                                                              |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `limits`        | when a turn stops: `modelCalls`, `toolCalls`, `seconds`, `callSeconds`, `sameCall` (the same tool with the same input, this often), `credits` (none stated, only the project's own limits hold). `atLimit`: `answer`, `ask` whether to go on, or `stop`           |
-| `toolRules`     | `writes`: `run`, `ask` or `propose`; `readsTogether`, reading tools at the same time; `tries` of a tool that failed for a passing reason                                                                                                                          |
-| `thinking`      | `main` and `small`, a level the catalog lists for the model (`reasoningEfforts`), or `auto`. Less gives the first words sooner                                                                                                                                    |
-| `memory`        | up to 12 files of notes by name: `of` a `person` or the `project`, `remember` (what belongs in it, which the model reads), `write` (`self`, `ask`, `propose`, `off`), `read` (`at-start`, `when-needed`), `max` characters, `team`, `keep`. `null` takes one away |
-| `conversations` | `keep`: days such as `90d`, or `until-deleted`; `team`: whether your team reads them. It counts for those that begin from then on, and the person is told                                                                                                         |
-| `questions`     | `lapseAfter` and `mailAfter`, as `30m`, `2h` or `7d`; `mailAfter: "off"` sends none                                                                                                                                                                               |
-| `chat`          | `greeting`, up to four `suggestions`, `files` a message may carry (0 for none), `fileKinds` such as `image/*`                                                                                                                                                     |
-| `person`        | `passOn`: the address a conversation goes to when the agent can't help and the person says yes                                                                                                                                                                    |
-| `ownTools`      | Kipory's own tools, `on` or `off`: `read_file`, `remember`, `forget`, `pass_on`, `give_to_helper`. No tool of yours may take these names                                                                                                                          |
-| `done`          | `list`, up to ten sentences that must be true of the answer; `tries`; `claims`, whether a model compares the answer with the agent's steps (`off`, `note`, `repair`)                                                                                              |
-| `helpers`       | `most`, how many one turn may have; `atOnce`                                                                                                                                                                                                                      |
-| `tell`          | `email` and `when` (`problems`, `always`, `never`): who hears how a job ended or that it waits. The mail holds none of the job's words                                                                                                                            |
-| `context`       | when a long conversation is made shorter (`compactAt`), what stays word for word (`keep`), and when a tool's result becomes a file (`largeResult`, in tokens)                                                                                                     |
-| `texts`         | your words in place of Kipory's sentences to the model, such as `sentAt` or `nobodyThere`                                                                                                                                                                         |
+| Group           | Sets                                                                                                                                                                                                                                                                                                                                            |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `limits`        | when a turn stops: `modelCalls`, `toolCalls`, `seconds`, `callSeconds`, `sameCall` (the same tool with the same input, this often), `credits` (none stated, only the project's own limits hold). `atLimit`: `answer`, `ask` whether to go on, or `stop`                                                                                         |
+| `toolRules`     | `writes`: `run`, `ask` or `propose`; `readsTogether`, reading tools at the same time; `tries` of a tool that failed for a passing reason                                                                                                                                                                                                        |
+| `thinking`      | `main` and `small`, a level the catalog lists for the model (`reasoningEfforts`), or `auto`. Less gives the first words sooner                                                                                                                                                                                                                  |
+| `memory`        | up to 12 files of notes by name: `of` a `person` or the `project`, `remember` (what belongs in it, which the model reads), `write` (`self`, `ask`, `propose`, `off`), `read` (`at-start`, `when-needed`), `max` characters, `team`, `keep`, and `health`: `refuse` (the default) or `keep` notes about somebody's health. `null` takes one away |
+| `conversations` | `keep`: days such as `90d`, or `until-deleted`; `team`: whether your team reads them. It counts for those that begin from then on, and the person is told                                                                                                                                                                                       |
+| `questions`     | `lapseAfter` and `mailAfter`, as `30m`, `2h` or `7d`; `mailAfter: "off"` sends none                                                                                                                                                                                                                                                             |
+| `chat`          | `greeting`, up to four `suggestions`, `files` a message may carry (0 for none), `fileKinds` such as `image/*`                                                                                                                                                                                                                                   |
+| `visitors`      | people who are not signed in: `chat` and `talk` (`on`, `off`), `dailyCredits` for all of them together, `messagesPerHour` and `messages` in a conversation for one, `keep` (30 days, at most 365), `websites` that may show the chat, `privacyPage` and `contact` shown in it                                                                   |
+| `person`        | `passOn`: the address a conversation goes to when the agent can't help and the person says yes                                                                                                                                                                                                                                                  |
+| `ownTools`      | Kipory's own tools, `on` or `off`: `read_file`, `remember`, `forget`, `pass_on`, `give_to_helper`. No tool of yours may take these names                                                                                                                                                                                                        |
+| `done`          | `list`, up to ten sentences that must be true of the answer; `tries`; `claims`, whether a model compares the answer with the agent's steps (`off`, `note`, `repair`)                                                                                                                                                                            |
+| `helpers`       | `most`, how many one turn may have; `atOnce`                                                                                                                                                                                                                                                                                                    |
+| `tell`          | `email` and `when` (`problems`, `always`, `never`): who hears how a job ended, that a job or a proposed note waits for a yes, or that a nightly test began to fail. The mail holds none of the agent's words                                                                                                                                    |
+| `context`       | when a long conversation is made shorter (`compactAt`), what stays word for word (`keep`), when a tool's result becomes a file (`largeResult`, in tokens), and `timeZone`, by its name such as `Europe/Berlin`: what the agent calls today, and which night its tests run in                                                                    |
+| `tests`         | `nightly`: `on` plays the agent's tests on its live version every night, at the project's cost. One that fails is played once more before anybody hears of it                                                                                                                                                                                   |
+| `texts`         | your words in place of Kipory's sentences to the model, such as `sentAt` or `nobodyThere`                                                                                                                                                                                                                                                       |
+
+## What a note may not hold
+
+Passwords, codes, keys and payment details are never kept, in any file and whatever a harness says; neither is anything about a person's health, unless the file says `health: keep`. The project's decision model checks each note, and one it can't judge is not kept. The agent is told why, and so is the person. When a fact has changed, the agent names the note the new one replaces: the person, or your team, sees the old words beside the new ones before saying yes.
+
+A long conversation is made shorter with notes, and nothing is lost: the agent can search the whole earlier part for a word when the notes don't hold it.
+
+## Visitors
+
+With `visitors.chat: on` anyone may write to the project's assistant, signed in or not. For them a tool without `visitors: true` and a project's memory file without it do not exist; nothing is remembered about them, they attach no files, and every change asks first. A save is refused without `dailyCredits` and for an open tool whose flow needs a signed-in person, and warns `AGENT_VISITORS_READ_PEOPLE` for one that reads people's own records with nobody named. A conversation becomes the person's own when they sign in with the same browser.
+
+With `visitors.talk: on` too, they may speak: Google's live voice hears them, asks the agent and says its answer; every word stands in the conversation, and no sound is kept. `texts.talkWay` is what the agent is told about being heard, `texts.voice` what the voice is told, such as how to address people. A yes is given with the buttons, never aloud. A talk lasts 10 minutes at most, a project has five at once, and a minute costs about 5 cents, out of `dailyCredits`. People wait in silence, so use quick tools. Names and email addresses are heard wrong at times: have the agent read them back, or ask to have them written.
 
 ## Rules on one tool
 

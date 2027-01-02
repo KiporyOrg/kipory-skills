@@ -21,6 +21,14 @@ A **feature** is a part of the product a user would name: "Orders", "Billing", "
 
 **A set Kipory suggested may wait there already.** `GET /v1/features/suggestion?project=<nodeId>` with an EDITOR key answers `state`. On `ready`, a person paid for it and has not confirmed it: tell them it waits on Studio's first page, and ask before you make a set of your own, because the first feature anyone makes discards it. Asked to finish it for them, send its `features` and `homes`, corrected, as your file. `DELETE /v1/features/suggestion?project=<nodeId>` discards it. Only a signed-in person asks for one (`POST /v1/features/suggestion`, an ADMIN, for credits); you do the same for free.
 
+## A product Kipory made from a person's words
+
+In an empty project a person may tell Studio what they need, and Kipory makes the first flows and tables. You build the same yourself, for free, so never start one: `POST /v1/making`, `POST /v1/making/answers`, `POST /v1/making/try` and `POST /v1/making/open` need a signed-in person.
+
+- **Before you build in an empty project**, read `GET /v1/making?project=<nodeId>`. On `asking`, `questions` or `making`, a person is waiting for theirs: ask before you add anything. `DELETE /v1/making?project=<nodeId>` gives it up, which only they decide.
+- **On `ready`**, `GET /v1/making/moments?project=<nodeId>` tells what each person sees: every page, email and refusal, in order. Read it before you change such a product. `POST /v1/making/moments` tells one flow the same way with steps nobody saved yet.
+- **It stands closed until a person opens it**, so an endpoint of it that asks for a sign-in is no fault. `GET /v1/making/sign?project=<nodeId>` gives its address as a QR code to print.
+
 ## One file: make, set, clear
 
 <!-- prettier-ignore -->

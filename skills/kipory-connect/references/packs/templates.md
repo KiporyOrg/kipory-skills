@@ -50,7 +50,7 @@ spelled, and what is refused.
 
 Format 14 has since gained optional members, absent from every template written before them, so no
 template changes: a table's `uses.search.title` and `onSameData`, a profile's `search.rerank`, a
-`search` clause's `rerank` and `preferNewer`, and a flow input's `recordOf` with `callersSee`
+`search` clause's `rerank` and `preferNewer`, a field clause's `starts-with`, and a flow input's `recordOf` with `callersSee`
 (project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`)).
 
 **What format 13 moved.** One thing: a flow states its one-at-a-time rule
@@ -61,7 +61,9 @@ serves them at its own `/mcp` address from its first moment
 may turn on any way to sign in (project document (capability pack `project-document` — `GET /v1/capability-packs/project-document`)). A template states no `harnesses`, no `skills`, no `agents`
 and no flow with the step `agent.start`: where Kipory offers no agents, the limit `agents.per-project` is 0 and
 its document would be refused. Kipory's ready agents are no project templates: one is copied into
-a draft of an existing project, and its owner publishes it. An agent's `from`, such as `assistant@1`, names a set of
+a draft of an existing project, and its owner publishes it. It is closed to people who are not
+signed in (`visitors.chat`, `visitors.talk`, `visitors.telegram`, `visitors.email`) until the owner opens it. Its tests at night
+(`tests.nightly`) start off and its day is the one in UTC (`context.timeZone`) until the owner changes them. An agent's `from`, such as `assistant@1`, names a set of
 starting settings (its limits, how hard it thinks, the words Kipory adds to a message and so on), never a project template.
 
 **What format 12 moved in a template's document.** A file written as `kipory: 11` reads differently:
@@ -124,7 +126,8 @@ Four things to know about the result:
   it, so the create judges no break and asks nobody to accept one. No shipped template states
   `acceptBreaks`.
 - A template's `ui` takes the same values as a document's: a `literal` or `default` is any JSON, nested
-  at most 256 deep, published as any value. It is applied as written: `ui: {}` gives the new project the pages
+  at most 256 deep, published as any value. A template that states no `ui` makes a project with no pages;
+  `ui.automatic` sets single derived pages. It is applied as written: `ui: {}` gives the new project the pages
   derived from its endpoints, with their header buttons and dialogs: a list page is a card with
   search and a count, a record page has a header, its related lists and a Details column; a paired
   `POST` and `DELETE` on one path (save, unsave) becomes one toggle where the record says its state;

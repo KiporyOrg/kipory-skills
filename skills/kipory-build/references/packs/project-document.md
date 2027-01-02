@@ -320,8 +320,9 @@ halvesAfterDays: 30 }`), and judged at plan against the profile — a stored sea
   caller, with no member cap; an empty set matches nothing under `in` and everything under
   `not-in`, and `not-in` keeps a record with no value at all. A set query holds only `field` clauses
   and sets, two levels deep at most, and no query with a `search` clause uses one.
-- **`contains` yes, `any` no.** A query's field clause takes `contains` (text anywhere, ignoring
-  case, at least 3 characters with a word in them, not signs alone — a param that does not hold
+- **`contains` and `starts-with` yes, `any` no.** A query's field clause takes `contains` (text
+  anywhere, ignoring case, at least 3 characters with a word in them, not signs alone) and
+  `starts-with` (the beginning of the text, ignoring case, from one letter or digit — a param that does not hold
   that is refused when the query is read, and a param of another type at save). A query
   holding an `any` clause is refused at save, `QUERY_ANY_UNSUPPORTED`: OR one field's values with
   `in`, or ask the OR in a `record.query` step written in place. A query's `order` may be
@@ -463,32 +464,55 @@ of the project under the name the model calls it by. A tool may hold `rules`, ch
 model decided: a biggest value (`at-most`), another tool first (`after`), how often in a conversation (`times`). A harness starts `from` a template and states what it changes; an
 agent may state the same groups over it, a limit or a tool rule only tighter (`AGENT_LOOSENS_HARNESS`):
 
-| Group                 | Sets                                                                                           |
-| --------------------- | ---------------------------------------------------------------------------------------------- |
-| `limits`, `toolRules` | when a turn stops and what happens then; whether a tool that writes runs, asks or proposes     |
-| `thinking`            | how hard its models think: less gives the first words sooner, `auto` leaves it to the model    |
-| `context`             | when and how a long conversation is made shorter                                               |
-| `memory`              | what it remembers, by file: whose, what belongs there, who may write and read it, for how long |
-| `conversations`       | how long talks are kept and whether the team reads them                                        |
-| `questions`           | how long a question waits, and when a mail reminds of it                                       |
-| `chat`                | the panel's greeting, questions to start with, and the files it takes                          |
-| `person`, `ownTools`  | where a conversation is passed on; Kipory's own tools on or off                                |
-| `done`                | what a model checks before a job counts as done                                                |
-| `helpers`             | whether it may split its work among copies of itself                                           |
-| `tell`                | who gets an email when a job has a problem or a question                                       |
-| `texts`               | your words in place of Kipory's sentences to the model                                         |
+| Group                 | Sets                                                                                                  |
+| --------------------- | ----------------------------------------------------------------------------------------------------- |
+| `limits`, `toolRules` | when a turn stops and what happens then; whether a tool that writes runs, asks or proposes            |
+| `thinking`            | how hard its models think: less gives the first words sooner, `auto` leaves it to the model           |
+| `context`             | when and how a long conversation is made shorter                                                      |
+| `memory`              | what it remembers, by file: whose, what belongs there, who may write and read it, for how long        |
+| `conversations`       | how long talks are kept and whether the team reads them                                               |
+| `questions`           | how long a question waits, and when a mail reminds of it                                              |
+| `chat`                | the panel's greeting, questions to start with, and the files it takes                                 |
+| `visitors`            | who may talk to it without signing in: on pages, websites, aloud, in Telegram, by email; for how much |
+| `person`, `ownTools`  | where a conversation is passed on; Kipory's own tools on or off                                       |
+| `done`                | what a model checks before a job counts as done                                                       |
+| `helpers`             | whether it may split its work among copies of itself                                                  |
+| `tell`                | who gets an email when a job has a problem or a question                                              |
+| `texts`               | your words in place of Kipory's sentences to the model                                                |
 
 `limits.callSeconds` is the time of one model call, 900 at most: raise it for long texts or much thinking.
-Every message and every job carries the day and time it was sent, in UTC (`texts.sentAt`), so "this week" needs no date
-in the task; name your time zone in the instructions when it matters. A job is told that nobody is there to answer (`texts.nobodyThere`), and so is a try of an agent on `background@1`: it
+Every message and every job carries the day and time it was sent, in UTC or in the zone `context.timeZone`
+names (`texts.sentAt`), so "this week" needs no date in the task. A job is told that nobody is there to answer (`texts.nobodyThere`), and so is a try of an agent on `background@1`: it
 ends with a result, what it chose, or what it could not find out or do, never with a question. Say in its task all it needs.
 A harness alone names `moments`: flows that decide before and after the model, a tool and a note, when the context is
 full, at the end and when a conversation is passed on. A flow either names counts it among its dependents. `skills` is a
 section of its own, `{ description, text }` by key: how one kind of work is done, shared by the agents that list it. One
 that an agent lists cannot be deleted. A value that fits nothing is `AGENT_SETTING_UNFIT`, saying what to write.
+
+`visitors.chat: on` opens the project's assistant (`ui.assistant`) to anyone, by a button in the corner of its public
+pages, at the project's cost. It needs `dailyCredits`, what all visitors together may use in a day; `messagesPerHour` and
+`messages` hold one visitor, `keep` (30 days, at most a year) says when a conversation is deleted, `privacyPage` and `contact` are shown. A tool
+is closed to visitors until it says `visitors: true`, and one that changes something always asks them first; a memory file about the project likewise.
+Whatever the instructions and `files` hold, a visitor may get told. An open tool whose flow reads people's data without checking who
+asks saves with the warning `AGENT_VISITORS_READ_PEOPLE`. `websites` lists the origins (`https://www.example.com`) that may show
+the same chat: put `<script async src="https://<project host>/_kipory/chat.js"></script>` before the end of each page's body there.
+
+`visitors.talk: on`, beside `chat: on`, puts a microphone in that chat: they speak, a voice says the agent's answers, and both stand in
+the conversation as text. No sound is kept, a question before a change is still answered by its buttons, and what the voice costs
+counts in `dailyCredits`. `texts.voice` is what the voice is told; pick a fast model, because they wait in silence.
+
+The same visitors may write from elsewhere, each way with the limits above. `visitors.telegram: on` answers who writes to the
+agent's own bot: it needs `privacyPage`, and an admin connects the bot at `PUT /v1/agent-telegram/{key}` with the key Telegram's
+BotFather gave (it is in the vault, never in the document). `visitors.email: help` answers what is written to
+`<project>+help@…`, `main` the plain address; a trigger that watches the same name goes first, and two agents can't have
+one name. It is refused while this Kipory receives no emails. Any other service, such as WhatsApp, goes through a flow:
+`agent.ask` with `person` (flows and actions (capability pack `flows-and-actions` — `GET /v1/capability-packs/flows-and-actions`)).
+
 An apply publishes: each agent it changes is live at once, as a new version. The
 document never holds an agent's draft, versions or tests, so an apply loses none of them; try a change on a draft first
-(`/v1/agent-drafts`, `/v1/agent-tries`).
+(`/v1/agent-drafts`, `/v1/agent-tries`). `tests.nightly: true` plays those tests every night on the live
+version, at the project's cost, and writes to `tell.email` when one that passed starts to fail. A step that names an agent
+the project does not have saves with the warning `AGENT_STEP_UNKNOWN`.
 
 A flow's row may state `serialize`, its one-at-a-time rule (format 13): `{ key: [<input>, …],
 line?, maxWaitMs? }`, each key part an input of the flow, a field inside one (`order.accountId`) or `userInfo.userId`, the
@@ -665,9 +689,12 @@ listed in `acceptBreaksNotNeeded`. Like `delete`, it is a statement about this a
 stored, never exported.
 
 The `ui` section is the project's own web UI: pages, a menu and a theme, served on the project's
-host outside `/v1`. It is stated whole; `ui: {}` derives the pages from the endpoints, and `ui: off`
+host outside `/v1`. A new project has none: state `ui` when people should open the product in a
+browser. It is stated whole; `ui: {}` derives the pages from the endpoints, and `ui: off`
 turns it off and deletes what the section held, with no finding that says so: the plan's `ui` row
-shows it in `fields`. Export first to keep the pages. A value a page states as a `literal`, a `default` or a state value is any JSON (text, a number, true/false, null, a list or an object, nested at most 256 deep): the published schema says any value, and the save checks it. A plan checks every name a page uses against the endpoints as the document leaves
+shows it in `fields`. To switch pages off and keep them, use `users: off` or `admin: { off: true, … }`.
+`ui.automatic` sets derived pages by key (`{ title, fields, as, empty, buttons, menu }`) and, stated
+even as `{}`, keeps them beside the pages you write; without it, written pages replace them all. A value a page states as a `literal`, a `default` or a state value is any JSON (text, a number, true/false, null, a list or an object, nested at most 256 deep): the published schema says any value, and the save checks it. A plan checks every name a page uses against the endpoints as the document leaves
 them (`UI_*` findings, each marked `introduced` or not). A document that breaks a written page
 elsewhere — renames an input it passes, removes a field it shows — answers a `contractChanges`
 row of kind `page` and is refused until an admin names the page in `acceptBreaks.pages`; a plan
@@ -712,25 +739,24 @@ small PNG, JPEG or WebP picture as a `data:` address of at most 20,000 character
 Without `logo` the pages show the project's own, set with `PUT /v1/nodes/{nodeId}/logo`, or else its initials.
 
 `ui.assistant` puts one of the project's `agents` beside its pages, in a panel a signed-in person opens
-with a button in the top bar: `{ agent, label, pages }`. `label` (at most 24 characters, "Help" when
+with a button in the top bar (and anyone else, where the agent's `visitors.chat` is on, in the corner): `{ agent, label, pages }`. `label` (at most 24 characters, "Help" when
 absent) names the button; `pages` lists the page keys that have it, every page when absent. An agent the
 document does not hold is `UI_AGENT_UNKNOWN`. The agent is told the open page's address and title, never
 its text, and a tool that changes something asks the person first unless the agent's harness lets it run. A project whose
 `agents.per-project` limit is 0 holds no agent, and so has nothing to name here.
 
-**A hosted app is not in the document.** A static web app the builder publishes
+**A hosted app is not in the document.** A static web app or landing page the builder publishes
 (`/v1/projects/{nodeId}/site`) is a folder of files with versions of its own, served at another address
 than `ui`. A plan never lists it, an export leaves it out, and an apply or a rollback never touches it.
 Kipory does not read what it calls, so no `contractChanges` row warns that a changed endpoint breaks it.
 Rename a field an app reads in two steps: add the new one, publish the app, remove the old one.
 
 The section also holds the team's management UI, served under `/admin` to the members of the
-organization that owns the project and platform staff, and to no one else. `ui.admin` is `off` or `{ home, menu, pages }`;
-absent or with no pages, it is derived: one page per table holding a `records` component, plus
+organization that owns the project and platform staff, and to no one else. `ui.admin` is `off` or
+`{ home, menu, pages, automatic, off }`; absent or with no pages, it is derived: one page per table holding a `records` component, plus
 pages for the `auth: team` endpoints with a leading `admin` word dropped from each path. Written
-`ui.admin.pages` are the whole management UI, and each UI is derived or written on its own.
-`ui.users: off` serves only `/admin`, and then top-level `pages`, `home`, `login`, `menu` and `data` must be
-absent. A management page's path starts with `/admin` and a users' page's never does
+`ui.admin.pages` are the whole management UI unless `ui.admin.automatic` is stated, and each UI is
+decided on its own. `ui.users: off` serves only `/admin` and keeps what is written for the users. A management page's path starts with `/admin` and a users' page's never does
 (`UI_PATH_INVALID`); a page key is unique across both, so `acceptBreaks.pages` names one page and
 a management page breaks and is accepted as a users' page is; `records` is drawn only on a
 management page; a users' page naming a team endpoint is refused `UI_ENDPOINT_TEAM_ONLY`. An

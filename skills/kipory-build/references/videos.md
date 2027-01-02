@@ -12,3 +12,7 @@
 - **The design's code is Kipory's**: it is never shown, and you can't bring your own.
 - **One video is at most a minute long**, with at most 20 files. The step waits its turn, so a video can take some minutes; run it in a flow nobody waits for.
 - **The video is kept with the record the run is for.** In a run with no record it goes when the run ends: save it on a record in the same flow.
+
+## A still picture out of a video
+
+`video.screenshot` saves one picture of a video file as an image: a cover, a preview, or what a vision model looks at. `atSeconds` is the moment, 1 unless set (a video's first picture is often black), and a moment past the end gives the last one. The video is at most 100 MB, and the picture has the video's own size: `image.resize` makes it smaller. Several moments are an `each` over a list of numbers.

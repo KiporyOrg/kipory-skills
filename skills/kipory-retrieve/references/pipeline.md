@@ -39,6 +39,24 @@ records, or a match-or-new decision, is step 1 and a `value.transform`.
   blocks as one string, ready for a prompt. The skill's main page has the whole contract, the nonce
   included.
 
+## Citing a record
+
+Number the sources, and never have a model copy a record id. An id is 25 characters, and a model that repeats one now and then loses its last character: the answer is right and its citation names no record. Give each row its place in the `value.transform` before `text.sanitize`, ask for that number, and read the record back from the rows:
+
+```yaml
+- key: sources
+  function: value.transform
+  with:
+    expression: '$list($map(q.records, function($r, $i) { { "id": $string($i + 1), "text": $r.body } }))'
+# … text.sanitize and text.generate, whose output type has `source: number?`
+- key: cited
+  function: value.transform
+  with:
+    expression: '($n := reply.source; { "id": $n ? q.records[$n - 1].id : null })'
+```
+
+A number outside the list leaves `cited.id` out, so read an absent or null `cited.id` as no source.
+
 ## Match or new, by score
 
 The same step answers "is this the thing we already have?". Read the best score and decide in

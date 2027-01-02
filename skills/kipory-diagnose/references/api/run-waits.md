@@ -74,7 +74,7 @@ Each item of `waits`:
 
 ### `POST /v1/run-waits/{id}/answer`
 
-Answer a question a run asks a person (`person.ask`). The first answer counts and the run goes on with it; one answered before, stopped, or whose time is over is 409 `CONFLICT`, reason `QUESTION_CLOSED`. An answer that is not one of its buttons, lacks a required note or corrects another value is 422, reason `ANSWER_DOES_NOT_FIT`. A question for one of the project's people (`toUserId`) takes only that person's answer, signed in: 403, reason `NOT_THE_PERSON_ASKED`. The flow reads who answered as `answeredBy`, `API key` for a key. Needs an editor of the project.
+Answer a question a run asks a person (`person.ask`). The first answer counts and the run goes on with it; one answered before, stopped, or whose time is over is 409 `CONFLICT`, reason `QUESTION_CLOSED`. An answer that is not one of its buttons, lacks a required note or corrects another value is 422, reason `ANSWER_DOES_NOT_FIT`. A question for one of the project's people (`toUserId`) takes only that person's answer, signed in: 403, reason `NOT_THE_PERSON_ASKED`. The flow reads who answered as `answeredBy`, `API key` for a key. Needs an editor of the project, or the person it is asked of.
 
 **Path parameters**
 

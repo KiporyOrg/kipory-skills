@@ -66,11 +66,12 @@ A project document never carries a value. Its export lists, under `requires.secr
 
 ## References
 
-| File                          | What it answers                                                                        |
-| ----------------------------- | -------------------------------------------------------------------------------------- |
-| `references/packs/secrets.md` | the judgment: which tier's key pays, why disable defers upward, why nothing reads back |
-| `references/api/secrets.md`   | every route's fields, the catalog shape                                                |
-| `references/pitfalls.md`      | what will bite you when storing a credential                                           |
+| File                            | What it answers                                                                        |
+| ------------------------------- | -------------------------------------------------------------------------------------- |
+| `references/packs/secrets.md`   | the judgment: which tier's key pays, why disable defers upward, why nothing reads back |
+| `references/api/secrets.md`     | every route's fields, the catalog shape                                                |
+| `references/store-purchases.md` | checking an App Store or Google Play purchase, and sending a token the flow made       |
+| `references/pitfalls.md`        | what will bite you when storing a credential                                           |
 
 ## Then
 

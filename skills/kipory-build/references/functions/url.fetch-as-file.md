@@ -36,9 +36,28 @@ Keeps the file on the record and returns a reference to it.
 | `bodyAs` | `json` \| `form` \| `text` | no | `"json"` when unset | How to send the body: `json` (default), `form` or `text`. ⚠️ Under `json` a string is sent quoted; for your own text use `text` and `contentType`. |
 | `contentType` | string, at most 128 characters | no | — | The content type of a `text` body. |
 | `secret` | string, at most 128 characters | no | — | The name of a stored request credential to send. ⚠️ Sent only over `https`; if the credential lists hosts, any other host fails. |
+| `bearer` | union | no | — | A token this run made or fetched, sent as `Authorization: Bearer`. ⚠️ Goes only to the address you name, over `https`; for a key you keep, use `secret`. |
 | `userAgent` | `kipory` \| `browser` | no | `"kipory"` when unset | `kipory`, the default, or `browser` for a site refusing Kipory's reader. |
 
 ### `body` — one of
+
+- `string`, at most 4096 characters
+- `number`
+- `boolean`
+
+**An object with `literal`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `literal` | any | yes | — |  |
+
+**An object with `expr`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `expr` | string | yes | — |  |
+
+### `bearer` — one of
 
 - `string`, at most 4096 characters
 - `number`

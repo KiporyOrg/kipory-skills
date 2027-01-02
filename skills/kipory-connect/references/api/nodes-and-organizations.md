@@ -77,6 +77,7 @@ Each item of `projects`:
 | `name` | `string` | yes | The project's display name. |
 | `organization` | `string \| null` | yes | The id of the organization the project is in, one of `organizations`; null for a key granted on the project. |
 | `baseUrl` | `string \| null` | yes | The base URL the project's own API is served at — where its endpoints, end-user session routes and credit balance answer, NOT this host. Read it; do not build it. Null when this installation publishes no public host (a local API on `localhost`). |
+| `kiporyUrl` | `string` | yes | The project's own page in the Kipory app, for a person to open. Not an API address. |
 
 ### `GET /v1/nodes/{nodeId}/effective-role`
 

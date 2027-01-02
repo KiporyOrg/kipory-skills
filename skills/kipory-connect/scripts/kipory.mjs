@@ -150,6 +150,9 @@
 //   site live <number>         make a kept version the one visitors get
 //   site back                  the version that was live before this one
 //   site offline               stop serving; the versions stay
+//   site off | site on         switch these files off, keeping them, and back on
+//                              each of them with --landing: your landing page instead, at
+//                              the project's main address, and the app then at app--<it>
 //   docs <words…>              the best-matching section of these skills
 //   docs <function key> [words] [--full]
 //                              the function's card: what it reads in `with`, its settings and
@@ -273,6 +276,7 @@ const SWITCHES = new Set([
   "dry-run",
   "no-note",
   "live",
+  "landing",
   "hold",
 ]);
 const VALUED = new Set([
@@ -456,7 +460,73 @@ const noteMade = (text, since) => {
   for (const [id] of text.matchAll(/\bc[a-z0-9]{24}\b/g))
     if (!madeNow.has(id)) madeNow.set(id, since - DATE_SLACK_MS);
 };
+
+const RUNS_FILE = "made-runs.json";
+const RUNS_KEPT = 1000;
+const RUNS_AT_ONCE = 6;
+/** A run that answered 504 may still save: its change set is asked for again this long. */
+const RUN_ENDS_WITHIN_MS = 3_600_000;
+const runsNow = {};
+
+/**
+ * Remember the run behind a write to the project's own host, its
+ * `x-request-id`: an import may answer with a count and name no record. On
+ * 2026-12-30 an agent whose records `clear` therefore left built an endpoint
+ * that emptied the tables, and people's records went with them. A refused call
+ * (4xx) saved nothing.
+ */
+const noteRun = (res, json, since) => {
+  if (Number.isNaN(since) || (res.status >= 400 && res.status < 500)) return;
+  // An asynchronous call answers 202 with the id of the run to come.
+  const ids = [
+    res.headers.get("x-request-id"),
+    res.status === 202 ? json?.id : undefined,
+  ];
+  for (const id of ids)
+    if (typeof id === "string" && id !== "")
+      runsNow[id] = since - DATE_SLACK_MS;
+};
+const keepRuns = (runs) =>
+  state.write(
+    RUNS_FILE,
+    Object.fromEntries(
+      Object.entries(runs)
+        .sort(([, a], [, b]) => a - b)
+        .slice(-RUNS_KEPT),
+    ),
+  );
+/** Read what the remembered runs created, and remember those records instead. */
+const learnFromRuns = async () => {
+  const runs = state.read(RUNS_FILE) ?? {};
+  const queue = Object.entries(runs);
+  const done = [];
+  const work = async () => {
+    for (let run = queue.shift(); run; run = queue.shift()) {
+      const [id, since] = run;
+      const res = await api(
+        "GET",
+        `/v1/runs/${encodeURIComponent(id)}/change-set`,
+      );
+      if (res.status === 200) {
+        for (const { kind, target } of res.json.effects)
+          if (kind === "record.create" && !target.alreadyThere)
+            madeNow.set(target.recordId, since);
+        done.push(id);
+      } else if (res.status === 404 && Date.now() - since > RUN_ENDS_WITHIN_MS)
+        done.push(id);
+    }
+  };
+  await Promise.all(Array.from({ length: RUNS_AT_ONCE }, work));
+  if (done.length === 0) return;
+  keepMade();
+  const kept = { ...state.read(RUNS_FILE) };
+  for (const id of done) delete kept[id];
+  keepRuns(kept);
+};
+
 const keepMade = () => {
+  if (Object.keys(runsNow).length > 0)
+    keepRuns({ ...runsNow, ...state.read(RUNS_FILE) });
   if (madeNow.size === 0) return;
   // The first time an id was seen stands: later answers name it again.
   const all = { ...Object.fromEntries(madeNow), ...state.read(MADE_FILE) };
@@ -469,17 +539,25 @@ const keepMade = () => {
     ),
   );
 };
-/** Whether this folder's own write made the record. */
-const madeHere = () => {
-  const made = state.read(MADE_FILE) ?? {};
-  return (r) => Date.parse(r.createdAt) >= (made[r.id] ?? Infinity);
+/** Of these records, those this folder's own writes made. */
+const madeHere = async (records) => {
+  const known = () => {
+    const made = state.read(MADE_FILE) ?? {};
+    return records.filter(
+      (r) => Date.parse(r.createdAt) >= (made[r.id] ?? Infinity),
+    );
+  };
+  const named = known();
+  if (named.length === records.length) return named;
+  await learnFromRuns();
+  return known();
 };
 
 /**
  * One HTTP exchange. `body` is JSON unless it is a string (sent as it is) or a
  * Buffer (bytes); `headers` given by the caller win over the defaults. A call
- * to the project's own host follows no redirect (`manual`: a 3xx is the
- * answer, with its `location`); a design-API call follows them.
+ * to the project's own host (`ownHost`) follows no redirect (`manual`: a 3xx is
+ * the answer, with its `location`); a design-API call follows them.
  */
 const request = async (
   url,
@@ -490,6 +568,7 @@ const request = async (
     token,
     headers: extra = {},
     redirect = "follow",
+    ownHost = false,
   } = {},
 ) => {
   const headers = {};
@@ -532,8 +611,11 @@ const request = async (
   } catch {
     json = undefined;
   }
-  if (method !== "GET" && res.ok)
-    noteMade(text, Date.parse(res.headers.get("date") ?? "") - took);
+  if (method !== "GET") {
+    const since = Date.parse(res.headers.get("date") ?? "") - took;
+    if (res.ok) noteMade(text, since);
+    if (ownHost) noteRun(res, json, since);
+  }
   return {
     status: res.status,
     text,
@@ -1966,6 +2048,7 @@ const sendAs = async (base, who, req) => {
       headers: req.headers,
       token,
       redirect: "manual",
+      ownHost: true,
     });
     if (res.status < 400)
       succeeded.add(`${req.method} ${req.path.split("?")[0]}`);
@@ -4272,6 +4355,48 @@ const reachOf = (g) => {
 };
 
 /**
+ * This computer's list of connected folders, `~/.kipory/projects.json`: a
+ * name, the folder and its env file's name, never the key. The plugin's page
+ * and panel read it to find a project when they are opened outside its folder.
+ * One line per folder; folders that are gone are dropped. A home folder that
+ * cannot be written costs only that.
+ */
+const keepOnComputer = (name) => {
+  // A key set in the shell is in no file, so there is nothing to find again.
+  const home = process.env.HOME ?? process.env.USERPROFILE;
+  if (!home || envValueIn(envText(), "KIPORY_API_KEY") === undefined) return;
+  const file = join(home, ".kipory", "projects.json");
+  const folder = process.cwd();
+  const line = { name: oneLine(name), folder, env: ENV_FILE };
+  try {
+    let list = [];
+    if (existsSync(file)) list = JSON.parse(readFileSync(file, "utf8"));
+    const others = (Array.isArray(list) ? list : []).filter(
+      (p) =>
+        typeof p?.folder === "string" &&
+        p.folder !== folder &&
+        existsSync(p.folder),
+    );
+    const known = list.find?.((p) => p?.folder === folder);
+    if (known?.name === line.name && known.env === line.env) return;
+    mkdirSync(dirname(file), { recursive: true });
+    const tmp = `${file}.${process.pid}.tmp`;
+    writeFileSync(tmp, `${JSON.stringify([line, ...others], null, 2)}\n`, {
+      mode: 0o600,
+    });
+    renameSync(tmp, file);
+    if (!asJson)
+      out(
+        `this folder is on the list the Kipory page in your coding agent reads: ${file} (its name and place, never the key)`,
+      );
+  } catch {
+    // The list only saves the person a choice; the connection stands.
+  }
+};
+const envText = () =>
+  existsSync(ENV_FILE) ? readFileSync(ENV_FILE, "utf8") : "";
+
+/**
  * `./kipory`: a two-line shell script that runs this file, so an agent writes
  * `./kipory ship app.mjs` and never builds the command in a shell variable
  * (zsh does not split `K="node …"; $K`: 12 failed calls in the 11-11 sweep).
@@ -4297,6 +4422,10 @@ const connect = async () => {
   // and none chosen — its grant and what to do next, instead of a summary.
   const g = ok(await api("GET", "/v1/grant"), "GET /v1/grant");
   const projects = g?.projects ?? [];
+  const chosen =
+    projects.find((p) => p.id === env("KIPORY_PROJECT_ID")) ??
+    (projects.length === 1 ? projects[0] : undefined);
+  keepOnComputer(chosen?.name ?? g?.node?.name ?? basename(process.cwd()));
   if (
     env("KIPORY_PROJECT_ID") === undefined &&
     g?.node?.kind !== "project" &&
@@ -4949,6 +5078,7 @@ const newProject = async () => {
       `project "${p.name}" (${p.id}) was created, but ${ENV_FILE} could not be written (${err.code ?? err.message}): set KIPORY_PROJECT_ID=${p.id} in it yourself`,
     );
   }
+  keepOnComputer(p.name);
   const shell =
     process.env.KIPORY_PROJECT_ID !== undefined &&
     process.env.KIPORY_PROJECT_ID !== p.id
@@ -6201,7 +6331,7 @@ const COMMAND_FLAGS = {
   runs: ["wait"],
   find: ["report"],
   services: ["for"],
-  site: ["live", "note"],
+  site: ["live", "note", "landing"],
   records: ["user", "hold", "confirm", "dry-run"],
   tools: [],
 };

@@ -3,7 +3,7 @@
 # Capability pack — Vocabularies
 
 > **Source of truth for facts:** endpoint paths and request shapes → live `GET /v1/openapi.json`
-> (design plane); the `record.tag` and `term.search` settings → live `GET /v1/functions`. This pack
+> (design plane); the `record.tag`, `term.list` and `term.search` settings → live `GET /v1/functions`. This pack
 > carries judgment, not the field lists.
 
 ## What it is
@@ -365,6 +365,10 @@ The inverse rename is the undo.
 - **`GET /v1/terms` answers one page.** Follow `nextCursor` until it is `null`.
 - **Every edit needs the `version` you last read**, of the vocabulary or of the term. A stale one is 409
   `VERSION_CONFLICT`. Filing never moves it.
+- **`term.list` gives a flow the list itself**: a page's filter, a form's choices, a tree. It answers
+  `kipory.Term` rows by label, each with its `labels`, parent and attributes; `$termLabel(term, lang)`
+  picks the label to show. `parentTermId` lists the terms directly under one. More than `limit`
+  (200, at most 1 000) come back cut, with the warning `TERM_LIST_CUT`.
 - **`term.search` is for finding terms, not for filing.** Use it for a search box over the list. To file
   records, state `from` on the table.
 - **Keys cannot be a name every record has**, such as `id`, `status` or `terms`

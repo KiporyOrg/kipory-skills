@@ -5,6 +5,16 @@
   "interface": {
     "displayName": "Kipory",
     "composerIcon": "./.claude-plugin/icon.png",
-    "logo": "./.claude-plugin/icon.png"
-  }
+    "logo": "./.claude-plugin/icon.png",
+    "shortDescription": "Build on Kipory, and see how your project stands",
+    "developerName": "Kipory",
+    "category": "Developer Tools",
+    "capabilities": ["Interactive", "Read", "Write"],
+    "websiteURL": "https://kipory.com",
+    "defaultPrompt": [
+      "Show me how my Kipory project stands",
+      "Build my product on Kipory"
+    ]
+  },
+  "mcpServers": "./.codex-plugin/mcp.json"
 }

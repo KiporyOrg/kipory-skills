@@ -57,7 +57,7 @@ content" throws away every scanned page it will ever be given. `document.read-sc
 | `file.download-url`     | any file                               | a signed link                           | a client has to fetch the bytes itself     |
 | `file.copy`             | any file                               | a new file holding the same bytes       | a record needs its own copy of a file      |
 
-To fill or join files: `references/document-flows.md`.
+A still from a video: `video.screenshot`. To fill or join files: `references/document-flows.md`.
 
 ## Reading a document
 
@@ -66,7 +66,7 @@ together. While `done` is false, pass that cursor as `cursor` with the same file
 join only the `text` entries without adding separators. Check `summary.coverage` on the last page
 before treating the document as complete. A batch can cross printed pages.
 
-The decision is one question — **is the text in the file, or in the picture?**
+One question decides: **is the text in the file, or in the picture?**
 
 ```
 pdf.parse → text?  ── yes ──→ the flow's `body` output            (a generated PDF)
@@ -84,7 +84,7 @@ processing flow the record still goes `ready`, with an empty body and no `status
 trace is a `warned` entry in that run's timeline (`GET /v1/runs/{runId}/timeline`), whose
 `detail.message` says what the parser reported. To fail the
 record with a reason instead, end that path in a `fail` step (`references/document-flows.md` has
-the flow). Branch on the case with an `if` instead of assuming either shape.
+the flow). Branch on the case with an `if`.
 
 `document.read-scan` runs without a model: ten languages, up to four named at once, up to 20 pages a
 read. It does not read handwriting; it **marks** a page with writing it could not turn into words

@@ -28,6 +28,15 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `GET` | [`/v1/features/suggestion`](#get-v1-features-suggestion) |  |
 | `POST` | [`/v1/features/suggestion`](#post-v1-features-suggestion) |  |
 | `DELETE` | [`/v1/features/suggestion`](#delete-v1-features-suggestion) |  |
+| `GET` | [`/v1/making`](#get-v1-making) |  |
+| `POST` | [`/v1/making`](#post-v1-making) |  |
+| `DELETE` | [`/v1/making`](#delete-v1-making) |  |
+| `POST` | [`/v1/making/answers`](#post-v1-making-answers) |  |
+| `GET` | [`/v1/making/moments`](#get-v1-making-moments) |  |
+| `POST` | [`/v1/making/moments`](#post-v1-making-moments) |  |
+| `POST` | [`/v1/making/open`](#post-v1-making-open) |  |
+| `GET` | [`/v1/making/sign`](#get-v1-making-sign) |  |
+| `POST` | [`/v1/making/try`](#post-v1-making-try) |  |
 | `GET` | [`/v1/metadata`](#get-v1-metadata) |  |
 | `POST` | [`/v1/metadata`](#post-v1-metadata) |  |
 | `DELETE` | [`/v1/metadata/{id}`](#delete-v1-metadata-id) |  |
@@ -677,6 +686,244 @@ Discard the suggested features, or give up the suggestion in the making. No feat
 | --- | --- | --- | --- |
 | `deleted` | `true` | yes | Always `true` — the route answers 200 only on success. |
 | `id` | `string` | yes | Id of the row that was removed. |
+
+### `GET /v1/making`
+
+Read where a project's first product stands, made by Kipory from a person's words: the questions that wait for answers, whether it is ready, or what asking for one would cost. Ask with `POST` on this path. Once `state` is `ready`, read what each person sees with `GET /v1/making/moments`. An agent that builds the product itself needs none of this and pays nothing.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `state` | `"none" \| "asking" \| "questions" \| "making" \| "ready" \| "failed"` | yes | `none`: nobody asked. `asking`: Kipory reads the words, under a minute. `questions`: `questions` wait for answers. `making`: Kipory makes the product and tries it, a few minutes. `ready`: it stands in the project, closed to everybody. `failed`: the last ask came to nothing; `failure` says why. |
+| `askedAt` | `string \| null` | yes | When the open step was asked for; null in `none`. |
+| `failure` | `string \| null` | yes | Why the last ask came to nothing; null otherwise. |
+| `offer` | `object \| null` | yes | What asking would cost, in `none` and `failed`; null otherwise. |
+| `words` | `string \| null` | yes | What the person said they need. |
+| `knows` | `string[]` | yes | What Kipory understood so far, one short sentence each. |
+| `questions` | `object[]` | yes | At most three questions Kipory needs answered first. |
+| `answers` | `string[]` | yes | What the person answered, in the order of `questions`; empty before that. |
+| `title` | `string \| null` | yes | What people do with the product; null until it is ready. |
+| `says` | `string \| null` | yes | What it does and doesn't do, for the person who asked. |
+
+Each item of `questions`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `ask` | `string` | yes | The question. |
+| `choices` | `string[]` | yes | Answers to choose from, the likeliest first. |
+
+### `POST /v1/making`
+
+Tell Kipory in your own words what a project should do. Kipory answers with at most three questions, under a minute later, in `GET` on this path; answer them with `POST /v1/making/answers`. Only a project that holds no flow and no table takes a wish. The project's payer is charged for the model calls. Needs ADMIN and a signed-in person. 409 `CONFLICT` says why none can be made.
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project. |
+| `words` | `string` | yes | What the person needs, in their own words and language. |
+| `timeZone` | `string` | yes | The person's IANA time zone, such as `Europe/Berlin`: a time they name is a time there. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `enqueued` | `boolean` | yes | Whether this call started the work; false when it was already under way, which costs nothing more. |
+
+### `DELETE /v1/making`
+
+Give up a wish, its questions, or the making under way. What Kipory already made stays in the project as ordinary flows and tables, without its examples. What it cost is not given back. Giving up when there is none is no error.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `deleted` | `true` | yes | Always `true` — the route answers 200 only on success. |
+| `id` | `string` | yes | Node id of the project. |
+
+### `POST /v1/making/answers`
+
+Answer the questions Kipory asked about a wish; it then makes the product, a few minutes, and tries it without sending any email. What it makes stands in the project closed to everybody: `POST /v1/making/open` gives it to people. After a `failed` making, the same call tries again. The project's payer is charged for the model calls and for what the tries call. Needs ADMIN and a signed-in person.
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project. |
+| `answers` | `string[]` | yes | One answer to each of `questions`, in order; an empty one leaves that to Kipory. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `enqueued` | `boolean` | yes | Whether this call started the work; false when it was already under way, which costs nothing more. |
+
+### `GET /v1/making/moments`
+
+Read a product Kipory made as what each person sees, in order: the page, the emails, the answers and the refusals of each flow, on the uses Kipory tried it with. Told from the flows as they are now, so a changed text shows. Nothing runs. 409 `CONFLICT` for a project without such a product. To see how unsaved steps would read, use `POST` on this path.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `flows` | `object[]` | yes | The product's flows. |
+| `page` | `string` | yes | Web address of the product's pages. |
+| `open` | `boolean` | yes | Whether people can use the product: one of its pages answers them, or, without a page, one of its schedules or triggers runs. |
+| `closed` | `integer` | yes | How many pages, schedules and triggers wait to be opened. |
+
+Each item of `flows`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `flowId` | `string` | yes | The flow's id. |
+| `key` | `string` | yes | The flow's key. |
+| `version` | `integer` | yes | The flow's version it was told from. |
+| `title` | `string` | yes | What people do with it. |
+| `how` | `"people" \| "you" \| "itself"` | yes | `people`: others use it on a page. `you`: its owner runs it. `itself`: a schedule or an event starts it. |
+| `at` | `string \| null` | yes | The schedule's cron line and time zone; null without one. |
+| `open` | `boolean` | yes | Whether people can use it, or it runs by itself, now. |
+| `kept` | `object[]` | yes | What it keeps in the project's tables. |
+| `moments` | `object[]` | yes | What happens, in order; refusals last. |
+
+### `POST /v1/making/moments`
+
+Read one flow's moments with steps nobody saved yet, on the same uses `GET` on this path tells. Nothing is saved, run or charged. Needs EDITOR, as saving does. Get steps from words with `POST /v1/flows/{id}/steps/propose`, and save them with `PUT /v1/flows/{id}/steps`.
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project. |
+| `flowId` | `string` | yes | Id of the flow the steps are for. |
+| `steps` | `object[]` | yes | The whole steps as they would be saved. Nothing is saved or run. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `flowId` | `string` | yes | The flow's id. |
+| `key` | `string` | yes | The flow's key. |
+| `version` | `integer` | yes | The flow's version it was told from. |
+| `title` | `string` | yes | What people do with it. |
+| `how` | `"people" \| "you" \| "itself"` | yes | `people`: others use it on a page. `you`: its owner runs it. `itself`: a schedule or an event starts it. |
+| `at` | `string \| null` | yes | The schedule's cron line and time zone; null without one. |
+| `open` | `boolean` | yes | Whether people can use it, or it runs by itself, now. |
+| `kept` | `object[]` | yes | What it keeps in the project's tables. |
+| `moments` | `object[]` | yes | What happens, in order; refusals last. |
+
+Each item of `kept`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `tableKey` | `string` | yes | The table's key. |
+| `name` | `string` | yes | Its name for people. |
+| `fields` | `string[]` | yes | What of each is kept. |
+| `keys` | `string[]` | yes | The keys of the same fields, in the same order. |
+
+Each item of `moments`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | Stable while its step keeps its key: the flow and the step. |
+| `stepKey` | `string \| null` | yes | Key of the step that makes it; null for the page itself. |
+| `kind` | `"page" \| "reads" \| "email" \| "answer" \| "refusal"` | yes | `page`: the form somebody fills in. `reads`: an AI step judges or writes, nobody sees it. `email`: an email goes out. `answer`: what the page says in the ordinary case. `refusal`: what it says when it can't. |
+| `who` | `string` | yes | Who it happens to: `Ada, a student`, `You`, or `Kipory`. |
+| `toYou` | `boolean` | yes | Whether it reaches the product's owner. |
+| `when` | `string` | yes | When it happens, in a few words; may be empty. |
+| `fields` | `object[]` | yes | A page's boxes, or what an AI step found; else empty. |
+| `subject` | `string \| null` | yes | An email's subject. |
+| `to` | `string \| null` | yes | An email's address in the example. |
+| `text` | `string \| null` | yes | What is read there: an email's text, an answer, a refusal. Null when no example shows it. |
+
+### `POST /v1/making/open`
+
+Give a product Kipory made to people, or stop it. `open: true` lets anybody use its pages without signing in and starts its schedules and triggers; `open: false` closes both again and deletes nothing. It changes only the endpoints, schedules and triggers the product was made with. Needs ADMIN and a signed-in person: whoever opens it lets others spend the project's credits.
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project. |
+| `open` | `boolean` | yes | True gives the product to people: its pages answer anybody and its schedules run. False stops both; nothing is deleted. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `open` | `boolean` | yes | Whether people can use it now. |
+| `page` | `string` | yes | Web address of the product's pages. |
+
+### `GET /v1/making/sign`
+
+Read the web address of a project's pages as a QR code, to print on a sign. The code leads to the same address as `page` in `GET /v1/making/moments`, whether or not the product was given to people yet.
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `page` | `string` | yes | Web address the code leads to. |
+| `svg` | `string` | yes | The address as a QR code, for a sign: one SVG picture. |
+
+### `POST /v1/making/try`
+
+Use a product Kipory made once, as somebody who fills in its page would, and read what they and its owner would get. No record is kept unless `keep` is true, and no email is sent; the project's payer is charged for what the use calls. Needs EDITOR and a signed-in person.
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project. |
+| `flowId` | `string` | yes | Id of the flow to use. |
+| `inputs` | `object` | yes | What a person would fill in, by the names in the page's `fields`. |
+| `keep` | `boolean` | no | True keeps the records of this use: the owner's own real use. Only for a flow whose `how` is `you` and that sends no email; any other answers 409. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `failed` | `string[]` | yes | What went wrong, a sentence each; empty when nothing did. |
+| `taken` | `boolean` | yes | Whether a record with the same key was there already, so this use added none. |
+| `moments` | `object[]` | yes | What this one use came to, in order, without the page itself. |
+
+Each item of `moments`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `id` | `string` | yes | Stable while its step keeps its key: the flow and the step. |
+| `stepKey` | `string \| null` | yes | Key of the step that makes it; null for the page itself. |
+| `kind` | `"page" \| "reads" \| "email" \| "answer" \| "refusal"` | yes | `page`: the form somebody fills in. `reads`: an AI step judges or writes, nobody sees it. `email`: an email goes out. `answer`: what the page says in the ordinary case. `refusal`: what it says when it can't. |
+| `who` | `string` | yes | Who it happens to: `Ada, a student`, `You`, or `Kipory`. |
+| `toYou` | `boolean` | yes | Whether it reaches the product's owner. |
+| `when` | `string` | yes | When it happens, in a few words; may be empty. |
+| `fields` | `object[]` | yes | A page's boxes, or what an AI step found; else empty. |
+| `subject` | `string \| null` | yes | An email's subject. |
+| `to` | `string \| null` | yes | An email's address in the example. |
+| `text` | `string \| null` | yes | What is read there: an email's text, an answer, a refusal. Null when no example shows it. |
 
 ### `GET /v1/metadata`
 

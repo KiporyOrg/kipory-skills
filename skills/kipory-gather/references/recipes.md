@@ -57,17 +57,89 @@ keep whichever filled:
    model with no page, and the model invents one. The save asks for this guard
    (`STEP_INPUT_MAY_BE_ABSENT`) and its finding carries the edit that adds it.
 
-**With no vendor at all** — no Firecrawl key, or its credit spent — drop `scrape` and read the
-stripped fetch as the body, and take the title from `url.metadata` on the same `url` (its `title`,
-from the page's `<title>` or `og:title`). A page that builds its text in the browser comes back
-nearly empty this way; an `if` on its length that ends in a `fail` step turns that into a clear
-refusal (`kipory-build`'s `references/endpoint-answers.md`, endpoint answers and refusals).
+**With no vendor at all** — no Firecrawl key, or its credit spent — read the page as the next
+recipe does and leave its `else` out. A page that builds its text in the browser comes back nearly
+empty this way; an `if` on its length that ends in a `fail` step turns that into a clear refusal
+(`kipory-build`'s `references/endpoint-answers.md`, endpoint answers and refusals).
+
+## An article: free first, paid when that finds none
+
+`url.read-article` does this in one step. Write it yourself, as below, when you want other rules.
+
+For news, blog posts and other pages that are one text. `text.extract-article` picks the article
+out of the HTML a plain fetch gives, with its title, author and date, and leaves the menus and the
+footer behind: about half the text of the stripped page above, so half of what a model step reads.
+The scrape runs, and is charged, only when the free read found too little:
+
+```yaml
+- key: free
+  try:
+    steps:
+      - key: raw
+        function: url.fetch
+        with: { url: url }
+      - key: article
+        function: text.extract-article
+        with: { html: raw }
+    out: { text: { path: article.text, optional: true } }
+  catch: { steps: [] }
+- key: body
+  if:
+    - test: { expr: '$length($default(free.text, "")) >= 500' }
+      steps: []
+      out: { text: { path: free.text, optional: true } }
+  else:
+    steps:
+      - key: page
+        function: url.scrape
+        with: { url: url }
+    out: { text: { path: page.content, optional: true } }
+```
+
+- **A short text means the page was not read**: it builds its text in the browser, or shows a
+  consent page. 500 characters suits articles; lower it for short news.
+- **The `try` is for the site that refuses a plain fetch** (a 401, a 403): it takes the paid read too.
+- **A page that is a list** (a home page, a shop's shelf) has no article. Use `url.scrape`.
+- Both reads may give nothing, so read `body.text` inside an `if` that tests `{filled: body.text}`.
+
+## Long texts and links, by formula
+
+Two jobs a `value.transform` does with no function of its own.
+
+**Shorten a long text by its start, middle and end**, so an article's conclusion is not what a cut
+loses. This keeps 12,000 characters, 40% from the start and 30% each from the middle and the end:
+
+```yaml
+- key: short
+  function: value.transform
+  with:
+    expression: >-
+      ($n := 12000; $l := $length(body.text); $l <= $n ? body.text :
+        $substring(body.text, 0, $n * 0.4) & " … " &
+        $substring(body.text, $floor($l / 2 - $n * 0.15), $n * 0.3) & " … " &
+        $substring(body.text, $l - $n * 0.3))
+```
+
+**One link for one page**: the address without its `#` part, tracking codes and last slash. Store
+it beside the link and look items up by it:
+
+```yaml
+- key: sameLink
+  function: value.transform
+  with:
+    expression: >-
+      ($whole := $split(link, "#")[0]; $parts := $split($whole, "?");
+        $kept := $split($parts[1], "&")[$not($contains($, /^(utm_|fbclid=|gclid=)/i))];
+        $replace($parts[0], /\/$/, "") &
+          ($count($kept) > 0 and $kept[0] != "" ? "?" & $join($kept, "&") : ""))
+```
 
 ## Reading an RSS or Atom feed
 
 `url.fetch` with `responseAs: feed` reads RSS 2.0, RSS 1.0 and Atom into one `kipory.Feed`:
 `{ format, title, link, items: [{ id, title, link, publishedAt, summary }] }`, each field left out
-when the feed does not say it. An `each` over its items looks each one up, then creates or updates
+when the feed does not say it. `fullItems: true` adds each item's `text`, `author`, `categories` and
+`commentsLink`. An `each` over its items looks each one up, then creates or updates
 it, writing the fields by name (an item's `id` is the feed's, and `id` is a record's own):
 
 ```yaml
@@ -123,6 +195,10 @@ it, writing the fields by name (an item's `id` is the feed's, and `id` is a reco
   not ISO 8601 or RFC 822; `summary` is plain text, markup removed, at most 1,000 characters; a
   `link` is an absolute `http(s)` address (a relative one resolved against the feed's, a permalink
   `guid` standing in for a missing one). The item's `id` is the feed's `guid` or Atom `id`.
+- **Whole articles, with `fullItems: true`.** `text` is the longest text the feed carries for the
+  item. Many feeds carry the whole article, and then no page has to be opened; others only a teaser,
+  so read the page when `text` is short. The texts stop where the step's value is full: a later
+  item has no `text`, and is read from its page or on the next poll.
 - **Two size limits.** A body over the step's `maxBytes` (5,000,000 by default) fails the step. The
   feed keeps its first `maxItems` items (100 unless set, at most 300); a feed value over the run's
   value cap (500,000 characters unless the deployment set another) fails the step, so a feed of

@@ -265,7 +265,7 @@ export const records = async (tools, [verb, table, file, ...more]) => {
         `the records of ${table} belong to the project, not to a person: leave --user out`,
       );
     const every = await everyRecord();
-    const found = every.filter(tools.madeHere());
+    const found = await tools.madeHere(every);
     const stay = every.length - found.length;
     if (all === undefined) return { found, stay };
     if (all !== String(every.length))

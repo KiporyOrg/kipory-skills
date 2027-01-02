@@ -61,7 +61,16 @@ claude plugin update kipory@kipory-skills --scope project
 
 A `--scope project` install belongs to one folder, so run the second command in each folder that installed it. Either way the new skills load in the next session: one already running keeps the skills it started with.
 
-**Any agent that reads the Agent Skills format** (Codex, Cursor, Gemini CLI, Copilot and others):
+**Codex** — as a plugin too, which brings the page in its desktop app:
+
+```
+codex plugin marketplace add KiporyOrg/kipory-skills
+codex plugin add kipory@kipory-skills
+```
+
+A Codex app that was open meanwhile shows the page after a restart. Or run only the first command and connect Kipory on the app's own Plugins page: then the page is there at once.
+
+**Any agent that reads the Agent Skills format** (Cursor, Gemini CLI, Copilot and others, and an older Codex):
 
 ```
 npx skills add KiporyOrg/kipory-skills
@@ -75,6 +84,31 @@ cp -R kipory-skills/skills/* .claude/skills/
 ```
 
 Install them together. Each skill's `references/` and `scripts/` live inside it and its links never leave it, but the skills lean on each other by name: the function catalog and the worked flow patterns ship inside `kipory-build`, and the conventions every route shares inside `kipory-connect`. Then tell your agent what you want to build. Start with `kipory-connect` — it is turn zero, and it hands off to everything else. While the product is still being designed, `kipory-fit` comes first: it puts Kipory among the options when a design reaches for a database, sign-in, storage, a queue or a model gateway.
+
+## See your project in your agent
+
+The plugin also shows how a project stands: its features with their flows and tables, what failed in the last 30 days and why, and what is paused.
+
+| Where                    | How                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------ |
+| Codex, desktop app       | A Kipory page in the sidebar, and the same page in the chat when you ask how your project stands |
+| Claude Code              | Type `/kipory`: a panel in the terminal, in the desktop app's Code tab and in VS Code            |
+| Any other agent with MCP | Ask it how your project stands: it answers in words                                              |
+
+Open a flow to see its steps, what it takes and gives back, and its last runs; open a run to see what each step did and where it failed; open a table to see its fields and the flows that use it. In Codex, press the row; in Claude Code, press its number. Or ask your agent for one by name.
+
+**What runs on your computer.** [The local program](app/server.mjs), a small file your agent starts with Node 18 or later; it installs nothing. It has one tool, and that tool only reads. It takes the address and the key from the `.env` of the project's folder, sends the key to that address and nowhere else, and never shows it. Codex draws [the page](app/overview.html) and Claude Code [the panel](app/panel.js); both get the figures and never the key. What a run read and wrote is shown on the page in Codex, for you: your agent and the panel get the steps and the reason of a failure, not those values. A button that asks your agent for something puts a message in the chat, naming the project's folder, the flow and the failed run.
+
+**How it finds the project.** By the folder your agent works in, or by the list `~/.kipory/projects.json`, where `kipory.mjs connect` keeps the name and place of each folder it connected, never a key. Delete a line, or the file, and the project is no longer offered.
+
+**Switch it off.** In Claude Code, `/mcp` turns off the server `kipory` and the skills keep working. In Codex, put this in `~/.codex/config.toml`:
+
+```toml
+[plugins."kipory@kipory-skills".mcp_servers.kipory]
+enabled = false
+```
+
+A copy made with `npx skills add` or by hand has the skills alone. To give another agent the program too, clone the repository and add the program as a local (stdio) MCP server in its settings: the command `node`, with the full path of [the local program](app/server.mjs) as its argument.
 
 ## What is here
 

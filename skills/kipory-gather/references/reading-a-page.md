@@ -1,9 +1,15 @@
 # Reading a page
 
-Read this before choosing how a flow reads a URL: the four ways to read a page, and the one that must not come back empty.
+Read this before choosing how a flow reads a URL: the ways to read a page, and the one that must not come back empty.
 
-## Choosing between the four ways to read a page
+## Choosing between the ways to read a page
 
+- **`url.read-article`** when the page is one article and you want its words: a news story, a blog post,
+  a feed item's link. It is a ready-made flow of Kipory's: it reads the page plainly first, and uses the
+  paid page reader only when that finds too little text. `allowPaidRead: false` never pays;
+  `minCharacters` says how short a free read may be. It does not fail on a page without an article:
+  `text` is empty and `readBy` is `none`, so test `{filled: article.text}` (a step keyed `article`)
+  before a step that reads the text.
 - **`url.fetch`** when the URL returns data — an API, an RSS or Atom feed (`responseAs: feed`), a text file. It renders nothing
   and re-encodes nothing. No vendor. A plain GET needs no config; an API that needs more takes
   `query`, `headers`, a POST `body` and a stored key named in `secret` (the `kipory-secrets`
@@ -30,10 +36,14 @@ Read this before choosing how a flow reads a URL: the four ways to read a page, 
   remembered for the cache period; every other failure is read afresh next time.
 - **`url.scrape`** when you need the readable body of a modern page. It renders JavaScript, which is
   why it costs a vendor call and sits in the tightest bucket.
+- **`text.extract-article`** after `url.fetch`, when the page is one article: it opens nothing, and
+  picks the article's text, title, author and date out of the HTML, with no vendor. A page that
+  builds its text in the browser has none for it. For free first, then paid, take
+  `url.read-article`, or write it yourself: `recipes.md` (An article: free first, paid when that finds none).
 - **`url.fetch-as-file`** when you want the bytes rather than the text — a PDF, an image, an
   archive. It stores them and emits a file reference for `kipory-extract` to open.
 
-`url.send` is not a fifth way to read: it writes to an outside system, and has its own page,
+`url.send` is not a way to read: it writes to an outside system, and has its own page,
 `url-send.md`.
 
 **A page read that must not come back empty** runs `url.scrape` and `url.fetch` side by side in a

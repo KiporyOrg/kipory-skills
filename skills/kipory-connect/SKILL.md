@@ -343,9 +343,11 @@ Each is a part of the document, though often built by hand:
 **Web and maps** (`web`) — Read public pages, search the web, look up places. Can be slow and cost money.
 
 - **Read a web page** — Raw JSON, text or a feed (fetch); a rendered page (scrape); its head (metadata); a picture; its file
-  - url.fetch — Fetch text from a web address · url* timeoutMs maxBytes maxRedirects method query headers body bodyAs contentType secret userAgent proxy proxyCountry responseAs maxItems → string
-  - url.fetch-as-file — Fetch a web address as a file · url* maxBytes timeoutMs maxRedirects allowedMimePatterns failureMode method query headers body bodyAs contentType secret userAgent → file
+  - text.extract-article — Extract the article from a page · html* → kipory.Article
+  - url.fetch — Fetch text from a web address · url* timeoutMs maxBytes maxRedirects method query headers body bodyAs contentType secret bearer userAgent proxy proxyCountry responseAs maxItems fullItems (at most one of bearer|secret) → string
+  - url.fetch-as-file — Fetch a web address as a file · url* maxBytes timeoutMs maxRedirects allowedMimePatterns failureMode method query headers body bodyAs contentType secret bearer userAgent (at most one of bearer|secret) → file
   - url.metadata — Fetch a page's title and preview · url* timeoutMs maxBytes maxRedirects userAgent → kipory.UrlMeta
+  - url.read-article — Read an article · url* allowPaidRead minCharacters → url.ReadArticle
   - url.scrape — Fetch a web page · url* onlyMainContent excludeTags includeTags mainContentFallbackMinChars timeoutMs fields → kipory.ScrapedPage
   - url.screenshot — Take a page screenshot · url* viewportWidth format jpegQuality maxBytes timeoutMs failureMode → file
 - web.search — Search the web · query* maxResults maxPages countryCode languageCode resultsLanguage since after before sites excludeSites includeUrlContains excludeUrlContains fields → kipory.WebSearchResults
@@ -419,6 +421,7 @@ Each is a part of the document, though often built by hand:
   - pdf.from-markdown — Make a PDF · text* title logo pictures rows columns footer pageNumbers paper landscape color name → file
   - pdf.screenshot — Save a PDF page as an image · file* page format jpegQuality viewportScale maxInputBytes maxOutputBytes → file
   - video.render — Make a video · design* values → file
+  - video.screenshot — Save a picture from a video · file* atSeconds format → file
 - **Fill in a file** — A Word template with {{places}}, or a PDF form with fields
   - document.fill-template — Fill a Word template · template* values* name → file
   - pdf.fill-form — Fill a PDF form · form* values* lock name → file
@@ -435,7 +438,7 @@ Each is a part of the document, though often built by hand:
     - `query: string` — A table's query to read instead of clauses, as `<table>.<key>`.
     - `table: string` — The table to query; set exactly one of this and `tables`.
     - `tables: string[] 2–8 items` — 2 to 8 tables ranked in one answer, in place of `table`.
-    - `clauses: [{kind*: field, field*: string, op*: eq|lt|lte|gt|gte|in|not-in|contains, value*: value} or {kind*: term, vocabulary*: string, op: in|not-in|none, below: boolean, slug: value} or {kind*: link, relation*: string, direction: outgoing|incoming|either, where: [{…}] 1–16 items, count: {…}, peer: [{kind: field, …} or {kind: term, …} or {kind: search, …}] 1–16 items} or {kind*: stream, field*: string, window: {…}, where: [{…}] 1–16 items, count: {…} or exists or none} or {kind*: search, field: string, findBy: meaning|keywords|both, text: value, likeRecordId: value, likeTable: string, minScore: number -1–1, passage: boolean, rerank: boolean, preferNewer: {…}} or {kind*: any, of*: [{kind: field, …} or {kind: term, …} or {kind: link, …} or {kind: stream, …}] 2–8 items}] ≤16 items` — Clauses every record must match; none matches every record the run reaches.
+    - `clauses: [{kind*: field, field*: string, op*: eq|lt|lte|gt|gte|in|not-in|contains|starts-with, value*: value} or {kind*: term, vocabulary*: string, op: in|not-in|none, below: boolean, slug: value} or {kind*: link, relation*: string, direction: outgoing|incoming|either, where: [{…}] 1–16 items, count: {…}, peer: [{kind: field, …} or {kind: term, …} or {kind: search, …}] 1–16 items} or {kind*: stream, field*: string, window: {…}, where: [{…}] 1–16 items, count: {…} or exists or none} or {kind*: search, field: string, findBy: meaning|keywords|both, text: value, likeRecordId: value, likeTable: string, minScore: number -1–1, passage: boolean, rerank: boolean, preferNewer: {…}} or {kind*: any, of*: [{kind: field, …} or {kind: term, …} or {kind: link, …} or {kind: stream, …}] 2–8 items}] ≤16 items` — Clauses every record must match; none matches every record the run reaches.
     - `limit: value` — Rows per page, 1 to 100; otherwise 50.
     - `order: {by*: created, direction: asc|desc} or {by*: updated, direction: asc|desc} or {by*: search} or {by*: field, field*: string, direction: asc|desc = desc}` — `created` (`direction: asc`: oldest first), `search` (best match) or a filterable field.
     - `cursor: value` — A prior answer's cursor; empty for the first page.
@@ -469,7 +472,7 @@ Each is a part of the document, though often built by hand:
   - record.aggregate — Total records → kipory.RecordAggregate
     - `table*: string` — The table whose records to total.
     - `measures*: object` — Named totals: count, countDistinct, sum, avg, min or max of a field.
-    - `clauses: [{kind*: field, field*: string, op*: eq|lt|lte|gt|gte|in|not-in|contains, value*: value} or {kind*: term, vocabulary*: string, op: in|not-in|none, below: boolean, slug: value} or {kind*: link, relation*: string, direction: outgoing|incoming|either, where: [{…}] 1–16 items, count: {…}, peer: [{kind: field, …} or {kind: term, …} or {kind: search, …}] 1–16 items} or {kind*: stream, field*: string, window: {…}, where: [{…}] 1–16 items, count: {…} or exists or none} or {kind*: search, field: string, findBy: meaning|keywords|both, text: value, likeRecordId: value, likeTable: string, minScore: number -1–1, passage: boolean, rerank: boolean, preferNewer: {…}} or {kind*: any, of*: [{kind: field, …} or {kind: term, …} or {kind: link, …} or {kind: stream, …}] 2–8 items}] ≤16 items` — Which records to total, as `record.query` asks; none totals them all.
+    - `clauses: [{kind*: field, field*: string, op*: eq|lt|lte|gt|gte|in|not-in|contains|starts-with, value*: value} or {kind*: term, vocabulary*: string, op: in|not-in|none, below: boolean, slug: value} or {kind*: link, relation*: string, direction: outgoing|incoming|either, where: [{…}] 1–16 items, count: {…}, peer: [{kind: field, …} or {kind: term, …} or {kind: search, …}] 1–16 items} or {kind*: stream, field*: string, window: {…}, where: [{…}] 1–16 items, count: {…} or exists or none} or {kind*: search, field: string, findBy: meaning|keywords|both, text: value, likeRecordId: value, likeTable: string, minScore: number -1–1, passage: boolean, rerank: boolean, preferNewer: {…}} or {kind*: any, of*: [{kind: field, …} or {kind: term, …} or {kind: link, …} or {kind: stream, …}] 2–8 items}] ≤16 items` — Which records to total, as `record.query` asks; none totals them all.
     - `groupBy: [{field*: string, bucket: day|week|month, as: string} or {created*: day|week|month, as: string} or {vocabulary*: string, as: string} or {status*: boolean, as: string}] ≤2 items` — Up to two keys: a field, a date period, terms or status.
     - `order: {by*: string, direction: asc|desc = asc}` — Order groups by a key or a measure; group keys by default.
     - `limit: integer 1–1000 = 100` — How many groups come back at most: 1 to 1000.
@@ -522,6 +525,7 @@ Each is a part of the document, though often built by hand:
 **Vocabularies** (`vocabularies`) — Tag records with terms and read by them.
 
 - record.tag — Tag a record · recordId* vocabulary* terms* chosenBy userId → boolean
+- term.list — List a vocabulary's terms · vocabulary* parentTermId status limit → kipory.Term[]
 - term.search — Search terms by meaning · vocabulary* text* parentTermId status topK minScore → kipory.TermHit[]
 
 **Run** (`run`) — Call another flow, start more runs, tell the client, check the caller. Branching and loops are steps.
@@ -540,24 +544,26 @@ Each is a part of the document, though often built by hand:
   - flow.wake — Wake waiting flows · name* data → kipory.WakeSent
   - person.ask — Ask a person · question* details email userId buttons facts correct note waitFor unit → kipory.PersonAnswer
 - **Give an agent a job** — One of the project's agents works on it, after the run or while it waits
-  - agent.ask — Ask an agent, and wait · agent* task* inputs waitFor unit → kipory.AgentAnswer
+  - agent.ask — Ask an agent, and wait · agent* task* inputs person waitFor unit → kipory.AgentAnswer
   - agent.start — Give an agent a job · agent* task* inputs flow flowInputs answerInput problemInput → kipory.AgentJob
 - event.emit — Send an event · category* event* payload record → nothing
-- request.verify-signature — Check a call's signature (one of secret|storedSecret) → boolean
-  - `payload*: value` — The text that was signed, usually the call's raw body.
-  - `signature*: value` — The signature the caller sent, usually from a header.
-  - `secret: value` — The shared secret, such as a field of the call's record.
-  - `storedSecret: string ≤128 chars` — Or the name of a signing secret stored on the Secrets page.
-  - `algorithm: sha256|sha1|sha512` — The hash: sha256 (the default), sha1 or sha512.
-  - `encoding: hex|base64` — How the signature is written: hex (the default) or base64.
-  - `prefix: string ≤32 chars` — Text before the signature to remove, such as `sha256=`.
-  - `format: plain|timestamped|standard` — `plain` (the default), `timestamped` for `t=…,v1=…` signatures, or `standard` for Standard Webhooks.
-  - `messageId: value` — Standard Webhooks only: the `webhook-id` header the caller sent.
-  - `timestamp: value` — Standard Webhooks only: the `webhook-timestamp` header the caller sent.
-  - `toleranceSeconds: integer 1–86400` — How old a timed signature may be, in seconds; 300 unless set.
-  - `onMismatch: refuse|output` — `refuse` (the default) answers 401; `output` gives the flow true or false.
-  - gives: A `boolean`: `true` when the signature matches. A wrong or missing one answers 401 `SIGNATURE_INVALID` and stops the run (the default), or gives `false` with `onMismatch: output`.
-  - e.g. `with: {"payload":"raw","signature":"sig","secret":"shop.record.data.paymentSecret"}`
+- **Check a call's signature** — Verify a webhook's signature; 401 when wrong
+  - request.verify-signature — Check a call's signature (one of secret|storedSecret) → boolean
+    - `payload*: value` — The text that was signed, usually the call's raw body.
+    - `signature*: value` — The signature the caller sent, usually from a header.
+    - `secret: value` — The shared secret, such as a field of the call's record.
+    - `storedSecret: string ≤128 chars` — Or the name of a signing secret stored on the Secrets page.
+    - `algorithm: sha256|sha1|sha512` — The hash: sha256 (the default), sha1 or sha512.
+    - `encoding: hex|base64` — How the signature is written: hex (the default) or base64.
+    - `prefix: string ≤32 chars` — Text before the signature to remove, such as `sha256=`.
+    - `format: plain|timestamped|standard` — `plain` (the default), `timestamped` for `t=…,v1=…` signatures, or `standard` for Standard Webhooks.
+    - `messageId: value` — Standard Webhooks only: the `webhook-id` header the caller sent.
+    - `timestamp: value` — Standard Webhooks only: the `webhook-timestamp` header the caller sent.
+    - `toleranceSeconds: integer 1–86400` — How old a timed signature may be, in seconds; 300 unless set.
+    - `onMismatch: refuse|output` — `refuse` (the default) answers 401; `output` gives the flow true or false.
+    - gives: A `boolean`: `true` when the signature matches. A wrong or missing one answers 401 `SIGNATURE_INVALID` and stops the run (the default), or gives `false` with `onMismatch: output`.
+    - e.g. `with: {"payload":"raw","signature":"sig","secret":"shop.record.data.paymentSecret"}`
+  - value.read-token — Check and read a token · token* signedBy* storedSecret algorithm secretEncoding bundleId sandbox onMismatch → object
 
 **Send** (`send`) — Reach a person or a system. Emails, notifications and requests leave once the run is saved.
 

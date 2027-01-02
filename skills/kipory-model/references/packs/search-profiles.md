@@ -91,6 +91,9 @@ Do not guess. Both calls answer from what is indexed now.
   place and score, not indexed yet, left out by the table's condition, an empty field, under the
   minimum, removed by a condition, or no word in common.
 
+Both take `clauses`, the conditions a query sets beside its search, with every operator a query
+takes, `starts-with` among them.
+
 ## Splitting
 
 Text that fits in `longest` stays whole. Longer text is cut at headings, then paragraphs, then

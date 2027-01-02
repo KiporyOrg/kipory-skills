@@ -34,13 +34,33 @@ Reads JSON, plain text or an XML feed. A 4xx answer fails the step; its failure 
 | `bodyAs` | `json` \| `form` \| `text` | no | `"json"` when unset | How to send the body: `json` (default), `form` or `text`. ⚠️ Under `json` a string is sent quoted; for your own text use `text` and `contentType`. |
 | `contentType` | string, at most 128 characters | no | — | The content type of a `text` body. |
 | `secret` | string, at most 128 characters | no | — | The name of a stored request credential to send. ⚠️ Sent only over `https`; if the credential lists hosts, any other host fails. |
+| `bearer` | union | no | — | A token this run made or fetched, sent as `Authorization: Bearer`. ⚠️ Goes only to the address you name, over `https`; for a key you keep, use `secret`. |
 | `userAgent` | `kipory` \| `browser` | no | `"kipory"` when unset | `kipory`, the default, or `browser` for a site refusing Kipory's reader. |
 | `proxy` | string, at most 128 characters | no | — | The name of a stored proxy to send the request through. ⚠️ For `https` addresses only, and the traffic counts on your own proxy plan. |
 | `proxyCountry` | string | no | — | Two letters, like `DE`: the country the proxy sends it from. ⚠️ Works when the stored proxy's user name holds `{country}`, and only for a country your plan has. |
 | `responseAs` | `text` \| `json` \| `json-list` \| `feed` | no | `"text"` when unset | `text` (default), `json` (object), `json-list` (list) or `feed` (RSS or Atom). ⚠️ Under `json` a list arrives under `value`; `json-list` and `feed` fail on any other answer, and `feed` on a 5xx. |
 | `maxItems` | integer, 1 to 300 | no | `100` when unset | Under `feed`, how many items to keep, in the feed's order. ⚠️ 100 unless set; a feed value over the run's value cap fails the step. |
+| `fullItems` | boolean | no | `false` when unset | Under `feed`, also give each item's article, author, categories and comments page. ⚠️ Many feeds carry only a teaser, and items past what the step's value holds come without a `text`. |
 
 ### `body` — one of
+
+- `string`, at most 4096 characters
+- `number`
+- `boolean`
+
+**An object with `literal`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `literal` | any | yes | — |  |
+
+**An object with `expr`**
+
+| Member | Type | Required | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `expr` | string | yes | — |  |
+
+### `bearer` — one of
 
 - `string`, at most 4096 characters
 - `number`

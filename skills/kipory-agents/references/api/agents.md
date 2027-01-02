@@ -23,6 +23,9 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `POST` | [`/v1/agent-notes`](#post-v1-agent-notes) |  |
 | `DELETE` | [`/v1/agent-notes/{id}`](#delete-v1-agent-notes-id) |  |
 | `POST` | [`/v1/agent-notes/{id}/decide`](#post-v1-agent-notes-id-decide) |  |
+| `GET` | [`/v1/agent-telegram/{key}`](#get-v1-agent-telegram-key) |  |
+| `PUT` | [`/v1/agent-telegram/{key}`](#put-v1-agent-telegram-key) |  |
+| `DELETE` | [`/v1/agent-telegram/{key}`](#delete-v1-agent-telegram-key) |  |
 | `GET` | [`/v1/agent-tests`](#get-v1-agent-tests) |  |
 | `POST` | [`/v1/agent-tests`](#post-v1-agent-tests) |  |
 | `PATCH` | [`/v1/agent-tests/{id}`](#patch-v1-agent-tests-id) |  |
@@ -72,13 +75,14 @@ Each item of `chats`:
 | `title` | `string \| null` | yes | Its first words; null when you may not read them. |
 | `words` | `boolean` | yes | Whether you may read its words. |
 | `userId` | `string \| null` | yes | Whose it is. |
+| `visitor` | `boolean` | yes | Whose it is was not signed in: a visitor. |
 | `version` | `integer \| null` | yes | The agent's version it runs by. |
 | `passedOn` | `boolean` | yes | It was passed on to a person. |
 | `job` | `object \| null` | yes | The job a flow gave the agent; null for a person's. |
 | `startedAt` | `string` | yes | When it began. |
 | `lastActiveAt` | `string` | yes | When something was last said in it. |
 | `status` | `"waiting" \| "running" \| "asking" \| "done" \| "stopped" \| "failed"` | yes | How its last turn stands. |
-| `reason` | `"model-calls" \| "tool-calls" \| "time" \| "same-call" \| "credits" \| "person-limit" \| "no-access" \| "answer-cut" \| "empty-answer" \| "model-unavailable" \| "interrupted" \| "person" \| "no-reply" \| "turn-credits" \| "not-done" \| null` | yes | Which limit stopped that turn, or why it failed. |
+| `reason` | `"model-calls" \| "tool-calls" \| "time" \| "same-call" \| "credits" \| "person-limit" \| "no-access" \| "answer-cut" \| "empty-answer" \| "model-unavailable" \| "interrupted" \| "person" \| "no-reply" \| "turn-credits" \| "not-done" \| "visitors-limit" \| null` | yes | Which limit stopped that turn, or why it failed. |
 | `turns` | `integer` | yes | How often the person wrote. |
 | `steps` | `integer` | yes | How often the model was asked and a tool ran. |
 | `credits` | `integer` | yes | What it cost. |
@@ -110,6 +114,7 @@ Read one of those conversations step by step: what the person wrote, each model 
 | `title` | `string \| null` | yes | Its first words. Absent when you may not read the conversation's words. |
 | `words` | `boolean` | yes | Whether you may read its words. |
 | `userId` | `string \| null` | yes | Whose it is. |
+| `visitor` | `boolean` | yes | Whose it is was not signed in: a visitor. |
 | `job` | `object \| null` | yes | The job a flow gave the agent; null for a person's. |
 | `helpers` | `object[]` | yes | The helpers it gave parts to, oldest first. |
 | `helps` | `string \| null` | yes | The conversation this one, a helper's, worked for. |
@@ -134,7 +139,7 @@ Each item of `turns`:
 | --- | --- | --- | --- |
 | `id` | `string` | yes | The turn. |
 | `status` | `"waiting" \| "running" \| "asking" \| "done" \| "stopped" \| "failed"` | yes | Where it stands. |
-| `reason` | `"model-calls" \| "tool-calls" \| "time" \| "same-call" \| "credits" \| "person-limit" \| "no-access" \| "answer-cut" \| "empty-answer" \| "model-unavailable" \| "interrupted" \| "person" \| "no-reply" \| "turn-credits" \| "not-done" \| null` | yes | Which limit stopped it, or why it failed. |
+| `reason` | `"model-calls" \| "tool-calls" \| "time" \| "same-call" \| "credits" \| "person-limit" \| "no-access" \| "answer-cut" \| "empty-answer" \| "model-unavailable" \| "interrupted" \| "person" \| "no-reply" \| "turn-credits" \| "not-done" \| "visitors-limit" \| null` | yes | Which limit stopped it, or why it failed. |
 | `modelCalls` | `integer` | yes | How often the model was asked. |
 | `toolCalls` | `integer` | yes | How many tools ran. |
 | `credits` | `integer \| null` | yes | What it cost; null until it ended. |
@@ -389,6 +394,7 @@ Each item of `notes`:
 | `said` | `boolean` | yes | The person said it themselves. |
 | `from` | `string \| null` | yes | The page they were on. |
 | `proposed` | `boolean` | yes | It waits for your yes; the agent does not read it before. |
+| `replaces` | `string \| null` | yes | What the note it would take the place of says; null when it is a new one. |
 | `userId` | `string \| null` | yes | Whom it is about; null in a file for the whole project. |
 
 ### `POST /v1/agent-notes`
@@ -458,6 +464,80 @@ Decide on a note an agent proposed. With `keep: true` the agent knows it in ever
 | --- | --- | --- | --- |
 | `id` | `string` | yes | The note. |
 | `kept` | `boolean` | yes | Whether the agent knows it from now on. |
+
+### `GET /v1/agent-telegram/{key}`
+
+The Telegram bot an agent answers people with, and whether Telegram brings its messages. The bot's key is never shown. Connect one with `PUT /v1/agent-telegram/{key}`.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | `string` | yes | The agent's key. |
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `state` | `"none" \| "connected" \| "broken"` | yes | `none`: no bot is connected. `connected`: Telegram brings its messages. `broken`: it doesn't, and `problem` says why. |
+| `username` | `string \| null` | yes | The bot's name in Telegram, without the `@`: people find it at `https://t.me/<username>`. Null unless `connected`. |
+| `problem` | `string \| null` | yes | What is wrong, or what failed within the last hour. |
+| `open` | `boolean` | yes | Whether the published agent answers there: `visitors.telegram` is `on` and a daily limit is set. |
+
+### `PUT /v1/agent-telegram/{key}`
+
+Connect a Telegram bot to a published agent, or give it another key. Make the bot with Telegram's BotFather and send its key here: Kipory keeps it in the project's vault, asks Telegram to bring the bot's messages, and stops any other program that read them. The agent answers once its `visitors.telegram` is `on`. 422 `telegram-key-refused` when Telegram doesn't know the key.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | `string` | yes | The agent's key. |
+
+**Request body**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project. |
+| `token` | `string` | yes | The bot's key, as Telegram's BotFather gives it (`123456:ABC…`). Kept in the project's vault and never shown again. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `state` | `"none" \| "connected" \| "broken"` | yes | `none`: no bot is connected. `connected`: Telegram brings its messages. `broken`: it doesn't, and `problem` says why. |
+| `username` | `string \| null` | yes | The bot's name in Telegram, without the `@`: people find it at `https://t.me/<username>`. Null unless `connected`. |
+| `problem` | `string \| null` | yes | What is wrong, or what failed within the last hour. |
+| `open` | `boolean` | yes | Whether the published agent answers there: `visitors.telegram` is `on` and a daily limit is set. |
+
+### `DELETE /v1/agent-telegram/{key}`
+
+Take an agent's Telegram bot away: its key is deleted, and Telegram brings its messages here no more. The bot itself stays yours in Telegram.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | `string` | yes | The agent's key. |
+
+**Query**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `project` | `string` | yes | Node id of the project. |
+
+**Response `200`**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `deleted` | `true` | yes | Always `true` — the route answers 200 only on success. |
+| `id` | `string` | yes | Id of the row that was removed. |
 
 ### `GET /v1/agent-tests`
 
@@ -661,6 +741,7 @@ Read a try of yours, or the play of a test, step by step.
 | `title` | `string \| null` | yes | Its first words. Absent when you may not read the conversation's words. |
 | `words` | `boolean` | yes | Whether you may read its words. |
 | `userId` | `string \| null` | yes | Whose it is. |
+| `visitor` | `boolean` | yes | Whose it is was not signed in: a visitor. |
 | `job` | `object \| null` | yes | The job a flow gave the agent; null for a person's. |
 | `helpers` | `object[]` | yes | The helpers it gave parts to, oldest first. |
 | `helps` | `string \| null` | yes | The conversation this one, a helper's, worked for. |
@@ -685,7 +766,7 @@ Each item of `turns`:
 | --- | --- | --- | --- |
 | `id` | `string` | yes | The turn. |
 | `status` | `"waiting" \| "running" \| "asking" \| "done" \| "stopped" \| "failed"` | yes | Where it stands. |
-| `reason` | `"model-calls" \| "tool-calls" \| "time" \| "same-call" \| "credits" \| "person-limit" \| "no-access" \| "answer-cut" \| "empty-answer" \| "model-unavailable" \| "interrupted" \| "person" \| "no-reply" \| "turn-credits" \| "not-done" \| null` | yes | Which limit stopped it, or why it failed. |
+| `reason` | `"model-calls" \| "tool-calls" \| "time" \| "same-call" \| "credits" \| "person-limit" \| "no-access" \| "answer-cut" \| "empty-answer" \| "model-unavailable" \| "interrupted" \| "person" \| "no-reply" \| "turn-credits" \| "not-done" \| "visitors-limit" \| null` | yes | Which limit stopped it, or why it failed. |
 | `modelCalls` | `integer` | yes | How often the model was asked. |
 | `toolCalls` | `integer` | yes | How many tools ran. |
 | `credits` | `integer \| null` | yes | What it cost; null until it ended. |

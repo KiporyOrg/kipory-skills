@@ -2,6 +2,102 @@
 
 One entry per publish. The version is also a git tag on this repository.
 
+## 1.20270102.120950 — 2027-01-02
+
+Synced from the Kipory monorepo at `4d4c2bfcd`.
+
+Functions added: `term.list`, `text.extract-article`, `url.read-article`, `value.read-token`, `video.screenshot`.
+
+Routes added: `DELETE /v1/agent-telegram/{key}`, `DELETE /v1/making/`, `DELETE /v1/me/phones/{id}`, `DELETE /v1/visitor/chats/{chatId}`, `GET /v1/agent-telegram/{key}`, `GET /v1/making/`, `GET /v1/making/moments`, `GET /v1/making/sign`, `GET /v1/me/approvals`, `GET /v1/me/issues`, `GET /v1/me/run-summary`, `GET /v1/projects/{nodeId}/app`, `GET /v1/projects/{nodeId}/members/{userId}`, `GET /v1/visitor/assistant`, `GET /v1/visitor/chats`, `GET /v1/visitor/chats/{chatId}`, `GET /v1/visitor/chats/{chatId}/stream`, `PATCH /v1/me/phones/{id}`, `POST /v1/auth/remote/exchange`, `POST /v1/making/`, `POST /v1/making/answers`, `POST /v1/making/moments`, `POST /v1/making/open`, `POST /v1/making/try`, `POST /v1/me/visitor-chats`, `POST /v1/runs/{runId}/explain`, `POST /v1/visitor/chats`, `POST /v1/visitor/chats/{chatId}/messages`, `POST /v1/visitor/chats/{chatId}/questions/{questionId}`, `POST /v1/visitor/chats/{chatId}/stop`, `POST /v1/visitor/talks`, `PUT /v1/agent-telegram/{key}`.
+
+- changed: `.claude-plugin/plugin.json`
+- added: `.codex-plugin/mcp.json`
+- changed: `.codex-plugin/plugin.json`
+- changed: `README.md`
+- added: `app/overview.html`
+- added: `app/panel.js`
+- added: `app/server.mjs`
+- added: `claude-code/hooks.json`
+- changed: `skills/kipory-agents/SKILL.md`
+- changed: `skills/kipory-agents/references/api/agents.md`
+- changed: `skills/kipory-agents/references/settings.md`
+- changed: `skills/kipory-agents/references/try-and-watch.md`
+- changed: `skills/kipory-build/SKILL.md`
+- changed: `skills/kipory-build/references/answers.md`
+- changed: `skills/kipory-build/references/api/functions-and-models.md`
+- changed: `skills/kipory-build/references/api/project-document.md`
+- changed: `skills/kipory-build/references/functions/README.md`
+- changed: `skills/kipory-build/references/functions/agent.ask.md`
+- changed: `skills/kipory-build/references/functions/record.aggregate.md`
+- changed: `skills/kipory-build/references/functions/record.query.md`
+- added: `skills/kipory-build/references/functions/term.list.md`
+- added: `skills/kipory-build/references/functions/text.extract-article.md`
+- changed: `skills/kipory-build/references/functions/url.fetch-as-file.md`
+- changed: `skills/kipory-build/references/functions/url.fetch.md`
+- added: `skills/kipory-build/references/functions/url.read-article.md`
+- added: `skills/kipory-build/references/functions/value.read-token.md`
+- added: `skills/kipory-build/references/functions/video.screenshot.md`
+- changed: `skills/kipory-build/references/learned.md`
+- changed: `skills/kipory-build/references/packs/flows-and-actions.md`
+- changed: `skills/kipory-build/references/packs/project-document.md`
+- changed: `skills/kipory-build/references/patterns.md`
+- changed: `skills/kipory-build/references/queries.md`
+- changed: `skills/kipory-build/references/videos.md`
+- changed: `skills/kipory-build/references/which-function.md`
+- changed: `skills/kipory-connect/SKILL.md`
+- changed: `skills/kipory-connect/references/api/nodes-and-organizations.md`
+- changed: `skills/kipory-connect/references/api/projects.md`
+- changed: `skills/kipory-connect/references/api/reports.md`
+- changed: `skills/kipory-connect/references/api/routes-a-key-cannot-call.md`
+- changed: `skills/kipory-connect/references/conventions.md`
+- changed: `skills/kipory-connect/references/features.md`
+- changed: `skills/kipory-connect/references/manifest.json`
+- changed: `skills/kipory-connect/references/packs/templates.md`
+- changed: `skills/kipory-connect/references/refusal-codes.md`
+- changed: `skills/kipory-connect/references/versions.md`
+- changed: `skills/kipory-connect/scripts/kipory.mjs`
+- changed: `skills/kipory-connect/scripts/records.mjs`
+- changed: `skills/kipory-connect/scripts/site.mjs`
+- changed: `skills/kipory-data/references/in-flow-record-functions.md`
+- changed: `skills/kipory-diagnose/references/api/emails.md`
+- changed: `skills/kipory-diagnose/references/api/run-waits.md`
+- changed: `skills/kipory-diagnose/references/api/runs.md`
+- changed: `skills/kipory-diagnose/references/how-a-run-closed.md`
+- changed: `skills/kipory-diagnose/references/pitfalls.md`
+- changed: `skills/kipory-expose/references/api/end-users.md`
+- changed: `skills/kipory-expose/references/consumer.md`
+- changed: `skills/kipory-expose/references/errors.md`
+- changed: `skills/kipory-expose/references/packs/api-endpoints-anatomy.md`
+- changed: `skills/kipory-expose/references/pitfalls.md`
+- changed: `skills/kipory-extract/SKILL.md`
+- changed: `skills/kipory-extract/references/document-flows.md`
+- changed: `skills/kipory-fit/SKILL.md`
+- changed: `skills/kipory-gather/SKILL.md`
+- changed: `skills/kipory-gather/references/api/services.md`
+- changed: `skills/kipory-gather/references/reading-a-page.md`
+- changed: `skills/kipory-gather/references/recipes.md`
+- changed: `skills/kipory-gather/references/sources.md`
+- changed: `skills/kipory-model/references/api/tables.md`
+- changed: `skills/kipory-model/references/packs/search-profiles.md`
+- changed: `skills/kipory-model/references/packs/tables-and-types.md`
+- changed: `skills/kipory-model/references/packs/vocabularies.md`
+- changed: `skills/kipory-operate/references/api/spend.md`
+- changed: `skills/kipory-operate/references/packs/triggers.md`
+- changed: `skills/kipory-plan/references/packs/planning-protocol.md`
+- changed: `skills/kipory-retrieve/SKILL.md`
+- changed: `skills/kipory-retrieve/references/pipeline.md`
+- changed: `skills/kipory-secrets/SKILL.md`
+- changed: `skills/kipory-secrets/references/packs/secrets.md`
+- changed: `skills/kipory-secrets/references/pitfalls.md`
+- added: `skills/kipory-secrets/references/store-purchases.md`
+- changed: `skills/kipory-site/SKILL.md`
+- changed: `skills/kipory-site/references/api/hosted-app.md`
+- changed: `skills/kipory-ui/SKILL.md`
+- added: `skills/kipory-ui/references/automatic-pages.md`
+- changed: `skills/kipory-ui/references/checks.md`
+- changed: `skills/kipory-ui/references/default-ui.md`
+- changed: `skills/kipory-ui/references/management-ui.md`
+
 ## 1.20270101.105914 — 2027-01-01
 
 Synced from the Kipory monorepo at `90d29a8b6`.

@@ -265,7 +265,7 @@ Each item of `costs`:
 | --- | --- | --- | --- |
 | `function` | `string` | yes | The function's key. |
 | `steps` | `string[]` | yes | Every step that calls it, as `<flow>.<step>`. |
-| `price` | `object \| "unknown"` | yes | Its price on Kipory's account; `unknown` when it is metered and has no price yet. |
+| `price` | `object \| "unknown"` | yes | Its price on Kipory's account; `unknown` when it is metered and has no price yet, or when it runs a ready-made flow of Kipory's, whose steps are priced one by one (`says` names them). |
 | `mostPerRun` | `number \| null` | yes | The most credits one run of these steps can cost on Kipory's account: each step's most, times its `each` or `repeat` bound; null when any of those is not known. |
 | `says` | `string` | yes | The cost, in one sentence. |
 
@@ -433,7 +433,7 @@ Each item of `costs`:
 | --- | --- | --- | --- |
 | `function` | `string` | yes | The function's key. |
 | `steps` | `string[]` | yes | Every step that calls it, as `<flow>.<step>`. |
-| `price` | `object \| "unknown"` | yes | Its price on Kipory's account; `unknown` when it is metered and has no price yet. |
+| `price` | `object \| "unknown"` | yes | Its price on Kipory's account; `unknown` when it is metered and has no price yet, or when it runs a ready-made flow of Kipory's, whose steps are priced one by one (`says` names them). |
 | `mostPerRun` | `number \| null` | yes | The most credits one run of these steps can cost on Kipory's account: each step's most, times its `each` or `repeat` bound; null when any of those is not known. |
 | `says` | `string` | yes | The cost, in one sentence. |
 
@@ -593,7 +593,7 @@ Each item of `costs`:
 | --- | --- | --- | --- |
 | `function` | `string` | yes | The function's key. |
 | `steps` | `string[]` | yes | Every step that calls it, as `<flow>.<step>`. |
-| `price` | `object \| "unknown"` | yes | Its price on Kipory's account; `unknown` when it is metered and has no price yet. |
+| `price` | `object \| "unknown"` | yes | Its price on Kipory's account; `unknown` when it is metered and has no price yet, or when it runs a ready-made flow of Kipory's, whose steps are priced one by one (`says` names them). |
 | `mostPerRun` | `number \| null` | yes | The most credits one run of these steps can cost on Kipory's account: each step's most, times its `each` or `repeat` bound; null when any of those is not known. |
 | `says` | `string` | yes | The cost, in one sentence. |
 
@@ -720,3 +720,5 @@ The project's web UI as its host serves it, for anyone with view access to the p
 | `users` | `object \| null` | yes | The pages for the project's users as served, written or derived; null when the UI or its users' half is off. |
 | `admin` | `object \| null` | yes | The team's pages at /admin as served, written or derived; null when the UI or its management half is off. |
 | `endpoints` | `object` | yes | Every endpoint either half names, by key: in its pages or in the section's shared reads. |
+| `automatic` | `object` | yes | The automatic pages by key, with what `ui.automatic` can set on each. One that a written page stands in for is here too. Empty for a half that is off. |
+| `written` | `object` | yes | The keys of the written pages that are served. |

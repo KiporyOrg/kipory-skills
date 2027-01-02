@@ -230,7 +230,7 @@ Map keys may come in any order: a query may be listed before the set, base or se
 
 `not-in` is the exclusion: it keeps a record holding none of the values, and keeps a record with no value in the field at all — an exclusion removes only what it names. `field: "id"` compares the record's own id (`eq`, `in`, `not-in`) and needs no use.
 
-`contains`, `any`, field order: kipory-data `in-flow-record-functions.md`.
+`contains`, `starts-with`, `any`, field order: kipory-data `in-flow-record-functions.md`.
 
 ### Sets: the caller's own rows as an operand
 

@@ -38,6 +38,7 @@ mentions.
 | `url.fetch-as-file`                                             | the bytes, saved as a file                                                              | the site       | `outbound-request` | 24h    |
 | `url.metadata`                                                  | title, description, icon, social preview                                                | the site       | `url.metadata`     | 24h    |
 | `url.scrape`                                                    | the rendered page as clean markdown                                                     | Firecrawl ³    | `firecrawl`        | 24h    |
+| `url.read-article`                                              | an article's text, title, author, date: free, then paid                                 | Firecrawl ³    | its steps'         | 24h    |
 | `url.screenshot`                                                | a full-page image file                                                                  | Firecrawl ³    | `firecrawl`        | 24h    |
 | `web.search`                                                    | organic search results, ten to a page                                                   | Apify ³        | `apify`            | 24h    |
 | `web.rankings`                                                  | a country's most-visited sites, ranked                                                  | Apify          | `apify`            | 30d    |
@@ -48,11 +49,10 @@ mentions.
 | `place.details`                                                 | one place's map listing: address, hours, rating                                         | Apify          | `apify`            | 7d     |
 | `place.reviews`                                                 | what people wrote about one place                                                       | Apify          | `apify`            | 24h    |
 | `place.search`                                                  | the places a map lists for a query, each as the card `place.details` returns            | Apify          | `apify`            | 24h    |
-| `youtube.video`                                                 | a video's metadata and stats                                                            | YouTube        | `youtube`          | 7d     |
-| `youtube.channel`                                               | a channel's metadata and stats                                                          | YouTube        | `youtube`          | 7d     |
+| `youtube.video` · `youtube.channel`                             | a video's, a channel's metadata and stats; a channel's latest videos (`listUploads`)    | YouTube        | `youtube`          | 7d     |
 | `youtube.trending`                                              | the channels behind a region's trending videos                                          | YouTube        | `youtube`          | 6h     |
 | `youtube.transcript`                                            | a video's captions as text                                                              | Supadata ² ³   | `supadata` ²       | 24h    |
-| `youtube.posts` · `youtube.comments` · `youtube.search` ³       | a channel's videos, a video's comments, a video search                                  | ScrapeCreators | `scrapecreators`   | 24h    |
+| `youtube.posts` · `youtube.comments` · `youtube.search` ³       | a channel's Shorts, view counts or over 50 videos, a video's comments, a video search   | ScrapeCreators | `scrapecreators`   | 24h    |
 | `x.profile` · `x.transcript`                                    | an X account; a video post's transcript                                                 | ScrapeCreators | `scrapecreators`   | 24h    |
 | `tiktok.*` (10 <!-- count: functions-in-family-tiktok -->)      | profile, posts, post, comments, search, followers, following, audience, transcript, ads | ScrapeCreators | `scrapecreators`   | 24h    |
 | `instagram.*` (7 <!-- count: functions-in-family-instagram -->) | profile, posts, post, comments, search, search-profiles, transcript                     | ScrapeCreators | `scrapecreators`   | 24h    |
@@ -111,9 +111,9 @@ video read needed. `url.scrape` and `url.screenshot` share `firecrawl` at **10 a
 tightest budget here by a wide margin, and both are the slow kind of step: they render a page in a
 real browser.
 
-## Choosing between the four ways to read a page
+## Choosing between the ways to read a page
 
-`url.fetch`, `url.metadata`, `url.scrape` or `url.fetch-as-file`, a page read that must not come back empty, and the SSRF guard: `references/reading-a-page.md`.
+Which function, a page read that must not come back empty, and the SSRF guard: `references/reading-a-page.md`.
 
 ## Telling an outside system something: `url.send`
 
@@ -150,13 +150,13 @@ Each of these is a trap with its explanation and remedy in [references/pitfalls.
 
 ## References
 
-| File                           | What it answers                                                                         |
-| ------------------------------ | --------------------------------------------------------------------------------------- |
-| `references/sources.md`        | a source per question, the shared budgets, what a source costs                          |
-| `references/reading-a-page.md` | the four ways to read a page, a page read that must not come back empty, the SSRF guard |
-| `references/recipes.md`        | the scrape-with-fallback and feed recipes                                               |
-| `references/url-send.md`       | `url.send`: a write to an outside system, and the shared `outbound-request` budget      |
-| `references/pitfalls.md`       | each trap of bringing data in, with what happens and what to do                         |
+| File                           | What it answers                                                                    |
+| ------------------------------ | ---------------------------------------------------------------------------------- |
+| `references/sources.md`        | a source per question, the shared budgets, what a source costs                     |
+| `references/reading-a-page.md` | the ways to read a page, a page read that must not come back empty, the SSRF guard |
+| `references/recipes.md`        | the page, article, feed and formula recipes                                        |
+| `references/url-send.md`       | `url.send`: a write to an outside system, and the shared `outbound-request` budget |
+| `references/pitfalls.md`       | each trap of bringing data in, with what happens and what to do                    |
 
 Per-function config tables live with the function catalog in `kipory-build`.
 

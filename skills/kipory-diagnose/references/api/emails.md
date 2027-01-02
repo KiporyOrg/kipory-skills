@@ -50,13 +50,14 @@ Each item of `emails`:
 | `message` | `string \| null` | yes | What went wrong, in a sentence. Null when nothing did. |
 | `fromName` | `string` | no | The sender's name as they wrote it. It proves nothing. |
 | `subject` | `string` | no | The subject. Empty without one. |
-| `status` | `"accepted" \| "refused"` | yes | `accepted`: it became an event (`eventId`), and `decisions` says what each trigger did. `refused`: it started nothing and nothing of it was kept but this row (`reason`). |
-| `reason` | `"sender-not-proved" \| "virus" \| "automatic-reply" \| "too-many-from-sender" \| "too-many-today" \| "too-large" \| "unreadable" \| null` | yes | Why it was refused: `sender-not-proved`, `virus`, `automatic-reply`, `too-many-from-sender`, `too-many-today`, `too-large`, `unreadable`. Null when accepted. |
-| `eventId` | `string \| null` | no | The event it became. Null when refused. |
+| `status` | `"accepted" \| "refused"` | yes | `accepted`: it became an event (`eventId`), and `decisions` says what each trigger did, or `agent` answers it. `refused`: it started nothing and nothing of it was kept but this row (`reason`). |
+| `reason` | `"sender-not-proved" \| "virus" \| "automatic-reply" \| "nobody-at-name" \| "too-many-from-sender" \| "too-many-today" \| "too-large" \| "unreadable" \| null` | yes | Why it was refused: `sender-not-proved`, `virus`, `automatic-reply`, `nobody-at-name`, `too-many-from-sender`, `too-many-today`, `too-large`, `unreadable`. Null when accepted. |
+| `eventId` | `string \| null` | no | The event it became. Null when refused, and when an agent took it. |
+| `agent` | `object \| null` | yes | The agent that answers it itself (`visitors.email`). Null for every other. |
 | `files` | `integer` | no | How many files came with it. |
 | `bytes` | `integer` | no | Its size with its files, in bytes. |
 | `decisions` | `object[]` | no | What each trigger on emails did about it. Empty when refused, when no trigger heard it, and for the moment before they decide. |
-| `runId` | `string` | no | The run that sent it. |
+| `runId` | `string` | no | The run that sent it. For an agent's answer, no run: see `agent`. |
 | `flowId` | `string \| null` | no | The flow that holds the sending step. Null when not recorded. |
 
 ### `GET /v1/emails/{id}`

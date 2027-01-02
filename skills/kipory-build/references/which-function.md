@@ -19,7 +19,7 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
   - Fill a template: `text.interpolate`
   - Work on text: `text.chunk`, `text.compare`, `text.csv`, `text.detect-language`, `text.hash`, `text.match`, `text.sanitize`
 - **Web and maps** (`web`) — judgment: `kipory-gather`
-  - Read a web page: `url.fetch`, `url.fetch-as-file`, `url.metadata`, `url.scrape`, `url.screenshot`
+  - Read a web page: `text.extract-article`, `url.fetch`, `url.fetch-as-file`, `url.metadata`, `url.read-article`, `url.scrape`, `url.screenshot`
   - Search the web: `web.search`
   - Site figures and reviews: `web.rankings`, `web.traffic`
   - Places: `location.resolve`, `place.details`, `place.reviews`, `place.search`
@@ -37,7 +37,7 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
 - **Files** (`files`) — judgment: `kipory-extract`
   - Read a file: `document.read-page`, `document.read-scan`, `email.read-file`, `file.read-rows`, `file.read-text`, `file.to-base64`, `image.decode-qr`, `pdf.parse`, `pdf.read-form`
   - File details: `audio.metadata`, `file.stats`, `image.metadata`
-  - Make a file: `audio.write-subtitles`, `file.copy`, `file.from-base64`, `file.unpack`, `file.write-rows`, `file.write-text`, `image.encode-qr`, `image.resize`, `pdf.from-markdown`, `pdf.screenshot`, `video.render`
+  - Make a file: `audio.write-subtitles`, `file.copy`, `file.from-base64`, `file.unpack`, `file.write-rows`, `file.write-text`, `image.encode-qr`, `image.resize`, `pdf.from-markdown`, `pdf.screenshot`, `video.render`, `video.screenshot`
   - Fill in a file: `document.fill-template`, `pdf.fill-form`
   - Join and split files: `file.pack`, `pdf.merge`, `pdf.split`
   - Create a download link: `file.download-url`
@@ -50,6 +50,7 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
   - Queue for processing: `record.enqueue-process`
 - **Vocabularies** (`vocabularies`) — judgment: `kipory-model`; finding by meaning is `kipory-retrieve`
   - Tag a record: `record.tag`
+  - List a vocabulary's terms: `term.list`
   - Search terms by meaning: `term.search`
 - **Run** (`run`) — judgment: `references/patterns.md`, `fan-out.md`; `event.emit` is `kipory-operate`
   - Run another flow: `flow.invoke`
@@ -57,7 +58,7 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
   - Wait, then go on: `flow.wait`, `flow.wake`, `person.ask`
   - Give an agent a job: `agent.ask`, `agent.start`
   - Send an event: `event.emit`
-  - Check a call's signature: `request.verify-signature`
+  - Check a call's signature: `request.verify-signature`, `value.read-token`
 - **Send** (`send`) — judgment: `kipory-channels`; `url.send` is `kipory-gather`
   - Message a person: `email.send`, `push.send`
   - Send a request: `url.send`
@@ -68,7 +69,7 @@ The deployment's catalog lists every function, not this table: `GET /v1/function
 
 <!-- end of the generated group table -->
 
-Searching records is `record.query` with a `search` clause (records), or `term.search` (a vocabulary's terms). The platform indexes records itself from a table's `search` use; no step embeds or writes to the index.
+Searching records is `record.query` with a `search` clause (records), or `term.search` (a vocabulary's terms, by meaning). All of a vocabulary's terms, for a page's filter or a form's choices, are `term.list`. The platform indexes records itself from a table's `search` use; no step embeds or writes to the index.
 
 The blocks `if`, `each`, `repeat`, `parallel` and `try` are steps, not functions; there are no fan-out, merge, loop or dispatch functions. <!-- absent-function: flow.fan-out --> <!-- absent-function: flow.merge --> <!-- absent-function: flow.loop --> <!-- absent-function: flow.loop-end --> <!-- absent-function: flow.dispatch -->
 

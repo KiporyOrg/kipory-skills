@@ -31,7 +31,7 @@ The AI models this deployment supports and what each can do, optionally narrowed
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |
-| `type` | `"chat" \| "embedding" \| "transcription" \| "rerank" \| "decision" \| "image"` | no | Narrow to one capability class. Omit for the whole catalog. |
+| `type` | `"chat" \| "embedding" \| "transcription" \| "rerank" \| "decision" \| "image" \| "voice"` | no | Narrow to one capability class. Omit for the whole catalog. |
 
 **Response `200`**
 
@@ -48,7 +48,7 @@ Each item of `models`:
 | `displayName` | `string` | yes | Human label for a picker, e.g. “GPT-4o mini”. |
 | `description` | `string \| null` | yes | When to reach for this model, when the catalog row says. Null when no guidance has been written. |
 | `offers` | `object[]` | yes | Where this deployment can obtain the model. A model served by its creator and by a gateway lists both; the platform chooses, and the choice does not change what the model is or what you write. What you pay is `GET /v1/nodes/{nodeId}/model-prices`. |
-| `type` | `"chat" \| "embedding" \| "transcription" \| "rerank" \| "decision" \| "image"` | yes | Capability class. Determines which steps can run on the model, and whether the embedding fields below are populated. |
+| `type` | `"chat" \| "embedding" \| "transcription" \| "rerank" \| "decision" \| "image" \| "voice"` | yes | Capability class. Determines which steps can run on the model, and whether the embedding fields below are populated. |
 | `contextWindow` | `integer \| null` | yes | Total token budget the model accepts (prompt + completion). Null when the vendor declares none in tokens — audio models are priced per minute and have no token budget. |
 | `maxOutputTokens` | `integer \| null` | yes | Maximum completion tokens. Null when undeclared, and always null on embedding and rerank models, which produce no completion. |
 | `knowledgeCutoff` | `string \| null` | yes | Training-data cutoff as `YYYY-MM`; null when the vendor has not declared one. |
@@ -262,6 +262,7 @@ Any authenticated caller; with `project`, VIEWER on it.
 | `servedBy` | `object[]` | yes | The vendors serving this function in this environment, in the platform's routing order, not adjusted for the caller; at run time a step naming none asks a vendor the project holds its own key for first, then this order. Empty for a function no vendor serves. A step names one in `vendor.use`, and says when it may move to the next in `vendor.switch`. |
 | `service` | `object \| null` | yes | The service whose function this is (a service function, group `services`); null for a code or capability function. |
 | `needs` | `object` | yes | What the function needs before a run can succeed, built from its rows on every read. |
+| `flow` | `object \| null` | yes | The ready-made flow of Kipory's that does the function's work, with its steps as they run now; null for any other function. |
 | `compared` | `object[]` | yes | Where one independent test measured at least two of the vendors in `servedBy`, what it found for each. It informs a choice and changes no order. Empty when no test compared them. |
 | `vendors` | `object[]` | yes | The name and mark of each vendor in `servedBy` that Kipory's catalog holds, by id. |
 
@@ -303,7 +304,7 @@ Each item of `config`:
 | `valueType` | `string` | no | For a setting that takes a value of the run: the type that value must have, as the type system names it (`string`, `number`, `string[]`, or a library type). Absent when any value is taken, or the type depends on the project. |
 | `fallback` | `string` | no | What the function uses when a step leaves this setting unset, as its own code decides, JSON-ENCODED like `default`. Unlike `default` it is never written into the step's config. Absent when unset means something the setting's description says instead. |
 | `unit` | `"bytes" \| "milliseconds" \| "seconds" \| "minutes" \| "pixels" \| "characters" \| "tokens"` | no | What a number setting counts: bytes, milliseconds, seconds, minutes, pixels, characters or tokens. Absent for a plain count. |
-| `modelType` | `"chat" \| "embedding" \| "transcription" \| "rerank" \| "decision" \| "image"` | no | The kind of catalog model this setting names, by its model id (`GET /v1/ai-models?type=`). Absent when it names no model. |
+| `modelType` | `"chat" \| "embedding" \| "transcription" \| "rerank" \| "decision" \| "image" \| "voice"` | no | The kind of catalog model this setting names, by its model id (`GET /v1/ai-models?type=`). Absent when it names no model. |
 | `required` | `boolean` | yes | Whether a step using this function must set the field. |
 | `default` | `string` | no | The default, JSON-ENCODED — so a string default arrives quoted, e.g. "\"auto\"". Absent when the field has no default. |
 | `description` | `string` | no | What the field does, when the function's author wrote it down. |

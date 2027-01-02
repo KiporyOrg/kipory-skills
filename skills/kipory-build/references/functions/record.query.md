@@ -46,7 +46,7 @@ Exact clauses narrow first; `search` ranks by meaning, keywords or both. Every a
 | --- | --- | --- | --- | --- |
 | `kind` | `field` | yes | — | A condition on a field the type routes with `filter`. |
 | `field` | string | yes | — | A field of the table with a `filter` use. |
-| `op` | `eq` \| `lt` \| `lte` \| `gt` \| `gte` \| `in` \| `not-in` \| `contains` | yes | — | One value; `in`, `not-in` take a list; `not-in` keeps empty fields. |
+| `op` | `eq` \| `lt` \| `lte` \| `gt` \| `gte` \| `in` \| `not-in` \| `contains` \| `starts-with` | yes | — | One value; `in`, `not-in` take a list; `not-in` keeps empty fields. |
 | `value` | union | yes | — | The value to compare (a list for `in`; dates in ISO 8601). |
 
 `value` — one of:

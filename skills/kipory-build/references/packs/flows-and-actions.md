@@ -422,7 +422,8 @@ A forged call is refused 401 and `page` never fetches.
 
 `try` runs its steps; when one fails, `catch` runs instead of the run failing. Inside `catch`, `error`
 is `{code, message, step}`, each always filled, so `out: {caught: error.code}` or a mail's
-`subject: error.message` needs no guard. A name the block gives after it comes from `try`'s `out`, or from `catch`'s `out`
+`subject: error.message` needs no guard. When a site or a service answered an error, `error.httpStatus`
+is its status too, a number: `{"expr": "error.httpStatus = 402 ? 'credit' : 'key'"}`. A name the block gives after it comes from `try`'s `out`, or from `catch`'s `out`
 when the catch ran — give it in both, or its readers must treat it as possibly nothing.
 
 ```yaml
@@ -641,6 +642,13 @@ The value is a `kipory.AgentAnswer`: `status` (`done`, `not-done`, `stopped`, `f
 test `status` before you use `answer`. When the time is over, or the run is stopped, the agent is stopped
 too. A run asks one agent at a time; for several at once, or work the flow need not wait for, give jobs
 with `agent.start`, whose end starts another flow.
+
+With `person`, a path to whoever wrote (a phone number, an account), `task` is their message from another service, such as
+WhatsApp, and not a job: their conversation with the agent goes on, as a visitor's, with only what `visitors` opens
+and within its `dailyCredits`, without which the save is refused. Send `answer` back whatever it says when `status` is
+`done`: it may ask them to write 1 for yes or 2 for no, or say that no more can be answered today. A run whose person wrote
+again before the answer ends `stopped`; the later run's answer is for both messages. `inputs` go along as facts you
+know, such as their name.
 
 What waiting does to a run:
 

@@ -522,7 +522,9 @@ with the same key gets the first call's acknowledgement and starts no second run
 history is kept (90 days unless the deployment changed it). On a synchronous
 `flow` or a `stream` the flow runs again, and what converges is what it writes: a per-user record a
 create step writes takes the same id as the first call's, and a charge already recorded for the
-same step is not taken twice.
+same step is not taken twice. A call your flow refused (`fail` with `refuse`) is the exception: sent
+again with the same key, it is charged for its own run, and repeats of the call that then succeeds are free,
+the same files saved again included.
 
 A stream may also **retry on its own output** (`retry`): after each attempt the flow's terminal
 output is checked, and when the named output (at an optional `path`) equals `retryWhen.value`
@@ -793,7 +795,7 @@ common case the `return` itself fails `OUTPUT_TYPE_MISMATCH`, which a synchronou
 `502 FLOW_FAILED`, whose `details` carry that code as its reason and the output as its path. A run that still
 leaves a required output without a value is caught by a backstop before its writes apply:
 `422 FLOW_OUTPUT_MISSING`, with a `missing` list in `details` naming the outputs (the endpoint's own
-response fields, never a step). A stream ends with an `error` frame of that code, and an async
+response fields, never a step). A stream whose answer is under way ends with an `error` frame of that code, and an async
 invocation, schedule or trigger ends `FAILED` with it. Either way nothing the run staged lands. The save proves most of this
 first: a path with no `return` is refused `FLOW_PATH_HAS_NO_END`, and a `return` of a required output that
 may be nothing is the warning `FLOW_OUTPUT_MAY_BE_NOTHING`, each with a ready fix.

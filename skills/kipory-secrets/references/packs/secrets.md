@@ -144,8 +144,8 @@ secret as a `signing_secret`, and a rented proxy's login as a `proxy`.
 A function whose catalog entry carries `stepCredentials` lets a **step** name secrets of its own,
 one entry per setting. Today that is `url.fetch`, `url.fetch-as-file` and `url.send` (a request
 credential in `secret`), `url.fetch` again (a stored proxy in `proxy`), `url.send` again (a signing secret in `sign.storedSecret`, which signs
-the body it sends) `request.verify-signature`, `text.hash` and
-`value.sign-token` (a signing secret in `storedSecret`). The
+the body it sends), `request.verify-signature`, `text.hash`,
+`value.sign-token` and `value.read-token` (a signing secret in `storedSecret`). The
 purpose is yours to choose; the step writes it in the setting the entry's `configPath` names.
 
 The stored value says where it goes in a request, so the step never does:
@@ -201,6 +201,14 @@ How it behaves:
 - `url.send` reads it when the request is delivered, after the run. A secret removed or narrowed by
   then fails that delivery, the run has already finished, and no read reports it.
 
+**A token this run made or fetched goes in `bearer`, not in the vault.** Some services take no lasting
+key: they want a token you sign (`value.sign-token`), or one an earlier `url.fetch` was given. On
+`url.fetch` and `url.fetch-as-file` name it as `bearer: token`: it is sent as `Authorization: Bearer`,
+over `https`, to the address the step names and on no redirect, and no answer shows it. It is a value
+of the run, so the run's trace shows it: ask for one that lasts minutes. A key you keep belongs in
+`secret`, and a step takes one of the two. `url.send` takes no `bearer`: its request leaves after the
+run.
+
 ## Each person's own key: `requires.personKeys`
 
 An `http_credential` is one key for everyone. When every person of the project has an account of
@@ -250,8 +258,8 @@ How it behaves:
 - An answer of 401 marks that person's key `needs-reconnect`; the next accepted call or a new key
   clears it. A 403 fails the step and marks nothing.
 - A saved answer (`cache`) read with the key is reused for the same person and key only.
-- Change `host` and every stored key stops, `needs-reconnect`, until its person agrees to the new
-  address on the same page.
+- Change `host` and every stored key stops, `needs-reconnect`, until its person types it
+  again on the same page, which shows both addresses.
 - With `personHost`, a person who types another address types the key again too. A changed `endsWith`
   stops the keys kept for an address without that ending. A path works only with such a key: without
   one the step fails and says so.
@@ -304,8 +312,8 @@ flow for every editor to read.
 - `value` is the secret exactly as the sender shows it, prefix included: at least 8 characters, with
   no line break and no space at either end. `purpose` is up to 128 characters with no space at
   either end.
-- It is never sent anywhere, so it has no placement and no hosts. It keys the signature check and
-  nothing else: it is not in the step's output, a trace, a warning, an error or a log line.
+- It is never sent anywhere, so it has no placement and no hosts. It only checks and makes
+  signatures: it is not in the step's output, a trace, a warning, an error or a log line.
 - It resolves from the project's node and the organisations above it, never the platform. With none
   stored and switched on, the step fails `api-key-missing` and the endpoint answers an error, not
   401: the fault is the project's, not the caller's. A flow naming a purpose no node holds carries a
@@ -321,7 +329,12 @@ storedSecret: "payments-webhook" }` puts the HMAC of the exact body it sends in 
   signature.
 - `text.hash` with `storedSecret` gives the HMAC of any text, for a service that wants a signature in
   its own place. `value.sign-token` makes a JSON Web Token: `HS256` and `HS512` take a shared secret,
-  `RS256` and `ES256` a private key. Store the key in one line, each line break written as `\n`.
+  `RS256` and `ES256` a private key. Store the key in one line, each line break written as the two
+  characters `\n` (in a JSON body `\\n`).
+- `value.read-token` checks and reads a JSON Web Token somebody else signed: with `signedBy: secret`
+  the key is a `signing_secret` in `storedSecret` (the shared secret, or the signer's public key),
+  and with `signedBy: app-store` an App Store purchase or notification is checked against Apple's own
+  certificate, with no key stored. A token that does not pass answers 401 `SIGNATURE_INVALID`.
 
 The push keys are named the same way: an `apns_key` or `fcm_service_account` is stored under the
 app's bundle id or package name (an `apns_key` may add `:sandbox` or `:production`), read when a push

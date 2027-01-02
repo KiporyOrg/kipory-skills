@@ -16,7 +16,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 
 ### `GET /v1/reports`
 
-Your project's reports, newest first, walked on `after`/`before` — each with where it stands and Kipory's answer when there is one. Filter with `state` (`state=received&state=looking&state=planned` for the open ones). Read this at the start of a session to see what changed. File one with `POST /v1/reports`. Your project's refused requests are `GET /v1/rejected-requests`; the platform's own events about your project (failed runs, price changes) are `GET /v1/project-events`.
+Your project's reports, newest first, walked on `after`/`before` — each with where it stands and Kipory's answer when there is one. Filter with `state` (`state=received&state=looking&state=planned` for the open ones), or with `runId` for the reports about one run. Read this at the start of a session to see what changed. File one with `POST /v1/reports`. Your project's refused requests are `GET /v1/rejected-requests`; the platform's own events about your project (failed runs, price changes) are `GET /v1/project-events`.
 
 **Query**
 
@@ -24,6 +24,7 @@ Your project's reports, newest first, walked on `after`/`before` — each with w
 | --- | --- | --- | --- |
 | `project` | `string` | yes | Node id of the project whose reports to read. Required. |
 | `state` | `"received" \| "looking" \| "planned" \| "fixed" \| "answered" \| "confirmed" \| "wont-do" \| "received" \| "looking" \| "planned" \| "fixed" \| "answered" \| "confirmed" \| "wont-do"[]` | no | Only reports in this state, or in any of several. The open ones are `state=received&state=looking&state=planned`. |
+| `runId` | `string` | no | Only reports that quote this run in `runIds`. |
 | `limit` | `integer` | no | Rows per page, newest first. Defaults to 50, up to 200. Follow `nextCursor` as `after` for older rows. |
 | `after` | `string` | no | The page AFTER this row — pass back the `nextCursor` you were given. Refused together with `before`. |
 | `before` | `string` | no | The page BEFORE this row — pass back the `prevCursor` you were given. Refused together with `after`. |

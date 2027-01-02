@@ -53,6 +53,12 @@ A signed-in person's alerts; a key has no person.
 
 - `GET /v1/me/alerts`
 
+What waits for a signed-in person over all their projects; a key acts for one project and reads `GET /v1/run-waits` and `GET /v1/runs`.
+
+- `GET /v1/me/approvals`
+- `GET /v1/me/issues`
+- `GET /v1/me/run-summary`
+
 A signed-in person's profile; a key has no person.
 
 - `GET /v1/me/profile`
@@ -82,6 +88,11 @@ A project's teammates are people, which is a signed-in person's surface.
 - `DELETE /v1/nodes/{…}/teammates/{…}`
 - `GET /v1/nodes/{…}/teammates`
 - `PATCH /v1/nodes/{…}/teammates/{…}`
+
+A phone signed in to Kipory Remote is a person's; a key has none.
+
+- `DELETE /v1/me/phones/{…}`
+- `PATCH /v1/me/phones/{…}`
 
 A one-time code for a coding agent is made by a signed-in person in the Kipory app; the agent trades it at `POST /v1/agent-pairings/redeem`, which needs no credential.
 

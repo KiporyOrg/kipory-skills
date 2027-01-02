@@ -791,7 +791,8 @@ Each kind of clause is answered by the store its use routed the field to, so eac
   config alike. `contains` matches text anywhere in a text field, ignoring case, `%` and `_`
   literal; the text is at least 3 characters with a word in them (`"50%"` and `"a-b"` are found,
   signs alone like `"%%%"` are refused: the index has nothing to find them by, so the minimum is a
-  search-speed limit). A flow's `contains` and a trigger filter's `slotContains` ignore case too. Dates travel as ISO strings.
+  search-speed limit). `starts-with` matches the beginning of a text field the same way and takes
+  one letter or digit, so it serves a search box from the first key pressed. A flow's `contains` and a trigger filter's `slotContains` ignore case too. Dates travel as ISO strings.
 - **`any`** is an OR of 2 to 8 `field`, `term`, `link` or `stream` clauses, one level deep: a record
   matching any one of them is in the answer. Each alternative needs what it would need alone, and
   counts toward the query's 16 clauses. It holds no `search` clause, no `any`, and no stream

@@ -17,6 +17,7 @@ Fields are listed one level deep with the text the API itself carries; a respons
 | `GET` | [`/v1/projects/{nodeId}/auth-config`](#get-v1-projects-nodeid-auth-config) |  |
 | `PUT` | [`/v1/projects/{nodeId}/auth-config`](#put-v1-projects-nodeid-auth-config) |  |
 | `GET` | [`/v1/projects/{nodeId}/members`](#get-v1-projects-nodeid-members) |  |
+| `GET` | [`/v1/projects/{nodeId}/members/{userId}`](#get-v1-projects-nodeid-members-userid) |  |
 | `POST` | [`/v1/projects/{nodeId}/members/{userId}/credits`](#post-v1-projects-nodeid-members-userid-credits) |  |
 | `GET` | [`/v1/projects/{nodeId}/members/{userId}/ledger`](#get-v1-projects-nodeid-members-userid-ledger) |  |
 | `GET` | [`/v1/projects/{nodeId}/profile-schema`](#get-v1-projects-nodeid-profile-schema) |  |
@@ -241,8 +242,35 @@ One page of the people who use the project — its end users — with their stan
 | `order` | `"asc" \| "desc"` | yes | Which way it ran — the `order` sent, or `desc`. |
 | `atCeiling` | `integer \| null` | yes | Seats across the WHOLE roster, every standing, whose spend in the current window has reached the project's per-person ceiling — the members the spend gate is refusing now. Null when the project sets no ceiling, which is not the same as nobody at it. |
 | `standingCounts` | `object` | yes | How many seats each standing holds, across the WHOLE roster rather than this page. They sum to the unfiltered total. |
+| `last7Days` | `object` | yes | Who is new and who came back, across the WHOLE roster rather than this page, over the 7 days up to this answer. |
 
 Each item of `members`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `user` | `object` | yes | The person on the seat. |
+| `role` | `"viewer" \| "editor" \| "admin" \| "owner"` | yes | The seat's role. ⚠️ Effectively a constant on a project node: every end-user seat is `editor`. |
+| `billing` | `"node" \| "self"` | yes | The seat's billing flag. `node` is the default. Every member's usage settles to the project's payer whatever this says: no member has a wallet of their own. |
+| `standing` | `"active" \| "suspended"` | yes | What this member's SEAT is doing. Their account's own status is `user.status`. |
+| `joinedAt` | `string` | yes | When the seat was created. The list's default ordering key. |
+| `spend` | `object` | yes | What this member has spent against the project's per-person ceiling, and the window it was measured over. While the project gives its members wallets the ceiling is not applied and reads null; the figure spent is still measured. |
+| `wallet` | `object \| null` | yes | The member's own wallet in this project. Null when the project has member wallets off, and for a member whose wallet is not open yet (a suspended seat that never had one). |
+| `records` | `integer` | yes | Records in this project owned by this member. Removing their seat does not remove these. |
+| `files` | `integer` | yes | Files in this project this member HOLDS — the ones stored under their own owner prefix, which is the population account deletion erases and the one `GET …/files?owner=<userId>` lists. ⚠️ NOT the files they UPLOADED (`uploadedByUserId` is written only by the presign route and is null on every function-produced file) and NOT the files that landed on their records. The three come apart routinely. |
+| `profileVersion` | `integer \| null` | yes | The schema version this member's profile was written against, or null when they hold no profile. Drift from the current shape is reported, never enforced. |
+
+### `GET /v1/projects/{nodeId}/members/{userId}`
+
+One person who uses the project, as `GET …/members` lists them. A test user, and somebody who left, is a 404.
+
+**Path parameters**
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `nodeId` | `string` | yes | The project's node id. |
+| `userId` | `string` | yes | The member's user id. |
+
+**Response `200`**
 
 | Field | Type | Required | Meaning |
 | --- | --- | --- | --- |

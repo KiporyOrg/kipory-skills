@@ -2,13 +2,13 @@
 
 # Function catalog
 
-142 customer functions, one page each, listed under the group the catalog files them in. An action in a flow is one of these plus its config. `GET /v1/functions` lists 20 more, marked `run.platformOnly: true`: `changing.brief`, `changing.check`, `description.brief`, `description.brief-flow`, `description.check-flow`, `description.plan`, `description.repair-flow`, `description.write`, `description.write-flow`, `explaining.brief`, `explaining.plan`, `explaining.write`, `placing.brief`, `placing.plan`, `placing.write`, `story.ask`, `story.plan`, `story.write`, `suggesting.brief`, `suggesting.write`. They run only inside the platform's own flows; a project flow naming one is refused at save, so they have no page here. Confirm the key against `GET /v1/functions` on your deployment before you author an action — the catalog's `version` this was generated from is in kipory-connect/references/versions.md; if the live one differs, the live one wins.
+147 customer functions, one page each, listed under the group the catalog files them in. An action in a flow is one of these plus its config. `GET /v1/functions` lists 25 more, marked `run.platformOnly: true`: `changing.brief`, `changing.check`, `description.brief`, `description.brief-flow`, `description.check-flow`, `description.plan`, `description.repair-flow`, `description.write`, `description.write-flow`, `diagnosing.brief`, `diagnosing.check`, `explaining.brief`, `explaining.plan`, `explaining.write`, `making.brief`, `making.check`, `making.write`, `placing.brief`, `placing.plan`, `placing.write`, `story.ask`, `story.plan`, `story.write`, `suggesting.brief`, `suggesting.write`. They run only inside the platform's own flows; a project flow naming one is refused at save, so they have no page here. Confirm the key against `GET /v1/functions` on your deployment before you author an action — the catalog's `version` this was generated from is in kipory-connect/references/versions.md; if the live one differs, the live one wins.
 
 Each line carries the function's phase, then what an action on it spends:
 
-- `ingest` (94) — the heavy, paid, IO-bound actions: cached, retried, and run inside the run that waits on them.
-- `inline` (44) — runs synchronously inside the flow engine, in order.
-- `control` (4) — steers the run rather than carrying data: branch, fan out, merge, call a sub-flow.
+- `ingest` (96) — the heavy, paid, IO-bound actions: cached, retried, and run inside the run that waits on them.
+- `inline` (46) — runs synchronously inside the flow engine, in order.
+- `control` (5) — steers the run rather than carrying data: branch, fan out, merge, call a sub-flow.
 - vendor key — spends a vendor credential: the project's own from its secrets, or the platform's.
 - model — calls an AI model.
 - model (when it embeds) — calls an embedding model only on a run that has text to embed; the function's page says when.
@@ -44,14 +44,16 @@ _Most value logic is an expression in any setting._
   - [`text.match`](text.match.md) — Pull out matching text · `inline` · `string+` → `string[]`
   - [`text.sanitize`](text.sanitize.md) — Make text safe for a prompt · `inline` · `any+` → `object`
 
-## Web and maps (`web`, 12)
+## Web and maps (`web`, 14)
 
 _Read public pages, search the web, look up places. Can be slow and cost money._
 
 - **Read a web page** — Raw JSON, text or a feed (fetch); a rendered page (scrape); its head (metadata); a picture; its file
+  - [`text.extract-article`](text.extract-article.md) — Extract the article from a page · `ingest` · `string` → `kipory.Article`
   - [`url.fetch`](url.fetch.md) — Fetch text from a web address · `ingest` · `string` → `string`
   - [`url.fetch-as-file`](url.fetch-as-file.md) — Fetch a web address as a file · `ingest` · `string` → `file`
   - [`url.metadata`](url.metadata.md) — Fetch a page's title and preview · `ingest` · `string` → `kipory.UrlMeta`
+  - [`url.read-article`](url.read-article.md) — Read an article · `control` · `string` → `url.ReadArticle`
   - [`url.scrape`](url.scrape.md) — Fetch a web page · `ingest` · vendor key · `string` → `kipory.ScrapedPage`
   - [`url.screenshot`](url.screenshot.md) — Take a page screenshot · `ingest` · vendor key · `string` → `file`
 - [`web.search`](web.search.md) — Search the web · `ingest` · vendor key · `string` → `kipory.WebSearchResults`
@@ -129,7 +131,7 @@ _Public accounts, posts, comments and ads on a network. Paid, cached. Pick a fam
   - [`telegram.resolve-channel`](telegram.resolve-channel.md) — Fetch a Telegram channel · `ingest` · `string` → `kipory.TelegramChannelResolution`
   - [`telegram.search-channels`](telegram.search-channels.md) — Search Telegram channels · `ingest` · vendor key · `string` → `kipory.TelegramChannelSearchResults`
 
-## Files (`files`, 29)
+## Files (`files`, 30)
 
 _What a file holds, a new file from it, or a link to it._
 
@@ -159,6 +161,7 @@ _What a file holds, a new file from it, or a link to it._
   - [`pdf.from-markdown`](pdf.from-markdown.md) — Make a PDF · `ingest` · `string` → `file`
   - [`pdf.screenshot`](pdf.screenshot.md) — Save a PDF page as an image · `ingest` · `file` → `file`
   - [`video.render`](video.render.md) — Make a video · `ingest` · `any+` → `file`
+  - [`video.screenshot`](video.screenshot.md) — Save a picture from a video · `ingest` · `file` → `file`
 - **Fill in a file** — A Word template with {{places}}, or a PDF form with fields
   - [`document.fill-template`](document.fill-template.md) — Fill a Word template · `ingest` · `file` → `file`
   - [`pdf.fill-form`](pdf.fill-form.md) — Fill a PDF form · `ingest` · `file` → `file`
@@ -195,14 +198,15 @@ _Read and change the project's records: their fields, links and shares. Tagging 
   - [`record.shares`](record.shares.md) — List a record's shares · `inline` · `string` → `kipory.RecordShare[]`
 - [`record.enqueue-process`](record.enqueue-process.md) — Queue for processing · `inline` · `record id` → `boolean`
 
-## Vocabularies (`vocabularies`, 2)
+## Vocabularies (`vocabularies`, 3)
 
 _Tag records with terms and read by them._
 
 - [`record.tag`](record.tag.md) — Tag a record · `inline` · `record id + terms` → `boolean`
+- [`term.list`](term.list.md) — List a vocabulary's terms · `inline` · `a vocabulary` → `kipory.Term[]`
 - [`term.search`](term.search.md) — Search terms by meaning · `inline` · model (when it embeds) · `phrase + vocabulary` → `kipory.TermHit[]`
 
-## Run (`run`, 10)
+## Run (`run`, 11)
 
 _Call another flow, start more runs, tell the client, check the caller. Branching and loops are steps._
 
@@ -218,7 +222,9 @@ _Call another flow, start more runs, tell the client, check the caller. Branchin
   - [`agent.ask`](agent.ask.md) — Ask an agent, and wait · `control` · `a task and values` → `kipory.AgentAnswer`
   - [`agent.start`](agent.start.md) — Give an agent a job · `inline` · `a task and values` → `kipory.AgentJob`
 - [`event.emit`](event.emit.md) — Send an event · `inline` · `event payload` → `nothing`
-- [`request.verify-signature`](request.verify-signature.md) — Check a call's signature · `inline` · `signed text` → `boolean`
+- **Check a call's signature** — Verify a webhook's signature; 401 when wrong
+  - [`request.verify-signature`](request.verify-signature.md) — Check a call's signature · `inline` · `signed text` → `boolean`
+  - [`value.read-token`](value.read-token.md) — Check and read a token · `inline` · `token` → `object`
 
 ## Send (`send`, 3)
 

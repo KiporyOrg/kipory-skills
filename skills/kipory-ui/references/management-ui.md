@@ -11,14 +11,16 @@ Every project whose UI is on serves two UIs on its host. The users' UI is the se
 
 ## On, off, written or derived
 
-| The section says                  | `/admin`                                                                                                          |
-| --------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| no `admin`                        | on, derived: one records page per table, plus the team endpoints' pages                                           |
-| `admin: { pages: { … } }`         | exactly the written pages; nothing is derived                                                                     |
-| `admin: { home: …, menu: [ … ] }` | derived pages, with the home or menu you name                                                                     |
-| `admin: off`                      | not served; `/admin` is a users' address no page may take                                                         |
-| `users: off`                      | only `/admin`; `/` answers as a project with no UI. Top-level `pages`, `home`, `login`, `menu` and `data` must go |
-| `ui: off`                         | both UIs off                                                                                                      |
+| The section says                            | `/admin`                                                                                  |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| no `admin`                                  | on, derived: one records page per table, plus the team endpoints' pages                   |
+| `admin: { pages: { … } }`                   | exactly the written pages; nothing is derived                                             |
+| `admin: { automatic: { … }, pages: { … } }` | the derived pages with your settings, and the written ones beside them                    |
+| `admin: { off: true, … }`                   | not served; what is written is kept                                                       |
+| `admin: { home: …, menu: [ … ] }`           | derived pages, with the home or menu you name                                             |
+| `admin: off`                                | not served; `/admin` is a users' address no page may take                                 |
+| `users: off`                                | only `/admin`; `/` answers as a project with no UI. What is written for the users is kept |
+| `ui: off`                                   | both UIs off                                                                              |
 
 `name` and `theme` are stated once, at the top, and both UIs use them. **Each UI is decided on its own**: writing management pages leaves the users' pages derived, and writing users' pages leaves `/admin` derived.
 

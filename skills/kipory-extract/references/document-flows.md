@@ -211,7 +211,7 @@ all: make the extraction the table's **processing flow**. Its declared output (`
 becomes the record's processed field, and `uses: { search: [{ field: body, family: processed }] }`
 has the platform split and index it — `kipory-build`'s
 `references/records-and-endpoints.md` has the whole document, file in and searchable text out.
-File-producing steps (`pdf.screenshot`, `image.resize`) work in a project-scoped table's processing
+File-producing steps (`pdf.screenshot`, `image.resize`, `video.screenshot`) work in a project-scoped table's processing
 flow; the files they produce are project files and stay with the record. In a run with no record —
 an endpoint call, a schedule, a trigger — the same steps work, and their files last only as long as
 the run unless a `file.download-url` step makes a link to them (`SKILL.md`, "What will bite you").
@@ -282,15 +282,15 @@ raise it for a book. An `each` goes through at most 1,000 items.
 
 ## Costs worth knowing before you build
 
-| Step                                    | What it costs                                                                                         |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| every step that runs                    | its compute: the time it ran, to the millisecond, in the run's one compute charge (`kipory-operate`)  |
-| `pdf.parse`, `*.metadata`, `file.stats` | compute only — no model, no vendor                                                                    |
-| `file.stats`                            | plus a full read of the object, because it hashes the bytes                                           |
-| `pdf.screenshot`, `image.resize`        | compute, then whatever the model that reads the image costs                                           |
-| `audio.transcribe`                      | a model call sized by the recording's length                                                          |
-| `text.match`, `text.detect-language`    | deterministic — no model call at all                                                                  |
-| `text.chunk`                            | compute only; `by: meaning` adds a model reading the text, kept unless `maxChunks` dropped some of it |
+| Step                                     | What it costs                                                                                         |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| every step that runs                     | its compute: the time it ran, to the millisecond, in the run's one compute charge (`kipory-operate`)  |
+| `pdf.parse`, `*.metadata`, `file.stats`  | compute only — no model, no vendor                                                                    |
+| `file.stats`                             | plus a full read of the object, because it hashes the bytes                                           |
+| `*.screenshot` of a file, `image.resize` | compute, then whatever the model that reads the image costs                                           |
+| `audio.transcribe`                       | a model call sized by the recording's length                                                          |
+| `text.match`, `text.detect-language`     | deterministic — no model call at all                                                                  |
+| `text.chunk`                             | compute only; `by: meaning` adds a model reading the text, kept unless `maxChunks` dropped some of it |
 
 The deterministic functions are the ones to reach for first. A regex that finds invoice numbers
 costs only its step fee — no model, no vendor — and is repeatable and never hallucinates; asking a

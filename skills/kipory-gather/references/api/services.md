@@ -171,7 +171,7 @@ Each item of `inherited`:
 
 ### `PUT /v1/nodes/{nodeId}/service-switches/{service}`
 
-Switch a whole service off for this project: every one of its functions is left out of lists and search, refused by a new or changed step of a plan and refused at run. Answers `consequences`: the flows that will fail (by name), and the tables, endpoints, tools, schedules, triggers and event sources they stop, and the accounts held. `validateOnly: true` answers them and switches nothing off (`switch: null`). Idempotent: a second PUT answers the same switch with its `reason` replaced. Requires **ADMIN**. 404 `SERVICE_NOT_FOUND` for a service not in the project's catalog. Back on is `DELETE`.
+Switch a whole service off for this project: every one of its functions is left out of lists and search, refused by a new or changed step of a plan and refused at run. A service that is another way to pay for this one (`ways` on the service) goes off with it. Answers `consequences`: the flows that will fail (by name), and the tables, endpoints, tools, schedules, triggers and event sources they stop, and the accounts held. `validateOnly: true` answers them and switches nothing off (`switch: null`). Idempotent: a second PUT answers the same switch with its `reason` replaced. Requires **ADMIN**. 404 `SERVICE_NOT_FOUND` for a service not in the project's catalog. Back on is `DELETE`.
 
 **Path parameters**
 
@@ -608,7 +608,8 @@ Each item of `services`:
 | `account` | `"none" \| "kipory" \| "own-key" \| "sign-in" \| "mixed"` | yes | The account its functions run on, when they all share one — `none`, `kipory` (Kipory's account), `own-key`, `sign-in` — else `mixed`. |
 | `from` | `object \| null` | yes | The lowest price among its functions on Kipory's account, per call or per 100 items; null when none has a Kipory price (its functions run on the customer's own account, which the vendor bills, or the price is not known). A charge per call on top of a price per item is not in it: the function's own card says it (`cost.onKipory.plusPerCall`). |
 | `functions` | `integer` | yes | How many shown functions it serves: its own, and the shared ones (`url.scrape`, `x.posts`) it can serve. |
-| `here` | `object` | no | With `project`: `ready` when every function is, `switched-off` when the project or Kipory switched it off, else `needs-setup` with its first missing need (how to fix it: `here.missing` on its functions). `availability`: `unavailable` when none of its functions can be served now (as when the project's vendor choice leaves this service out), `limited` when some cannot, else `working`; absent when no vendor serves them. Absent without `project`. |
+| `ways` | `"sign-in" \| "own-key" \| "kipory"[]` | no | For a service sold several ways (a plan beside an API account), listed as one: the ways to pay, in the order a step tries them; `GET /v1/services/{slug}` says each one's state. Absent for any other. |
+| `here` | `object` | no | With `project`: `ready` when every function is (for a service with `ways`, when any of them can pay for some of it now: each function says its own), `switched-off` when the project or Kipory switched it off, else `needs-setup` with its first missing need (how to fix it: `here.missing` on its functions). `availability`: `unavailable` when none of its functions can be served now (as when the project's vendor choice leaves this service out), `limited` when some cannot, else `working`; absent when no vendor serves them. Absent without `project`. |
 
 Each item of `vendors`:
 
@@ -649,7 +650,8 @@ One service's line, the jobs it does, then its functions by key, each with its n
 | `profile` | `object \| null` | yes | What it is for and what it gives. Null for a connection: Kipory files only its own services. |
 | `account` | `"none" \| "kipory" \| "own-key" \| "sign-in" \| "mixed"` | yes | The account its functions run on, when they all share one — `none`, `kipory` (Kipory's account), `own-key`, `sign-in` — else `mixed`. |
 | `from` | `object \| null` | yes | The lowest price among its functions on Kipory's account, per call or per 100 items; null when none has a Kipory price (its functions run on the customer's own account, which the vendor bills, or the price is not known). A charge per call on top of a price per item is not in it: the function's own card says it (`cost.onKipory.plusPerCall`). |
-| `here` | `object` | no | With `project`: `ready` when every function is, `switched-off` when the project or Kipory switched it off, else `needs-setup` with its first missing need (how to fix it: `here.missing` on its functions). `availability`: `unavailable` when none of its functions can be served now (as when the project's vendor choice leaves this service out), `limited` when some cannot, else `working`; absent when no vendor serves them. Absent without `project`. |
+| `here` | `object` | no | With `project`: `ready` when every function is (for a service with `ways`, when any of them can pay for some of it now: each function says its own), `switched-off` when the project or Kipory switched it off, else `needs-setup` with its first missing need (how to fix it: `here.missing` on its functions). `availability`: `unavailable` when none of its functions can be served now (as when the project's vendor choice leaves this service out), `limited` when some cannot, else `working`; absent when no vendor serves them. Absent without `project`. |
+| `ways` | `object[]` | no | For a service sold several ways, listed as one: each way to pay, in the order a step tries them. A step uses the first that is ready and can do the job. Absent for any other. |
 | `events` | `object[]` | yes | The events it reports that a trigger can listen to; none when it reports none. |
 | `functions` | `object[]` | yes | This page of the functions it serves, by key — its own and the shared ones — each with its needs card as this service serves it; with `project`, each card says whether the project can run it now. `paging.total` counts them all. |
 | `jobs` | `object[]` | yes | The jobs it does: which functions here do each, which other services do it too, and how much of it is not here. Those with a function come first; the same on every page. Empty for a connection. |
@@ -658,6 +660,17 @@ One service's line, the jobs it does, then its functions by key, each with its n
 | `nextCursor` | `string \| null` | yes | Pass back as `after` for the NEXT page along the list's own ordering. NULL means there is nothing further — a short page on its own does not mean the end. |
 | `prevCursor` | `string \| null` | yes | Pass back as `before` for the page BEFORE this one. NULL means this is the first page. |
 | `paging` | `object` | yes | Where this page sits among its functions. |
+
+Each item of `ways`:
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `key` | `string` | yes | The way's own key: `<service>:<kind>`, as `paidBy` names it. |
+| `kind` | `"sign-in" \| "own-key" \| "kipory"` | yes | `sign-in`: the customer's own plan, signed in to; `own-key`: the customer's own API key; `kipory`: Kipory's account, charged in Kipory credits. |
+| `service` | `string` | yes | The catalog service behind it, by slug: where its account is signed in to, or the purpose its key is stored under. |
+| `name` | `string` | yes | That service's own name. |
+| `functions` | `integer` | yes | How many of the functions it can pay for. |
+| `state` | `"ready" \| "needs-setup" \| "unavailable" \| "unreadable"` | no | With `project`: whether the project can pay this way now. `unavailable`: nothing the project does would make it ready. Absent without `project`. |
 
 Each item of `events`:
 
@@ -715,6 +728,7 @@ Each item of `functions`:
 | `service` | `object \| null` | yes | The service whose function this is (a service function, group `services`); null for a code or capability function. |
 | `needs` | `object` | yes | What the function needs before a run can succeed, built from its rows on every read. |
 | `shared` | `object \| null` | yes | Null for the service's own function. For a function several services can serve (`url.scrape`, `x.posts`): the others that serve it. Its needs card is this service's: its key, its price, whether it can serve now. |
+| `paidBy` | `string[]` | no | For a service with `ways`: the ways that can pay for this function, by key, in the order a step tries them. Its needs card is the first ready one's, else the first one's. |
 | `job` | `string \| null` | yes | The one job the function is filed under, by key. Null: nobody has filed it yet, or it is a connection's. |
 | `leavesOut` | `string[]` | yes | What the function leaves out of the features of this service it does. |
 

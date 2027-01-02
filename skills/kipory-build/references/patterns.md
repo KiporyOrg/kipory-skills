@@ -221,7 +221,7 @@ Each run acts for its person, so the called flow writes that person's records, a
 ```
 
 - This example assumes `member.email` is required and non-empty on the member's type (`minLength: 1`); with an optional `email` the read is the warning `STEP_INPUT_FIELD_MAY_BE_ABSENT`, and you would guard it with `if filled` as in the `if` example. With no `sender`, `email.send` mails from the project's default address; `sender: <name>` picks one of the addresses `project.mail.senders` binds.
-- When a step in `try` fails, what `try` staged is dropped and `catch` runs; the run carries on and closes `partial`. Inside `catch`, `error` is `{code, message, step}`, each always filled: `out: {caught: error.code}`, or `subject: error.message` on a mail step, saves as it is. Branch on `error.code`, or end with `fail`.
+- When a step in `try` fails, what `try` staged is dropped and `catch` runs; the run carries on and closes `partial`. Inside `catch`, `error` is `{code, message, step}`, each always filled: `out: {caught: error.code}`, or `subject: error.message` on a mail step, saves as it is. When a site or a service answered an error, `error.httpStatus` holds its status too (a number, else nothing): it tells a 402 from a 401, which share a code. Branch on either, or end with `fail`.
 - `try.out` and `catch.out` giving the same names make the value always there (`mail.sent`); a name only `try` gives may be nothing after the block.
 - A `fail` inside `try` is caught like any failure. A refusal (a `fail` with `refuse: true`, a failed signature check) and the platform's own failure (its engine, a spend cap, a cancel) are never caught: what `try` staged is dropped, `catch` does not run, and the failure goes on up.
 

@@ -117,6 +117,6 @@ The same holds outside a document: an endpoint, flow, type, checkpoint or tool s
 
 ## What else holds
 
-- **Export gives the section back as written**, with no defaults added: an export of `ui: {}` is `ui: {}`, and a project whose UI is off exports no `ui` (a section left out is kept; a new project starts with its UI on).
+- **Export gives the section back as written**, with no defaults added: an export of `ui: {}` is `ui: {}`, and a project whose UI is off exports no `ui` (a section left out is kept; a new project starts with none).
 - **A change to the section is versioned** like any other design write, and recorded in the change log as `project-ui`.
 - **A visitor with a page open while a new document is applied** gets the new pages on their next navigation; a call to an endpoint that is gone shows its refusal.

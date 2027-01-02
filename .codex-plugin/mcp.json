@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "kipory": {
+      "command": "node",
+      "args": ["./app/server.mjs"],
+      "cwd": "."
+    }
+  }
+}
